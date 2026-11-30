@@ -10,26 +10,56 @@ permissions:
 
 jobs:
   report:
-    if: ${{ github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.pull_requests[0] != null }}
+    # Proof Deps only produces the proof-deps artifact when its verify job runs, i.e. on a
+    # Dependabot PR that bumps Playwright. Other PRs skip this job.
+    if: ${{ github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.actor.login == 'dependabot[bot]' && github.event.workflow_run.pull_requests[0] != null }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
+      actions: read
       contents: write
       pull-requests: write
     steps:
+      - name: Check whether the verify job ran
+        id: verify
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+        run: |
+          set -euo pipefail
+          CONCLUSION=$(gh api "repos/$REPO/actions/runs/$RUN_ID/jobs" --jq '[.jobs[] | select(.name == "verify") | .conclusion][0] // ""')
+          case "$CONCLUSION" in
+            success)
+              echo "ran=true" >> "$GITHUB_OUTPUT"
+              ;;
+            skipped)
+              echo "ran=false" >> "$GITHUB_OUTPUT"
+              echo "verify was skipped in run $RUN_ID (no Playwright bump): nothing to report."
+              ;;
+            *)
+              echo "::error::verify job of run $RUN_ID has conclusion '$CONCLUSION' (expected success or skipped)"
+              exit 1
+              ;;
+          esac
       - uses: actions/checkout@v7
+        if: steps.verify.outputs.ran == 'true'
         with:
           fetch-depth: 1
           persist-credentials: false
+      # Fails the job when verify ran but the artifact is missing.
       - uses: actions/download-artifact@v8
+        if: steps.verify.outputs.ran == 'true'
         with:
           name: proof-deps
           path: incoming
           run-id: ${{ github.event.workflow_run.id }}
           github-token: ${{ github.token }}
       - name: Validate artifact (bash + jq only)
+        if: steps.verify.outputs.ran == 'true'
         run: bash .github/scripts/validate-proof-artifact.sh incoming
       - name: Comment PR, label behaviour changes, and enable auto-merge
+        if: steps.verify.outputs.ran == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.workflow_run.pull_requests[0].number }}

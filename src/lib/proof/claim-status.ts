@@ -114,12 +114,22 @@ function evaluateExperimentClaim(claim: Claim, input: ComputeInput): ClaimResult
     };
   }
 
+  // checkedAt is the run time only when the experiment ran in this run. Otherwise the status comes
+  // from earlier results: keep the previous checkedAt when the status is unchanged (idempotent
+  // aggregation), else use the time those results were recorded.
+  const fresh = input.freshExperiments.has(experimentId);
+  const checkedAtFor = (status: ClaimStatus, fallback: string | undefined): string | undefined => {
+    if (fresh) return undefined;
+    if (prev?.status === status && prev.checkedAt) return prev.checkedAt;
+    return fallback;
+  };
+
   // Rule 3: unknown expectKey in current bundle.
   const knownKeys = input.currentExpectKeys.get(experimentId);
   if (knownKeys) {
     for (const k of expectKeys) {
       if (!knownKeys.has(k)) {
-        const dates = computeDates('failed', prev, input.now);
+        const dates = computeDates('failed', prev, input.now, checkedAtFor('failed', undefined));
         return {
           status: 'failed',
           proofKind: 'experiment',
@@ -140,7 +150,12 @@ function evaluateExperimentClaim(claim: Claim, input: ComputeInput): ClaimResult
   const allPass = statuses.every((s) => s === 'pass');
 
   if (hasPass && hasFail) {
-    const dates = computeDates('diverges', prev, input.now);
+    const dates = computeDates(
+      'diverges',
+      prev,
+      input.now,
+      checkedAtFor('diverges', meta?.checkedAt)
+    );
     return {
       status: 'diverges',
       proofKind: 'experiment',
@@ -151,7 +166,12 @@ function evaluateExperimentClaim(claim: Claim, input: ComputeInput): ClaimResult
     };
   }
   if (allPass) {
-    const dates = computeDates('proven', prev, input.now);
+    const dates = computeDates(
+      'proven',
+      prev,
+      input.now,
+      checkedAtFor('proven', meta?.checkedAt)
+    );
     return {
       status: 'proven',
       proofKind: 'experiment',
@@ -162,7 +182,12 @@ function evaluateExperimentClaim(claim: Claim, input: ComputeInput): ClaimResult
     };
   }
   if (hasFail && !hasPass) {
-    const dates = computeDates('failed', prev, input.now);
+    const dates = computeDates(
+      'failed',
+      prev,
+      input.now,
+      checkedAtFor('failed', meta?.checkedAt)
+    );
     return {
       status: 'failed',
       proofKind: 'experiment',

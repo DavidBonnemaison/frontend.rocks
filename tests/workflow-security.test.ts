@@ -158,6 +158,46 @@ describe('workflow security invariants', () => {
     }
   });
 
+  it('runs proof-deps-report.yml only when Proof Deps verify ran, and fails if its artifact is missing', () => {
+    const deps = readWorkflow('proof-deps.yml');
+    const upload = (deps.jobs?.verify?.steps ?? []).find(
+      (s) => typeof s.uses === 'string' && s.uses.startsWith('actions/upload-artifact')
+    );
+    expect(upload?.with?.name).toBe('proof-deps');
+    expect(upload?.with?.['if-no-files-found']).toBe('error');
+
+    const wf = readWorkflow('proof-deps-report.yml');
+    const job = wf.jobs?.report;
+    expect(job).toBeDefined();
+    expect(String(job?.if)).toContain("github.event.workflow_run.conclusion == 'success'");
+    expect(String(job?.if)).toContain("github.event.workflow_run.actor.login == 'dependabot[bot]'");
+    expect(job?.['timeout-minutes']).toBeTypeOf('number');
+    expect(job?.permissions).toEqual({
+      actions: 'read',
+      contents: 'write',
+      'pull-requests': 'write',
+    });
+
+    const steps = (job?.steps ?? []) as Array<WorkflowStep & { id?: string; if?: string }>;
+    const check = steps[0];
+    expect(check.id).toBe('verify');
+    expect(check.run).toContain('actions/runs/$RUN_ID/jobs');
+    expect(check.run).toContain('select(.name == "verify")');
+    expect(check.run).toMatch(/skipped\)[\s\S]*ran=false/);
+    expect(check.run).toMatch(/\*\)[\s\S]*exit 1/);
+
+    // Every later step, including the artifact download (which fails when the artifact is absent),
+    // runs only when verify ran.
+    for (const step of steps.slice(1)) {
+      expect(step.if, step.name ?? step.uses).toBe("steps.verify.outputs.ran == 'true'");
+    }
+    const download = steps.find(
+      (s) => typeof s.uses === 'string' && s.uses.startsWith('actions/download-artifact')
+    );
+    expect(download?.with?.name).toBe('proof-deps');
+    expect(download?.with?.['run-id']).toBe('${{ github.event.workflow_run.id }}');
+  });
+
   it('forbids paths and paths-ignore on pull_request in required-check workflows (ci-pr.yml, leak-scan.yml)', () => {
     for (const filename of ['ci-pr.yml', 'leak-scan.yml'] as const) {
       const wf = readWorkflow(filename);

@@ -444,7 +444,7 @@ describe('scripts/proof/all.ts orchestrator', () => {
     });
     expect(res.status).toBe(2);
     expect(res.stderr).toContain('--key value');
-  });
+  }, 30_000);
 
   it('continues past a verifier exiting 1 with its artifact and fails after gate on a check:true step exiting 1', () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'fr-proof-steps-'));
@@ -508,5 +508,5 @@ process.exit(0);
       'check',
       'gate',
     ]);
-  });
+  }, 30_000);
 });

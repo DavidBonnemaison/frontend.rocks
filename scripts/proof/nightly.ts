@@ -316,6 +316,7 @@ async function main(): Promise<void> {
   const issues = buildIssues(diff, next, now, {
     statementsByClaimId,
     medianDurationMs: health.medianDurationMs,
+    previous,
   });
 
   const date = now.toISOString().slice(0, 10);
