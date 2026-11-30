@@ -28,6 +28,11 @@ export interface NightlyIssues {
 export interface BuildIssuesOptions {
   statementsByClaimId?: ReadonlyMap<string, string>;
   medianDurationMs?: number | null;
+  /**
+   * Results of the previous nightly (the committed latest.json). A claim whose grace period had
+   * already elapsed at that run was announced then, so its day-7 comment is not emitted again.
+   */
+  previous?: ProofResults | null;
 }
 
 const MS_PER_DAY = 86_400_000;
@@ -131,19 +136,23 @@ export function buildIssues(
     });
   }
 
-  // Day-7 comment emitted once on the exact UTC day when age reaches 7 days.
+  // Day-7 comment: emitted by the first run where the claim has been failing for >= 7 UTC days,
+  // so a missed night does not lose it. A claim already past the grace period at the previous
+  // run was announced then and is skipped (the sync script also never posts the same comment
+  // twice on an issue).
   const nowDay = utcDayNumber(now.toISOString());
+  const previousDay = options.previous ? utcDayNumber(options.previous.generatedAt) : null;
   for (const claimId of Object.keys(next.claims).sort((a, b) => a.localeCompare(b))) {
     const entry = next.claims[claimId];
     if (entry.status === 'proven' || !entry.failingSince) continue;
-    const ageDays = nowDay - utcDayNumber(entry.failingSince);
-    if (ageDays === DEMOTION_GRACE_DAYS) {
-      const { pageId } = splitClaimId(claimId);
-      comment.push({
-        key: `proof-regression:${claimId}`,
-        body: `Day 7: the page ${pageId} is now shown as unverified and removed from the index until this claim is proven again.`,
-      });
-    }
+    const failingDay = utcDayNumber(entry.failingSince);
+    if (nowDay - failingDay < DEMOTION_GRACE_DAYS) continue;
+    if (previousDay !== null && previousDay - failingDay >= DEMOTION_GRACE_DAYS) continue;
+    const { pageId } = splitClaimId(claimId);
+    comment.push({
+      key: `proof-regression:${claimId}`,
+      body: `Day 7: the page ${pageId} is now shown as unverified and removed from the index until this claim is proven again.`,
+    });
   }
 
   const dateStr = now.toISOString().slice(0, 10);

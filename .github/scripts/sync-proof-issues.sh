@@ -15,13 +15,20 @@ if [ "$DRY_RUN" = "1" ]; then
 else
   gh label create proof-regression --color B60205 2>/dev/null || true
   gh label create automated --color 0E8A16 2>/dev/null || true
-  OPEN_ISSUES=$(gh issue list --state open --label proof-regression --json number,body --limit 200)
+  OPEN_ISSUES=$(gh issue list --state open --label proof-regression --json number,body,comments --limit 200)
 fi
 
 find_issue_number() {
   local KEY="$1"
   echo "$OPEN_ISSUES" | jq -r --arg marker "<!-- key: ${KEY} -->" \
     'first(.[] | select((.body // "") | contains($marker)) | .number) // empty'
+}
+
+has_comment() {
+  local NUM="$1"
+  local BODY="$2"
+  echo "$OPEN_ISSUES" | jq -e --argjson num "$NUM" --arg body "$BODY" \
+    'any(.[] | select(.number == $num) | (.comments // [])[]; (.body // "") == $body)' > /dev/null
 }
 
 # 1. Process open actions: deduplicate by key, cap new creations at 20.
@@ -68,13 +75,15 @@ elif [ "$NEW_COUNT" -gt 0 ]; then
   done
 fi
 
-# 2. Process comment actions (e.g. day 7 notice).
+# 2. Process comment actions (e.g. day 7 notice). Never post the same comment twice on an issue.
 COMMENT_COUNT=$(jq '.comment | length' "$ISSUES_FILE")
 for ((i = 0; i < COMMENT_COUNT; i++)); do
   KEY=$(jq -r ".comment[$i].key" "$ISSUES_FILE")
   BODY=$(jq -r ".comment[$i].body" "$ISSUES_FILE")
   NUM=$(find_issue_number "$KEY")
-  if [ -n "$NUM" ]; then
+  if [ -n "$NUM" ] && has_comment "$NUM" "$BODY"; then
+    echo "Comment already present on #$NUM (key=$KEY), skipped"
+  elif [ -n "$NUM" ]; then
     if [ "$DRY_RUN" = "1" ]; then
       echo "[DRY_RUN] gh issue comment $NUM --body \"$BODY\""
     else

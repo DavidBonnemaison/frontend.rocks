@@ -111,16 +111,25 @@ describe('nightly issues and PR body', () => {
     expect(day7.close).toHaveLength(1);
     expect(day7).toMatchSnapshot();
 
-    // Day 6 and Day 8 must NOT emit the day-7 comment.
+    // Day 6 must NOT emit the day-7 comment.
     const day6 = buildIssues(diff, next, new Date('2026-12-07T02:17:00.000Z'), {
       statementsByClaimId: statements,
     });
     expect(day6.comment).toHaveLength(0);
 
+    // Day 8 after a day-7 run that already announced it: no duplicate.
     const day8 = buildIssues(diff, next, new Date('2026-12-09T02:17:00.000Z'), {
       statementsByClaimId: statements,
+      previous: { ...next, generatedAt: '2026-12-08T02:17:00.000Z' },
     });
     expect(day8.comment).toHaveLength(0);
+
+    // A later manual run on day 7 itself does not repeat it either.
+    const day7Rerun = buildIssues(diff, next, new Date('2026-12-08T09:00:00.000Z'), {
+      statementsByClaimId: statements,
+      previous: { ...next, generatedAt: '2026-12-08T02:17:00.000Z' },
+    });
+    expect(day7Rerun.comment).toHaveLength(0);
 
     const prBody = renderPrBody({
       date: '2026-12-08',
@@ -137,6 +146,33 @@ describe('nightly issues and PR body', () => {
       promotions: [],
     });
     expect(prBody).toMatchSnapshot();
+  });
+
+  it('emits the day-7 comment on day 8 when the day-7 run was missed, and only once', () => {
+    const next = makeNextResults();
+    const diff = makeDiff();
+    const lastRunDay6 = { ...next, generatedAt: '2026-12-07T02:17:00.000Z' };
+
+    const day8 = buildIssues(diff, next, new Date('2026-12-09T02:17:00.000Z'), {
+      previous: lastRunDay6,
+    });
+    expect(day8.comment).toEqual([
+      {
+        key: 'proof-regression:css-container-queries/applies-at-container-width',
+        body: 'Day 7: the page css-container-queries is now shown as unverified and removed from the index until this claim is proven again.',
+      },
+    ]);
+
+    const day9 = buildIssues(diff, next, new Date('2026-12-10T02:17:00.000Z'), {
+      previous: { ...next, generatedAt: '2026-12-09T02:17:00.000Z' },
+    });
+    expect(day9.comment).toHaveLength(0);
+
+    // No previous results at all (first run): the comment is emitted, the sync script dedupes it.
+    const firstRun = buildIssues(diff, next, new Date('2026-12-12T02:17:00.000Z'), {
+      previous: null,
+    });
+    expect(firstRun.comment).toHaveLength(1);
   });
 
   it('opens a duration alert issue when 30-day median exceeds 12 minutes', () => {
@@ -230,5 +266,45 @@ describe('nightly issues and PR body', () => {
     expect(res2.status).toBe(0);
     expect(res2.stdout).toContain('[proof] 22 regressions in nightly 2026-12-08');
     expect(res2.stdout.match(/gh issue create/g)?.length).toBe(1);
+
+    // Run 3: the day-7 comment is already on the issue -> not posted again.
+    const day7Body =
+      'Day 7: the page p is now shown as unverified and removed from the index until this claim is proven again.';
+    fs.writeFileSync(
+      issuesFile,
+      JSON.stringify({
+        open: [],
+        comment: [
+          { key: 'proof-regression:p/existing', body: day7Body },
+          { key: 'proof-regression:p/other', body: day7Body },
+        ],
+        close: [],
+      })
+    );
+    const res3 = spawnSync('bash', [SYNC_SCRIPT, issuesFile], {
+      cwd: SITE_ROOT,
+      encoding: 'utf-8',
+      env: {
+        ...process.env,
+        DRY_RUN: '1',
+        NIGHTLY_DATE: '2026-12-09',
+        DRY_RUN_OPEN_ISSUES: JSON.stringify([
+          {
+            number: 42,
+            body: '<!-- key: proof-regression:p/existing -->\nOld body',
+            comments: [{ body: 'Unrelated note' }, { body: day7Body }],
+          },
+          {
+            number: 44,
+            body: '<!-- key: proof-regression:p/other -->\nOld body',
+            comments: [{ body: 'Unrelated note' }],
+          },
+        ]),
+      },
+    });
+    expect(res3.status).toBe(0);
+    expect(res3.stdout).toContain('Comment already present on #42');
+    expect(res3.stdout).not.toContain('gh issue comment 42');
+    expect(res3.stdout).toContain(`gh issue comment 44 --body "${day7Body}"`);
   });
 });
