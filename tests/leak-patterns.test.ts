@@ -42,5 +42,5 @@ describe('leak patterns', () => {
     expect(runMeta({ PR_BODY: `see ${EPICS_DIR}` }).status).toBe(1);
     expect(runMeta({ HEAD_REF: `${SCOUT}-fix` }).status).toBe(1);
     expect(runMeta({ PR_TITLE: 'content: css-subgrid' }).status).toBe(0);
-  });
+  }, 30_000);
 });

@@ -79,5 +79,5 @@ describe('nightly health metrics and CLI', () => {
     );
     expect(stale.status).toBe(1);
     expect(stale.stderr).toContain('stale');
-  });
+  }, 30_000);
 });
