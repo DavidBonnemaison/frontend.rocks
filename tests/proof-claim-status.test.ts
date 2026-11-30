@@ -527,6 +527,78 @@ describe('computeClaimResults', () => {
     expect(r5['p/c1'].failingSince).toBeNull();
     expect(r5['p/c1'].provenSince).toBe(t5);
   });
+
+  it('15b. keeps checkedAt when the experiment did not re-run with an unchanged hash, updates it on a re-run', () => {
+    const claim = makeExpClaim('p/c1');
+    const passExp = {
+      'exp-a': {
+        k1: { chromium: makeCase('pass'), firefox: makeCase('pass'), webkit: makeCase('pass') },
+      },
+    };
+    const meta = {
+      'exp-a': { sourceHash: 'a'.repeat(64), runtimeVersion: '1', vacuity: {}, checkedAt: EARLIER },
+    };
+    const prev: ClaimResult = {
+      status: 'proven',
+      proofKind: 'experiment',
+      engines: { chromium: 'pass', firefox: 'pass', webkit: 'pass' },
+      checkedAt: EARLIER,
+      provenSince: EARLIER,
+      failingSince: null,
+      reason: null,
+      detail: null,
+    };
+
+    const notRerun = computeClaimResults(
+      baseInput({
+        claims: [claim],
+        experiments: passExp,
+        experimentMeta: meta,
+        freshExperiments: new Set(),
+        previous: { 'p/c1': prev },
+      })
+    );
+    expect(notRerun['p/c1'].status).toBe('proven');
+    expect(notRerun['p/c1'].checkedAt).toBe(EARLIER);
+    expect(notRerun['p/c1']).toEqual(prev);
+
+    // A second aggregation without a new report is identical (idempotence).
+    const again = computeClaimResults(
+      baseInput({
+        claims: [claim],
+        experiments: passExp,
+        experimentMeta: meta,
+        freshExperiments: new Set(),
+        previous: notRerun,
+        now: '2026-12-11T02:17:00.000Z',
+      })
+    );
+    expect(again['p/c1']).toEqual(notRerun['p/c1']);
+
+    // No previous entry: the date the results were recorded, not the aggregation time.
+    const noPrev = computeClaimResults(
+      baseInput({
+        claims: [claim],
+        experiments: passExp,
+        experimentMeta: meta,
+        freshExperiments: new Set(),
+      })
+    );
+    expect(noPrev['p/c1'].checkedAt).toBe(EARLIER);
+
+    const rerun = computeClaimResults(
+      baseInput({
+        claims: [claim],
+        experiments: passExp,
+        experimentMeta: meta,
+        freshExperiments: new Set(['exp-a']),
+        previous: { 'p/c1': prev },
+      })
+    );
+    expect(rerun['p/c1'].status).toBe('proven');
+    expect(rerun['p/c1'].checkedAt).toBe(NOW);
+    expect(rerun['p/c1'].provenSince).toBe(EARLIER);
+  });
 });
 
 describe('demotion and promotion helpers', () => {
