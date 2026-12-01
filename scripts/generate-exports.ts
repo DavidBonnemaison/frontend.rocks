@@ -36,6 +36,7 @@ import { getAllPublishedClaimEntries } from '../src/lib/proof/published-claims';
 import { buildPublicProofExports, stableJsonStringify } from '../src/lib/proof/public-export-schema';
 import { getProofResults } from '../src/lib/proof/results-loader';
 import { generateRedirectsFile } from './build-redirects';
+import { writeMapLayoutFile } from './design/build-map-layout';
 
 const PUBLIC_SKILL_REFS_DIR = path.join(process.cwd(), 'packages', 'public-skill', 'references');
 
@@ -191,6 +192,9 @@ async function main(): Promise<void> {
     ),
   };
   fs.writeFileSync(path.join(PUBLIC_DIR, 'graph.json'), JSON.stringify(graphJson, null, 2));
+
+  // 3b. Force-directed map layout (public/map-layout.json)
+  writeMapLayoutFile(allConcepts);
 
   // 4. rss.xml: digests are not verified, so the channel is emitted without any <item>.
   const rssItems = '';

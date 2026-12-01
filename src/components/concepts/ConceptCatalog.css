@@ -1,0 +1,105 @@
+@layer reset, tokens, base, legacy, layout, components, utilities;
+
+@layer components {
+  .catalog-page {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xl);
+    padding-block: var(--space-2xl) var(--space-xl);
+  }
+
+  .catalog-header {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-s);
+  }
+
+  .catalog-title {
+    font-family: var(--font-display);
+    font-size: var(--step-4);
+    line-height: var(--lh-tight);
+  }
+
+  .catalog-intro {
+    font-size: var(--step-1);
+    color: var(--color-ink-muted);
+    max-width: 60ch;
+  }
+
+  .catalog-filters {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-m);
+    padding-block: var(--space-m);
+    border-top: var(--rule-w) solid var(--color-rule);
+    border-bottom: var(--rule-w) solid var(--color-rule);
+  }
+
+  .catalog-domains {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs);
+  }
+
+  .catalog-domain-btn {
+    min-height: 28px;
+    padding: 0 var(--space-xs);
+    border: var(--rule-w) solid var(--color-rule);
+    background: transparent;
+    color: var(--color-ink);
+    cursor: pointer;
+    transition: background var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out);
+  }
+
+  .catalog-domain-btn:hover {
+    background: var(--color-paper-sunk);
+  }
+
+  .catalog-domain-btn[aria-pressed="true"] {
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
+
+  .catalog-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--space-m);
+  }
+
+  .catalog-query-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2xs);
+    flex: 1 1 16rem;
+  }
+
+  .catalog-query-label {
+    color: var(--color-ink-muted);
+  }
+
+  .catalog-query-input {
+    height: 36px;
+    padding: 0 var(--space-s);
+    border: var(--rule-w) solid var(--color-ink);
+    background: var(--color-paper);
+    color: var(--color-ink);
+    width: 100%;
+  }
+
+  .catalog-status-wrap {
+    display: flex;
+    align-items: center;
+    gap: var(--space-s);
+    margin-left: auto;
+  }
+
+  .catalog-count {
+    color: var(--color-ink-muted);
+  }
+
+  .catalog {
+    display: flex;
+    flex-direction: column;
+  }
+}
