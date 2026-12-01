@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 
 const SECTIONS = [
+  'logo',
   'button',
   'chip',
   'meta-block',

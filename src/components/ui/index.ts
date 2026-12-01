@@ -34,3 +34,4 @@ export { ModeSelector, type ModeSelectorProps } from './Instrument/ModeSelector'
 export { RangeControl, type RangeControlProps } from './Instrument/RangeControl';
 export { SelectControl, type SelectControlProps } from './Instrument/SelectControl';
 export { Schematic, type SchematicProps } from './Schematic/Schematic';
+export { Logo, type LogoProps } from './Logo/Logo';
