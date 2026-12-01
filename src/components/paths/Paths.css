@@ -1,0 +1,90 @@
+@layer reset, tokens, base, legacy, layout, components, utilities;
+
+@layer components {
+  .paths-page {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xl);
+    padding-block: var(--space-2xl) var(--space-xl);
+  }
+
+  .paths-header {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-s);
+  }
+
+  .paths-title {
+    font-family: var(--font-display);
+    font-size: var(--step-4);
+    line-height: var(--lh-tight);
+  }
+
+  .paths-subtitle {
+    font-size: var(--step-1);
+    color: var(--color-ink-muted);
+    max-width: 60ch;
+  }
+
+  .path-detail-meta {
+    color: var(--color-ink-muted);
+  }
+
+  .path-detail-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xl);
+  }
+
+  .path-detail-cta {
+    display: flex;
+    align-items: center;
+    gap: var(--space-m);
+  }
+
+  .path-detail-progress {
+    color: var(--color-ok);
+  }
+
+  .path-steps-list {
+    border-top: var(--rule-w) solid var(--color-rule);
+    border-bottom: var(--rule-w) solid var(--color-rule);
+  }
+
+  .path-step-item {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2xs);
+    padding-block: var(--space-l);
+  }
+
+  .path-step-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-s);
+  }
+
+  .path-step-num {
+    color: var(--color-ink-muted);
+  }
+
+  .path-step-state {
+    color: var(--color-ink-muted);
+  }
+
+  .path-step-state[data-explored="true"] {
+    color: var(--color-ok);
+  }
+
+  .path-step-title {
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    line-height: var(--lh-snug);
+  }
+
+  .path-step-tldr {
+    color: var(--color-ink-muted);
+    max-width: 65ch;
+  }
+}

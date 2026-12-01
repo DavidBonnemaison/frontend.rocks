@@ -1,6 +1,12 @@
 import { test, expect } from '@playwright/test';
 
 const PAGE_TARGETS = [
+  { name: 'home', url: '/' },
+  { name: 'catalog', url: '/concepts/' },
+  { name: 'map', url: '/map/' },
+  { name: 'debug-hub', url: '/debug/' },
+  { name: 'platform-hub', url: '/platform/' },
+  { name: 'not-found', url: '/404.html' },
   { name: 'concept', url: '/concepts/css-container-queries/' },
   { name: 'autopsy', url: '/autopsies/double-payment-race-condition/' },
   { name: 'symptom', url: '/symptoms/z-index-ignored/' },
@@ -13,11 +19,12 @@ const VIEWPORTS = [
 
 const THEMES = ['light', 'dark'] as const;
 
-test.describe('Content pages visual regression', () => {
+test.describe('Site pages visual regression', () => {
   for (const target of PAGE_TARGETS) {
     for (const theme of THEMES) {
       for (const vp of VIEWPORTS) {
         test(`${target.name} ${theme} ${vp.label}px`, async ({ page }) => {
+          await page.emulateMedia({ reducedMotion: 'reduce' });
           await page.setViewportSize({ width: vp.width, height: vp.height });
           await page.goto(target.url, { waitUntil: 'networkidle' });
           await page.evaluate((t) => {

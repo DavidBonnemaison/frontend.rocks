@@ -73,7 +73,15 @@ export function PieceBlock({
           <span>{kicker}</span>
           <span>{number}</span>
         </div>
-        <Heading className="piece-block-hero-title">{title}</Heading>
+        <Heading className="piece-block-hero-title">
+          {href ? (
+            <a href={href} className="piece-block-link">
+              {title}
+            </a>
+          ) : (
+            title
+          )}
+        </Heading>
         {dek ? <p className="piece-block-hero-dek">{dek}</p> : null}
       </div>
     </header>

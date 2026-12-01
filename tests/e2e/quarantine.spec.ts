@@ -31,7 +31,7 @@ test.describe('Quarantine: unverified pages stay reachable but are hidden from s
   });
 
   test('listing pages with nothing published are noindex, the homepage is not @smoke', async ({ page }) => {
-    for (const url of ['/autopsies/', '/symptoms/', '/vs/', '/digest/']) {
+    for (const url of ['/autopsies/', '/symptoms/', '/vs/', '/concepts/']) {
       await page.goto(url, { waitUntil: 'networkidle' });
       await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
     }

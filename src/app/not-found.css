@@ -1,0 +1,38 @@
+@layer reset, tokens, base, legacy, layout, components, utilities;
+
+@layer components {
+  .not-found-page {
+    max-width: 40rem;
+    padding-block: var(--space-3xl);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-l);
+  }
+
+  .not-found-code {
+    font-family: var(--font-meta);
+    font-size: var(--step-5);
+    line-height: 1;
+    color: var(--color-ink-muted);
+  }
+
+  .not-found-title {
+    font-family: var(--font-display);
+    font-size: var(--step-4);
+    line-height: var(--lh-tight);
+  }
+
+  .not-found-body {
+    font-family: var(--font-text);
+    font-size: var(--step-1);
+    line-height: var(--lh-prose);
+    color: var(--color-ink-muted);
+  }
+
+  .not-found-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-m);
+    padding-top: var(--space-s);
+  }
+}

@@ -10,28 +10,51 @@ interface SearchIndexEntry {
 }
 
 test.describe('Command palette and search index', () => {
-  test('does not surface unverified autopsies and shows a clean empty state', async ({
+  test('opens on Control+K, navigates on Enter for matching concept, and shows empty message on zero matches', async ({
     page,
   }) => {
-    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.route('**/search-index.json', (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify([
+          {
+            kind: 'concept',
+            id: 'css-stacking-context',
+            title: 'CSS Stacking Context',
+            subtitle: 'Hierarchical paint-order isolation.',
+            href: '/concepts/css-stacking-context/',
+            keywords: 'z-index stacking',
+            searchText: 'css stacking context z-index',
+            badge: 'Concept',
+            domain: 'css-layout',
+            inDegree: 5,
+          },
+        ]),
+      }),
+    );
+
+    await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/', { waitUntil: 'networkidle' });
 
-    const trigger = page.getByTestId('cmdk-trigger');
-    await expect(trigger).toBeVisible();
-    await trigger.click();
-
-    const dialog = page.getByRole('dialog', { name: 'Instant search' });
+    await page.keyboard.press('Control+k');
+    const dialog = page.locator('dialog.cmdk-dialog[open]');
     await expect(dialog).toBeVisible();
 
-    const input = dialog.getByLabel('Instant search input');
-    await input.fill('Double Payment');
-    await expect(dialog.getByText(/No results for/)).toBeVisible();
-    await expect(dialog.getByRole('button', { name: /Double Payment/i })).toHaveCount(0);
+    const combobox = dialog.getByRole('combobox');
+    await combobox.fill('xyznonexistentquery');
+    await expect(
+      dialog.getByText('No match. Try a symptom, an API name, or an error message.'),
+    ).toBeVisible();
+
+    await combobox.fill('stacking');
+    await expect(dialog.getByRole('option', { name: /CSS Stacking Context/i })).toBeVisible();
+
+    await combobox.press('Enter');
+    await page.waitForURL('**/concepts/css-stacking-context/');
   });
 
-  test('keeps the search items out of the home page HTML payload', async ({
-    request,
-  }) => {
+  test('keeps the search items out of the home page HTML payload', async ({ request }) => {
     const res = await request.get('/');
     expect(res.status()).toBe(200);
     const html = await res.text();
@@ -41,11 +64,10 @@ test.describe('Command palette and search index', () => {
     expect(html).not.toContain('zindex-9999-tooltip-war#lab');
   });
 
-  test('lazy-loads /search-index.json once and caches it @smoke', async ({
+  test('lazy-loads /search-index.json once, caches it, and contains no /digest/ entries @smoke', async ({
     page,
     request,
   }) => {
-
     let searchIndexRequests = 0;
     page.on('request', (req) => {
       if (req.url().endsWith('/search-index.json')) {
@@ -56,37 +78,31 @@ test.describe('Command palette and search index', () => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/', { waitUntil: 'networkidle' });
 
-    // Not fetched before opening Command Palette
     expect(searchIndexRequests).toBe(0);
 
-    // Open with Cmd/Ctrl+K
     await page.keyboard.press('Control+k');
-    const dialog = page.getByRole('dialog', { name: 'Instant search' });
+    const dialog = page.locator('dialog.cmdk-dialog[open]');
     await expect(dialog).toBeVisible();
 
-    const input = page.getByLabel('Instant search input');
-    await expect(input).toBeVisible();
-
-    // Unverified content is not indexed: no concept, autopsy, symptom or lab result.
-    await input.fill('z-index header');
-    await expect(dialog.getByText(/No results for/)).toBeVisible();
-    await expect(dialog.locator('[data-search-kind="concept"]')).toHaveCount(0);
-    await expect(dialog.locator('[data-search-kind="autopsy"]')).toHaveCount(0);
-    await expect(dialog.locator('[data-search-kind="symptom"]')).toHaveCount(0);
-
+    const combobox = dialog.getByRole('combobox');
+    await expect(combobox).toBeVisible();
+    await combobox.fill('Double Payment');
+    await expect(
+      dialog.getByText('No match. Try a symptom, an API name, or an error message.'),
+    ).toBeVisible();
     expect(searchIndexRequests).toBe(1);
 
-    // Close and reopen: must use in-memory cache without refetching
     await page.keyboard.press('Escape');
-    await expect(dialog).toBeHidden();
+    await expect(dialog).toHaveCount(0);
+
     await page.getByTestId('cmdk-trigger').click();
     await expect(dialog).toBeVisible();
     expect(searchIndexRequests).toBe(1);
 
-    // Every indexed item (if any) points to a published page: the index has no unverified kinds.
     const indexRes = await request.get('/search-index.json');
     expect(indexRes.status()).toBe(200);
     const items = (await indexRes.json()) as SearchIndexEntry[];
-    expect(items.filter((item) => item.kind !== 'agent').length).toBe(0);
+    expect(items.some((item) => item.href.includes('/digest/'))).toBe(false);
+    expect(items.some((item) => item.kind === 'agent' && item.href === '/for-agents/')).toBe(true);
   });
 });

@@ -1,0 +1,66 @@
+@layer reset, tokens, base, legacy, layout, components, utilities;
+
+@layer components {
+  .autopsies-page {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xl);
+    padding-block: var(--space-2xl) var(--space-xl);
+  }
+
+  .autopsies-header {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-s);
+  }
+
+  .autopsies-eyebrow {
+    color: var(--color-ink-muted);
+  }
+
+  .autopsies-title {
+    font-family: var(--font-display);
+    font-size: var(--step-4);
+    line-height: var(--lh-tight);
+  }
+
+  .autopsies-subtitle {
+    font-size: var(--step-1);
+    color: var(--color-ink-muted);
+    max-width: 62ch;
+  }
+
+  .autopsies-filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs);
+    padding-block: var(--space-m);
+    border-top: var(--rule-w) solid var(--color-rule);
+    border-bottom: var(--rule-w) solid var(--color-rule);
+  }
+
+  .autopsies-filter-btn {
+    min-height: 28px;
+    padding: 0 var(--space-xs);
+    border: var(--rule-w) solid var(--color-rule);
+    background: transparent;
+    color: var(--color-ink);
+    cursor: pointer;
+    transition: background var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out);
+  }
+
+  .autopsies-filter-btn:hover {
+    background: var(--color-paper-sunk);
+  }
+
+  .autopsies-filter-btn[aria-pressed="true"] {
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
+
+  .autopsies-empty {
+    padding: var(--space-l);
+    border-top: var(--rule-w) solid var(--color-rule);
+    color: var(--color-ink-muted);
+  }
+}

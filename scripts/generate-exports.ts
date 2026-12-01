@@ -36,6 +36,7 @@ import { getAllPublishedClaimEntries } from '../src/lib/proof/published-claims';
 import { buildPublicProofExports, stableJsonStringify } from '../src/lib/proof/public-export-schema';
 import { getProofResults } from '../src/lib/proof/results-loader';
 import { generateRedirectsFile } from './build-redirects';
+import { writeMapLayoutFile } from './design/build-map-layout';
 
 const PUBLIC_SKILL_REFS_DIR = path.join(process.cwd(), 'packages', 'public-skill', 'references');
 
@@ -192,15 +193,18 @@ async function main(): Promise<void> {
   };
   fs.writeFileSync(path.join(PUBLIC_DIR, 'graph.json'), JSON.stringify(graphJson, null, 2));
 
+  // 3b. Force-directed map layout (public/map-layout.json)
+  writeMapLayoutFile(allConcepts);
+
   // 4. rss.xml: digests are not verified, so the channel is emitted without any <item>.
   const rssItems = '';
 
   const rssXml = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0">
   <channel>
-    <title>frontend.rocks — Curated Technical Watch</title>
-    <link>${SITE_URL}/digest/</link>
-    <description>5 to 8 high-signal frontend engineering updates linked to durable concepts in the knowledge graph.</description>
+    <title>frontend.rocks — Platform &amp; Proof Updates</title>
+    <link>${SITE_URL}/platform/</link>
+    <description>Verified frontend engineering updates linked to durable concepts in the knowledge graph.</description>
     <language>en</language>
 ${rssItems}
   </channel>
@@ -257,20 +261,31 @@ ${rssItems}
       publishedCount: symptoms.length,
     },
     {
-      entry: { loc: `${SITE_URL}/graph/`, changefreq: 'weekly', priority: '0.8' },
+      entry: { loc: `${SITE_URL}/concepts/`, changefreq: 'weekly', priority: '0.9' },
       publishedCount: concepts.length,
     },
     {
-      entry: { loc: `${SITE_URL}/index-list/`, changefreq: 'weekly', priority: '0.8' },
+      entry: { loc: `${SITE_URL}/map/`, changefreq: 'weekly', priority: '0.8' },
       publishedCount: concepts.length,
     },
     {
-      entry: { loc: `${SITE_URL}/obsolescence/`, changefreq: 'weekly', priority: '0.8' },
+      entry: { loc: `${SITE_URL}/paths/`, changefreq: 'weekly', priority: '0.8' },
+      publishedCount: null,
+    },
+    {
+      entry: { loc: `${SITE_URL}/debug/`, changefreq: 'weekly', priority: '0.8' },
+      publishedCount: null,
+    },
+    {
+      entry: { loc: `${SITE_URL}/platform/`, changefreq: 'weekly', priority: '0.8' },
+      publishedCount: null,
+    },
+    {
+      entry: { loc: `${SITE_URL}/platform/baseline/`, changefreq: 'weekly', priority: '0.8' },
       publishedCount: concepts.length,
     },
-    // /digest/ is always excluded: digests are not verified.
     {
-      entry: { loc: `${SITE_URL}/agents/`, changefreq: 'weekly', priority: '0.8' },
+      entry: { loc: `${SITE_URL}/for-agents/`, changefreq: 'weekly', priority: '0.8' },
       publishedCount: null,
     },
     {
@@ -390,7 +405,6 @@ ${rssItems}
     autopsiesInput: autopsies,
     symptomsInput: symptoms,
     vsPairsInput: vsPairs,
-    includeDigests: false,
   });
   fs.writeFileSync(path.join(PUBLIC_DIR, 'search-index.json'), JSON.stringify(searchIndex));
 

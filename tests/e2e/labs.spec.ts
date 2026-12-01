@@ -130,7 +130,7 @@ test.describe('Lab behaviours', () => {
     expect(initialSrcDoc).toBeTruthy();
 
     // Toggle a control inside the sandbox lab and verify srcDoc updates deterministically
-    const toggleBtn = page.locator('button[role="switch"]').first();
+    const toggleBtn = page.locator('main button[role="switch"]').first();
     await expect(toggleBtn).toBeVisible();
     await toggleBtn.click();
 

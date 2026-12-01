@@ -171,7 +171,7 @@ export function buildConceptJsonLd(
             '@type': 'ListItem',
             position: 2,
             name: formatDomainLabel(frontmatter.domain),
-            item: `${SITE_URL}/index-list/`,
+            item: `${SITE_URL}/concepts/`,
           },
           {
             '@type': 'ListItem',

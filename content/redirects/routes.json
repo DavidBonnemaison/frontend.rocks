@@ -1,0 +1,15 @@
+{
+  "source": "routes",
+  "rules": [
+    { "from": "/graph", "to": "/map/", "status": 301 },
+    { "from": "/graph/*", "to": "/map/", "status": 301 },
+    { "from": "/index-list", "to": "/concepts/", "status": 301 },
+    { "from": "/index-list/*", "to": "/concepts/", "status": 301 },
+    { "from": "/obsolescence", "to": "/platform/baseline/", "status": 301 },
+    { "from": "/obsolescence/*", "to": "/platform/baseline/", "status": 301 },
+    { "from": "/digest", "to": "/platform/", "status": 302 },
+    { "from": "/digest/*", "to": "/platform/", "status": 302 },
+    { "from": "/agents", "to": "/for-agents/", "status": 301 },
+    { "from": "/agents/*", "to": "/for-agents/", "status": 301 }
+  ]
+}

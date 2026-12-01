@@ -1,6 +1,5 @@
 import React from 'react';
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { SITE_URL } from '@/lib/seo-schema';
 
 export const metadata: Metadata = {
@@ -22,8 +21,8 @@ export default function GonePage() {
         unverified.
       </p>
       <p>
-        You can read <Link href="/proof/">how proofs work</Link> or browse verified pages in the{' '}
-        <Link href="/index-list/">concept index</Link>.
+        You can read <a href="/proof/">how proofs work</a> or browse verified pages in the{' '}
+        <a href="/concepts/">concept catalog</a>.
       </p>
     </article>
   );

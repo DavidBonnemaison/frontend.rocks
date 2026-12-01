@@ -1,11 +1,12 @@
 import React from 'react';
-import Link from 'next/link';
 import type { Metadata } from 'next';
-import { Activity } from 'lucide-react';
-import { getAllSymptoms, primarySignatureText } from '@/lib/symptoms/loader';
-import { SITE_URL } from '@/lib/seo-schema';
-
+import { Card } from '@/components/ui/Card/Card';
+import { MetaBlock, type MetaBlockRow } from '@/components/ui/MetaBlock/MetaBlock';
+import { SymptomsIndexFilter } from '@/components/symptoms/SymptomsIndexFilter';
+import '@/components/symptoms/SymptomsIndex.css';
 import { isListingIndexable, publishedSymptoms } from '@/lib/publication';
+import { SITE_URL } from '@/lib/seo-schema';
+import { getAllSymptoms, primarySignatureText } from '@/lib/symptoms/loader';
 
 const baseMetadata: Metadata = {
   title: 'Production Symptoms & DevTools Signatures | frontend.rocks',
@@ -32,68 +33,59 @@ export function generateMetadata(): Metadata {
 
 export default function SymptomsIndexPage() {
   const symptoms = getAllSymptoms();
+  const listId = 'symptoms-index-list';
+
   return (
-    <div style={{ maxWidth: '1040px', margin: '0 auto', padding: '32px 0' }}>
-      <div className="concept-meta">
-        <span className="badge">
-          <Activity size={12} style={{ marginRight: '6px' }} aria-hidden="true" />
-          Diagnostic Index · {symptoms.length} Production Symptoms
-        </span>
-      </div>
+    <div className="symptoms-page">
+      <header className="symptoms-header">
+        <div className="caps">Diagnostic Index · {symptoms.length} Production Symptoms</div>
+        <h1 className="symptoms-title">Production Symptoms &amp; DevTools Signatures</h1>
+        <p className="symptoms-intro">
+          Start from the error message, layout glitch, or Web Vitals regression you observe in
+          production and trace the causal chain of browser mechanisms behind it.
+        </p>
+      </header>
 
-      <h1 className="concept-title" style={{ marginTop: '10px' }}>
-        Production Symptoms &amp; DevTools Signatures
-      </h1>
-      <p style={{ color: 'var(--text-muted)', maxWidth: '720px', fontSize: '1.05rem' }}>
-        Start from the error message, layout glitch, or Web Vitals regression you observe in
-        production and trace the causal chain of browser mechanisms behind it.
-      </p>
+      <SymptomsIndexFilter totalCount={symptoms.length} listId={listId} />
 
-      <div className="connections-grid" style={{ marginTop: '24px' }}>
+      <ol id={listId} className="symptoms-list" role="list">
         {symptoms.map((loaded) => {
           const symptom = loaded.frontmatter;
           const sig = primarySignatureText(symptom);
+          const searchAttr = `${symptom.id} ${symptom.title} ${symptom.summary} ${sig} ${symptom.keywords.join(' ')}`.toLowerCase();
+
+          const metaRows: MetaBlockRow[] = [
+            {
+              key: 'concepts',
+              value: `${symptom.concept_ids.length} ${symptom.concept_ids.length === 1 ? 'concept' : 'concepts'}`,
+            },
+          ];
+          if (symptom.autopsy_ids.length > 0) {
+            metaRows.push({
+              key: 'autopsies',
+              value: `${symptom.autopsy_ids.length} ${symptom.autopsy_ids.length === 1 ? 'autopsy' : 'autopsies'}`,
+            });
+          }
+          if (sig) {
+            metaRows.push({
+              key: 'signature',
+              value: <code className="symptom-signature-code">{sig}</code>,
+            });
+          }
+
           return (
-            <Link
-              key={symptom.id}
-              href={`/symptoms/${symptom.id}`}
-              className="connection-card"
-            >
-              <div className="connection-card-top">
-                <span className="connection-type-tag">
-                  {symptom.concept_ids.length} concepts
-                </span>
-                {symptom.autopsy_ids.length > 0 && (
-                  <span className="badge">
-                    {symptom.autopsy_ids.length}{' '}
-                    {symptom.autopsy_ids.length === 1 ? 'autopsy' : 'autopsies'}
-                  </span>
-                )}
-              </div>
-              <div className="connection-card-title">{symptom.title}</div>
-              <p className="connection-card-note">{symptom.summary}</p>
-              {sig ? (
-                <code
-                  style={{
-                    display: 'block',
-                    marginTop: '10px',
-                    fontSize: '0.78rem',
-                    color: 'var(--text-muted)',
-                    background: 'var(--surface-2)',
-                    padding: '6px 8px',
-                    borderRadius: '6px',
-                    border: '1px solid var(--border)',
-                    whiteSpace: 'normal',
-                    wordBreak: 'break-word',
-                  }}
-                >
-                  {sig}
-                </code>
-              ) : null}
-            </Link>
+            <li key={symptom.id} data-search={searchAttr}>
+              <Card
+                href={`/symptoms/${symptom.id}/`}
+                title={symptom.title}
+                titleAs="h2"
+                description={symptom.summary}
+                meta={<MetaBlock rows={metaRows} compact />}
+              />
+            </li>
           );
         })}
-      </div>
+      </ol>
     </div>
   );
 }

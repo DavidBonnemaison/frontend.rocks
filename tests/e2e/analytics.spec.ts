@@ -43,15 +43,16 @@ test.describe('Analytics event instrumentation', () => {
     await page.goto('/', { waitUntil: 'networkidle' });
 
     await page.keyboard.press('Control+k');
-    const dialog = page.getByRole('dialog', { name: 'Instant search' });
+    const dialog = page.locator('dialog.cmdk-dialog[open]');
     await expect(dialog).toBeVisible();
 
-    const input = dialog.getByLabel('Instant search input');
+    const input = dialog.getByRole('combobox');
     await input.fill('zzzzqqq');
-    await expect(dialog.getByText(/No results for/)).toBeVisible();
+    await expect(dialog.getByText(/No match\./)).toBeVisible();
+    await page.waitForTimeout(350);
 
     await page.keyboard.press('Escape');
-    await expect(dialog).toBeHidden();
+    await expect(dialog).toHaveCount(0);
 
     const events = await readDebugEvents(page);
     expect(events.filter((e) => e.event && e.path === 'search_zero_results')).toHaveLength(1);
@@ -114,7 +115,9 @@ test.describe('Analytics event instrumentation', () => {
     const homePageviews = homeEvents.filter((e) => !e.event);
     expect(homePageviews).toEqual([{ path: '/', event: false }]);
 
-    const conceptLink = page.locator('a[href*="/concepts/"]').first();
+    const conceptLink = page
+      .locator('main a[href^="/concepts/"]:not([href="/concepts/"]):not([href*="?"])')
+      .first();
     await expect(conceptLink).toBeVisible();
     await conceptLink.click();
     await page.waitForURL(/\/concepts\/[^/]+\//);

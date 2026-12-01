@@ -106,9 +106,9 @@ describe('US-16.1: Search index generation, lab parent resolution & zero 404s', 
   const vsPairs = extractVsPairs(concepts, autopsies);
   const index = buildSearchIndex();
 
-  it('indexes all 6 entity kinds: concept, autopsy, lab, symptom, vs, digest', () => {
+  it('indexes all 5 entity kinds: concept, autopsy, lab, symptom, vs (no digests)', () => {
     const kinds = new Set(index.map((item) => item.kind));
-    expect(kinds).toEqual(new Set(['concept', 'autopsy', 'lab', 'symptom', 'vs', 'digest']));
+    expect(kinds).toEqual(new Set(['concept', 'autopsy', 'lab', 'symptom', 'vs']));
     expect(index.filter((i) => i.kind === 'symptom').length).toBe(getAllSymptoms().length);
     expect(index.filter((i) => i.kind === 'vs').length).toBe(vsPairs.length);
     expect(index.filter((i) => i.kind === 'concept').length).toBe(concepts.length);
@@ -145,7 +145,6 @@ describe('US-16.1: Search index generation, lab parent resolution & zero 404s', 
 
   it('emits only valid routes (zero 404s across every item in buildSearchIndex)', () => {
     const validRoutes = new Set<string>([
-      '/digest/',
       ...concepts.map((c) => `/concepts/${c.frontmatter.id}/`),
       ...autopsies.map((a) => `/autopsies/${a.frontmatter.id}/`),
       ...getAllSymptoms().map((s) => `/symptoms/${s.frontmatter.id}/`),
@@ -180,15 +179,15 @@ describe('US-16.1: Search index generation, lab parent resolution & zero 404s', 
 });
 
 describe('Search index of quarantined content', () => {
-  it('contains only the static agent entry when no content is published', () => {
+  it('contains only the static agent entry pointing to /for-agents/ when no content is published', () => {
     const index = buildSearchIndex({
       conceptsInput: [],
       autopsiesInput: [],
       symptomsInput: [],
       vsPairsInput: [],
-      includeDigests: false,
       includeStaticPages: true,
     });
     expect(index.map((i) => i.kind)).toEqual(['agent']);
+    expect(index[0]?.href).toBe('/for-agents/');
   });
 });

@@ -1,6 +1,6 @@
 import { test, expect } from './fixtures';
 
-test.describe('Agents page (/agents/)', () => {
+test.describe('Agents page (/for-agents/)', () => {
   test('renders all 3 sections, a Copy button on every code block, the MCP tools and the raw machine links @smoke', async ({
     page,
     context,
@@ -14,7 +14,7 @@ test.describe('Agents page (/agents/)', () => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);
     await page.setViewportSize({ width: 1280, height: 800 });
 
-    const response = await page.goto('/agents/', { waitUntil: 'networkidle' });
+    const response = await page.goto('/for-agents/', { waitUntil: 'networkidle' });
     expect(response?.status()).toBe(200);
 
     // Single H1 and 3 main sections
@@ -87,7 +87,7 @@ test.describe('Agents page (/agents/)', () => {
     expect(errors).toEqual([]);
   });
 
-  test('links from the home footer to /agents/ without horizontal overflow on mobile', async ({
+  test('links from the home footer to /for-agents/ without horizontal overflow on mobile', async ({
     page,
   }) => {
     const errors: string[] = [];
@@ -99,10 +99,10 @@ test.describe('Agents page (/agents/)', () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/', { waitUntil: 'networkidle' });
 
-    const footerAgentsLink = page.locator('footer.site-footer a[href="/agents/"]');
+    const footerAgentsLink = page.locator('footer.site-footer a[href="/for-agents/"]');
     await expect(footerAgentsLink).toBeVisible();
     await footerAgentsLink.click();
-    await page.waitForURL('**/agents/');
+    await page.waitForURL('**/for-agents/');
 
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 

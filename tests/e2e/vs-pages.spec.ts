@@ -45,8 +45,8 @@ test.describe('Comparison pages', () => {
     }
     expect(Math.max(...filteredCounts)).toBeGreaterThan(0);
 
-    // Verify /obsolescence/ contains a contextual link to /vs/
-    await page.goto('/obsolescence/');
-    await expect(page.locator('a[href="/vs/"]').first()).toBeVisible();
+    // Verify /platform/baseline/ contains a contextual link to /vs/
+    await page.goto('/platform/baseline/');
+    await expect(page.locator('main a[href="/vs/"]').first()).toBeVisible();
   });
 });

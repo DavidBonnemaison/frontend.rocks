@@ -1,20 +1,21 @@
 export const UI_STRINGS = {
   brand: {
     name: 'frontend.rocks',
-    heroTitle: 'How Browsers Actually Work, Without the Marketing Gloss',
+    heroTitle: 'Frontend, with receipts.',
     heroSubtitle:
-      'Interactive mechanical models of rendering, layout, event loops, and modern web platform primitives.',
+      "Every claim on this site is tested in Chromium, Firefox and WebKit, every night. Don't take our word for it: rerun the tests in your browser.",
     primaryCta: 'Try a Lab in 30s',
     secondaryCta: 'Explore the Concept Map',
   },
   nav: {
     home: 'Home',
+    learn: 'Learn',
+    debug: 'Debug',
+    platform: 'Platform',
+    search: 'Search',
     concepts: 'Concepts',
     autopsies: 'Autopsies',
     symptoms: 'Symptoms',
-    index: 'Index',
-    graph: 'Concept Map',
-    radar: 'Radar',
     curatedWatch: 'Curated Watch',
     obsolescenceRadar: 'Obsolescence Radar',
     searchPlaceholder: 'Search concepts, APIs, or symptoms...',
