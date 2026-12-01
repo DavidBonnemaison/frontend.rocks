@@ -31,6 +31,7 @@
 
   .home-hero-copy {
     grid-column: 1 / 8;
+    min-width: 0;
     display: flex;
     flex-direction: column;
     gap: var(--space-l);
@@ -67,6 +68,7 @@
     display: flex;
     flex-direction: column;
     gap: var(--space-s);
+    min-width: 0;
   }
 
   .symptom-search-form {
@@ -126,6 +128,22 @@
     flex-wrap: wrap;
     align-items: center;
     gap: var(--space-xs);
+    min-width: 0;
+  }
+
+  .symptom-search-try .cluster {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .symptom-search-try .chip {
+    max-width: 100%;
+    height: auto;
+    min-height: 24px;
+    padding-block: 3px;
+    white-space: normal;
+    line-height: 1.3;
+    text-align: left;
   }
 
   .symptom-search-try-label {

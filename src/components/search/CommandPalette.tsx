@@ -11,6 +11,7 @@ import {
   type SearchItem,
   type SearchItemKind,
 } from '@/lib/search';
+import '@/components/ui/SearchField/SearchField.css';
 import './CommandPalette.css';
 
 export type { SearchItem };

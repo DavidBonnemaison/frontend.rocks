@@ -6,6 +6,7 @@ import { Chip } from '@/components/ui/Chip/Chip';
 import { track } from '@/lib/analytics';
 import { searchItems, type SearchItem } from '@/lib/search';
 import { loadSearchIndex } from '@/components/search/CommandPalette';
+import '@/components/ui/SearchField/SearchField.css';
 
 export const FR_PASTE_STORAGE_KEY = 'fr-paste';
 

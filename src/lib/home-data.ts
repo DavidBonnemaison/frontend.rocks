@@ -164,7 +164,7 @@ export function buildHomePageData(): HomePageData {
 
   const quickChips: SymptomSearchQuickChip[] = allSymptoms.slice(0, 3).map((s) => ({
     id: s.frontmatter.id,
-    label: s.frontmatter.id,
+    label: s.frontmatter.title,
     href: `/symptoms/${s.frontmatter.id}/`,
   }));
 
