@@ -1,5 +1,4 @@
 import React from 'react';
-import Link from 'next/link';
 import type { ClaimProofRow, EngineCellStatus, PageProofSummary } from '@/lib/proof/page-proof.types';
 import type { BrowserProofPayload } from '@/lib/proof/browser-proof-payload';
 import { ENGINE_ORDER, engineLabel } from '@/lib/proof/engine-labels';
@@ -69,7 +68,7 @@ export function ProofPanel({
     >
       <div className="proof-panel-header">
         <h2 id="proof-title">{s.panelTitle}</h2>
-        <Link href="/proof/">{s.methodLink}</Link>
+        <a href="/proof/">{s.methodLink}</a>
       </div>
       <p className="proof-panel-intro">{s.panelIntro}</p>
 
@@ -133,7 +132,7 @@ export function ProofPanel({
                 )}
                 <td>
                   <div className="proof-links">
-                    <Link href={row.proofHref}>details</Link>
+                    <a href={row.proofHref}>details</a>
                     {row.externalHref && (
                       <a
                         href={row.externalHref}

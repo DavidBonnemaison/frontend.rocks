@@ -1,5 +1,4 @@
 import React from 'react';
-import Link from 'next/link';
 import { ArrowDown, ArrowRight } from 'lucide-react';
 import { getAllConcepts } from '@/lib/content-loader';
 import { UI_STRINGS } from '@/lib/ui-strings';
@@ -74,9 +73,9 @@ export default function ObsolescencePage() {
                   <div className="radar-badge-row">
                     <span className="badge badge-legacy-pattern">{legacyLabel}</span>
                   </div>
-                  <Link href={`/concepts/${edge.legacyId}`} className="radar-block-title">
+                  <a href={`/concepts/${edge.legacyId}/`} className="radar-block-title">
                     {edge.legacy?.title ?? edge.legacyId}
-                  </Link>
+                  </a>
                   {edge.legacy?.summary_tldr && (
                     <p className="radar-block-summary">{edge.legacy.summary_tldr}</p>
                   )}
@@ -93,9 +92,9 @@ export default function ObsolescencePage() {
                       {UI_STRINGS.obsolescence.nativeReplacement}
                     </span>
                   </div>
-                  <Link href={`/concepts/${edge.modern.id}`} className="radar-block-title">
+                  <a href={`/concepts/${edge.modern.id}/`} className="radar-block-title">
                     {edge.modern.title}
-                  </Link>
+                  </a>
                   <p className="radar-block-summary">{edge.modern.summary_tldr}</p>
                 </div>
               </div>
@@ -111,15 +110,15 @@ export default function ObsolescencePage() {
               ? UI_STRINGS.obsolescence.superseded
               : UI_STRINGS.obsolescence.legacyPattern;
           return (
-            <Link
+            <a
               key={c.frontmatter.id}
-              href={`/concepts/${c.frontmatter.id}`}
+              href={`/concepts/${c.frontmatter.id}/`}
               className="radar-standalone"
             >
               <span className={`badge badge-${c.frontmatter.maturity_status}`}>{legacyLabel}</span>{' '}
               <strong>{c.frontmatter.title}</strong>
               <p className="radar-standalone-summary">{c.frontmatter.summary_tldr}</p>
-            </Link>
+            </a>
           );
         })}
 

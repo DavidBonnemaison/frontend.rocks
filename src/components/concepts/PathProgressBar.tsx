@@ -1,7 +1,6 @@
 'use client';
 
 import React, { Suspense, useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { ArrowLeft, ArrowRight, Check, Circle } from 'lucide-react';
 import {
@@ -203,25 +202,25 @@ function PathProgressBarInner({
         <div className="path-progress-actions">
           <div className="path-progress-nav-group">
             {prevConceptId && (
-              <Link
+              <a
                 href={`/concepts/${prevConceptId}/?path=${encodedPath}`}
                 className="path-nav-link"
                 data-testid={`path-prev-link-${position}`}
               >
                 <ArrowLeft size={14} aria-hidden="true" />
                 <span>Previous</span>
-              </Link>
+              </a>
             )}
 
             {nextConceptId ? (
-              <Link
+              <a
                 href={`/concepts/${nextConceptId}/?path=${encodedPath}`}
                 className="path-nav-link path-nav-link-next"
                 data-testid={`path-next-link-${position}`}
               >
                 <span>Next: {conceptTitles[nextConceptId] ?? nextConceptId}</span>
                 <ArrowRight size={14} aria-hidden="true" />
-              </Link>
+              </a>
             ) : (
               <span className="path-complete-label">Final step of this path</span>
             )}

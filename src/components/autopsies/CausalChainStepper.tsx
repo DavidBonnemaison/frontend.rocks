@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useState } from 'react';
-import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { formatDomainLabel } from '@/lib/ui-strings';
 import './CausalChainStepper.css';
@@ -37,10 +36,10 @@ export function CausalChainStepper({ steps }: { steps: CausalChainStepItem[] }) 
                 <span className="causal-step-domain">{formatDomainLabel(step.domain)}</span>
               </div>
 
-              <Link href={`/concepts/${step.conceptId}`} className="causal-step-title">
+              <a href={`/concepts/${step.conceptId}/`} className="causal-step-title">
                 <span>{step.title}</span>
                 <ArrowRight size={14} aria-hidden="true" />
-              </Link>
+              </a>
 
               <p className="causal-step-role">{step.roleInChain}</p>
 

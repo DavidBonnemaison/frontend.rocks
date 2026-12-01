@@ -1,5 +1,4 @@
 import React from 'react';
-import Link from 'next/link';
 import type { Domain, MaturityStatus } from '@/lib/schemas';
 import { UI_STRINGS } from '@/lib/ui-strings';
 
@@ -37,14 +36,14 @@ export function NeighborhoodMiniGraph({
           <ul className="mini-graph-list">
             {prerequisites.map((node) => (
               <li key={node.id}>
-                <Link href={`/concepts/${node.id}`} className="mini-graph-node">
+                <a href={`/concepts/${node.id}/`} className="mini-graph-node">
                   <span className="mini-graph-node-title">{node.title}</span>
                   {node.domain && (
                     <span className="mini-graph-node-meta">
                       {UI_STRINGS.domains[node.domain] ?? node.domain}
                     </span>
                   )}
-                </Link>
+                </a>
               </li>
             ))}
           </ul>
@@ -94,12 +93,12 @@ export function NeighborhoodMiniGraph({
           <ul className="mini-graph-list">
             {unlockedAndRelated.map((node) => (
               <li key={`${node.relationLabel ?? 'rel'}-${node.id}`}>
-                <Link href={`/concepts/${node.id}`} className="mini-graph-node">
+                <a href={`/concepts/${node.id}/`} className="mini-graph-node">
                   {node.relationLabel && (
                     <span className="mini-graph-node-tag">{node.relationLabel}</span>
                   )}
                   <span className="mini-graph-node-title">{node.title}</span>
-                </Link>
+                </a>
               </li>
             ))}
           </ul>

@@ -1,5 +1,4 @@
 import React from 'react';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { ArrowUpRight, FlaskConical, Scale } from 'lucide-react';
@@ -222,23 +221,23 @@ export default async function VsComparisonPage({
         aria-label="Interactive Labs"
       >
         {primary.lab && (
-          <Link href={`/concepts/${pFm.id}#lab`} className="rel-chip">
+          <a href={`/concepts/${pFm.id}/#lab`} className="rel-chip">
             <FlaskConical size={14} style={{ marginRight: '6px', display: 'inline' }} aria-hidden="true" />
             Try {pFm.title} Lab
-          </Link>
+          </a>
         )}
         {secondary.lab && (
-          <Link href={`/concepts/${sFm.id}#lab`} className="rel-chip">
+          <a href={`/concepts/${sFm.id}/#lab`} className="rel-chip">
             <FlaskConical size={14} style={{ marginRight: '6px', display: 'inline' }} aria-hidden="true" />
             Try {sFm.title} Lab
-          </Link>
+          </a>
         )}
-        <Link href={`/concepts/${pFm.id}`} className="rel-chip">
+        <a href={`/concepts/${pFm.id}/`} className="rel-chip">
           Read {pFm.title} Dissection
-        </Link>
-        <Link href={`/concepts/${sFm.id}`} className="rel-chip">
+        </a>
+        <a href={`/concepts/${sFm.id}/`} className="rel-chip">
           Read {sFm.title} Dissection
-        </Link>
+        </a>
       </section>
 
       {/* Legacy Structured Comparison Matrix (shown only before content/vs/pairs.json switch-over) */}
@@ -326,9 +325,9 @@ export default async function VsComparisonPage({
                     <ul style={{ margin: 0, paddingLeft: '18px' }}>
                       {pReqs.map((r) => (
                         <li key={r.target_id}>
-                          <Link href={`/concepts/${r.target_id}`}>
+                          <a href={`/concepts/${r.target_id}/`}>
                             {conceptMap.get(r.target_id)?.title ?? r.target_id}
-                          </Link>
+                          </a>
                         </li>
                       ))}
                     </ul>
@@ -341,9 +340,9 @@ export default async function VsComparisonPage({
                     <ul style={{ margin: 0, paddingLeft: '18px' }}>
                       {sReqs.map((r) => (
                         <li key={r.target_id}>
-                          <Link href={`/concepts/${r.target_id}`}>
+                          <a href={`/concepts/${r.target_id}/`}>
                             {conceptMap.get(r.target_id)?.title ?? r.target_id}
-                          </Link>
+                          </a>
                         </li>
                       ))}
                     </ul>
@@ -417,9 +416,9 @@ export default async function VsComparisonPage({
           <h2>{UI_STRINGS.autopsies.seenInAutopsies}</h2>
           <div className="connections-grid" style={{ marginTop: '12px' }}>
             {relatedAutopsies.map((a) => (
-              <Link
+              <a
                 key={a.frontmatter.id}
-                href={`/autopsies/${a.frontmatter.id}`}
+                href={`/autopsies/${a.frontmatter.id}/`}
                 className="connection-card"
               >
                 <div className="connection-card-top">
@@ -433,7 +432,7 @@ export default async function VsComparisonPage({
                 </div>
                 <div className="connection-card-title">{a.frontmatter.title}</div>
                 <p className="connection-card-note">{a.frontmatter.symptom}</p>
-              </Link>
+              </a>
             ))}
           </div>
         </section>

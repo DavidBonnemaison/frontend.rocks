@@ -11,6 +11,7 @@ import '@/styles/utilities.css';
 import './globals.css';
 import { fontMeta, fontReadout, fontText } from './fonts';
 import { THEME_BOOT_SCRIPT } from '@/components/ui/ThemeToggle/theme-boot';
+import { SPECULATION_RULES } from '@/config/speculation-rules';
 import { SRGB } from '@/lib/design/tokens.generated';
 
 export const viewport: Viewport = {
@@ -60,6 +61,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
+        <script
+          type="speculationrules"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(SPECULATION_RULES) }}
+        />
       </head>
       <body>{children}</body>
     </html>
