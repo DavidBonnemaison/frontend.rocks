@@ -14,7 +14,7 @@
     min-height: 32px;
     padding-inline: var(--space-s) var(--space-2xs);
     border-bottom: var(--rule-w) solid var(--color-rule-soft);
-    background: var(--color-paper);
+    background: var(--color-paper-sunk);
   }
 
   .code-block-lang {
@@ -49,7 +49,7 @@
   .code-block pre {
     margin: 0;
     padding: var(--space-m);
-    background: var(--color-paper-sunk);
+    background: var(--color-paper);
     overflow-x: auto;
     tab-size: 2;
     font-family: var(--font-meta);

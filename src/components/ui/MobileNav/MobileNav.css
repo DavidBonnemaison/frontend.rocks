@@ -13,6 +13,10 @@
     cursor: pointer;
   }
 
+  .mobile-nav-section:first-child {
+    margin-top: var(--space-m);
+  }
+
   .mobile-nav-section + .mobile-nav-section {
     margin-top: var(--space-m);
     padding-top: var(--space-m);
@@ -24,6 +28,12 @@
     align-items: center;
     justify-content: space-between;
     margin-bottom: var(--space-xs);
+  }
+
+  .mobile-nav-section-head a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
   }
 
   .mobile-nav-list {

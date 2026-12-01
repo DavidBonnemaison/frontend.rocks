@@ -81,37 +81,39 @@
   }
 
   .experiment-expect-badge {
-    font-family: var(--font-mono, monospace);
+    font-family: var(--font-meta, monospace);
     font-size: 0.75rem;
     padding: 2px 6px;
-    border: 1px solid var(--color-rule, #d6d3cb);
+    border: 1px solid var(--color-rule);
+    background: var(--color-paper);
+    color: var(--color-ink);
   }
 
   .experiment-expect-badge[data-match='matches'] {
-    color: var(--inst-ok, #1b7a46);
-    border-color: var(--inst-ok, #1b7a46);
+    color: var(--color-ok);
+    border-color: var(--color-ok);
   }
 
   .experiment-expect-badge[data-match='differs'] {
-    color: var(--inst-warn, #b45309);
-    border-color: var(--inst-warn, #b45309);
+    color: var(--color-warn);
+    border-color: var(--color-warn);
   }
 
   .experiment-error-box {
-    padding: var(--space-3, 0.75rem);
-    border: 1px solid var(--inst-fail, #b91c1c);
-    background: color-mix(in srgb, var(--inst-fail, #b91c1c) 6%, transparent);
-    color: var(--color-ink, #171717);
-    font-family: var(--font-mono, monospace);
+    padding: var(--space-s, 0.75rem);
+    border: 1px solid var(--color-fail);
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-meta, monospace);
     font-size: 0.8125rem;
   }
 
   .experiment-notice-box {
-    padding: var(--space-2, 0.5rem) var(--space-3, 0.75rem);
-    border: 1px solid var(--color-rule, #d6d3cb);
-    background: var(--color-surface-alt, #f8f7f3);
+    padding: var(--space-xs, 0.5rem) var(--space-s, 0.75rem);
+    border: 1px solid var(--color-rule);
+    background: var(--color-paper-sunk);
     font-size: 0.8125rem;
-    color: var(--color-ink-muted, #6b6860);
+    color: var(--color-ink-muted);
   }
 
   .experiment-footer {
@@ -119,7 +121,7 @@
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: var(--space-3, 0.75rem);
+    gap: var(--space-s, 0.75rem);
     width: 100%;
   }
 
@@ -127,34 +129,34 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--space-2, 0.5rem);
+    gap: var(--space-xs, 0.5rem);
   }
 
   .experiment-btn {
-    font-family: var(--font-mono, monospace);
+    font-family: var(--font-meta, monospace);
     font-size: 0.75rem;
     letter-spacing: 0.04em;
     text-transform: uppercase;
     padding: 6px 12px;
-    border: 1px solid var(--color-ink, #171717);
-    background: var(--color-surface, #ffffff);
-    color: var(--color-ink, #171717);
+    border: 1px solid var(--color-ink);
+    background: var(--color-paper);
+    color: var(--color-ink);
     cursor: pointer;
   }
 
   .experiment-btn:hover {
-    background: var(--color-ink, #171717);
-    color: var(--color-surface, #ffffff);
+    background: var(--color-ink);
+    color: var(--color-paper);
   }
 
   .experiment-btn:focus-visible {
-    outline: 2px solid var(--color-accent, #c43d18);
+    outline: 2px solid var(--color-focus);
     outline-offset: 2px;
   }
 
   .experiment-btn-primary {
-    background: var(--color-ink, #171717);
-    color: var(--color-surface, #ffffff);
+    background: var(--color-ink);
+    color: var(--color-paper);
   }
 
   .experiment-engines-row {
