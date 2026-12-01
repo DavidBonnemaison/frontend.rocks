@@ -1,0 +1,76 @@
+@layer reset, tokens, base, legacy, layout, components, utilities;
+
+@layer components {
+  .colophon-page {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2xl);
+    padding-block: var(--space-2xl) var(--space-xl);
+  }
+
+  .colophon-header {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-s);
+  }
+
+  .colophon-title {
+    font-family: var(--font-display);
+    font-size: var(--step-4);
+    line-height: var(--lh-tight);
+  }
+
+  .colophon-intro {
+    font-size: var(--step-1);
+    color: var(--color-ink-muted);
+    max-width: 62ch;
+  }
+
+  .colophon-section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-m);
+  }
+
+  .colophon-section-title {
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    padding-top: var(--space-s);
+    border-top: var(--rule-w) solid var(--color-rule);
+  }
+
+  .colophon-feature-name {
+    font-weight: var(--weight-semibold);
+    white-space: nowrap;
+  }
+
+  .colophon-stack-list {
+    display: flex;
+    flex-direction: column;
+    border-top: var(--rule-w) solid var(--color-rule);
+    border-bottom: var(--rule-w) solid var(--color-rule);
+  }
+
+  .colophon-stack-item {
+    display: grid;
+    grid-template-columns: minmax(0, 12rem) minmax(0, 1fr);
+    gap: var(--space-xs) var(--space-m);
+    padding-block: var(--space-s);
+    align-items: baseline;
+  }
+
+  .colophon-stack-name {
+    color: var(--color-ink);
+    font-weight: var(--weight-semibold);
+  }
+
+  .colophon-stack-desc {
+    color: var(--color-ink-muted);
+  }
+
+  @media (width < 30rem) {
+    .colophon-stack-item {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}
