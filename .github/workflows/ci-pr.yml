@@ -94,12 +94,52 @@ jobs:
         uses: actions/cache@v6
         with:
           path: ~/.cache/ms-playwright
-          key: pw-${{ runner.os }}-${{ steps.pw.outputs.version }}-chromium
+          key: pw-${{ runner.os }}-${{ steps.pw.outputs.version }}-chromium-firefox
       - if: steps.pw-cache.outputs.cache-hit != 'true'
-        run: npx playwright install --with-deps chromium
+        run: npx playwright install --with-deps chromium firefox
       - if: steps.pw-cache.outputs.cache-hit == 'true'
-        run: npx playwright install-deps chromium
+        run: npx playwright install-deps chromium firefox
       - run: npx playwright test --grep @smoke --project=chromium
+      - run: npx playwright test --project=e2e-firefox
+
+  budgets:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Build (OG images skipped)
+        run: npm run build-prod
+        env:
+          EXPORTS_SKIP_OG: '1'
+      - run: npm run perf:budgets
+
+  lighthouse:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Build (OG images skipped)
+        run: npm run build-prod
+        env:
+          EXPORTS_SKIP_OG: '1'
+      - name: Compile Lighthouse URL selector
+        run: npx esbuild scripts/perf/lighthouse-urls.ts --platform=node --format=cjs --outfile=scripts/perf/lighthouse-urls.cjs
+      - name: Lighthouse CI (mobile)
+        run: npx @lhci/cli@0.15.1 autorun
 
   proof:
     needs: changes
@@ -196,15 +236,17 @@ jobs:
         run: npx playwright test --project=visual
 
   ci-result:
-    needs: [changes, gate, proof, visual]
+    needs: [changes, gate, budgets, lighthouse, proof, visual]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
       - name: Fail if a required job failed or was cancelled
         run: |
-          echo "changes=${{ needs.changes.result }} gate=${{ needs.gate.result }} proof=${{ needs.proof.result }} visual=${{ needs.visual.result }}"
+          echo "changes=${{ needs.changes.result }} gate=${{ needs.gate.result }} budgets=${{ needs.budgets.result }} lighthouse=${{ needs.lighthouse.result }} proof=${{ needs.proof.result }} visual=${{ needs.visual.result }}"
           if [ "${{ needs.changes.result }}" != "success" ]; then exit 1; fi
           if [ "${{ needs.gate.result }}" = "failure" ] || [ "${{ needs.gate.result }}" = "cancelled" ]; then exit 1; fi
+          if [ "${{ needs.budgets.result }}" = "failure" ] || [ "${{ needs.budgets.result }}" = "cancelled" ]; then exit 1; fi
+          if [ "${{ needs.lighthouse.result }}" = "failure" ] || [ "${{ needs.lighthouse.result }}" = "cancelled" ]; then exit 1; fi
           if [ "${{ needs.proof.result }}" = "failure" ] || [ "${{ needs.proof.result }}" = "cancelled" ]; then exit 1; fi
           if [ "${{ needs.visual.result }}" = "failure" ] || [ "${{ needs.visual.result }}" = "cancelled" ]; then exit 1; fi

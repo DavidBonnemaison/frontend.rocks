@@ -23,6 +23,7 @@ export default defineConfig([
     'dist-lab/**',
     'dist-lab-dev/**',
     'tests/fixtures/sources/**',
+    'scripts/perf/lighthouse-urls.cjs',
   ]),
   {
     // The site uses MPA navigation on purpose (EPIC-42 US-42.1): plain <a> links are required.
@@ -51,8 +52,15 @@ export default defineConfig([
   },
   {
     // Legacy debt measured on 2026-11-24. Do not add new occurrences: `npm run lint` fails above the ratchet.
+    files: ['src/**/*.{ts,tsx,js,jsx,mjs}'],
     rules: {
       'react-hooks/set-state-in-effect': 'warn',
+    },
+  },
+  {
+    files: ['**/*.cjs'],
+    rules: {
+      '@typescript-eslint/no-require-imports': 'off',
     },
   },
 ]);

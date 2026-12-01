@@ -1,8 +1,11 @@
 import React from 'react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { Experiment } from '@/components/experiments/Experiment';
+import { ExperimentLab } from '@/components/experiments/ExperimentLab';
+import { computeLabPresentation, extractRecordedResults } from '@/components/experiments/logic';
+import { loadChallenge } from '@/lib/proof/challenge-loader';
 import { loadExperimentBundle, loadExperimentIndex } from '@/lib/proof/experiment-bundles';
+import { getProofResults } from '@/lib/proof/results-loader';
 import { AtelierRunAll } from './atelier-run-all';
 
 export async function generateStaticParams() {
@@ -48,12 +51,23 @@ export default async function ExperimentAtelierPage({
     notFound();
   }
 
-  const { view: _view, ...bundle } = loaded;
-  void _view;
+  const { view, ...bundle } = loaded;
+  const challenge = loadChallenge(id);
+  const recorded = extractRecordedResults(id, getProofResults());
+  const { mode, labels, highlightColor } = computeLabPresentation(bundle);
 
   return (
     <main className="container" style={{ maxWidth: '1040px', margin: '0 auto', padding: '2rem 1rem' }}>
-      <Experiment id={id} layout="side-by-side" />
+      <ExperimentLab
+        bundle={bundle}
+        view={view}
+        challenge={challenge}
+        recorded={recorded}
+        mode={mode}
+        layout="side-by-side"
+        labels={labels}
+        highlightColor={highlightColor}
+      />
       <AtelierRunAll bundle={bundle} />
     </main>
   );

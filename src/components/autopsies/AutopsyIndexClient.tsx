@@ -4,7 +4,7 @@ import React, { useMemo, useState } from 'react';
 import { PieceBlock } from '@/components/ui/PieceBlock/PieceBlock';
 import type { PieceColor } from '@/lib/design/piece-colors';
 import type { GeometrySnapshot } from '@/lib/design/schematic-snapshot';
-import { FAILURE_MODE_VALUES } from '@/lib/schemas';
+import { FAILURE_MODE_VALUES } from '@/lib/domain-constants';
 import { formatFailureModeLabel, UI_STRINGS } from '@/lib/ui-strings';
 import './AutopsyIndex.css';
 

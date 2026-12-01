@@ -6,7 +6,7 @@ import { Dialog } from '@/components/ui/Dialog/Dialog';
 import { MetaBlock, type MetaBlockRow } from '@/components/ui/MetaBlock/MetaBlock';
 import type { MapConceptMeta, MapLayout, MapLayoutNode } from '@/lib/map-layout-types';
 import { getExploredConcepts, subscribeProgress } from '@/lib/progress';
-import { DOMAIN_VALUES, type Domain } from '@/lib/schemas';
+import { DOMAIN_VALUES, type Domain } from '@/lib/domain-constants';
 import { formatDomainLabel } from '@/lib/ui-strings';
 import './ConceptMap.css';
 
