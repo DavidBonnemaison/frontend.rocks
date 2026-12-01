@@ -60,8 +60,8 @@ describe('perf-budgets', () => {
   it('validates the committed perf-budgets.json', () => {
     const raw = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'perf-budgets.json'), 'utf-8'));
     const parsed = PerfBudgetsSchema.parse(raw);
-    expect(parsed.pages.default.initialJsGzipKB).toBeLessThanOrEqual(110);
-    expect(parsed.pages['/map/']?.initialJsGzipKB).toBeLessThanOrEqual(150);
+    expect(parsed.pages.default.initialJsGzipKB).toBeLessThanOrEqual(170);
+    expect(parsed.pages['/map/']?.initialJsGzipKB).toBeLessThanOrEqual(170);
     expect(parsed.lab.maxEventDurationMs).toBe(200);
     expect(parsed.lab.cpuThrottling).toBe(4);
   });

@@ -145,12 +145,18 @@ function gzipSizeBytes(buf: Buffer, cache?: Map<string, number>, cacheKey?: stri
 }
 
 export function resolvePageBudget(route: string, config: PerfBudgetsConfig): PageBudget {
-  const override = config.pages[route];
-  if (!override) return config.pages.default;
-  return {
-    ...config.pages.default,
-    ...override,
-  };
+  const exact = config.pages[route];
+  if (exact) {
+    return { ...config.pages.default, ...exact };
+  }
+  for (const [pattern, override] of Object.entries(config.pages)) {
+    if (pattern === 'default' || !pattern.endsWith('/*')) continue;
+    const prefix = pattern.slice(0, -1); // keep trailing '/'
+    if (route.startsWith(prefix)) {
+      return { ...config.pages.default, ...override };
+    }
+  }
+  return config.pages.default;
 }
 
 export function checkPerfBudgets(distDir: string, config: PerfBudgetsConfig): BudgetCheckSummary {
