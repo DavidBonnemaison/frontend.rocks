@@ -15,13 +15,13 @@ export const metadata: Metadata = {
   description:
     'Install the frontend-rocks-audit skill, connect the hosted frontend.rocks MCP endpoint in Cursor, Claude Code, or Antigravity, and consume raw Markdown and JSON feeds.',
   alternates: {
-    canonical: `${SITE_URL}/agents/`,
+    canonical: `${SITE_URL}/for-agents/`,
   },
   openGraph: {
     title: 'AI Agents, Audit Skill & MCP Server | frontend.rocks',
     description:
       'Install the frontend-rocks-audit skill, connect the hosted frontend.rocks MCP endpoint in Cursor, Claude Code, or Antigravity, and consume raw Markdown and JSON feeds.',
-    url: `${SITE_URL}/agents/`,
+    url: `${SITE_URL}/for-agents/`,
     type: 'website',
   },
 };

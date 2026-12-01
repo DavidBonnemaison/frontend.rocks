@@ -11,6 +11,6 @@ test.describe('/gone/ page', () => {
     const robots = await page.locator('meta[name="robots"]').getAttribute('content');
     expect(robots?.toLowerCase()).toContain('noindex');
 
-    await expect(page.locator('a[href="/proof/"]').first()).toBeVisible();
+    await expect(page.locator('main a[href="/proof/"]').first()).toBeVisible();
   });
 });

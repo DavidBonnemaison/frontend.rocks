@@ -77,7 +77,15 @@
     color: var(--color-ink);
   }
 
-  .site-search-placeholder,
+  .site-search-placeholder {
+    clip-path: inset(50%);
+    height: 1px;
+    width: 1px;
+    overflow: hidden;
+    position: absolute;
+    white-space: nowrap;
+  }
+
   .site-search-kbd {
     display: none;
   }
@@ -125,7 +133,11 @@
     }
 
     .site-search-placeholder {
-      display: inline;
+      clip-path: none;
+      height: auto;
+      width: auto;
+      overflow: visible;
+      position: static;
       flex: 1;
       text-align: left;
     }

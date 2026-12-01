@@ -2,9 +2,9 @@ import { test, expect } from './fixtures';
 
 const TARGET_ROUTES = [
   '/',
-  '/graph/',
-  '/digest/',
-  '/obsolescence/',
+  '/map/',
+  '/concepts/',
+  '/platform/baseline/',
   '/concepts/event-loop-tasks-microtasks/',
 ];
 
@@ -20,26 +20,23 @@ test.describe('Responsive layout and typographic hygiene', () => {
     for (const route of TARGET_ROUTES) {
       await page.goto(route, { waitUntil: 'networkidle' });
 
-      // 1. Mobile header height <= 60px before opening menu
       const headerHeight = await page.locator('header.site-header').evaluate((el) => {
         return el.getBoundingClientRect().height;
       });
       expect(headerHeight, `Header height on ${route} at 390px`).toBeLessThanOrEqual(60);
 
-      // 2. Zero horizontal overflow
       const hasOverflow = await page.evaluate(
-        () => document.documentElement.scrollWidth > window.innerWidth
+        () => document.documentElement.scrollWidth > window.innerWidth,
       );
       expect(hasOverflow, `Horizontal overflow on ${route} at 390px`).toBe(false);
 
-      // 3. Zero literal '->' or raw kebab-case slugs in rendered text
       const mainText = await page.locator('main').innerText();
       expect(mainText, `Raw -> found on ${route}`).not.toContain('->');
       expect(mainText, `Raw kebab-case slug found on ${route}`).not.toMatch(RAW_KEBAB_SLUGS);
     }
   });
 
-  test('has no horizontal overflow, no raw -> or kebab-case slug and low-opacity graph edges at 1440x900', async ({
+  test('has no horizontal overflow, no raw -> or kebab-case slug and map zoom controls at 1440x900', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
@@ -48,7 +45,7 @@ test.describe('Responsive layout and typographic hygiene', () => {
       await page.goto(route, { waitUntil: 'networkidle' });
 
       const hasOverflow = await page.evaluate(
-        () => document.documentElement.scrollWidth > window.innerWidth
+        () => document.documentElement.scrollWidth > window.innerWidth,
       );
       expect(hasOverflow, `Horizontal overflow on ${route} at 1440px`).toBe(false);
 
@@ -57,19 +54,9 @@ test.describe('Responsive layout and typographic hygiene', () => {
       expect(mainText, `Raw kebab-case slug found on ${route}`).not.toMatch(RAW_KEBAB_SLUGS);
     }
 
-    // Graph desktop checks: zoom controls + low default edge opacity
-    await page.goto('/graph/', { waitUntil: 'networkidle' });
+    await page.goto('/map/', { waitUntil: 'networkidle' });
     await expect(page.getByRole('button', { name: 'Zoom in' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Zoom out' })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Reset zoom' })).toBeVisible();
-
-    const firstEdgeOpacity = await page
-      .locator('[data-testid^="graph-edge-"]')
-      .first()
-      .evaluate((el) => {
-        const visiblePath = el.previousElementSibling ?? el;
-        return getComputedStyle(visiblePath).opacity;
-      });
-    expect(Number(firstEdgeOpacity)).toBeLessThanOrEqual(0.1);
+    await expect(page.getByRole('button', { name: 'Reset' })).toBeVisible();
   });
 });

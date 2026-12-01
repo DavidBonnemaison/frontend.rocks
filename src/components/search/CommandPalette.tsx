@@ -197,6 +197,9 @@ export function CommandPaletteDialog({
     } else if (e.key === 'Enter' && clampedIdx >= 0 && flatResults[clampedIdx]) {
       e.preventDefault();
       navigateTo(flatResults[clampedIdx]);
+    } else if (e.key === 'Escape') {
+      e.preventDefault();
+      handleClose();
     }
   };
 

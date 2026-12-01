@@ -1,0 +1,79 @@
+@layer reset, tokens, base, legacy, layout, components, utilities;
+
+@layer components {
+  .symptoms-page {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xl);
+    padding-block: var(--space-2xl) var(--space-xl);
+  }
+
+  .symptoms-header {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-s);
+  }
+
+  .symptoms-title {
+    font-family: var(--font-display);
+    font-size: var(--step-4);
+    line-height: var(--lh-tight);
+  }
+
+  .symptoms-intro {
+    font-size: var(--step-1);
+    color: var(--color-ink-muted);
+    max-width: 62ch;
+  }
+
+  .symptoms-filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-m);
+    padding-block: var(--space-m);
+    border-top: var(--rule-w) solid var(--color-rule);
+    border-bottom: var(--rule-w) solid var(--color-rule);
+  }
+
+  .symptoms-filter-input-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2xs);
+    flex: 1 1 18rem;
+  }
+
+  .symptoms-filter-label {
+    color: var(--color-ink-muted);
+  }
+
+  .symptoms-filter-input {
+    height: 36px;
+    padding: 0 var(--space-s);
+    border: var(--rule-w) solid var(--color-ink);
+    background: var(--color-paper);
+    color: var(--color-ink);
+    width: 100%;
+  }
+
+  .symptoms-filter-status {
+    display: flex;
+    align-items: center;
+    gap: var(--space-s);
+  }
+
+  .symptoms-filter-count {
+    color: var(--color-ink-muted);
+  }
+
+  .symptoms-list {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .symptom-signature-code {
+    display: inline-block;
+    color: var(--color-ink-muted);
+  }
+}

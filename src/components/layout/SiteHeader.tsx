@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
+import React, { useEffect, useState, useSyncExternalStore } from 'react';
 import { usePathname } from 'next/navigation';
 import { Search } from 'lucide-react';
 import type { NavSection } from '@/config/navigation';
@@ -72,41 +72,52 @@ export function SiteHeader({ sections }: SiteHeaderProps) {
   const [searchOpen, setSearchOpen] = useState(false);
   const [initialQuery, setInitialQuery] = useState('');
   const [openSeq, setOpenSeq] = useState(0);
+  const paletteRequestedRef = React.useRef(false);
 
-  const openSearch = useCallback(
-    (prefill = '') => {
+  const openSearch = (prefill = '') => {
+    setInitialQuery(prefill);
+    setOpenSeq((n) => n + 1);
+    setSearchOpen(true);
+    if (!paletteRequestedRef.current) {
+      paletteRequestedRef.current = true;
+      void import('@/components/search/CommandPalette').then((mod) => {
+        setPaletteComponent(() => mod.CommandPaletteDialog);
+      });
+    }
+  };
+
+  useEffect(() => {
+    const triggerOpen = (prefill = '') => {
       setInitialQuery(prefill);
       setOpenSeq((n) => n + 1);
       setSearchOpen(true);
-      if (!PaletteComponent) {
+      if (!paletteRequestedRef.current) {
+        paletteRequestedRef.current = true;
         void import('@/components/search/CommandPalette').then((mod) => {
           setPaletteComponent(() => mod.CommandPaletteDialog);
         });
       }
-    },
-    [PaletteComponent],
-  );
+    };
 
-  useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
-        if (searchOpen) {
-          setSearchOpen(false);
-        } else {
-          openSearch('');
-        }
+        setSearchOpen((prev) => {
+          if (prev) return false;
+          triggerOpen('');
+          return true;
+        });
         return;
       }
       if (e.key === '/' && !e.metaKey && !e.ctrlKey && !e.altKey && !isEditableElement(e.target)) {
         e.preventDefault();
-        openSearch('');
+        triggerOpen('');
       }
     }
 
     function onOpenSearchEvent(e: Event) {
       const detail = (e as CustomEvent<{ query?: string } | undefined>).detail;
-      openSearch(detail?.query ?? '');
+      triggerOpen(detail?.query ?? '');
     }
 
     window.addEventListener('keydown', onKeyDown);
@@ -115,7 +126,7 @@ export function SiteHeader({ sections }: SiteHeaderProps) {
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('fr:open-search', onOpenSearchEvent);
     };
-  }, [searchOpen, openSearch]);
+  }, []);
 
   const mobileSections = sections.map((section) => ({
     label: section.label,
@@ -162,13 +173,12 @@ export function SiteHeader({ sections }: SiteHeaderProps) {
             <button
               type="button"
               className="site-search-trigger meta"
-              aria-label="Search"
               data-testid="cmdk-trigger"
               onClick={() => openSearch('')}
             >
               <Search size={16} strokeWidth={1.5} aria-hidden="true" />
               <span className="site-search-placeholder">Search…</span>
-              <span className="site-search-kbd">
+              <span className="site-search-kbd" aria-hidden="true">
                 <Kbd>{shortcut}</Kbd>
               </span>
             </button>
@@ -190,9 +200,9 @@ export function SiteHeader({ sections }: SiteHeaderProps) {
         </div>
       </header>
 
-      <div className="site-secondary-bar" aria-label="Site utilities">
+      <nav className="site-secondary-bar" aria-label="Site utilities">
         <div className="container site-secondary-bar-inner">{secondaryLinks}</div>
-      </div>
+      </nav>
 
       {PaletteComponent ? (
         <PaletteComponent

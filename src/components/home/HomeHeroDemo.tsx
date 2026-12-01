@@ -13,15 +13,15 @@ export function HomeHeroDemo(props: HomeHeroDemoProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const stoppedRef = useRef(false);
 
-  const firstRangeEntry = useMemo(() => {
-    if (!bundle.params) return null;
+  let firstRangeEntry: { key: string; def: Extract<NonNullable<typeof bundle.params>[string], { kind: 'range' }> } | null = null;
+  if (bundle.params) {
     for (const [key, def] of Object.entries(bundle.params)) {
       if (def.kind === 'range') {
-        return { key, def };
+        firstRangeEntry = { key, def };
+        break;
       }
     }
-    return null;
-  }, [bundle.params]);
+  }
 
   const [demoActive, setDemoActive] = useState(true);
   const [stepIndex, setStepIndex] = useState(0);

@@ -9,10 +9,10 @@ import './obsolescence.css';
 import { isListingIndexable, publishedConcepts } from '@/lib/publication';
 
 const baseMetadata: Metadata = {
-  title: 'Obsolescence Radar | frontend.rocks',
+  title: 'Baseline & Obsolescence | frontend.rocks',
   description: UI_STRINGS.obsolescence.radarSubtitle,
   alternates: {
-    canonical: 'https://frontend.rocks/obsolescence/',
+    canonical: 'https://frontend.rocks/platform/baseline/',
   },
 };
 
@@ -53,17 +53,10 @@ export default function ObsolescencePage() {
       <p className="radar-subtitle">{UI_STRINGS.obsolescence.radarSubtitle}</p>
       <div className="radar-crosslink">
         <span>Need side-by-side mechanical X vs Y trade-offs across all primitives?</span>
-        <Link href="/vs/" className="radar-crosslink-cta">
+        <a href="/vs/" className="radar-crosslink-cta">
           Compare Primitives (/vs)
           <ArrowRight size={14} aria-hidden="true" />
-        </Link>
-      </div>
-      <div className="radar-crosslink">
-        <span>Looking for weekly spec shifts and engine release signals?</span>
-        <Link href="/digest" className="radar-crosslink-cta">
-          {UI_STRINGS.home.signalsViewCuratedWatch}
-          <ArrowRight size={14} aria-hidden="true" />
-        </Link>
+        </a>
       </div>
 
       <div className="radar-list">
