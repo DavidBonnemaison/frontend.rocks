@@ -2,6 +2,7 @@
 
 import React, { useEffect, useId, useRef, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
+import '../Popover/Popover.css';
 import './NavMenu.css';
 
 export interface NavMenuItem {

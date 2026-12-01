@@ -39,6 +39,7 @@ export function AutopsyHeader({ view }: { view: AutopsyPageView }) {
         schematic={view.heroSnapshot}
         size="hero"
         titleAs="h1"
+        viewTransitionName={`piece-${view.id}`}
       />
     </div>
   );

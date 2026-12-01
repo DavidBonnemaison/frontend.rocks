@@ -14,6 +14,7 @@ export interface PieceBlockProps {
   size?: 'hero' | 'tile';
   href?: string;
   titleAs?: 'h1' | 'h2' | 'h3';
+  viewTransitionName?: string;
 }
 
 export function PieceBlock({
@@ -26,8 +27,10 @@ export function PieceBlock({
   size = 'hero',
   href,
   titleAs,
+  viewTransitionName,
 }: PieceBlockProps) {
   const Heading = titleAs ?? (size === 'hero' ? 'h1' : 'h3');
+  const fieldStyle = viewTransitionName ? { viewTransitionName } : undefined;
 
   const visual = schematic ? (
     <Schematic
@@ -50,7 +53,9 @@ export function PieceBlock({
           <span>{number}</span>
           <span>{kicker}</span>
         </div>
-        <div className="piece-block-field">{visual}</div>
+        <div className="piece-block-field" style={fieldStyle}>
+          {visual}
+        </div>
         <Heading className="piece-block-tile-title">
           {href ? (
             <a href={href} className="piece-block-link">
@@ -67,7 +72,9 @@ export function PieceBlock({
 
   return (
     <header className="piece-block" data-size="hero" {...pieceAttrs(color)}>
-      <div className="piece-block-field">{visual}</div>
+      <div className="piece-block-field" style={fieldStyle}>
+        {visual}
+      </div>
       <div className="piece-block-cartouche">
         <div className="piece-block-kicker caps">
           <span>{kicker}</span>

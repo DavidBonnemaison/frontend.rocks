@@ -78,6 +78,7 @@ export function AutopsyIndexClient({ autopsies }: { autopsies: AutopsyIndexItem[
               dek={a.symptom}
               schematic={a.schematic}
               href={`/autopsies/${a.id}/`}
+              viewTransitionName={`piece-${a.id}`}
             />
           ))}
         </div>

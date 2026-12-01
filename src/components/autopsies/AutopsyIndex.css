@@ -63,4 +63,9 @@
     border-top: var(--rule-w) solid var(--color-rule);
     color: var(--color-ink-muted);
   }
+
+  .autopsies-page .tiles > * {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 14rem;
+  }
 }

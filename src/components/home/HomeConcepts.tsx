@@ -46,7 +46,12 @@ export function HomeConcepts({ domainCounts, latestConcepts }: HomeConceptsProps
             <li key={concept.id} className="home-concept-item">
               <a href={`/concepts/${concept.id}/`} className="home-concept-row">
                 <DomainLabel domain={concept.domain} />
-                <span className="home-concept-title">{concept.title}</span>
+                <span
+                  className="home-concept-title"
+                  style={{ viewTransitionName: `concept-${concept.id}` }}
+                >
+                  {concept.title}
+                </span>
                 <span className="home-concept-tldr">{concept.tldr}</span>
               </a>
             </li>

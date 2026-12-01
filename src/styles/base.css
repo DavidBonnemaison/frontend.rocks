@@ -89,4 +89,32 @@
     border: 0;
     border-top: var(--rule-w) solid var(--color-rule);
   }
+
+  @view-transition {
+    navigation: auto;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    @view-transition {
+      navigation: none;
+    }
+  }
+
+  ::view-transition-group(*) {
+    animation-duration: var(--dur-3);
+    animation-timing-function: var(--ease-out);
+  }
+
+  ::view-transition-group(root) {
+    animation-duration: var(--dur-2);
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: var(--dur-2);
+  }
+
+  .site-header {
+    view-transition-name: site-header;
+  }
 }

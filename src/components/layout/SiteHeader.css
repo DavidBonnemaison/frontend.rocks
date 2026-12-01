@@ -10,6 +10,23 @@
     border-bottom: var(--rule-w) solid var(--color-rule);
   }
 
+  @keyframes header-rule {
+    to {
+      border-bottom-color: var(--color-rule);
+    }
+  }
+
+  @supports (animation-timeline: scroll()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .site-header {
+        border-bottom-color: transparent;
+        animation: header-rule linear both;
+        animation-timeline: scroll(root block);
+        animation-range: 0 24px;
+      }
+    }
+  }
+
   .site-header-inner {
     height: 100%;
     display: flex;

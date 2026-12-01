@@ -72,6 +72,11 @@
     flex-direction: column;
   }
 
+  .symptoms-list > li {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 3.5rem;
+  }
+
   .symptom-signature-code {
     display: inline-block;
     color: var(--color-ink-muted);

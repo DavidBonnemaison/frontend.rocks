@@ -95,6 +95,7 @@ export default function ConceptsCatalogPage() {
                 eyebrow={<DomainLabel domain={fm.domain} />}
                 title={fm.title}
                 titleAs="h2"
+                titleViewTransitionName={`concept-${fm.id}`}
                 description={fm.summary_tldr}
                 meta={metaRows.length > 0 ? <MetaBlock rows={metaRows} compact /> : undefined}
                 media={

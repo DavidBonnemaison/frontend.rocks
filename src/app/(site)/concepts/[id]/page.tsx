@@ -106,7 +106,14 @@ export default async function ConceptPage({ params }: { params: Promise<{ id: st
         />
       )}
       <ArticleLayout
-        header={<ConceptHeader domain={view.domain} title={view.title} tldr={view.tldr} />}
+        header={
+          <ConceptHeader
+            domain={view.domain}
+            title={view.title}
+            tldr={view.tldr}
+            viewTransitionName={`concept-${view.id}`}
+          />
+        }
         rail={
           <ConceptRail
             pageId={view.id}
