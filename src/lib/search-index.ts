@@ -1,7 +1,6 @@
 import {
   getAllAutopsies,
   getAllConcepts,
-  getAllDigests,
   getAllLabs,
   type LoadedAutopsy,
   type LoadedConcept,
@@ -59,8 +58,6 @@ export interface BuildSearchIndexOptions {
   autopsiesInput?: LoadedAutopsy[];
   symptomsInput?: LoadedSymptom[];
   vsPairsInput?: VsPair[];
-  /** Default true. */
-  includeDigests?: boolean;
 }
 
 export function buildStaticSearchEntries(): SearchItem[] {
@@ -71,12 +68,12 @@ export function buildStaticSearchEntries(): SearchItem[] {
       title: 'AI Agents, Audit Skill & MCP Server',
       subtitle:
         'Install frontend-rocks-audit, connect the hosted MCP endpoint in Cursor, Claude Code, or Antigravity, and consume llms.txt & audit-rules.json.',
-      href: '/agents/',
+      href: '/for-agents/',
       keywords:
-        'agents mcp skill audit llms.txt llms-full.txt graph.json audit-rules.json cursor claude antigravity frontend-rocks-audit hosted mcp endpoint',
+        'agents for-agents mcp skill audit llms.txt llms-full.txt graph.json audit-rules.json cursor claude antigravity frontend-rocks-audit hosted mcp endpoint',
       searchText:
-        'agents mcp server skill audit frontend-rocks-audit hosted mcp endpoint llms.txt llms-full.txt graph.json audit-rules.json cursor claude code antigravity diagnose_symptom get_concept_internals check_pattern_obsolescence find_related_autopsy markdown twins',
-      badge: 'Agents · MCP',
+        'agents for-agents mcp server skill audit frontend-rocks-audit hosted mcp endpoint llms.txt llms-full.txt graph.json audit-rules.json cursor claude code antigravity diagnose_symptom get_concept_internals check_pattern_obsolescence find_related_autopsy markdown twins',
+      badge: 'For Agents · MCP',
     },
   ];
 }
@@ -86,8 +83,14 @@ export function buildSearchIndex(options: BuildSearchIndexOptions = {}): SearchI
   const autopsies = options.autopsiesInput ?? getAllAutopsies();
   const symptoms = options.symptomsInput ?? getAllSymptoms();
   const labs = getAllLabs();
-  const digests = options.includeDigests === false ? [] : getAllDigests();
   const vsPairs = options.vsPairsInput ?? extractVsPairs(concepts, autopsies);
+
+  const inDegreeMap = new Map<string, number>();
+  for (const c of concepts) {
+    for (const rel of c.frontmatter.relations) {
+      inDegreeMap.set(rel.target_id, (inDegreeMap.get(rel.target_id) ?? 0) + 1);
+    }
+  }
 
   const items: SearchItem[] = [];
 
@@ -139,6 +142,8 @@ export function buildSearchIndex(options: BuildSearchIndexOptions = {}): SearchI
       searchText:
         `${c.frontmatter.id} ${c.frontmatter.title} ${c.frontmatter.summary_tldr} ${c.frontmatter.domain} ${kw}`.toLowerCase(),
       badge: 'Concept',
+      domain: c.frontmatter.domain,
+      inDegree: inDegreeMap.get(c.frontmatter.id) ?? 0,
     });
   }
 
@@ -186,23 +191,6 @@ export function buildSearchIndex(options: BuildSearchIndexOptions = {}): SearchI
         `${pair.slug} ${title} ${pair.note} ${pair.primary.frontmatter.summary_tldr} ${pair.secondary.frontmatter.summary_tldr}`.toLowerCase(),
       badge: 'Comparison',
     });
-  }
-
-  for (const d of digests) {
-    for (const e of d.entries) {
-      const keywords = `${e.category} ${e.related_concepts.join(' ')}`;
-      items.push({
-        kind: 'digest',
-        id: `${d.id}-${e.title}`,
-        title: e.title,
-        subtitle: e.editorial_take,
-        href: '/digest/',
-        keywords,
-        searchText:
-          `${d.id} ${d.title} ${e.title} ${e.editorial_take} ${keywords}`.toLowerCase(),
-        badge: `Digest · ${d.id}`,
-      });
-    }
   }
 
   if (options.includeStaticPages) {

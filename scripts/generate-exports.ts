@@ -390,7 +390,6 @@ ${rssItems}
     autopsiesInput: autopsies,
     symptomsInput: symptoms,
     vsPairsInput: vsPairs,
-    includeDigests: false,
   });
   fs.writeFileSync(path.join(PUBLIC_DIR, 'search-index.json'), JSON.stringify(searchIndex));
 

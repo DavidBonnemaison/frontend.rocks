@@ -1,9 +1,98 @@
 @layer reset, tokens, base, legacy, layout, components, utilities;
 
-@layer legacy {
-@media (hover: none) {
-  .cmd-kbd-hint {
-    display: none;
+@layer components {
+  .cmdk-dialog {
+    width: min(40rem, 100vw - 2 * var(--gutter));
+    max-width: min(40rem, 100vw - 2 * var(--gutter));
+    margin: 12vh auto auto;
+    padding: 0;
+    border: var(--rule-w) solid var(--color-ink);
   }
-}
+
+  .cmdk-dialog .ui-dialog-close {
+    top: 12px;
+    right: 12px;
+    z-index: 2;
+  }
+
+  .cmdk-search-wrap {
+    border-bottom: var(--rule-w) solid var(--color-rule);
+    padding-right: 48px;
+  }
+
+  .cmdk-search-field {
+    border: 0;
+  }
+
+  .cmdk-body {
+    max-height: min(60vh, 28rem);
+    overflow-y: auto;
+    padding: var(--space-xs);
+  }
+
+  .cmdk-status {
+    padding: var(--space-l) var(--space-m);
+    color: var(--color-ink-muted);
+    text-align: center;
+  }
+
+  .cmdk-listbox {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-s);
+  }
+
+  .cmdk-group {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .cmdk-group-label {
+    padding: var(--space-2xs) var(--space-s);
+    color: var(--color-ink-muted);
+  }
+
+  .cmdk-option {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3xs);
+    padding: var(--space-xs) var(--space-s);
+    text-decoration: none;
+    color: var(--color-ink);
+    border-top: var(--rule-w) solid var(--color-rule-soft);
+  }
+
+  .cmdk-option:first-of-type {
+    border-top: 0;
+  }
+
+  .cmdk-option[data-selected="true"],
+  .cmdk-option:hover {
+    background: var(--color-paper-sunk);
+  }
+
+  .cmdk-option-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-xs);
+  }
+
+  .cmdk-option-kind {
+    color: var(--color-ink-muted);
+  }
+
+  .cmdk-option-title {
+    font-family: var(--font-display);
+    font-size: var(--step-0);
+    font-weight: var(--weight-semibold);
+    line-height: var(--lh-snug);
+  }
+
+  .cmdk-option-sub {
+    color: var(--color-ink-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
 }

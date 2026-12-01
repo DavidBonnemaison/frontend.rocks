@@ -1,10 +1,11 @@
+import type { Domain } from './schemas';
+
 export type SearchItemKind =
   | 'concept'
   | 'autopsy'
   | 'lab'
   | 'symptom'
   | 'vs'
-  | 'digest'
   | 'agent';
 
 export interface SearchItem {
@@ -16,6 +17,8 @@ export interface SearchItem {
   keywords?: string;
   searchText: string;
   badge: string;
+  domain?: Domain;
+  inDegree?: number;
 }
 
 export const SEARCH_WEIGHTS = {

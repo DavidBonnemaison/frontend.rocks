@@ -1,122 +1,207 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
-import Link from 'next/link';
+import React, { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import { usePathname } from 'next/navigation';
-import { Menu, X } from 'lucide-react';
-import { UI_STRINGS } from '@/lib/ui-strings';
-import { CommandPalette } from '@/components/search/CommandPalette';
+import { Search } from 'lucide-react';
+import type { NavSection } from '@/config/navigation';
+import { Chip } from '@/components/ui/Chip/Chip';
+import { Kbd } from '@/components/ui/Kbd/Kbd';
+import { Logo } from '@/components/ui/Logo/Logo';
+import { MobileNav } from '@/components/ui/MobileNav/MobileNav';
+import { NavMenu } from '@/components/ui/NavMenu/NavMenu';
+import { ThemeToggle } from '@/components/ui/ThemeToggle/ThemeToggle';
+import type { CommandPaletteDialogProps } from '@/components/search/CommandPalette';
 import './SiteHeader.css';
 
-interface NavItem {
-  href: string;
-  label: string;
+export interface SiteHeaderProps {
+  sections: NavSection[];
 }
-
-const NAV_ITEMS: NavItem[] = [
-  { href: '/', label: UI_STRINGS.nav.home },
-  { href: '/autopsies', label: UI_STRINGS.nav.autopsies },
-  { href: '/symptoms', label: UI_STRINGS.nav.symptoms },
-  { href: '/diagnose', label: 'Diagnose' },
-  { href: '/graph', label: UI_STRINGS.nav.graph },
-  { href: '/index-list', label: UI_STRINGS.nav.index },
-  { href: '/obsolescence', label: UI_STRINGS.nav.radar },
-];
 
 function normalizePath(path: string): string {
   if (!path || path === '/') return '/';
-  return path.replace(/\/+$/, '') || '/';
+  const clean = path.split('#')[0].split('?')[0];
+  return clean.endsWith('/') ? clean : `${clean}/`;
 }
 
-export function SiteHeader() {
+function isSectionActive(section: NavSection, currentPath: string): boolean {
+  const hub = normalizePath(section.hubHref);
+  if (currentPath === hub || currentPath.startsWith(hub)) return true;
+  return section.links.some((link) => {
+    const target = normalizePath(link.href);
+    if (target === '/') return currentPath === '/';
+    return currentPath === target || currentPath.startsWith(target);
+  });
+}
+
+function subscribeNoop(): () => void {
+  return () => {};
+}
+
+function getShortcutLabel(): string {
+  if (typeof navigator === 'undefined') return '⌘K';
+  const platform =
+    (navigator as Navigator & { userAgentData?: { platform?: string } }).userAgentData?.platform ??
+    navigator.platform ??
+    navigator.userAgent;
+  return /mac|iphone|ipad|ipod/i.test(platform) ? '⌘K' : 'Ctrl K';
+}
+
+function getServerShortcutLabel(): string {
+  return '⌘K';
+}
+
+function isEditableElement(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  const tag = target.tagName;
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return true;
+  if (target.isContentEditable) return true;
+  return Boolean(target.closest('[contenteditable="true"]'));
+}
+
+export function SiteHeader({ sections }: SiteHeaderProps) {
   const pathname = usePathname();
-  const [menuOpen, setMenuOpen] = useState(false);
   const currentPath = normalizePath(pathname ?? '/');
+  const shortcut = useSyncExternalStore(
+    subscribeNoop,
+    getShortcutLabel,
+    getServerShortcutLabel,
+  );
+
+  const [PaletteComponent, setPaletteComponent] =
+    useState<React.ComponentType<CommandPaletteDialogProps> | null>(null);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [initialQuery, setInitialQuery] = useState('');
+  const [openSeq, setOpenSeq] = useState(0);
+
+  const openSearch = useCallback(
+    (prefill = '') => {
+      setInitialQuery(prefill);
+      setOpenSeq((n) => n + 1);
+      setSearchOpen(true);
+      if (!PaletteComponent) {
+        void import('@/components/search/CommandPalette').then((mod) => {
+          setPaletteComponent(() => mod.CommandPaletteDialog);
+        });
+      }
+    },
+    [PaletteComponent],
+  );
 
   useEffect(() => {
-    setMenuOpen(false);
-  }, [pathname]);
-
-  useEffect(() => {
-    if (!menuOpen) return;
     function onKeyDown(e: KeyboardEvent) {
-      if (e.key === 'Escape') {
-        setMenuOpen(false);
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        if (searchOpen) {
+          setSearchOpen(false);
+        } else {
+          openSearch('');
+        }
+        return;
+      }
+      if (e.key === '/' && !e.metaKey && !e.ctrlKey && !e.altKey && !isEditableElement(e.target)) {
+        e.preventDefault();
+        openSearch('');
       }
     }
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [menuOpen]);
 
-  const isActive = (href: string) => {
-    if (href === '/') return currentPath === '/';
-    return currentPath === href || currentPath.startsWith(`${href}/`);
-  };
+    function onOpenSearchEvent(e: Event) {
+      const detail = (e as CustomEvent<{ query?: string } | undefined>).detail;
+      openSearch(detail?.query ?? '');
+    }
+
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('fr:open-search', onOpenSearchEvent);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('fr:open-search', onOpenSearchEvent);
+    };
+  }, [searchOpen, openSearch]);
+
+  const mobileSections = sections.map((section) => ({
+    label: section.label,
+    hubHref: section.hubHref,
+    items: section.links.map(({ href, title, description }) => ({ href, title, description })),
+  }));
+
+  const secondaryLinks = (
+    <div className="site-secondary-tabs">
+      <Chip href="/proof/">Proof</Chip>
+      <Chip href="/rss.xml">RSS</Chip>
+      <Chip href="/for-agents/" tone="inverse">
+        For agents
+      </Chip>
+    </div>
+  );
 
   return (
-    <header className="site-header">
-      <div className="container site-header-inner">
-        <Link href="/" className="brand" onClick={() => setMenuOpen(false)}>
-          frontend<span>.rocks</span>
-        </Link>
+    <>
+      <header className="site-header">
+        <div className="container site-header-inner">
+          <a href="/" className="site-brand" aria-label="frontend.rocks — Home">
+            <Logo variant="wordmark" height={24} className="site-brand-wordmark" />
+            <Logo variant="mark" height={24} className="site-brand-mark" />
+          </a>
 
-        <div className="site-header-right">
-          <nav className="nav-links site-nav-desktop" aria-label="Primary navigation">
-            {NAV_ITEMS.map((item) => {
-              const active = isActive(item.href);
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={`nav-link${active ? ' nav-link-active' : ''}`}
-                  aria-current={active ? 'page' : undefined}
-                >
-                  {item.label}
-                </Link>
-              );
-            })}
+          <nav className="site-nav-desktop" aria-label="Primary navigation">
+            {sections.map((section) => (
+              <NavMenu
+                key={section.id}
+                label={section.label}
+                hubHref={section.hubHref}
+                active={isSectionActive(section, currentPath)}
+                items={section.links.map(({ href, title, description }) => ({
+                  href,
+                  title,
+                  description,
+                }))}
+              />
+            ))}
           </nav>
 
           <div className="site-header-actions">
-            <CommandPalette />
             <button
               type="button"
-              className="site-menu-toggle"
-              aria-expanded={menuOpen}
-              aria-controls="mobile-nav-drawer"
-              aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-              onClick={() => setMenuOpen((prev) => !prev)}
+              className="site-search-trigger meta"
+              aria-label="Search"
+              data-testid="cmdk-trigger"
+              onClick={() => openSearch('')}
             >
-              {menuOpen ? <X size={18} aria-hidden="true" /> : <Menu size={18} aria-hidden="true" />}
+              <Search size={16} strokeWidth={1.5} aria-hidden="true" />
+              <span className="site-search-placeholder">Search…</span>
+              <span className="site-search-kbd">
+                <Kbd>{shortcut}</Kbd>
+              </span>
             </button>
+
+            <ThemeToggle compact />
+
+            <div className="site-mobile-nav-wrap">
+              <MobileNav
+                sections={mobileSections}
+                footer={
+                  <div className="site-mobile-footer-stack">
+                    <ThemeToggle />
+                    {secondaryLinks}
+                  </div>
+                }
+              />
+            </div>
           </div>
         </div>
+      </header>
+
+      <div className="site-secondary-bar" aria-label="Site utilities">
+        <div className="container site-secondary-bar-inner">{secondaryLinks}</div>
       </div>
 
-      {menuOpen && (
-        <nav
-          id="mobile-nav-drawer"
-          className="site-mobile-drawer"
-          aria-label="Mobile navigation"
-        >
-          <div className="container site-mobile-drawer-inner">
-            {NAV_ITEMS.map((item) => {
-              const active = isActive(item.href);
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={`site-mobile-link${active ? ' nav-link-active' : ''}`}
-                  aria-current={active ? 'page' : undefined}
-                  onClick={() => setMenuOpen(false)}
-                >
-                  {item.label}
-                </Link>
-              );
-            })}
-          </div>
-        </nav>
-      )}
-    </header>
+      {PaletteComponent ? (
+        <PaletteComponent
+          key={openSeq}
+          open={searchOpen}
+          onClose={() => setSearchOpen(false)}
+          initialQuery={initialQuery}
+        />
+      ) : null}
+    </>
   );
 }

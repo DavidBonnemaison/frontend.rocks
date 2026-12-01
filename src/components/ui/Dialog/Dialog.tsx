@@ -8,10 +8,11 @@ export interface DialogProps {
   open: boolean;
   onClose(): void;
   labelledBy: string;
+  className?: string;
   children: React.ReactNode;
 }
 
-export function Dialog({ open, onClose, labelledBy, children }: DialogProps) {
+export function Dialog({ open, onClose, labelledBy, className, children }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
 
@@ -45,7 +46,7 @@ export function Dialog({ open, onClose, labelledBy, children }: DialogProps) {
   return (
     <dialog
       ref={ref}
-      className="ui-dialog"
+      className={className ? `ui-dialog ${className}` : 'ui-dialog'}
       aria-labelledby={labelledBy}
       onCancel={handleCancel}
       onClick={handleBackdropClick}

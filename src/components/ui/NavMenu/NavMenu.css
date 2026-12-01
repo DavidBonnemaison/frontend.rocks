@@ -31,8 +31,7 @@
     box-shadow: var(--shadow-pop);
     padding: var(--space-s);
     margin-top: var(--space-xs);
-    min-width: 18rem;
-    max-width: min(24rem, 100vw - 2 * var(--gutter));
+    width: min(22rem, 100vw - 2 * var(--gutter));
     position-area: bottom span-right;
     position-try-fallbacks: flip-inline;
   }
@@ -61,13 +60,16 @@
   .nav-menu-link {
     display: flex;
     flex-direction: column;
+    justify-content: center;
     gap: var(--space-3xs);
+    min-height: 56px;
     padding: var(--space-xs);
     text-decoration: none;
     color: var(--color-ink);
   }
 
-  .nav-menu-link:hover {
+  .nav-menu-link:hover,
+  .nav-menu-link:focus-visible {
     background: var(--color-paper-sunk);
   }
 
