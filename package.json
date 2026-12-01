@@ -43,6 +43,7 @@
     "design:snapshots": "tsx scripts/design/capture-snapshots.ts",
     "design:snapshots:check": "tsx scripts/design/capture-snapshots.ts --check",
     "design:assign-pieces": "tsx scripts/design/assign-piece-colors.ts",
+    "design:favicons": "tsx scripts/design/build-favicons.ts",
     "visual:update": "node -e \"const {execSync}=require('node:child_process');const v=require('./package.json').devDependencies['@playwright/test'].replace(/^[^0-9]*/,'');execSync('docker run --rm --ipc=host -v \\\"'+process.cwd()+'\\\":/work -v /work/node_modules -v /work/.next -v /work/dist -w /work mcr.microsoft.com/playwright:v'+v+'-noble bash -lc \\\"npm ci && npm run build-prod && npx playwright test --project=visual --update-snapshots\\\"',{stdio:'inherit'});\"",
     "check:all": "npm run typecheck && npm run lint && npm run test && npm run validate:content && npm run design:tokens:check && npm run design:contrast && npm run design:snapshots:check"
   },

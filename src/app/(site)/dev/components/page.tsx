@@ -12,6 +12,7 @@ import {
   DomainLabel,
   Figure,
   Kbd,
+  Logo,
   MetaBlock,
   PieceBlock,
   Schematic,
@@ -127,6 +128,23 @@ export default async function DevComponentsPage() {
           data.
         </p>
       </header>
+
+      <ThemePair
+        id="logo"
+        title="Logo"
+        render={() => (
+          <div className="stack">
+            <div className="cluster">
+              <Logo variant="wordmark" />
+              <Logo variant="mark" />
+            </div>
+            <div className="cluster">
+              <Logo variant="wordmark" height={36} />
+              <Logo variant="mark" height={40} />
+            </div>
+          </div>
+        )}
+      />
 
       <ThemePair
         id="button"
