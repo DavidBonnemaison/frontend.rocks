@@ -25,10 +25,27 @@ import {
   DeepDiveFrontmatterSchema,
   type DeepDiveFrontmatter,
 } from './deep-dives/schema';
+import {
+  MythFrontmatterSchema,
+  type MythFrontmatter,
+} from './myths/schema';
+import {
+  computeMythVerdict,
+  type EngineVerdict,
+  type MythVerdict,
+} from './myths/verdict';
+import {
+  beliefSourceKey,
+  type BeliefCheckEntry,
+} from './myths/beliefs-schema';
+import { readBeliefCheckFile } from './myths/beliefs-loader';
+import type { EngineId } from './proof/claim-schema';
+import { getProofResults } from './proof/results-loader';
 
 const CONCEPTS_DIR = path.join(CONTENT_DIR, 'concepts');
 const AUTOPSIES_DIR = path.join(CONTENT_DIR, 'autopsies');
 const DEEP_DIVES_DIR = path.join(CONTENT_DIR, 'deep-dives');
+const MYTHS_DIR = path.join(CONTENT_DIR, 'myths');
 const LABS_DIR = path.join(CONTENT_DIR, 'labs');
 const DIGESTS_DIR = path.join(CONTENT_DIR, 'digests');
 const EVIDENCE_DIR = path.join(CONTENT_DIR, 'evidence');
@@ -330,5 +347,73 @@ export function getAllDeepDives(): LoadedDeepDive[] {
 export function getDeepDiveById(id: string): LoadedDeepDive | null {
   return getAllDeepDives().find((d) => d.frontmatter.id === id) ?? null;
 }
+
+export interface LoadedMyth {
+  frontmatter: MythFrontmatter;
+  body: string;
+  claims: ClaimsFile | null;
+  verdict: MythVerdict;
+  verdictByEngine: Record<EngineId, EngineVerdict>;
+  sourceChecks: Record<string, BeliefCheckEntry | null>;
+  filePath: string;
+}
+
+function loadMythsFromDir(dir: string, labelPrefix: string): LoadedMyth[] {
+  if (!fs.existsSync(dir)) return [];
+  const files = fs
+    .readdirSync(dir)
+    .filter((f) => f.endsWith('.mdx') || f.endsWith('.md'))
+    .sort();
+  if (files.length === 0) return [];
+
+  const proofResults = getProofResults();
+  const beliefChecks = readBeliefCheckFile();
+
+  return files.map((file) => {
+    const filePath = path.join(dir, file);
+    const raw = fs.readFileSync(filePath, 'utf-8');
+    const parsed = matter(raw);
+    const frontmatter = parseWithFileContext(
+      MythFrontmatterSchema,
+      parsed.data,
+      `${labelPrefix}/${file}`
+    );
+    const claims = getClaimsForPage(frontmatter.id);
+    const { verdict, byEngine } = computeMythVerdict(frontmatter.tests, claims, proofResults);
+    const sourceChecks: Record<string, BeliefCheckEntry | null> = {};
+    for (const src of frontmatter.sources) {
+      const key = beliefSourceKey(frontmatter.id, src.apiRef);
+      sourceChecks[src.apiRef] = beliefChecks.sources[key] ?? null;
+    }
+    return {
+      frontmatter,
+      body: parsed.content,
+      claims,
+      verdict,
+      verdictByEngine: byEngine,
+      sourceChecks,
+      filePath,
+    };
+  });
+}
+
+export function getAllMyths(): LoadedMyth[] {
+  const loaded = loadMythsFromDir(MYTHS_DIR, 'content/myths');
+  if (process.env.FR_INCLUDE_FIXTURES === '1') {
+    const fixturesDir = path.join(SITE_ROOT, 'tests', 'fixtures', 'myths');
+    const seen = new Set(loaded.map((m) => m.frontmatter.id));
+    for (const fixture of loadMythsFromDir(fixturesDir, 'tests/fixtures/myths')) {
+      if (!seen.has(fixture.frontmatter.id)) {
+        loaded.push(fixture);
+      }
+    }
+  }
+  return loaded.sort((a, b) => a.frontmatter.myth_number - b.frontmatter.myth_number);
+}
+
+export function getMythById(id: string): LoadedMyth | null {
+  return getAllMyths().find((m) => m.frontmatter.id === id) ?? null;
+}
+
 
 

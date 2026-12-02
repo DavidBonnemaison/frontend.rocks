@@ -47,10 +47,16 @@ import { DeepDiveFrontmatterSchema, type DeepDiveFrontmatter } from '../src/lib/
 import { buildConceptRequiresMap, checkConceptOrder } from '../src/lib/deep-dives/concept-order';
 import { checkDeepDiveThresholds, extractDeepDiveAstStats } from '../src/lib/deep-dives/thresholds';
 import { buildExperimentUsage } from '../src/lib/proof/experiment-usage';
+import { MythFrontmatterSchema } from '../src/lib/myths/schema';
+import { computeMythVerdict } from '../src/lib/myths/verdict';
+import { BeliefCheckFileSchema } from '../src/lib/myths/beliefs-schema';
+import { beliefsResultsPath } from '../src/lib/myths/beliefs-loader';
+import { readCheckResults } from '../src/lib/proof/check-results';
 
 const CONCEPTS_DIR = path.join(CONTENT_DIR, 'concepts');
 const AUTOPSIES_DIR = path.join(CONTENT_DIR, 'autopsies');
 const DEEP_DIVES_DIR = path.join(CONTENT_DIR, 'deep-dives');
+const MYTHS_DIR = path.join(CONTENT_DIR, 'myths');
 const LABS_DIR = path.join(CONTENT_DIR, 'labs');
 const DIGESTS_DIR = path.join(CONTENT_DIR, 'digests');
 const EVIDENCE_DIR = path.join(CONTENT_DIR, 'evidence');
@@ -528,6 +534,91 @@ async function main(): Promise<void> {
           }
         }
       }
+    }
+  }
+
+  // Validate Myths (content/myths)
+  if (fs.existsSync(MYTHS_DIR)) {
+    const mythFiles = fs
+      .readdirSync(MYTHS_DIR)
+      .filter((f) => f.endsWith('.mdx') || f.endsWith('.md'))
+      .sort();
+
+    const seenMythNumbers = new Map<number, string>();
+    const claimsFilesMap = getAllClaimsFiles();
+    const checkResults = mythFiles.length > 0 ? readCheckResults() : null;
+
+    for (const file of mythFiles) {
+      const expectedId = file.replace(/\.mdx?$/, '');
+      const raw = fs.readFileSync(path.join(MYTHS_DIR, file), 'utf-8');
+      const parsed = matter(raw);
+      const res = MythFrontmatterSchema.safeParse(parsed.data);
+      if (!res.success) {
+        for (const issue of res.error.issues) {
+          errors.push(`[myths/${file}] Frontmatter [${issue.path.join('.')}]: ${issue.message}`);
+        }
+        continue;
+      }
+      const fm = res.data;
+      if (fm.id !== expectedId) {
+        errors.push(`[myths/${file}] Filename id "${expectedId}" does not match frontmatter id "${fm.id}"`);
+      }
+      const prevMythNum = seenMythNumbers.get(fm.myth_number);
+      if (prevMythNum) {
+        errors.push(
+          `[myths/${file}] Duplicate myth_number ${fm.myth_number} (already used by ${prevMythNum})`
+        );
+      } else {
+        seenMythNumbers.set(fm.myth_number, file);
+      }
+      for (const cid of fm.concept_ids) {
+        if (!conceptIdSet.has(cid)) {
+          errors.push(`[myths/${file}] Unknown concept_id "${cid}"`);
+        }
+      }
+
+      const mythClaims = claimsFilesMap.get(fm.id) ?? null;
+      const claimsBySlug = new Map(
+        (mythClaims?.claims ?? []).map((c) => {
+          const slash = c.id.indexOf('/');
+          return [slash >= 0 ? c.id.slice(slash + 1) : c.id, c] as const;
+        })
+      );
+
+      for (const t of fm.tests) {
+        const claim = claimsBySlug.get(t.claimSlug);
+        if (!claim) {
+          errors.push(
+            `[myths/${file}] Test claimSlug "${t.claimSlug}" not found in content/claims/${fm.id}.claims.json`
+          );
+          continue;
+        }
+        if (claim.type !== 'observable') {
+          errors.push(
+            `[myths/${file}] Test claim "${t.claimSlug}" must be of type "observable" (found "${claim.type}")`
+          );
+        }
+      }
+
+      if (fm.proof_status === 'proven' && checkResults) {
+        const computed = computeMythVerdict(fm.tests, mythClaims, checkResults);
+        if (computed.verdict === 'undetermined') {
+          errors.push(
+            `[myths/${file}] Proven myth cannot have an "undetermined" verdict (engines: ${JSON.stringify(computed.byEngine)})`
+          );
+        }
+      }
+    }
+  }
+
+  // Validate beliefs check file (content/.proof-results/beliefs.json) if present
+  const beliefsPath = beliefsResultsPath();
+  if (fs.existsSync(beliefsPath)) {
+    try {
+      const rawBeliefs = JSON.parse(fs.readFileSync(beliefsPath, 'utf-8'));
+      BeliefCheckFileSchema.parse(rawBeliefs);
+    } catch (err) {
+      errors.push(`[beliefs.json] ${err instanceof Error ? err.message : String(err)}`);
     }
   }
 

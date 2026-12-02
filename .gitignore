@@ -49,6 +49,7 @@ yarn-error.log*
 /public/autopsies/
 /public/vs/
 /public/deep-dives/
+/public/myths/
 /public/og/
 /public/assets/
 /packages/public-skill/references/audit-catalog.md

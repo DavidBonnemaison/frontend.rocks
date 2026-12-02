@@ -1,7 +1,7 @@
 import { execFileSync } from 'child_process';
 import fs from 'fs';
 import path from 'path';
-import { getAllAutopsies, getAllConcepts, getAllDeepDives } from '../src/lib/content-loader';
+import { getAllAutopsies, getAllConcepts, getAllDeepDives, getAllMyths } from '../src/lib/content-loader';
 import { isListingIndexable } from '../src/lib/publication';
 import { selectPublishableContent } from '../src/lib/publishable-content';
 import {
@@ -9,6 +9,7 @@ import {
   buildConceptMarkdownTwin,
   buildDeepDiveMarkdownTwin,
   buildLlmsTxt,
+  buildMythMarkdownTwin,
   buildRobotsTxt,
   buildSitemapXml,
   buildBuildInfo,
@@ -23,9 +24,11 @@ import {
   renderAutopsyOgPng,
   renderConceptOgPng,
   renderDefaultOgPng,
+  renderMythOgPng,
   renderSymptomOgPng,
   renderVsOgPng,
 } from '../src/lib/og-generator';
+import { verdictLabel } from '../src/lib/myths/verdict';
 import { extractVsPairs } from '../src/lib/vs-pairs';
 import { getAllSymptoms } from '../src/lib/symptoms/loader';
 import { buildSearchIndex } from '../src/lib/search-index';
@@ -91,11 +94,13 @@ async function main(): Promise<void> {
   const allAutopsies = getAllAutopsies();
   const allSymptoms = getAllSymptoms();
   const allDeepDives = getAllDeepDives();
-  const { concepts, autopsies, symptoms, vsPairs, deepDives } = selectPublishableContent({
+  const allMyths = getAllMyths();
+  const { concepts, autopsies, symptoms, vsPairs, deepDives, myths } = selectPublishableContent({
     concepts: allConcepts,
     autopsies: allAutopsies,
     symptoms: allSymptoms,
     deepDives: allDeepDives,
+    myths: allMyths,
   });
   const allVsPairs = extractVsPairs(allConcepts, allAutopsies);
 
@@ -109,6 +114,7 @@ async function main(): Promise<void> {
     vsPairs,
     productionSymptoms: symptoms,
     deepDives,
+    myths,
   });
   fs.writeFileSync(path.join(PUBLIC_DIR, 'llms.txt'), llmsTxt);
 
@@ -201,13 +207,17 @@ async function main(): Promise<void> {
   // 3b. Force-directed map layout (public/map-layout.json)
   writeMapLayoutFile(allConcepts);
 
-  // 4. rss.xml: emit published Deep Dives (digests are not verified).
-  const rssItems = deepDives
-    .map(
+  // 4. rss.xml: emit published Deep Dives and Myths (digests are not verified).
+  const rssItems = [
+    ...deepDives.map(
       (d) =>
         `    <item>\n      <title>${escapeXml(`Deep Dive #${String(d.frontmatter.issue_number).padStart(2, '0')}: ${d.frontmatter.title}`)}</title>\n      <link>${SITE_URL}/deep-dives/${d.frontmatter.id}/</link>\n      <guid>${SITE_URL}/deep-dives/${d.frontmatter.id}/</guid>\n      <description>${escapeXml(d.frontmatter.subtitle)}</description>\n      <pubDate>${new Date(`${d.frontmatter.published_at}T00:00:00Z`).toUTCString()}</pubDate>\n    </item>`
-    )
-    .join('\n');
+    ),
+    ...myths.map(
+      (m) =>
+        `    <item>\n      <title>${escapeXml(`Myth #${String(m.frontmatter.myth_number).padStart(2, '0')}: ${m.frontmatter.title}`)}</title>\n      <link>${SITE_URL}/myths/${m.frontmatter.id}/</link>\n      <guid>${SITE_URL}/myths/${m.frontmatter.id}/</guid>\n      <description>${escapeXml(`${m.frontmatter.belief} — Verdict: ${verdictLabel(m.verdict)}`)}</description>\n      <pubDate>${new Date(`${m.frontmatter.published_at}T00:00:00Z`).toUTCString()}</pubDate>\n    </item>`
+    ),
+  ].join('\n');
 
   const rssXml = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0">
@@ -222,13 +232,14 @@ ${rssItems}
 `;
   fs.writeFileSync(path.join(PUBLIC_DIR, 'rss.xml'), rssXml);
 
-  // 5. Markdown twins (public/concepts/[slug].md, public/autopsies/[slug].md, public/vs/[pair].md, public/deep-dives/[id].md)
+  // 5. Markdown twins (public/concepts/[slug].md, public/autopsies/[slug].md, public/vs/[pair].md, public/deep-dives/[id].md, public/myths/[id].md)
   const conceptsMdDir = path.join(PUBLIC_DIR, 'concepts');
   const autopsiesMdDir = path.join(PUBLIC_DIR, 'autopsies');
   const vsMdDir = path.join(PUBLIC_DIR, 'vs');
   const deepDivesMdDir = path.join(PUBLIC_DIR, 'deep-dives');
+  const mythsMdDir = path.join(PUBLIC_DIR, 'myths');
   // Wipe the folders so no stale twin of a now-unpublished page survives.
-  for (const dir of [conceptsMdDir, autopsiesMdDir, vsMdDir, deepDivesMdDir]) {
+  for (const dir of [conceptsMdDir, autopsiesMdDir, vsMdDir, deepDivesMdDir, mythsMdDir]) {
     fs.rmSync(dir, { recursive: true, force: true });
     fs.mkdirSync(dir, { recursive: true });
   }
@@ -249,6 +260,10 @@ ${rssItems}
     const md = buildDeepDiveMarkdownTwin(dd, conceptTitles);
     fs.writeFileSync(path.join(deepDivesMdDir, `${dd.frontmatter.id}.md`), md);
   }
+  for (const m of myths) {
+    const md = buildMythMarkdownTwin(m, conceptTitles);
+    fs.writeFileSync(path.join(mythsMdDir, `${m.frontmatter.id}.md`), md);
+  }
 
   // 6. robots.txt
   fs.writeFileSync(path.join(PUBLIC_DIR, 'robots.txt'), buildRobotsTxt());
@@ -261,6 +276,10 @@ ${rssItems}
     {
       entry: { loc: `${SITE_URL}/deep-dives/`, changefreq: 'monthly', priority: '0.9' },
       publishedCount: deepDives.length,
+    },
+    {
+      entry: { loc: `${SITE_URL}/myths/`, changefreq: 'weekly', priority: '0.9' },
+      publishedCount: myths.length,
     },
     {
       entry: { loc: `${SITE_URL}/autopsies/`, changefreq: 'weekly', priority: '0.9' },
@@ -335,6 +354,12 @@ ${rssItems}
       changefreq: 'monthly' as const,
       priority: '0.9',
     })),
+    ...myths.map((m) => ({
+      loc: `${SITE_URL}/myths/${m.frontmatter.id}/`,
+      lastmod: getGitLastModified(m.filePath, m.frontmatter.published_at),
+      changefreq: 'monthly' as const,
+      priority: '0.9',
+    })),
     ...concepts.map((c) => ({
       loc: `${SITE_URL}/concepts/${c.frontmatter.id}/`,
       lastmod: getGitLastModified(c.filePath, c.frontmatter.last_verified_at),
@@ -399,10 +424,12 @@ ${rssItems}
     const ogAutopsiesDir = path.join(ogRootDir, 'autopsies');
     const ogSymptomsDir = path.join(ogRootDir, 'symptoms');
     const ogVsDir = path.join(ogRootDir, 'vs');
+    const ogMythsDir = path.join(ogRootDir, 'myths');
     fs.mkdirSync(ogConceptsDir, { recursive: true });
     fs.mkdirSync(ogAutopsiesDir, { recursive: true });
     fs.mkdirSync(ogSymptomsDir, { recursive: true });
     fs.mkdirSync(ogVsDir, { recursive: true });
+    fs.mkdirSync(ogMythsDir, { recursive: true });
 
     const defaultPng = await renderDefaultOgPng();
     fs.writeFileSync(path.join(ogRootDir, 'default.png'), defaultPng);
@@ -425,6 +452,10 @@ ${rssItems}
       const png = await renderVsOgPng(pair);
       fs.writeFileSync(path.join(ogVsDir, `${pair.slug}.png`), png);
     }
+    for (const m of allMyths) {
+      const png = await renderMythOgPng(m);
+      fs.writeFileSync(path.join(ogMythsDir, `${m.frontmatter.id}.png`), png);
+    }
   }
 
   // 9. Static Search Index (public/search-index.json)
@@ -434,6 +465,7 @@ ${rssItems}
     autopsiesInput: autopsies,
     symptomsInput: symptoms,
     vsPairsInput: vsPairs,
+    mythsInput: myths,
   });
   fs.writeFileSync(path.join(PUBLIC_DIR, 'search-index.json'), JSON.stringify(searchIndex));
 

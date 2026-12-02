@@ -1,0 +1,15 @@
+{
+  "pageId": "fixture-opacity-stacking",
+  "claims": [
+    {
+      "id": "fixture-opacity-stacking/opacity-traps-child-z-index",
+      "type": "observable",
+      "statement": "Setting opacity below 1 on a parent traps a z-index: 9999 child under a sibling header with z-index: 10.",
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "stacking-context-traps-z-index",
+        "expectKeys": ["opacity-traps-tooltip-under-header"]
+      }
+    }
+  ]
+}

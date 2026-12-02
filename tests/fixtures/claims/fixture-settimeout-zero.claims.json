@@ -1,0 +1,15 @@
+{
+  "pageId": "fixture-settimeout-zero",
+  "claims": [
+    {
+      "id": "fixture-settimeout-zero/microtasks-drain-before-timer",
+      "type": "observable",
+      "statement": "Queued promise reactions run before a zero-delay timer callback even when the timer was scheduled first.",
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "microtasks-before-timers",
+        "expectKeys": ["promise-reaction-runs-before-earlier-timer"]
+      }
+    }
+  ]
+}

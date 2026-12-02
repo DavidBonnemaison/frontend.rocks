@@ -2,9 +2,12 @@ import {
   getAllAutopsies,
   getAllConcepts,
   getAllLabs,
+  getAllMyths,
   type LoadedAutopsy,
   type LoadedConcept,
+  type LoadedMyth,
 } from './content-loader';
+import { verdictLabel } from './myths/verdict';
 import {
   getAllSymptoms,
   primarySignatureText,
@@ -58,6 +61,7 @@ export interface BuildSearchIndexOptions {
   autopsiesInput?: LoadedAutopsy[];
   symptomsInput?: LoadedSymptom[];
   vsPairsInput?: VsPair[];
+  mythsInput?: LoadedMyth[];
 }
 
 export function buildStaticSearchEntries(): SearchItem[] {
@@ -84,6 +88,7 @@ export function buildSearchIndex(options: BuildSearchIndexOptions = {}): SearchI
   const symptoms = options.symptomsInput ?? getAllSymptoms();
   const labs = getAllLabs();
   const vsPairs = options.vsPairsInput ?? extractVsPairs(concepts, autopsies);
+  const myths = options.mythsInput ?? getAllMyths();
 
   const inDegreeMap = new Map<string, number>();
   for (const c of concepts) {
@@ -190,6 +195,22 @@ export function buildSearchIndex(options: BuildSearchIndexOptions = {}): SearchI
       searchText:
         `${pair.slug} ${title} ${pair.note} ${pair.primary.frontmatter.summary_tldr} ${pair.secondary.frontmatter.summary_tldr}`.toLowerCase(),
       badge: 'Comparison',
+    });
+  }
+
+  for (const m of myths) {
+    const fm = m.frontmatter;
+    const verdictText = verdictLabel(m.verdict);
+    const keywords = `myth ${fm.id} ${fm.concept_ids.join(' ')} ${verdictText}`;
+    items.push({
+      kind: 'myth',
+      id: fm.id,
+      title: fm.title,
+      subtitle: `${fm.belief} — ${verdictText}`,
+      href: `/myths/${fm.id}/`,
+      keywords,
+      searchText: `${fm.id} ${fm.title} ${fm.belief} ${verdictText} ${fm.concept_ids.join(' ')}`.toLowerCase(),
+      badge: `Myth #${String(fm.myth_number).padStart(2, '0')} · ${verdictText}`,
     });
   }
 

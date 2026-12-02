@@ -1,5 +1,5 @@
 import type { PageProofStatus } from './schemas';
-import type { LoadedConcept, LoadedAutopsy, LoadedDeepDive } from './content-loader';
+import type { LoadedConcept, LoadedAutopsy, LoadedDeepDive, LoadedMyth } from './content-loader';
 import type { LoadedSymptom } from './symptoms/loader';
 import type { VsPair } from './vs-pairs';
 import { getEffectivePageStatus } from './proof/page-status';
@@ -37,6 +37,16 @@ export function publishedDeepDives(all: LoadedDeepDive[]): LoadedDeepDive[] {
       return d.frontmatter.proof_status === 'proven';
     }
     return isPublished(d.frontmatter.proof_status, d.frontmatter.id);
+  });
+}
+
+export function publishedMyths(all: LoadedMyth[]): LoadedMyth[] {
+  const includeFixtures = process.env.FR_INCLUDE_FIXTURES === '1';
+  return all.filter((m) => {
+    if (includeFixtures && m.filePath.replace(/\\/g, '/').includes('/tests/fixtures/')) {
+      return m.frontmatter.proof_status === 'proven';
+    }
+    return isPublished(m.frontmatter.proof_status, m.frontmatter.id);
   });
 }
 

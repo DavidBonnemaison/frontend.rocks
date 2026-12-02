@@ -1,5 +1,5 @@
 import path from 'node:path';
-import { getAllAutopsies, getAllConcepts, getAllDeepDives } from '../content-loader';
+import { getAllAutopsies, getAllConcepts, getAllDeepDives, getAllMyths } from '../content-loader';
 import { SITE_ROOT } from '../paths';
 import { getAllSymptoms } from '../symptoms/loader';
 import { extractVsPairs } from '../vs-pairs';
@@ -55,7 +55,13 @@ export const PAGE_REF_PROVIDERS: Record<PageKind, (() => PageRef[]) | null> = {
       proofStatus: d.frontmatter.proof_status,
       mdxPath: rel(d.filePath),
     })),
-  myth: null,
+  myth: () =>
+    getAllMyths().map((m) => ({
+      id: m.frontmatter.id,
+      kind: 'myth',
+      proofStatus: m.frontmatter.proof_status,
+      mdxPath: rel(m.filePath),
+    })),
   changelog: null,
 };
 
