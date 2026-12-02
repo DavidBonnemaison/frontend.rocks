@@ -78,5 +78,11 @@ export const PROOF_STEPS: ProofStep[] = [
     optional: true,
     check: true,
   },
+  {
+    name: 'beliefs',
+    script: 'scripts/proof/check-beliefs.ts',
+    optional: true,
+    check: true,
+  },
   { name: 'gate', script: 'scripts/proof/gate.ts' },
 ];

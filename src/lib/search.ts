@@ -6,6 +6,7 @@ export type SearchItemKind =
   | 'lab'
   | 'symptom'
   | 'vs'
+  | 'myth'
   | 'agent';
 
 export interface SearchItem {

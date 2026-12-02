@@ -1,0 +1,43 @@
+---
+id: fixture-opacity-stacking
+myth_number: 2
+piece_color: aqua
+title: "Myth: opacity below 1 creates a stacking context"
+belief: "Setting opacity below 1 creates a stacking context that traps child z-index values"
+sources:
+  - url: https://dev.to/example/opacity-stacking-context-1987654
+    site: Dev.to
+    via: devto-api
+    apiRef: "devto:1987654"
+    pageTitle: "CSS stacking contexts in practice"
+    quote: "Setting opacity below 1 creates a new stacking context that traps child z-index values."
+    quoteSha256: "899d566283eb8d5cfa40627380122d56896bd736e6ee3184ab7352d4d8f5c2fd"
+    quoteLength: 87
+    documentSha256: "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+    verifiedAt: "2026-12-01T00:00:00Z"
+    license: null
+  - url: https://css-tricks.com/what-no-one-told-you-about-z-index/
+    site: CSS-Tricks
+    via: html
+    apiRef: "html:css-tricks-z-index"
+    pageTitle: "What No One Told You About Z-Index"
+    quote: "An opacity value less than 1 isolates descendant z-index values inside the parent stacking context."
+    quoteSha256: "923546513c9aee7c8a0da4f576ce24f3cbd452c9e856d5f385bf80f03d41d760"
+    quoteLength: 99
+    documentSha256: "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+    verifiedAt: "2026-12-01T00:00:00Z"
+    license: null
+tests:
+  - claimSlug: opacity-traps-child-z-index
+    stance: confirms
+concept_ids:
+  - css-stacking-context
+proof_status: proven
+published_at: "2026-12-01"
+---
+
+This one holds up across all three engines. <C id="opacity-traps-child-z-index">Setting opacity below 1 on a parent traps a z-index: 9999 child under a sibling header with z-index: 10.</C>
+
+<Advice>
+Move overlays and tooltips to the top layer with the Popover API or `<dialog>` instead of raising `z-index` inside translucent ancestors.
+</Advice>

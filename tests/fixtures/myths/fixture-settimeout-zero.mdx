@@ -1,0 +1,43 @@
+---
+id: fixture-settimeout-zero
+myth_number: 1
+piece_color: vermilion
+title: "Myth: setTimeout(fn, 0) runs right after the current function"
+belief: "setTimeout(fn, 0) runs fn right after the current function finishes"
+sources:
+  - url: https://stackoverflow.com/a/1234567
+    site: Stack Overflow
+    via: stackexchange-api
+    apiRef: "answer:1234567"
+    pageTitle: "Why does setTimeout(fn, 0) run after the current function?"
+    quote: null
+    quoteSha256: "0ae13b63e54f11bb67f61f16e7244300cb821422ebb094c60f3b3377a35a683b"
+    quoteLength: 85
+    documentSha256: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    verifiedAt: "2026-12-01T00:00:00Z"
+    license: "CC BY-SA 4.0"
+  - url: https://news.ycombinator.com/item?id=41234567
+    site: Hacker News
+    via: hn-algolia-api
+    apiRef: "hn:41234567"
+    pageTitle: "Understanding JavaScript timers and microtasks"
+    quote: "A zero-delay timer always runs before any queued promise callbacks."
+    quoteSha256: "bbf91da9c63301c25cccddc0b4b25b9e54855ffb6c2758bc9a04d5aa1e9425c7"
+    quoteLength: 67
+    documentSha256: "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    verifiedAt: "2026-12-01T00:00:00Z"
+    license: null
+tests:
+  - claimSlug: microtasks-drain-before-timer
+    stance: refutes
+concept_ids:
+  - event-loop-microtasks
+proof_status: proven
+published_at: "2026-12-01"
+---
+
+The belief confuses macrotask scheduling with the microtask checkpoint. <C id="microtasks-drain-before-timer">Queued promise reactions run before a zero-delay timer callback even when the timer was scheduled first.</C>
+
+<Advice>
+Use `queueMicrotask()` when you need work to run immediately after the current call stack unwinds, before the next task or paint.
+</Advice>

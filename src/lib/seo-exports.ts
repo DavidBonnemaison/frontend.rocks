@@ -1,6 +1,7 @@
 import { execFileSync } from 'child_process';
-import type { LoadedAutopsy, LoadedConcept, LoadedDeepDive } from './content-loader';
+import type { LoadedAutopsy, LoadedConcept, LoadedDeepDive, LoadedMyth } from './content-loader';
 import { extractDeepDiveAstStats } from './deep-dives/thresholds';
+import { engineVerdictLabel, verdictLabel } from './myths/verdict';
 import { formatDomainLabel, formatFailureModeLabel, formatMaturityLabel } from './ui-strings';
 
 export const SITE_URL = 'https://frontend.rocks';
@@ -264,14 +265,62 @@ export function buildDeepDiveMarkdownTwin(
   return `${headerLines.join('\n')}${cleanMdxBodyForMarkdown(cleanedBody)}\n`;
 }
 
+export function buildMythMarkdownTwin(
+  myth: LoadedMyth,
+  conceptTitles: Map<string, string>
+): string {
+  const { frontmatter: fm, body, verdict, verdictByEngine } = myth;
+  const conceptLines = fm.concept_ids.map((cid) => {
+    const title = conceptTitles.get(cid) ?? cid;
+    return `- [${title}](${SITE_URL}/concepts/${cid}.md)`;
+  });
+  const sourceLines = fm.sources.map((src) => {
+    const licensePart = src.license ? ` (${src.license})` : '';
+    if (src.via === 'stackexchange-api') {
+      return `- [${src.pageTitle}](${src.url}) (${src.site}${licensePart}): An answer on Stack Overflow asserts this.`;
+    }
+    return `- [${src.pageTitle}](${src.url}) (${src.site}${licensePart}): "${src.quote ?? ''}"`;
+  });
+
+  const headerLines = [
+    `# ${fm.title}`,
+    '',
+    `- **Canonical URL:** ${SITE_URL}/myths/${fm.id}/`,
+    `- **Myth:** #${String(fm.myth_number).padStart(2, '0')}`,
+    `- **Belief:** "${fm.belief}"`,
+    `- **Verdict:** ${verdictLabel(verdict)} (Chromium: ${engineVerdictLabel(verdictByEngine.chromium)}, Firefox: ${engineVerdictLabel(verdictByEngine.firefox)}, WebKit: ${engineVerdictLabel(verdictByEngine.webkit)})`,
+    `- **Published:** ${fm.published_at}`,
+    '',
+    '## Where This Circulates',
+    ...sourceLines,
+    '',
+    '## Related Concepts',
+    ...conceptLines,
+    '',
+    '---',
+    '',
+  ];
+
+  const cleanedBody = body.replace(/<\/?(?:C|Advice|Story)\b[^>]*>/g, '');
+  return `${headerLines.join('\n')}${cleanMdxBodyForMarkdown(cleanedBody)}\n`;
+}
+
 export function buildLlmsTxt(params: {
   concepts: LoadedConcept[];
   autopsies: LoadedAutopsy[];
   vsPairs?: VsPair[];
   productionSymptoms?: LoadedSymptom[];
   deepDives?: LoadedDeepDive[];
+  myths?: LoadedMyth[];
 }): string {
-  const { concepts, autopsies, vsPairs = [], productionSymptoms = [], deepDives = [] } = params;
+  const {
+    concepts,
+    autopsies,
+    vsPairs = [],
+    productionSymptoms = [],
+    deepDives = [],
+    myths = [],
+  } = params;
 
   const lines = [
     '# frontend.rocks',
@@ -284,6 +333,16 @@ export function buildLlmsTxt(params: {
           ...deepDives.map(
             (d) =>
               `- [#${String(d.frontmatter.issue_number).padStart(2, '0')} ${d.frontmatter.title}](${SITE_URL}/deep-dives/${d.frontmatter.id}.md) ([HTML](${SITE_URL}/deep-dives/${d.frontmatter.id}/)): ${d.frontmatter.subtitle} (${d.frontmatter.reading_time_min} min, ${d.frontmatter.figure_count} figures)`
+          ),
+          '',
+        ]
+      : []),
+    ...(myths.length > 0
+      ? [
+          '## Myths',
+          ...myths.map(
+            (m) =>
+              `- [#${String(m.frontmatter.myth_number).padStart(2, '0')} ${m.frontmatter.title}](${SITE_URL}/myths/${m.frontmatter.id}.md) ([HTML](${SITE_URL}/myths/${m.frontmatter.id}/)): "${m.frontmatter.belief}" — Verdict: ${verdictLabel(m.verdict)}`
           ),
           '',
         ]

@@ -6,4 +6,11 @@ export interface NightlyStep {
   optional?: boolean;
 }
 
-export const NIGHTLY_STEPS: NightlyStep[] = [];
+export const NIGHTLY_STEPS: NightlyStep[] = [
+  {
+    name: 'belief-quotes',
+    script: 'scripts/proof/verify-belief-quotes.ts',
+    env: 'verifier',
+    days: [1],
+  },
+];

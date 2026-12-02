@@ -3,7 +3,8 @@ import path from 'node:path';
 import satori, { type Font } from 'satori';
 import { Resvg } from '@resvg/resvg-js';
 import { primarySignatureText, type LoadedSymptom } from './symptoms/loader';
-import type { LoadedAutopsy, LoadedConcept } from './content-loader';
+import type { LoadedAutopsy, LoadedConcept, LoadedMyth } from './content-loader';
+import { engineVerdictLabel, verdictLabel } from './myths/verdict';
 import { renderSchematic } from './design/schematic';
 import { getSnapshotsForExperiment } from './design/schematics-loader';
 import { SRGB } from './design/tokens.generated';
@@ -765,3 +766,103 @@ export async function renderVsOgPng(pair: VsPair): Promise<Buffer> {
 
   return svgToPngBuffer(tree);
 }
+
+export async function renderMythOgPng(myth: LoadedMyth): Promise<Buffer> {
+  const fm = myth.frontmatter;
+  const pieceHex = SRGB.piece[fm.piece_color];
+  const onPiece = LIGHT_ON_PIECES.has(fm.piece_color) ? '#FFFFFF' : SRGB.light.ink;
+  const beliefText = truncateText(`"${fm.belief}"`, 140);
+  const verdictText = verdictLabel(myth.verdict).toUpperCase();
+
+  const enginesLine = `Chromium: ${engineVerdictLabel(myth.verdictByEngine.chromium)} · Firefox: ${engineVerdictLabel(myth.verdictByEngine.firefox)} · WebKit: ${engineVerdictLabel(myth.verdictByEngine.webkit)}`;
+
+  const tree = {
+    type: 'div',
+    props: {
+      style: {
+        width: '100%',
+        height: '100%',
+        boxSizing: 'border-box',
+        display: 'flex',
+        flexDirection: 'column',
+        justifyContent: 'space-between',
+        backgroundColor: pieceHex,
+        color: onPiece,
+        padding: '56px 64px',
+        fontFamily: 'Newsreader',
+      },
+      children: [
+        {
+          type: 'div',
+          props: {
+            style: {
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              fontFamily: 'IBM Plex Mono',
+              fontSize: '20px',
+              fontWeight: 600,
+              letterSpacing: '0.06em',
+            },
+            children: [
+              {
+                type: 'div',
+                props: { children: `MYTH #${String(fm.myth_number).padStart(2, '0')}` },
+              },
+              {
+                type: 'div',
+                props: {
+                  style: {
+                    padding: '8px 18px',
+                    border: `2px solid ${onPiece}`,
+                    borderRadius: '4px',
+                  },
+                  children: verdictText,
+                },
+              },
+            ],
+          },
+        },
+        {
+          type: 'div',
+          props: {
+            style: {
+              fontFamily: 'Newsreader',
+              fontSize: '54px',
+              fontWeight: 700,
+              lineHeight: 1.15,
+            },
+            children: beliefText,
+          },
+        },
+        {
+          type: 'div',
+          props: {
+            style: {
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              borderTop: `1px solid ${onPiece}`,
+              paddingTop: '20px',
+              fontFamily: 'IBM Plex Mono',
+              fontSize: '18px',
+            },
+            children: [
+              {
+                type: 'div',
+                props: { style: { fontWeight: 600 }, children: enginesLine },
+              },
+              {
+                type: 'div',
+                props: { children: 'frontend.rocks' },
+              },
+            ],
+          },
+        },
+      ],
+    },
+  };
+
+  return svgToPngBuffer(tree);
+}
+

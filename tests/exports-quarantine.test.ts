@@ -154,6 +154,7 @@ describe('selectPublishableContent', () => {
       symptoms: [],
       vsPairs: [],
       deepDives: [],
+      myths: [],
     });
   });
 });
