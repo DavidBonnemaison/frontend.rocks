@@ -1,0 +1,50 @@
+@layer reset, tokens, base, legacy, layout, components, utilities;
+
+@layer components {
+  @media print {
+    header,
+    footer,
+    nav,
+    .proof-run-button,
+    .figure-controls,
+    .reading-progress,
+    .article-rail,
+    .article-rail-inline {
+      display: none !important;
+    }
+
+    .deep-dive-layout,
+    .deep-dive-figure-grid {
+      display: block !important;
+    }
+
+    .deep-dive-figure {
+      position: static !important;
+      max-height: none !important;
+      overflow: visible !important;
+      break-inside: avoid;
+      margin-block: 1rem;
+    }
+
+    .deep-dive-step {
+      break-inside: avoid;
+    }
+
+    a[href^='http']::after {
+      content: ' (' attr(href) ')';
+      font-size: 0.8em;
+    }
+
+    .deep-dive-print-receipt {
+      display: block !important;
+      break-inside: avoid;
+      margin-top: 2rem;
+      padding-top: 1rem;
+      border-top: 1px solid #52525b;
+    }
+
+    @page {
+      margin: 18mm 16mm;
+    }
+  }
+}

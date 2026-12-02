@@ -1,0 +1,121 @@
+---
+id: fixture-deep-dive
+title: How browser layout and stacking interact
+subtitle: A fixture deep dive covering container queries, stacking contexts, top layer, and frame scheduling.
+issue_number: 1
+piece_color: vermilion
+concept_ids:
+  - css-container-queries
+  - css-stacking-context
+  - browser-top-layer
+proof_status: proven
+published_at: '2026-12-01'
+reading_time_min: 14
+figure_count: 8
+---
+
+When a component behaves differently inside a sidebar than on a full-width page, the cause is rarely a single property. Below, eight interactive figures walk from container sizing to stacking contexts and main-thread scheduling.
+
+## 1. Container width beats viewport width
+
+Start with a card placed inside a resizable slot.
+
+<Figure experiment="container-query-inline-size" question="Does the card switch to two columns when its slot widens while the viewport stays fixed?">
+  <Step params={{ w: 300 }} variant="both">
+    At 300 px wide, look at the grid track count on the right. <C id="cq-narrow-one-column">A container-query card inside a 300 px inline-size container renders in a single column.</C> Scroll down to widen the slot without touching the browser window.
+  </Step>
+  <Step params={{ w: 480 }} variant="both">
+    Now the slot is 480 px wide while the viewport has not moved. <C id="cq-wide-two-columns">A container-query card inside a 480 px inline-size container switches to two columns without changing the viewport.</C> Try dragging the slider yourself and click Back to step 2 to restore this state.
+  </Step>
+</Figure>
+
+## 2. Opacity creates a stacking context
+
+High `z-index` values only compete inside the same stacking context.
+
+<Figure experiment="stacking-context-traps-z-index" question="Can a z-index: 9999 tooltip paint above a z-index: 10 header when its parent has opacity: 0.99?">
+  <Step params={{}} variant="control">
+    Without `opacity` on the parent, the tooltip competes in the root stacking context and paints on top.
+  </Step>
+  <Step params={{}} variant="treatment">
+    Add `opacity: 0.99` to the parent. <C id="opacity-traps-z-index">Setting opacity below 1 on a parent traps a z-index: 9999 child under a sibling header with z-index: 10.</C>
+  </Step>
+</Figure>
+
+## 3. The top layer ignores ancestor transforms
+
+Popovers and modal dialogs escape ancestor stacking contexts altogether.
+
+<Figure experiment="top-layer-popover-escapes-transform" question="Does a top-layer popover escape an ancestor with a CSS transform?">
+  <Step params={{}} variant="control">
+    An ordinary positioned element stays trapped inside the transformed ancestor.
+  </Step>
+  <Step params={{}} variant="treatment">
+    Open the popover in the top layer. <C id="top-layer-escapes-transform">A popover opened in the top layer paints above an ancestor with a CSS transform.</C>
+  </Step>
+</Figure>
+
+## 4. will-change: transform traps fixed descendants
+
+Hinting a transform promotes a containing block for `position: fixed`.
+
+<Figure experiment="will-change-transform-containing-block" question="Does will-change: transform change the containing block of a position: fixed child?">
+  <Step params={{}} variant="control">
+    Without `will-change: transform`, a fixed child anchors to the viewport.
+  </Step>
+  <Step params={{}} variant="treatment">
+    With the hint enabled, <C id="will-change-containing-block">declaring will-change: transform makes an element the containing block for fixed-position descendants.</C>
+  </Step>
+</Figure>
+
+## 5. Microtasks drain before timers
+
+JavaScript scheduling determines when DOM mutations settle before paint.
+
+<Figure experiment="microtasks-before-timers" question="Do queued microtasks execute before a zero-delay setTimeout callback?">
+  <Step params={{}} variant="control">
+    Compare the ordering when only timers are scheduled.
+  </Step>
+  <Step params={{}} variant="treatment">
+    When both are queued in the same turn, <C id="microtasks-before-timers">queued microtasks drain completely before a zero-delay timer callback runs.</C>
+  </Step>
+</Figure>
+
+## 6. requestAnimationFrame coalesces bursts
+
+Multiple callbacks scheduled within one frame share the same paint boundary.
+
+<Figure experiment="raf-coalesces-burst-events" question="Do multiple requestAnimationFrame callbacks scheduled in a burst run in the same frame?">
+  <Step params={{}} variant="control">
+    Without batching, repeated style writes can trigger redundant work.
+  </Step>
+  <Step params={{}} variant="treatment">
+    Scheduling inside `requestAnimationFrame` aligns updates to vsync. <C id="raf-coalesces-bursts">Multiple requestAnimationFrame callbacks scheduled before paint execute in the same frame.</C>
+  </Step>
+</Figure>
+
+## 7. Interleaved reads force synchronous layout
+
+Reading layout geometry right after mutating styles forces the engine to flush layout immediately.
+
+<Figure experiment="layout-thrashing-forced-sync" question="Does interleaving style writes and layout reads force synchronous layout?">
+  <Step params={{}} variant="control">
+    Batching reads before writes avoids extra layout passes.
+  </Step>
+  <Step params={{}} variant="treatment">
+    Alternating writes and reads in a loop hurts frame time. <C id="layout-thrashing-forced-sync">Interleaving style writes and geometric reads forces synchronous layout recalculations.</C>
+  </Step>
+</Figure>
+
+## 8. AbortSignal cleans up detached listeners
+
+Tying listeners to an `AbortController` removes them in one call.
+
+<Figure experiment="abortsignal-cleans-detached-listeners" question="Does calling abort() remove every event listener attached with that signal?">
+  <Step params={{}} variant="control">
+    Manual `removeEventListener` calls must keep exact function references.
+  </Step>
+  <Step params={{}} variant="treatment">
+    Pass a shared signal to each listener. <C id="abortsignal-cleans-listeners">Aborting an AbortController removes event listeners registered with its signal.</C>
+  </Step>
+</Figure>

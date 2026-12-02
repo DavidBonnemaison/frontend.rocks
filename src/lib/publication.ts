@@ -31,7 +31,13 @@ export function publishedVsPairs(all: VsPair[]): VsPair[] {
 }
 
 export function publishedDeepDives(all: LoadedDeepDive[]): LoadedDeepDive[] {
-  return all.filter((d) => isPublished(d.frontmatter.proof_status, d.frontmatter.id));
+  const includeFixtures = process.env.FR_INCLUDE_FIXTURES === '1';
+  return all.filter((d) => {
+    if (includeFixtures && d.filePath.replace(/\\/g, '/').includes('/tests/fixtures/')) {
+      return d.frontmatter.proof_status === 'proven';
+    }
+    return isPublished(d.frontmatter.proof_status, d.frontmatter.id);
+  });
 }
 
 /** A listing page is indexable when it shows at least one published item. */

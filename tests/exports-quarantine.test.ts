@@ -153,6 +153,7 @@ describe('selectPublishableContent', () => {
       autopsies: [],
       symptoms: [],
       vsPairs: [],
+      deepDives: [],
     });
   });
 });

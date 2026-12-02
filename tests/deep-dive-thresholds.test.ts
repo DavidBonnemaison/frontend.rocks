@@ -12,7 +12,7 @@ function makeFrontmatter(overrides: Partial<DeepDiveFrontmatter> = {}): DeepDive
     title: 'Why your z-index loses',
     subtitle: 'How stacking contexts, compositing, and the top layer decide paint order.',
     issue_number: 1,
-    piece_color: 'terracotta',
+    piece_color: 'vermilion',
     concept_ids: ['css-stacking-context', 'browser-top-layer', 'gpu-compositor-layers'],
     proof_status: 'proven',
     published_at: '2026-12-01',

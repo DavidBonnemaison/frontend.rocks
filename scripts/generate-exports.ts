@@ -1,17 +1,19 @@
 import { execFileSync } from 'child_process';
 import fs from 'fs';
 import path from 'path';
-import { getAllAutopsies, getAllConcepts } from '../src/lib/content-loader';
+import { getAllAutopsies, getAllConcepts, getAllDeepDives } from '../src/lib/content-loader';
 import { isListingIndexable } from '../src/lib/publication';
 import { selectPublishableContent } from '../src/lib/publishable-content';
 import {
   buildAutopsyMarkdownTwin,
   buildConceptMarkdownTwin,
+  buildDeepDiveMarkdownTwin,
   buildLlmsTxt,
   buildRobotsTxt,
   buildSitemapXml,
   buildBuildInfo,
   buildVsMarkdownTwin,
+  escapeXml,
   getGitLastModified,
   SITE_URL,
   type SitemapEntry,
@@ -88,10 +90,12 @@ async function main(): Promise<void> {
   const allConcepts = getAllConcepts();
   const allAutopsies = getAllAutopsies();
   const allSymptoms = getAllSymptoms();
-  const { concepts, autopsies, symptoms, vsPairs } = selectPublishableContent({
+  const allDeepDives = getAllDeepDives();
+  const { concepts, autopsies, symptoms, vsPairs, deepDives } = selectPublishableContent({
     concepts: allConcepts,
     autopsies: allAutopsies,
     symptoms: allSymptoms,
+    deepDives: allDeepDives,
   });
   const allVsPairs = extractVsPairs(allConcepts, allAutopsies);
 
@@ -104,6 +108,7 @@ async function main(): Promise<void> {
     autopsies,
     vsPairs,
     productionSymptoms: symptoms,
+    deepDives,
   });
   fs.writeFileSync(path.join(PUBLIC_DIR, 'llms.txt'), llmsTxt);
 
@@ -196,8 +201,13 @@ async function main(): Promise<void> {
   // 3b. Force-directed map layout (public/map-layout.json)
   writeMapLayoutFile(allConcepts);
 
-  // 4. rss.xml: digests are not verified, so the channel is emitted without any <item>.
-  const rssItems = '';
+  // 4. rss.xml: emit published Deep Dives (digests are not verified).
+  const rssItems = deepDives
+    .map(
+      (d) =>
+        `    <item>\n      <title>${escapeXml(`Deep Dive #${String(d.frontmatter.issue_number).padStart(2, '0')}: ${d.frontmatter.title}`)}</title>\n      <link>${SITE_URL}/deep-dives/${d.frontmatter.id}/</link>\n      <guid>${SITE_URL}/deep-dives/${d.frontmatter.id}/</guid>\n      <description>${escapeXml(d.frontmatter.subtitle)}</description>\n      <pubDate>${new Date(`${d.frontmatter.published_at}T00:00:00Z`).toUTCString()}</pubDate>\n    </item>`
+    )
+    .join('\n');
 
   const rssXml = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0">
@@ -212,12 +222,13 @@ ${rssItems}
 `;
   fs.writeFileSync(path.join(PUBLIC_DIR, 'rss.xml'), rssXml);
 
-  // 5. Markdown twins (public/concepts/[slug].md, public/autopsies/[slug].md, public/vs/[pair].md)
+  // 5. Markdown twins (public/concepts/[slug].md, public/autopsies/[slug].md, public/vs/[pair].md, public/deep-dives/[id].md)
   const conceptsMdDir = path.join(PUBLIC_DIR, 'concepts');
   const autopsiesMdDir = path.join(PUBLIC_DIR, 'autopsies');
   const vsMdDir = path.join(PUBLIC_DIR, 'vs');
-  // Wipe the three folders so no stale twin of a now-unpublished page survives.
-  for (const dir of [conceptsMdDir, autopsiesMdDir, vsMdDir]) {
+  const deepDivesMdDir = path.join(PUBLIC_DIR, 'deep-dives');
+  // Wipe the folders so no stale twin of a now-unpublished page survives.
+  for (const dir of [conceptsMdDir, autopsiesMdDir, vsMdDir, deepDivesMdDir]) {
     fs.rmSync(dir, { recursive: true, force: true });
     fs.mkdirSync(dir, { recursive: true });
   }
@@ -234,6 +245,10 @@ ${rssItems}
     const md = buildVsMarkdownTwin(pair, conceptTitles);
     fs.writeFileSync(path.join(vsMdDir, `${pair.slug}.md`), md);
   }
+  for (const dd of deepDives) {
+    const md = buildDeepDiveMarkdownTwin(dd, conceptTitles);
+    fs.writeFileSync(path.join(deepDivesMdDir, `${dd.frontmatter.id}.md`), md);
+  }
 
   // 6. robots.txt
   fs.writeFileSync(path.join(PUBLIC_DIR, 'robots.txt'), buildRobotsTxt());
@@ -243,6 +258,10 @@ ${rssItems}
 
   const listingEntries: Array<{ entry: SitemapEntry; publishedCount: number | null }> = [
     { entry: { loc: `${SITE_URL}/`, changefreq: 'weekly', priority: '1.0' }, publishedCount: null },
+    {
+      entry: { loc: `${SITE_URL}/deep-dives/`, changefreq: 'monthly', priority: '0.9' },
+      publishedCount: deepDives.length,
+    },
     {
       entry: { loc: `${SITE_URL}/autopsies/`, changefreq: 'weekly', priority: '0.9' },
       publishedCount: autopsies.length,
@@ -310,6 +329,12 @@ ${rssItems}
     ...listingEntries
       .filter(({ publishedCount }) => publishedCount === null || isListingIndexable(publishedCount))
       .map(({ entry }) => entry),
+    ...deepDives.map((d) => ({
+      loc: `${SITE_URL}/deep-dives/${d.frontmatter.id}/`,
+      lastmod: getGitLastModified(d.filePath, d.frontmatter.published_at),
+      changefreq: 'monthly' as const,
+      priority: '0.9',
+    })),
     ...concepts.map((c) => ({
       loc: `${SITE_URL}/concepts/${c.frontmatter.id}/`,
       lastmod: getGitLastModified(c.filePath, c.frontmatter.last_verified_at),
