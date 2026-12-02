@@ -6,6 +6,7 @@ const NOINDEX_RE = /<meta\s+[^>]*name=["']robots["'][^>]*content=["'][^"']*noind
 const NOINDEX_RE_ALT = /<meta\s+[^>]*content=["'][^"']*noindex[^"']*["'][^>]*name=["']robots["']/i;
 
 const CORE_URLS = ['index.html', 'concepts/index.html', 'map/index.html'] as const;
+const EXTRA_INDEXABLE_URLS = ['colophon/index.html', 'proof/index.html'] as const;
 
 const DYNAMIC_SECTIONS = [
   { dir: 'concepts', singular: 'concept' },
@@ -23,8 +24,31 @@ export interface PickLighthouseResult {
 }
 
 export function selectLighthouseUrls(distDir: string): PickLighthouseResult {
-  const urls: string[] = [...CORE_URLS];
+  const urls: string[] = [];
   const skipped: string[] = [];
+
+  for (const rel of CORE_URLS) {
+    const htmlPath = path.join(distDir, rel);
+    if (!fs.existsSync(htmlPath)) {
+      skipped.push(`lighthouse: ${rel} missing, skipping`);
+      continue;
+    }
+    const html = fs.readFileSync(htmlPath, 'utf-8');
+    if (isHtmlNoindex(html)) {
+      skipped.push(`lighthouse: ${rel} is noindex, skipping`);
+      continue;
+    }
+    urls.push(rel);
+  }
+
+  for (const rel of EXTRA_INDEXABLE_URLS) {
+    const htmlPath = path.join(distDir, rel);
+    if (!fs.existsSync(htmlPath)) continue;
+    const html = fs.readFileSync(htmlPath, 'utf-8');
+    if (!isHtmlNoindex(html)) {
+      urls.push(rel);
+    }
+  }
 
   for (const section of DYNAMIC_SECTIONS) {
     const sectionDir = path.join(distDir, section.dir);

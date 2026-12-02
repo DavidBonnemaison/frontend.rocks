@@ -3,8 +3,9 @@ const { pickLighthouseUrls } = require('./scripts/perf/lighthouse-urls.cjs');
 module.exports = {
   ci: {
     collect: {
-      staticDistDir: './dist',
-      url: pickLighthouseUrls('./dist').map((p) => `http://localhost/${p}`),
+      startServerCommand: 'node scripts/perf/serve-dist.mjs ./dist',
+      startServerReadyPattern: 'Listening on http://127.0.0.1:4177',
+      url: pickLighthouseUrls('./dist').map((p) => `http://127.0.0.1:4177/${p}`),
       numberOfRuns: 2,
     },
     assert: {
