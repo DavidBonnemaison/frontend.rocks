@@ -3,7 +3,7 @@
 import React, { useEffect, useId, useMemo, useState, useSyncExternalStore } from 'react';
 import { Button } from '@/components/ui/Button/Button';
 import { SelectControl } from '@/components/ui/Instrument/SelectControl';
-import { DOMAIN_VALUES, type Domain } from '@/lib/schemas';
+import { DOMAIN_VALUES, type Domain } from '@/lib/domain-constants';
 import { formatDomainLabel } from '@/lib/ui-strings';
 
 const BASELINE_LABELS = ['All', 'Widely available', 'Newly available', 'Limited'] as const;

@@ -1,7 +1,7 @@
 import { createHighlighter, type Highlighter } from 'shiki';
 
 export const SHIKI_THEMES = {
-  light: 'github-light',
+  light: 'github-light-high-contrast',
   dark: 'github-dark-default',
 } as const;
 

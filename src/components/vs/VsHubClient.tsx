@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
-import Link from 'next/link';
 import { ArrowRight, Search, X } from 'lucide-react';
 import { formatDomainLabel, formatMaturityLabel } from '@/lib/ui-strings';
 import type { VsRelationType } from '@/lib/vs-pairs';
@@ -235,11 +234,11 @@ export function VsHubClient({ pairs }: { pairs: VsHubItem[] }) {
                 </div>
 
                 <h2 className="vs-hub-card-title">
-                  <Link href={`/vs/${pair.slug}/`}>
+                  <a href={`/vs/${pair.slug}/`}>
                     {pair.primary.title}
                     <span className="vs-hub-vs-sep">vs</span>
                     {pair.secondary.title}
-                  </Link>
+                  </a>
                 </h2>
 
                 <div className="vs-hub-maturities" aria-label="Concept maturity statuses">
@@ -272,10 +271,10 @@ export function VsHubClient({ pairs }: { pairs: VsHubItem[] }) {
                 <p className="vs-hub-note">{pair.note}</p>
 
                 <div className="vs-hub-card-footer">
-                  <Link href={`/vs/${pair.slug}/`} className="vs-hub-cta">
+                  <a href={`/vs/${pair.slug}/`} className="vs-hub-cta">
                     <span>Compare mechanics</span>
                     <ArrowRight size={14} aria-hidden="true" />
-                  </Link>
+                  </a>
                 </div>
               </article>
             );

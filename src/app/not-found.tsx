@@ -20,8 +20,11 @@ export default function NotFoundPage() {
 
   return (
     <>
+      <a className="skip-link" href="#main">
+        Skip to content
+      </a>
       <SiteHeader sections={sections} />
-      <main className="container">
+      <main id="main" className="container">
         <section className="not-found-page" aria-labelledby="not-found-title">
           <div className="not-found-code" aria-hidden="true">
             404

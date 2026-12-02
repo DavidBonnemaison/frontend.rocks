@@ -6,6 +6,12 @@ import {
 } from './proof/claim-schema';
 import { PieceColorSchema, type PieceColor } from './design/piece-colors';
 import { ClaimIdSchema, ExperimentIdSchema } from './proof/claim-schema';
+import {
+  DOMAIN_VALUES,
+  FAILURE_MODE_VALUES,
+  type Domain,
+  type FailureMode,
+} from './domain-constants';
 
 export {
   PAGE_PROOF_STATUSES,
@@ -13,24 +19,13 @@ export {
   type PageProofStatus,
   PieceColorSchema,
   type PieceColor,
+  DOMAIN_VALUES,
+  FAILURE_MODE_VALUES,
+  type Domain,
+  type FailureMode,
 };
 
-export const DOMAIN_VALUES = [
-  'rendering-pipeline',
-  'css-layout',
-  'js-runtime',
-  'dom-events',
-  'network-perf',
-  'state-architecture',
-  'software-architecture',
-  'web-apis',
-  'security-a11y',
-  'framework-internals',
-  'testing-verification',
-] as const;
-
 export const DomainSchema = z.enum(DOMAIN_VALUES);
-export type Domain = z.infer<typeof DomainSchema>;
 
 export const MATURITY_VALUES = [
   'baseline-widely',
@@ -313,17 +308,7 @@ export type LearningPathsFile = z.infer<typeof LearningPathsFileSchema>;
 
 // --- AutopsyCase Schema (EPIC-13) ---
 
-export const FAILURE_MODE_VALUES = [
-  'silent-data-corruption',
-  'main-thread-freeze',
-  'memory-exhaustion',
-  'cascading-latency',
-  'hydration-desync',
-  'false-positive-ci',
-] as const;
-
 export const FailureModeSchema = z.enum(FAILURE_MODE_VALUES);
-export type FailureMode = z.infer<typeof FailureModeSchema>;
 
 export const TraversedConceptSchema = z.object({
   concept_id: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),

@@ -8,9 +8,15 @@ export interface ConceptHeaderProps {
   domain: Domain;
   title: string;
   tldr: string;
+  viewTransitionName?: string;
 }
 
-export function ConceptHeader({ domain, title, tldr }: ConceptHeaderProps) {
+export function ConceptHeader({
+  domain,
+  title,
+  tldr,
+  viewTransitionName,
+}: ConceptHeaderProps) {
   return (
     <header className="concept-header is-header" data-block="header">
       <Breadcrumb
@@ -21,7 +27,12 @@ export function ConceptHeader({ domain, title, tldr }: ConceptHeaderProps) {
         ]}
       />
       <DomainLabel domain={domain} href={`/concepts/?domain=${domain}`} />
-      <h1 className="concept-header-title">{title}</h1>
+      <h1
+        className="concept-header-title"
+        style={viewTransitionName ? { viewTransitionName } : undefined}
+      >
+        {title}
+      </h1>
       <p className="concept-header-tldr">{tldr}</p>
     </header>
   );

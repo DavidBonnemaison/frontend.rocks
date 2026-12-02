@@ -1,0 +1,46 @@
+@layer reset, tokens, base, legacy, layout, components, utilities;
+
+@layer components {
+  .built-with {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-2xs) var(--space-xs);
+    padding-block: var(--space-m);
+    border-top: var(--rule-w) solid var(--color-rule-soft);
+    color: var(--color-ink-muted);
+  }
+
+  .built-with-label {
+    color: var(--color-ink);
+    font-weight: var(--weight-semibold);
+    margin-right: var(--space-2xs);
+  }
+
+  .built-with-list {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-3xs) var(--space-xs);
+  }
+
+  .built-with-item {
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--space-xs);
+  }
+
+  .built-with-sep {
+    color: var(--color-ink-faint);
+  }
+
+  .built-with-link {
+    color: var(--color-ink);
+  }
+
+  .built-with-how {
+    color: var(--color-ink);
+    white-space: nowrap;
+    margin-left: auto;
+  }
+}

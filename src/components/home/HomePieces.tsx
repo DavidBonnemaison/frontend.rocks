@@ -34,6 +34,7 @@ export function HomePieces({ pieces }: HomePiecesProps) {
                 dek={piece.dek}
                 schematic={piece.schematic}
                 href={piece.href}
+                viewTransitionName={`piece-${piece.id}`}
               />
             </div>
           ))}

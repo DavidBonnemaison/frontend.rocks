@@ -5,6 +5,7 @@ import type { ClaimStatus } from '@/lib/proof/claim-schema';
 import type { ClaimProofRow, EngineCellStatus } from '@/lib/proof/page-proof.types';
 import { ENGINE_ORDER, ENGINE_LABELS } from '@/lib/proof/engine-labels';
 import { UI_STRINGS } from '@/lib/ui-strings';
+import '../Popover/Popover.css';
 import './ClaimMarker.css';
 
 export interface ClaimMarkerProps {

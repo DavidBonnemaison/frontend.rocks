@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
 import {
   Activity,
   AlertTriangle,
@@ -312,7 +311,7 @@ export function DiagnoseWorkbench() {
                   </div>
                   <div className="diagnose-prescriptions">
                     {finding.prescriptions.map((item) => (
-                      <Link
+                      <a
                         key={`${finding.id}-${item.type}-${item.slug}`}
                         href={item.href}
                         className="diagnose-prescription-link"
@@ -320,7 +319,7 @@ export function DiagnoseWorkbench() {
                         <span className="diagnose-prescription-type">{item.type}</span>
                         <span>{item.title}</span>
                         <ArrowUpRight size={14} aria-hidden="true" />
-                      </Link>
+                      </a>
                     ))}
                   </div>
                 </article>

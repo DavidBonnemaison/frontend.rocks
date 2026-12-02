@@ -3,7 +3,7 @@ import type { ProofMdxContext } from '@/components/proof/mdx-components';
 import { loadChallenge } from '@/lib/proof/challenge-loader';
 import { loadExperimentBundle } from '@/lib/proof/experiment-bundles';
 import { getProofResults } from '@/lib/proof/results-loader';
-import { ExperimentLab } from './ExperimentLab';
+import { ExperimentLabLoader } from './ExperimentLabLoader';
 import { computeLabPresentation, extractRecordedResults } from './logic';
 
 export interface ExperimentProps {
@@ -30,7 +30,7 @@ export function Experiment({
   const { mode, labels, highlightColor } = computeLabPresentation(bundle, ctx);
 
   return (
-    <ExperimentLab
+    <ExperimentLabLoader
       bundle={bundle}
       view={view}
       challenge={challenge}

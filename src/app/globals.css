@@ -527,8 +527,9 @@ a.mini-graph-node:hover {
 .lab-badge {
   font-family: var(--mono);
   font-size: 0.72rem;
-  color: var(--accent);
-  background: var(--accent-dim);
+  color: var(--color-accent);
+  background: var(--color-paper);
+  border: 1px solid var(--color-accent);
   padding: 2px 7px;
   border-radius: 4px;
 }

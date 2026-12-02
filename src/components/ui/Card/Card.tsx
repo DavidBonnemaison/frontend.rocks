@@ -9,6 +9,7 @@ export interface CardProps {
   description?: string;
   meta?: React.ReactNode;
   media?: React.ReactNode;
+  titleViewTransitionName?: string;
 }
 
 export function Card({
@@ -19,15 +20,19 @@ export function Card({
   description,
   meta,
   media,
+  titleViewTransitionName,
 }: CardProps) {
   const Heading = titleAs;
+  const titleStyle = titleViewTransitionName
+    ? { viewTransitionName: titleViewTransitionName }
+    : undefined;
 
   return (
     <article className="ui-card" data-has-media={media ? 'true' : 'false'}>
       <div className="ui-card-inner">
         <div className="ui-card-body">
           {eyebrow ? <div className="caps">{eyebrow}</div> : null}
-          <Heading className="ui-card-title">
+          <Heading className="ui-card-title" style={titleStyle}>
             {href ? (
               <a href={href} className="ui-card-link">
                 {title}

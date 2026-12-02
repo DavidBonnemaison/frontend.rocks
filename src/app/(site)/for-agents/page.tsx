@@ -1,5 +1,4 @@
 import React from 'react';
-import Link from 'next/link';
 import type { Metadata } from 'next';
 import { Bot, Cpu, FileCode2, Terminal } from 'lucide-react';
 import { CopyCodeButton } from '@/components/concepts/CopyCodeButton';
@@ -237,9 +236,9 @@ export default function AgentsPage() {
                         <div className="agents-rule-meta">
                           <code>{rule.id}</code>
                           <span aria-hidden="true">·</span>
-                          <Link href={targetHref} className="agents-rule-link">
+                          <a href={targetHref} className="agents-rule-link">
                             {targetLabel}
-                          </Link>
+                          </a>
                         </div>
                       </li>
                     );

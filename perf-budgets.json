@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "pages": {
+    "default": {
+      "initialJsGzipKB": 170,
+      "cssGzipKB": 30,
+      "htmlGzipKB": 60,
+      "preloadedFonts": 2
+    },
+    "/map/": {
+      "initialJsGzipKB": 170
+    },
+    "/concepts/*": {
+      "initialJsGzipKB": 215
+    },
+    "/autopsies/*": {
+      "initialJsGzipKB": 215
+    },
+    "/experiments/*": {
+      "initialJsGzipKB": 215
+    },
+    "/dev/*": {
+      "initialJsGzipKB": 200
+    }
+  },
+  "lab": {
+    "maxEventDurationMs": 200,
+    "cpuThrottling": 4
+  }
+}

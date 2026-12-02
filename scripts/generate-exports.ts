@@ -293,6 +293,10 @@ ${rssItems}
       publishedCount: null,
     },
     {
+      entry: { loc: `${SITE_URL}/colophon/`, changefreq: 'monthly', priority: '0.4' },
+      publishedCount: null,
+    },
+    {
       entry: { loc: `${SITE_URL}/privacy/`, changefreq: 'monthly', priority: '0.3' },
       publishedCount: null,
     },

@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ExperimentLab } from '@/components/experiments/ExperimentLab';
+import { ExperimentLabLoader } from '@/components/experiments/ExperimentLabLoader';
 import { getDefaultParams, type ParamValues } from '@/components/experiments/logic';
 import type { ExperimentLabProps } from '@/components/experiments/types';
 import { whenActivated } from '@/lib/activation';
@@ -112,7 +112,7 @@ export function HomeHeroDemo(props: HomeHeroDemoProps) {
       onFocusCapture={stopDemoForever}
       onKeyDownCapture={stopDemoForever}
     >
-      <ExperimentLab
+      <ExperimentLabLoader
         {...props}
         params={demoParams}
         variant={demoVariant}

@@ -61,17 +61,16 @@ describe('ci-main-daily.yml', () => {
     expect(lines[0]).toContain('--dir dist');
   });
 
-  it('runs the full gate: lint, full E2E suite and Lighthouse, before the artifact upload', () => {
+  it('runs the full gate: lint and full E2E suite before the artifact upload (Lighthouse runs in ci-pr)', () => {
     const lines = runLines(wf.jobs['build-and-test']);
     expect(lines).toContain('npm run lint');
     expect(lines).toContain('npm run build-prod');
     expect(lines.filter((l) => l.startsWith('npx playwright test'))).toEqual([
       'npx playwright test --project=chromium',
     ]);
-    expect(lines.some((l) => l.includes('@lhci/cli') && l.includes('autorun'))).toBe(true);
+    expect(lines.some((l) => l.includes('@lhci/cli'))).toBe(false);
     const text = JSON.stringify(wf.jobs['build-and-test'].steps);
     expect(text).not.toContain('EXPORTS_SKIP_OG');
-    expect(text.indexOf('@lhci/cli')).toBeLessThan(text.indexOf('site-dist'));
   });
 
   it('only deploys what build-and-test produced', () => {
@@ -89,9 +88,9 @@ describe('ci-pr.yml', () => {
     expect(wf.on).not.toHaveProperty('pull_request_target');
   });
 
-  it('aggregates every job in ci-result and uses no secret', () => {
+  it('aggregates every job including budgets and lighthouse in ci-result and uses no secret', () => {
     const others = Object.keys(wf.jobs).filter((j) => j !== 'ci-result');
-    expect(others).toEqual(expect.arrayContaining(['changes', 'gate']));
+    expect(others).toEqual(expect.arrayContaining(['changes', 'gate', 'budgets', 'lighthouse']));
     expect([...(wf.jobs['ci-result'].needs as string[])].sort()).toEqual([...others].sort());
     expect(wf.jobs['ci-result'].if).toBe('always()');
     expect(raw).not.toContain('secrets.');

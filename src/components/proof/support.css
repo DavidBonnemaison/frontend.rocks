@@ -26,9 +26,9 @@
 }
 
 .support-badge--limited {
-  background: var(--semantic-experimental-bg);
-  color: var(--semantic-experimental-text);
-  border: 1px solid var(--semantic-experimental-border);
+  background: var(--color-paper);
+  color: var(--color-warn);
+  border: 1px solid var(--color-warn);
 }
 
 .support-badge--bcd {
@@ -55,6 +55,11 @@
   padding: 0.5rem 0.25rem 0;
   font-size: 0.78rem;
   color: var(--text-muted);
+}
+
+.support-table caption a {
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 .support-table th,

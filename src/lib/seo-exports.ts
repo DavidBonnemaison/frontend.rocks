@@ -308,7 +308,7 @@ export function buildRobotsTxt(): string {
     'Allow: /',
     '',
     `Sitemap: ${SITE_URL}/sitemap.xml`,
-    `LLMs-Txt: ${SITE_URL}/llms.txt`,
+    `# LLMs-Txt: ${SITE_URL}/llms.txt`,
     '',
   ].join('\n');
 }
