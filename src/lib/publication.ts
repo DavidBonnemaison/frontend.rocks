@@ -1,5 +1,5 @@
 import type { PageProofStatus } from './schemas';
-import type { LoadedConcept, LoadedAutopsy } from './content-loader';
+import type { LoadedConcept, LoadedAutopsy, LoadedDeepDive } from './content-loader';
 import type { LoadedSymptom } from './symptoms/loader';
 import type { VsPair } from './vs-pairs';
 import { getEffectivePageStatus } from './proof/page-status';
@@ -28,6 +28,10 @@ export function publishedSymptoms(all: LoadedSymptom[]): LoadedSymptom[] {
 
 export function publishedVsPairs(all: VsPair[]): VsPair[] {
   return all.filter((p) => isPublished(p.proof_status, `vs-${p.slug}`));
+}
+
+export function publishedDeepDives(all: LoadedDeepDive[]): LoadedDeepDive[] {
+  return all.filter((d) => isPublished(d.frontmatter.proof_status, d.frontmatter.id));
 }
 
 /** A listing page is indexable when it shows at least one published item. */

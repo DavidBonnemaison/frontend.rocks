@@ -43,9 +43,14 @@ import {
   validateSymptomReferences,
   validateVsPairReferences,
 } from '../src/lib/validators/debug-content-validator';
+import { DeepDiveFrontmatterSchema, type DeepDiveFrontmatter } from '../src/lib/deep-dives/schema';
+import { buildConceptRequiresMap, checkConceptOrder } from '../src/lib/deep-dives/concept-order';
+import { checkDeepDiveThresholds, extractDeepDiveAstStats } from '../src/lib/deep-dives/thresholds';
+import { buildExperimentUsage } from '../src/lib/proof/experiment-usage';
 
 const CONCEPTS_DIR = path.join(CONTENT_DIR, 'concepts');
 const AUTOPSIES_DIR = path.join(CONTENT_DIR, 'autopsies');
+const DEEP_DIVES_DIR = path.join(CONTENT_DIR, 'deep-dives');
 const LABS_DIR = path.join(CONTENT_DIR, 'labs');
 const DIGESTS_DIR = path.join(CONTENT_DIR, 'digests');
 const EVIDENCE_DIR = path.join(CONTENT_DIR, 'evidence');
@@ -446,6 +451,85 @@ async function main(): Promise<void> {
     }
   }
 
+
+  // Validate Deep Dives (content/deep-dives)
+  const deepDives: Array<{ fm: DeepDiveFrontmatter; file: string; body: string }> = [];
+  if (fs.existsSync(DEEP_DIVES_DIR)) {
+    const deepDiveFiles = fs
+      .readdirSync(DEEP_DIVES_DIR)
+      .filter((f) => f.endsWith('.mdx') || f.endsWith('.md'))
+      .sort();
+
+    const seenIssueNumbers = new Map<number, string>();
+    for (const file of deepDiveFiles) {
+      const expectedId = file.replace(/\.mdx?$/, '');
+      const raw = fs.readFileSync(path.join(DEEP_DIVES_DIR, file), 'utf-8');
+      const parsed = matter(raw);
+      const res = DeepDiveFrontmatterSchema.safeParse(parsed.data);
+      if (!res.success) {
+        for (const issue of res.error.issues) {
+          errors.push(`[deep-dives/${file}] Frontmatter [${issue.path.join('.')}]: ${issue.message}`);
+        }
+        continue;
+      }
+      const fm = res.data;
+      if (fm.id !== expectedId) {
+        errors.push(`[deep-dives/${file}] Filename id "${expectedId}" does not match frontmatter id "${fm.id}"`);
+      }
+      const prevIssue = seenIssueNumbers.get(fm.issue_number);
+      if (prevIssue) {
+        errors.push(
+          `[deep-dives/${file}] Duplicate issue_number ${fm.issue_number} (already used by ${prevIssue})`
+        );
+      } else {
+        seenIssueNumbers.set(fm.issue_number, file);
+      }
+      deepDives.push({ fm, file, body: parsed.content });
+    }
+
+    if (deepDives.length > 0) {
+      const requiresMap = buildConceptRequiresMap(concepts);
+      const experimentUsage = buildExperimentUsage();
+
+      for (const { fm, file, body } of deepDives) {
+        if (fm.proof_status !== 'proven') continue;
+
+        for (const cid of fm.concept_ids) {
+          if (!conceptIdSet.has(cid)) {
+            errors.push(`[deep-dives/${file}] Unknown concept_id "${cid}"`);
+          }
+        }
+
+        const stats = extractDeepDiveAstStats(fm.id, body);
+        for (const fig of stats.figures) {
+          if (!fig.experiment || !existingExperimentIds.has(fig.experiment)) {
+            errors.push(
+              `[deep-dives/${file}] <Figure experiment="${fig.experiment ?? ''}"> at line ${fig.line} points to a missing experiment folder`
+            );
+          }
+        }
+
+        const orderResult = checkConceptOrder(
+          fm.concept_ids.map((cid) => [cid]),
+          requiresMap
+        );
+        const thresholdReport = checkDeepDiveThresholds({
+          id: fm.id,
+          mdx: body,
+          frontmatter: fm,
+          claimStatuses: {},
+          experimentUsage,
+          conceptOrderOk: orderResult.ok,
+          uncoveredSentences: 0,
+        });
+        if (!thresholdReport.ok) {
+          for (const f of thresholdReport.failures) {
+            errors.push(`[deep-dives/${file}] [${f.rule}] ${f.detail}`);
+          }
+        }
+      }
+    }
+  }
 
   // Validate redirects (content/redirects/*.json)
   if (fs.existsSync(REDIRECTS_DIR)) {

@@ -1,5 +1,5 @@
 import path from 'node:path';
-import { getAllAutopsies, getAllConcepts } from '../content-loader';
+import { getAllAutopsies, getAllConcepts, getAllDeepDives } from '../content-loader';
 import { SITE_ROOT } from '../paths';
 import { getAllSymptoms } from '../symptoms/loader';
 import { extractVsPairs } from '../vs-pairs';
@@ -48,7 +48,13 @@ export const PAGE_REF_PROVIDERS: Record<PageKind, (() => PageRef[]) | null> = {
       proofStatus: p.proof_status,
       mdxPath: null,
     })),
-  'deep-dive': null,
+  'deep-dive': () =>
+    getAllDeepDives().map((d) => ({
+      id: d.frontmatter.id,
+      kind: 'deep-dive',
+      proofStatus: d.frontmatter.proof_status,
+      mdxPath: rel(d.filePath),
+    })),
   myth: null,
   changelog: null,
 };
