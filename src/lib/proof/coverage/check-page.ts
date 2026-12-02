@@ -1,5 +1,10 @@
 import type { PageCheckResult, PageViolation } from '../artifact-schema';
-import { ClaimIdSchema, type Claim } from '../claim-schema';
+import {
+  ClaimIdSchema,
+  type Claim,
+  type ClaimStatus,
+  type PageProofStatus,
+} from '../claim-schema';
 import type { CoverageLabel, CoverageMeta } from './cache';
 import { extractClaimReferences, toClaimId } from './claim-refs';
 import { classifierKey, overreachKey, type OverreachKeyClaim } from './keys';
@@ -13,6 +18,10 @@ export interface CheckPageInput {
   enforced: boolean;
   meta: CoverageMeta | null;
   labels: Map<string, CoverageLabel>;
+  /** Optional proof_status map per pageId to verify foreign claim targets are proven. */
+  pageProofStatuses?: ReadonlyMap<string, PageProofStatus>;
+  /** Optional computed claim statuses (from readCheckResults) to verify foreign claims are proven. */
+  claimStatuses?: Readonly<Record<string, ClaimStatus>>;
 }
 
 const CACHE_MISS_MESSAGE =
@@ -87,7 +96,7 @@ export function collectPageCoverageKeys(
 }
 
 export function checkPageCoverage(input: CheckPageInput): PageCheckResult {
-  const { pageId, raw, claimsById, enforced, meta, labels } = input;
+  const { pageId, raw, claimsById, enforced, meta, labels, pageProofStatuses, claimStatuses } = input;
   const violations: PageViolation[] = [];
 
   const { sentences, units, errors } = extractSentences(raw, pageId);
@@ -130,10 +139,9 @@ export function checkPageCoverage(input: CheckPageInput): PageCheckResult {
     for (const r of refs) {
       const fullId = toClaimId(pageId, r.ref);
       referencedClaimIds.add(fullId);
-      if (r.ref.includes('/') && !r.ref.startsWith(`${pageId}/`)) {
-        if (ClaimIdSchema.safeParse(r.ref).success) {
-          foreignSet.add(r.ref);
-        }
+      const isForeign = r.ref.includes('/') && !r.ref.startsWith(`${pageId}/`);
+      if (isForeign && ClaimIdSchema.safeParse(r.ref).success) {
+        foreignSet.add(r.ref);
       }
       if (!claimsById.has(fullId)) {
         violations.push({
@@ -143,6 +151,24 @@ export function checkPageCoverage(input: CheckPageInput): PageCheckResult {
           message: `Unknown claim reference "${r.ref}" (resolved to "${fullId}").`,
           excerpt: null,
         });
+      } else if (isForeign && (pageProofStatuses || claimStatuses)) {
+        const targetPageId = fullId.split('/')[0];
+        const targetPageStatus = pageProofStatuses?.get(targetPageId);
+        const claimStatus = claimStatuses?.[fullId];
+        const pageNotProven = pageProofStatuses !== undefined && targetPageStatus !== 'proven';
+        const claimNotProven = claimStatuses !== undefined && claimStatus !== 'proven';
+        if (pageNotProven || claimNotProven) {
+          const detail = pageNotProven
+            ? `target page "${targetPageId}" has proof_status "${targetPageStatus ?? 'unknown'}"`
+            : `claim "${fullId}" has status "${claimStatus ?? 'pending'}"`;
+          violations.push({
+            rule: 'coverage/foreign-claim-not-proven',
+            line: r.line,
+            column: null,
+            message: `Foreign claim "${fullId}" is not proven (${detail}).`,
+            excerpt: null,
+          });
+        }
       }
     }
   } catch (err) {
