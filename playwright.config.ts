@@ -16,8 +16,16 @@ export default defineConfig({
   projects: [
     {
       name: 'chromium',
-      testIgnore: /bfcache\.spec\.ts/,
+      testIgnore: [/bfcache\.spec\.ts/, /fixtures\//],
       use: { ...devices['Desktop Chrome'] },
+    },
+    {
+      name: 'fixtures',
+      testMatch: /fixtures\/.*\.spec\.ts/,
+      use: {
+        ...devices['Desktop Chrome'],
+        baseURL: 'http://127.0.0.1:4176',
+      },
     },
     {
       name: 'e2e-firefox',
@@ -59,5 +67,14 @@ export default defineConfig({
       port: 4174,
       reuseExistingServer: !process.env.CI,
     },
+    ...(process.env.FR_PLAYWRIGHT_FIXTURES === '1'
+      ? [
+          {
+            command: 'python3 -m http.server 4176 --directory dist-fixtures',
+            port: 4176,
+            reuseExistingServer: !process.env.CI,
+          },
+        ]
+      : []),
   ],
 });

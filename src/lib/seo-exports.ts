@@ -1,5 +1,6 @@
 import { execFileSync } from 'child_process';
-import type { LoadedAutopsy, LoadedConcept } from './content-loader';
+import type { LoadedAutopsy, LoadedConcept, LoadedDeepDive } from './content-loader';
+import { extractDeepDiveAstStats } from './deep-dives/thresholds';
 import { formatDomainLabel, formatFailureModeLabel, formatMaturityLabel } from './ui-strings';
 
 export const SITE_URL = 'https://frontend.rocks';
@@ -220,19 +221,73 @@ export function buildVsMarkdownTwin(
   return lines.join('\n');
 }
 
+export function buildDeepDiveMarkdownTwin(
+  deepDive: LoadedDeepDive,
+  conceptTitles: Map<string, string>
+): string {
+  const { frontmatter: fm, body } = deepDive;
+  const stats = extractDeepDiveAstStats(fm.id, body);
+  const conceptLines = fm.concept_ids.map((cid) => {
+    const title = conceptTitles.get(cid) ?? cid;
+    return `- [${title}](${SITE_URL}/concepts/${cid}.md)`;
+  });
+  const figureLines = stats.figures.map((fig, idx) => {
+    const q = fig.question ?? `Figure ${idx + 1}`;
+    const expLink = fig.experiment ? `${SITE_URL}/experiments/${fig.experiment}.json` : '';
+    return expLink ? `${idx + 1}. ${q} ([Experiment: ${fig.experiment}](${expLink}))` : `${idx + 1}. ${q}`;
+  });
+
+  const headerLines = [
+    `# ${fm.title}`,
+    '',
+    `- **Canonical URL:** ${SITE_URL}/deep-dives/${fm.id}/`,
+    `- **Issue:** #${String(fm.issue_number).padStart(2, '0')}`,
+    `- **Published:** ${fm.published_at}`,
+    `- **Reading Time:** ${fm.reading_time_min} min (${fm.figure_count} figures)`,
+    `- **Summary:** ${fm.subtitle}`,
+    '',
+    '## Concepts Covered',
+    ...conceptLines,
+    '',
+    ...(figureLines.length > 0 ? ['## Figures & Experiments', ...figureLines, ''] : []),
+    '---',
+    '',
+  ];
+
+  const cleanedBody = body
+    .replace(/<Figure\b[^>]*>/g, '')
+    .replace(/<\/Figure>/g, '')
+    .replace(/<Step\b[^>]*>/g, '')
+    .replace(/<\/Step>/g, '')
+    .replace(/<\/?(?:C|Advice|Story)\b[^>]*>/g, '');
+
+  return `${headerLines.join('\n')}${cleanMdxBodyForMarkdown(cleanedBody)}\n`;
+}
+
 export function buildLlmsTxt(params: {
   concepts: LoadedConcept[];
   autopsies: LoadedAutopsy[];
   vsPairs?: VsPair[];
   productionSymptoms?: LoadedSymptom[];
+  deepDives?: LoadedDeepDive[];
 }): string {
-  const { concepts, autopsies, vsPairs = [], productionSymptoms = [] } = params;
+  const { concepts, autopsies, vsPairs = [], productionSymptoms = [], deepDives = [] } = params;
 
   const lines = [
     '# frontend.rocks',
     '',
     '> Interactive frontend engineering knowledge graph: browser internals, problem genealogy, architecture autopsies, and curated technical watch.',
     '',
+    ...(deepDives.length > 0
+      ? [
+          '## Deep Dives',
+          ...deepDives.map(
+            (d) =>
+              `- [#${String(d.frontmatter.issue_number).padStart(2, '0')} ${d.frontmatter.title}](${SITE_URL}/deep-dives/${d.frontmatter.id}.md) ([HTML](${SITE_URL}/deep-dives/${d.frontmatter.id}/)): ${d.frontmatter.subtitle} (${d.frontmatter.reading_time_min} min, ${d.frontmatter.figure_count} figures)`
+          ),
+          '',
+        ]
+      : []),
     ...(productionSymptoms.length > 0
       ? [
           '## Symptom Triggers & Production Symptom Hubs',

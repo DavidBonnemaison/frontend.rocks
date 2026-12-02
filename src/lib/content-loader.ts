@@ -16,14 +16,19 @@ import {
   type WeeklyDigest,
 } from './schemas';
 import { extractSectionText } from './mdx/sections';
-import { CONTENT_DIR } from './paths';
+import { CONTENT_DIR, SITE_ROOT } from './paths';
 import { extractAutopsyChapters } from './validators/autopsy-validator';
 import type { ClaimsFile } from './proof/claim-schema';
 import { getClaimsForPage } from './proof/claims-loader';
 import { withComputedMaturity } from './proof/support/maturity';
+import {
+  DeepDiveFrontmatterSchema,
+  type DeepDiveFrontmatter,
+} from './deep-dives/schema';
 
 const CONCEPTS_DIR = path.join(CONTENT_DIR, 'concepts');
 const AUTOPSIES_DIR = path.join(CONTENT_DIR, 'autopsies');
+const DEEP_DIVES_DIR = path.join(CONTENT_DIR, 'deep-dives');
 const LABS_DIR = path.join(CONTENT_DIR, 'labs');
 const DIGESTS_DIR = path.join(CONTENT_DIR, 'digests');
 const EVIDENCE_DIR = path.join(CONTENT_DIR, 'evidence');
@@ -274,4 +279,56 @@ export function getAutopsiesForConcept(conceptId: string): LoadedAutopsy[] {
     a.frontmatter.traversed_concepts.some((tc) => tc.concept_id === conceptId)
   );
 }
+
+export interface LoadedDeepDive {
+  frontmatter: DeepDiveFrontmatter;
+  body: string;
+  claims: ClaimsFile | null;
+  filePath: string;
+}
+
+function loadDeepDivesFromDir(dir: string, labelPrefix: string): LoadedDeepDive[] {
+  if (!fs.existsSync(dir)) return [];
+  const files = fs
+    .readdirSync(dir)
+    .filter((f) => f.endsWith('.mdx') || f.endsWith('.md'))
+    .sort();
+
+  return files.map((file) => {
+    const filePath = path.join(dir, file);
+    const raw = fs.readFileSync(filePath, 'utf-8');
+    const parsed = matter(raw);
+    const frontmatter = parseWithFileContext(
+      DeepDiveFrontmatterSchema,
+      parsed.data,
+      `${labelPrefix}/${file}`
+    );
+    const claims = getClaimsForPage(frontmatter.id);
+    return {
+      frontmatter,
+      body: parsed.content,
+      claims,
+      filePath,
+    };
+  });
+}
+
+export function getAllDeepDives(): LoadedDeepDive[] {
+  const loaded = loadDeepDivesFromDir(DEEP_DIVES_DIR, 'content/deep-dives');
+  if (process.env.FR_INCLUDE_FIXTURES === '1') {
+    const fixturesDir = path.join(SITE_ROOT, 'tests', 'fixtures', 'deep-dives');
+    const seen = new Set(loaded.map((d) => d.frontmatter.id));
+    for (const fixture of loadDeepDivesFromDir(fixturesDir, 'tests/fixtures/deep-dives')) {
+      if (!seen.has(fixture.frontmatter.id)) {
+        loaded.push(fixture);
+      }
+    }
+  }
+  return loaded.sort((a, b) => a.frontmatter.issue_number - b.frontmatter.issue_number);
+}
+
+export function getDeepDiveById(id: string): LoadedDeepDive | null {
+  return getAllDeepDives().find((d) => d.frontmatter.id === id) ?? null;
+}
+
 

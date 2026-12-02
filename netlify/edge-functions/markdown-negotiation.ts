@@ -3,7 +3,7 @@ interface EdgeContext {
   rewrite: (url: string) => Promise<Response>;
 }
 
-const NEGOTIABLE_ROUTE_RE = /^\/(concepts|autopsies|vs)\/([a-z0-9-]+)\/?$/;
+const NEGOTIABLE_ROUTE_RE = /^\/(concepts|autopsies|vs|deep-dives)\/([a-z0-9-]+)\/?$/;
 
 /** Adds Accept to an existing Vary value without dropping the other tokens. */
 function withVaryAccept(vary: string | null): string {

@@ -1,0 +1,95 @@
+{
+  "pageId": "fixture-deep-dive",
+  "claims": [
+    {
+      "id": "fixture-deep-dive/cq-narrow-one-column",
+      "type": "observable",
+      "statement": "A container-query card inside a 300 px inline-size container renders in a single column.",
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "container-query-inline-size",
+        "expectKeys": ["one-column-at-300"]
+      }
+    },
+    {
+      "id": "fixture-deep-dive/cq-wide-two-columns",
+      "type": "observable",
+      "statement": "A container-query card inside a 480 px inline-size container switches to two columns without changing the viewport.",
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "container-query-inline-size",
+        "expectKeys": ["two-columns-at-480"]
+      }
+    },
+    {
+      "id": "fixture-deep-dive/opacity-traps-z-index",
+      "type": "observable",
+      "statement": "Setting opacity below 1 on a parent traps a z-index: 9999 child under a sibling header with z-index: 10.",
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "stacking-context-traps-z-index",
+        "expectKeys": ["opacity-traps-tooltip-under-header"]
+      }
+    },
+    {
+      "id": "fixture-deep-dive/top-layer-escapes-transform",
+      "type": "observable",
+      "statement": "A popover opened in the top layer paints above an ancestor with a CSS transform.",
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "top-layer-popover-escapes-transform",
+        "expectKeys": ["popover-escapes-transform"]
+      }
+    },
+    {
+      "id": "fixture-deep-dive/will-change-containing-block",
+      "type": "observable",
+      "statement": "Declaring will-change: transform makes an element the containing block for fixed-position descendants.",
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "will-change-transform-containing-block",
+        "expectKeys": ["will-change-traps-fixed"]
+      }
+    },
+    {
+      "id": "fixture-deep-dive/microtasks-before-timers",
+      "type": "observable",
+      "statement": "Queued microtasks drain completely before a zero-delay timer callback runs.",
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "microtasks-before-timers",
+        "expectKeys": ["microtask-runs-first"]
+      }
+    },
+    {
+      "id": "fixture-deep-dive/raf-coalesces-bursts",
+      "type": "observable",
+      "statement": "Multiple requestAnimationFrame callbacks scheduled before paint execute in the same frame.",
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "raf-coalesces-burst-events",
+        "expectKeys": ["coalesces-to-one-frame"]
+      }
+    },
+    {
+      "id": "fixture-deep-dive/layout-thrashing-forced-sync",
+      "type": "observable",
+      "statement": "Interleaving style writes and geometric reads forces synchronous layout recalculations.",
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "layout-thrashing-forced-sync",
+        "expectKeys": ["forced-sync-layout"]
+      }
+    },
+    {
+      "id": "fixture-deep-dive/abortsignal-cleans-listeners",
+      "type": "observable",
+      "statement": "Aborting an AbortController removes event listeners registered with its signal.",
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "abortsignal-cleans-detached-listeners",
+        "expectKeys": ["abort-removes-listener"]
+      }
+    }
+  ]
+}

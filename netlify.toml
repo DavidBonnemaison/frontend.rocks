@@ -17,6 +17,10 @@
   path = "/vs/*"
   function = "markdown-negotiation"
 
+[[edge_functions]]
+  path = "/deep-dives/*"
+  function = "markdown-negotiation"
+
 [[headers]]
   for = "/concepts/*"
   [headers.values]
@@ -29,6 +33,11 @@
 
 [[headers]]
   for = "/vs/*"
+  [headers.values]
+    Vary = "Accept"
+
+[[headers]]
+  for = "/deep-dives/*"
   [headers.values]
     Vary = "Accept"
 

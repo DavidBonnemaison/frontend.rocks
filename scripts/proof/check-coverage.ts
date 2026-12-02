@@ -18,6 +18,8 @@ import {
   extractForeignClaimIds,
 } from '../../src/lib/proof/coverage/check-page';
 import { getAllPageRefs } from '../../src/lib/proof/page-registry';
+import { readCheckResults } from '../../src/lib/proof/check-results';
+import type { ClaimStatus } from '../../src/lib/proof/claim-schema';
 
 export interface RunCoverageOptions {
   page?: string;
@@ -38,6 +40,12 @@ export function runCoverageCheck(options: RunCoverageOptions = {}): {
     : path.join(SITE_ROOT, 'artifacts', 'proof', 'coverage.json');
 
   const { pages: allPages } = getAllPageRefs();
+  const pageProofStatuses = new Map(allPages.map((p) => [p.id, p.proofStatus]));
+  const checkResults = readCheckResults();
+  const claimStatuses: Record<string, ClaimStatus> = {};
+  for (const [cid, entry] of Object.entries(checkResults.claims)) {
+    claimStatuses[cid] = entry.status;
+  }
   const mdxPages = allPages.filter((p): p is typeof p & { mdxPath: string } => p.mdxPath !== null);
 
   const selectedPages = options.page
@@ -86,6 +94,8 @@ export function runCoverageCheck(options: RunCoverageOptions = {}): {
       enforced,
       meta,
       labels,
+      pageProofStatuses,
+      claimStatuses,
     });
     pagesRecord[page.id] = result;
 

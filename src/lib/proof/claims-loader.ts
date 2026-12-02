@@ -45,13 +45,18 @@ export function readClaimsFileFromDisk(filePath: string): ClaimsFile {
 export function getAllClaimsFiles(): Map<string, ClaimsFile> {
   if (cache) return cache;
   const map = new Map<string, ClaimsFile>();
-  if (fs.existsSync(CLAIMS_DIR)) {
+  const dirs = [CLAIMS_DIR];
+  if (process.env.FR_INCLUDE_FIXTURES === '1') {
+    dirs.push(path.join(SITE_ROOT, 'tests', 'fixtures', 'claims'));
+  }
+  for (const dir of dirs) {
+    if (!fs.existsSync(dir)) continue;
     const files = fs
-      .readdirSync(CLAIMS_DIR)
+      .readdirSync(dir)
       .filter((f) => f.endsWith(CLAIMS_FILE_SUFFIX))
       .sort();
     for (const file of files) {
-      const parsed = readClaimsFileFromDisk(path.join(CLAIMS_DIR, file));
+      const parsed = readClaimsFileFromDisk(path.join(dir, file));
       map.set(parsed.pageId, parsed);
     }
   }

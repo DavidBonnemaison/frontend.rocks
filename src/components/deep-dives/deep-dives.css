@@ -1,0 +1,207 @@
+@layer reset, tokens, base, legacy, layout, components, utilities;
+
+@layer components {
+  html:has(.deep-dive-layout),
+  body:has(.deep-dive-layout) {
+    overflow-x: clip;
+  }
+
+  .deep-dives-page {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: var(--space-8, 2.5rem) var(--space-4, 1rem) var(--space-12, 4rem);
+  }
+
+  .deep-dives-header {
+    margin-bottom: var(--space-8, 2.5rem);
+    max-width: 44rem;
+  }
+
+  .deep-dives-title {
+    font-family: var(--font-serif, Georgia, serif);
+    font-size: clamp(2rem, 4vw, 3rem);
+    line-height: 1.1;
+    margin: var(--space-2, 0.5rem) 0 var(--space-3, 0.75rem);
+  }
+
+  .deep-dives-subtitle {
+    color: var(--color-ink-muted, var(--text-muted, #52525b));
+    font-size: 1.05rem;
+    margin: 0;
+  }
+
+  .deep-dives-empty {
+    padding: var(--space-8, 2.5rem);
+    border: 1px solid var(--color-rule, var(--border, #d4d4d8));
+    border-radius: var(--radius-md, 6px);
+    color: var(--color-ink-muted, var(--text-muted, #52525b));
+  }
+
+  .deep-dives-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: var(--space-6, 1.5rem);
+  }
+
+  .deep-dive-tile {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--color-rule, var(--border, #d4d4d8));
+    border-radius: var(--radius-md, 6px);
+    overflow: hidden;
+    background: var(--color-surface, var(--surface, #fff));
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .deep-dive-tile-plate {
+    min-height: 140px;
+    padding: var(--space-4, 1rem);
+    background: var(--piece-surface, var(--piece-bg, #f4f4f5));
+    color: var(--piece-ink, var(--color-ink, #18181b));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .deep-dive-tile-body {
+    padding: var(--space-4, 1rem) var(--space-5, 1.25rem) var(--space-5, 1.25rem);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2, 0.5rem);
+    flex: 1;
+  }
+
+  .deep-dive-tile-issue {
+    font-size: 0.8rem;
+    color: var(--color-ink-muted, var(--text-muted, #52525b));
+  }
+
+  .deep-dive-tile-title {
+    margin: 0;
+    font-family: var(--font-serif, Georgia, serif);
+    font-size: 1.35rem;
+    line-height: 1.25;
+  }
+
+  .deep-dive-tile-subtitle {
+    margin: 0;
+    font-size: 0.92rem;
+    color: var(--color-ink-muted, var(--text-muted, #52525b));
+  }
+
+  .deep-dive-tile-meta {
+    margin-top: auto;
+    padding-top: var(--space-3, 0.75rem);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3, 0.75rem);
+    font-size: 0.8rem;
+    color: var(--color-ink-muted, var(--text-muted, #52525b));
+  }
+
+  .deep-dive-hero {
+    grid-column: 1 / -1;
+    margin-bottom: var(--space-6, 1.5rem);
+  }
+
+  .deep-dive-hero-plate {
+    width: 100%;
+    min-height: 180px;
+    padding: var(--space-6, 1.75rem);
+    background: var(--piece-surface, var(--piece-bg, #f4f4f5));
+    color: var(--piece-ink, var(--color-ink, #18181b));
+    border-radius: var(--radius-md, 6px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: var(--space-5, 1.25rem);
+  }
+
+  .deep-dive-hero-cartouche {
+    max-width: 48rem;
+  }
+
+  .deep-dive-issue-tag {
+    display: inline-block;
+    font-size: 0.85rem;
+    letter-spacing: 0.05em;
+    color: var(--piece-accent, var(--color-accent, #b45309));
+    margin-bottom: var(--space-2, 0.5rem);
+  }
+
+  .deep-dive-hero-title {
+    margin: 0 0 var(--space-2, 0.5rem);
+    font-family: var(--font-serif, Georgia, serif);
+    font-size: clamp(2rem, 4.2vw, 3.2rem);
+    line-height: 1.1;
+  }
+
+  .deep-dive-hero-subtitle {
+    margin: 0 0 var(--space-4, 1rem);
+    font-size: 1.1rem;
+    color: var(--color-ink-muted, var(--text-muted, #52525b));
+  }
+
+  .deep-dive-hero-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3, 0.75rem);
+    font-size: 0.85rem;
+    color: var(--color-ink-muted, var(--text-muted, #52525b));
+  }
+
+  .deep-dive-pdf-action {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3, 0.75rem);
+    margin-top: var(--space-4, 1rem);
+  }
+
+  .deep-dive-pdf-button {
+    font-size: 0.82rem;
+    padding: 0.4rem 0.85rem;
+    border-radius: var(--radius-sm, 4px);
+    border: 1px solid var(--color-rule, var(--border, #d4d4d8));
+    background: var(--color-surface, var(--surface, #fff));
+    color: var(--color-ink, var(--text, #18181b));
+    cursor: pointer;
+  }
+
+  .deep-dive-pdf-button:hover {
+    border-color: var(--piece-accent, var(--color-accent, #18181b));
+  }
+
+  .deep-dive-print-receipt {
+    margin-top: var(--space-10, 3rem);
+    padding: var(--space-4, 1rem);
+    border-top: 1px solid var(--color-rule, var(--border, #d4d4d8));
+  }
+
+  .deep-dive-print-receipt-title {
+    margin: 0 0 var(--space-3, 0.75rem);
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .deep-dive-print-receipt-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: var(--space-3, 0.75rem);
+    margin: 0;
+    font-size: 0.82rem;
+  }
+
+  .deep-dive-print-receipt-grid dt {
+    color: var(--color-ink-muted, var(--text-muted, #52525b));
+    font-size: 0.75rem;
+  }
+
+  .deep-dive-print-receipt-grid dd {
+    margin: 0.15rem 0 0;
+  }
+}

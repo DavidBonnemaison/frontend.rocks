@@ -48,6 +48,7 @@ yarn-error.log*
 /public/concepts/
 /public/autopsies/
 /public/vs/
+/public/deep-dives/
 /public/og/
 /public/assets/
 /packages/public-skill/references/audit-catalog.md
@@ -59,6 +60,7 @@ yarn-error.log*
 /public/data/
 /dist-lab
 /dist-lab-dev
+/dist-fixtures
 
 # Non-Linux visual regression snapshots (reference snapshots are Linux-only)
 tests/visual/**/*-darwin.png
