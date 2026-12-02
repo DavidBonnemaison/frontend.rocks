@@ -1,3 +1,8 @@
 {
-  "entries": []
+  "entries": [
+    {
+      "path": "beliefs.json",
+      "dest": "content/.proof-results/beliefs.json"
+    }
+  ]
 }
