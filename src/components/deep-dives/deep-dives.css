@@ -1,6 +1,11 @@
 @layer reset, tokens, base, legacy, layout, components, utilities;
 
 @layer components {
+  html:has(.deep-dive-layout),
+  body:has(.deep-dive-layout) {
+    overflow-x: clip;
+  }
+
   .deep-dives-page {
     max-width: 1120px;
     margin: 0 auto;

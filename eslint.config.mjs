@@ -22,6 +22,7 @@ export default defineConfig([
     '.proof-build/**',
     'dist-lab/**',
     'dist-lab-dev/**',
+    'dist-fixtures/**',
     'tests/fixtures/sources/**',
     'scripts/perf/lighthouse-urls.cjs',
   ]),
