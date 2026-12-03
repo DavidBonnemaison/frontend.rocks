@@ -93,12 +93,39 @@ export interface RunProofsButtonProps {
   items: BrowserProofItem[];
   bundles?: Record<string, ExperimentBundle> | null;
   label?: string;
+  pageId?: string;
+  crowdReportsEnabled?: boolean;
+}
+
+const CROWD_OPTIN_KEY = 'fr-crowd-optin';
+
+function readStoredOptIn(): boolean {
+  try {
+    return typeof window !== 'undefined' && window.localStorage.getItem(CROWD_OPTIN_KEY) === 'yes';
+  } catch {
+    return false;
+  }
+}
+
+function writeStoredOptIn(remember: boolean): void {
+  try {
+    if (typeof window === 'undefined') return;
+    if (remember) {
+      window.localStorage.setItem(CROWD_OPTIN_KEY, 'yes');
+    } else {
+      window.localStorage.removeItem(CROWD_OPTIN_KEY);
+    }
+  } catch {
+    // Ignore storage access errors in private/restricted contexts.
+  }
 }
 
 export function RunProofsButton({
   items,
   bundles = null,
   label = "Don't take our word for it: run these proofs in your browser",
+  pageId,
+  crowdReportsEnabled = process.env.NEXT_PUBLIC_CROWD_REPORTS_ENABLED === 'true',
 }: RunProofsButtonProps) {
   const [running, setRunning] = useState(false);
   const [liveStatus, setLiveStatus] = useState('');
@@ -107,6 +134,13 @@ export function RunProofsButton({
   const [activeViewport, setActiveViewport] = useState<{ width: number; height: number } | null>(
     null
   );
+  const [crowdPayloadJson, setCrowdPayloadJson] = useState<string | null>(null);
+  const [crowdFieldDocs, setCrowdFieldDocs] = useState<
+    Array<{ path: string; description: string }>
+  >([]);
+  const [optInChecked, setOptInChecked] = useState(false);
+  const [rememberChoice, setRememberChoice] = useState(false);
+  const [sendState, setSendState] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
   const stageRef = useRef<HTMLDivElement | null>(null);
   const hostRef = useRef<HTMLDivElement | null>(null);
 
@@ -136,6 +170,8 @@ export function RunProofsButton({
     setRunning(true);
     setSummaryText(null);
     setResults([]);
+    setCrowdPayloadJson(null);
+    setSendState('idle');
     setLiveStatus(`0 of ${runnableCount} checked`);
 
     const nav = navigator as Navigator & { userAgentData?: UaData };
@@ -243,10 +279,87 @@ export function RunProofsButton({
         engine: detected.engine.toLowerCase(),
         outcome: passed === runnableCount ? 'all-confirmed' : 'some-failed',
       });
+
+      if (crowdReportsEnabled && typeof crypto !== 'undefined' && crypto.subtle) {
+        try {
+          const [{ detectClient }, { hashObserved }, { getProofReportFieldDocs }] = await Promise.all([
+            import('@/lib/crowd/detect-client'),
+            import('@/lib/crowd/hash'),
+            import('@/lib/crowd/report-schema'),
+          ]);
+
+          const seenPairs = new Set<string>();
+          const reportResults: Array<{
+            experimentId: string;
+            expectKey: string;
+            status: 'pass' | 'fail' | 'error';
+            observedHash: string;
+          }> = [];
+
+          for (const item of items) {
+            if (item.notRunnable !== null) continue;
+            const entry = expReports.get(item.experimentId);
+            if (!entry?.report || entry.report.status !== 'ran') continue;
+            for (const expectKey of item.expectKeys) {
+              const pairKey = `${item.experimentId}#${expectKey}`;
+              if (seenPairs.has(pairKey) || reportResults.length >= 60) continue;
+              const caseEval = entry.report.cases[expectKey];
+              if (!caseEval) continue;
+              seenPairs.add(pairKey);
+              const observedHash = await hashObserved(caseEval.observed);
+              reportResults.push({
+                experimentId: item.experimentId,
+                expectKey,
+                status: caseEval.status,
+                observedHash,
+              });
+            }
+          }
+
+          if (reportResults.length > 0) {
+            const resolvedPageId = pageId ?? items[0]?.claimId.split('/')[0] ?? 'unknown';
+            const reportPayload = {
+              v: 1 as const,
+              reportId: crypto.randomUUID(),
+              pageId: resolvedPageId,
+              client: detectClient(),
+              results: reportResults,
+            };
+            const stored = readStoredOptIn();
+            setOptInChecked(stored);
+            setRememberChoice(stored);
+            setCrowdFieldDocs(getProofReportFieldDocs());
+            setCrowdPayloadJson(JSON.stringify(reportPayload, null, 2));
+          }
+        } catch {
+          // Crowd report preparation is strictly optional and never blocks local verification.
+        }
+      }
     } finally {
       setActiveViewport(null);
       setRunning(false);
     }
+  };
+
+  const handleSendReport = async () => {
+    if (!crowdPayloadJson || sendState !== 'idle') return;
+    setSendState('sending');
+    try {
+      const res = await fetch('/api/proof-reports', {
+        method: 'POST',
+        body: crowdPayloadJson,
+        headers: { 'Content-Type': 'application/json' },
+        keepalive: true,
+      });
+      setSendState(res.ok ? 'sent' : 'error');
+    } catch {
+      setSendState('error');
+    }
+  };
+
+  const handleRememberChange = (checked: boolean) => {
+    setRememberChoice(checked);
+    writeStoredOptIn(checked);
   };
 
   const scale = activeViewport
@@ -300,6 +413,80 @@ export function RunProofsButton({
             </li>
           ))}
         </ul>
+      )}
+
+      {crowdReportsEnabled && crowdPayloadJson && (
+        <div className="crowd-optin" data-testid="crowd-optin">
+          <label className="crowd-optin-label">
+            <input
+              type="checkbox"
+              data-testid="crowd-optin-checkbox"
+              checked={optInChecked}
+              disabled={sendState === 'sending' || sendState === 'sent'}
+              onChange={(e) => setOptInChecked(e.target.checked)}
+            />
+            <span>
+              Share this result anonymously to help cover browsers we don&apos;t test in CI.
+            </span>
+          </label>
+
+          <details className="crowd-optin-disclosure">
+            <summary data-testid="crowd-what-is-sent">What is sent?</summary>
+            <ul className="crowd-optin-fields" data-testid="crowd-field-list">
+              {crowdFieldDocs.map((field) => (
+                <li key={field.path}>
+                  <code>{field.path}</code> — {field.description}
+                </li>
+              ))}
+            </ul>
+            <pre className="crowd-optin-preview" data-testid="crowd-payload-preview">
+              {crowdPayloadJson}
+            </pre>
+          </details>
+
+          {optInChecked && (
+            <div className="crowd-optin-controls">
+              <label className="crowd-optin-remember">
+                <input
+                  type="checkbox"
+                  data-testid="crowd-remember-checkbox"
+                  checked={rememberChoice}
+                  onChange={(e) => handleRememberChange(e.target.checked)}
+                />
+                <span>Remember my choice on this device</span>
+              </label>
+
+              <button
+                type="button"
+                className="run-proofs-button crowd-send-button"
+                data-testid="crowd-send-button"
+                disabled={sendState !== 'idle'}
+                onClick={() => void handleSendReport()}
+              >
+                {sendState === 'sending'
+                  ? 'Sending…'
+                  : sendState === 'sent'
+                    ? 'Sent'
+                    : 'Send'}
+              </button>
+            </div>
+          )}
+
+          {sendState === 'sent' && (
+            <p className="crowd-optin-status" role="status" data-testid="crowd-send-status">
+              Report sent anonymously. Thank you for helping expand browser coverage.
+            </p>
+          )}
+          {sendState === 'error' && (
+            <p className="crowd-optin-status" role="status" data-testid="crowd-send-status">
+              Could not send the report right now. No retry will be attempted.
+            </p>
+          )}
+
+          <p className="crowd-optin-privacy">
+            <a href="/privacy/">Privacy details</a>
+          </p>
+        </div>
       )}
     </div>
   );
