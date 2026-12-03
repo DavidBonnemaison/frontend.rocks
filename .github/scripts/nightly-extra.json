@@ -7,6 +7,10 @@
     {
       "path": "crowd.json",
       "dest": "content/.proof-results/crowd.json"
+    },
+    {
+      "path": "crowd-rechecks.jsonl",
+      "dest": "content/.proof-results/crowd-rechecks.jsonl"
     }
   ]
 }

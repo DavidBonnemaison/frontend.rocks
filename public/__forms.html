@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Netlify Forms Definitions</title>
+  </head>
+  <body>
+    <form name="privacy-request" method="POST" data-netlify="true" netlify-honeypot="bot-field">
+      <input type="hidden" name="form-name" value="privacy-request" />
+      <input type="text" name="bot-field" />
+      <select name="request-type">
+        <option value="question">Question</option>
+        <option value="delete-reader-reports">Delete reader reports</option>
+        <option value="delete-incident-submission">Delete incident submission</option>
+        <option value="remove-credit">Remove credit</option>
+      </select>
+      <input type="text" name="submission-code" maxlength="8" />
+      <textarea name="message" maxlength="1000"></textarea>
+      <input type="email" name="reply-to" />
+    </form>
+  </body>
+</html>
