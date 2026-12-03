@@ -37,4 +37,38 @@ test.describe('ReadingProgress CSS scroll-driven bar', () => {
     expect(scaleX).toBeGreaterThanOrEqual(0.4);
     expect(scaleX).toBeLessThanOrEqual(0.6);
   });
+
+  test('stays anchored directly beneath the sticky site header when scrolling on mobile', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/autopsies/third-party-script-xss-takeover/', { waitUntil: 'networkidle' });
+
+    await page.evaluate(() => {
+      window.scrollTo({ top: 900, behavior: 'instant' });
+    });
+    await page.waitForTimeout(100);
+
+    const alignment = await page.evaluate(() => {
+      const header = document.querySelector('header.site-header');
+      const bar = document.querySelector('[data-testid="reading-progress"]');
+      if (!header || !bar) return null;
+      const h = header.getBoundingClientRect();
+      const b = bar.getBoundingClientRect();
+      return {
+        scrollY: window.scrollY,
+        headerTop: h.top,
+        headerBottom: h.bottom,
+        barTop: b.top,
+        barDisplay: getComputedStyle(bar).display,
+      };
+    });
+
+    expect(alignment).not.toBeNull();
+    expect(alignment!.scrollY).toBeGreaterThan(500);
+    expect(Math.abs(alignment!.headerTop)).toBeLessThanOrEqual(1);
+    if (alignment!.barDisplay !== 'none') {
+      expect(Math.abs(alignment!.barTop - alignment!.headerBottom)).toBeLessThanOrEqual(2);
+    }
+  });
 });

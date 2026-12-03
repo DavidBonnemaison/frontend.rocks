@@ -58,6 +58,56 @@ test.describe('ArticleLayout 3/6/3 grid', () => {
         () => document.documentElement.scrollWidth > window.innerWidth + 2
       );
       expect(overflow, `Horizontal overflow at ${width}px`).toBe(false);
+
+      const geom = await page.evaluate(() => {
+        const grid = document.querySelector('.article-grid');
+        if (!grid) return null;
+        const rect = grid.getBoundingClientRect();
+        const rightMargin = window.innerWidth - rect.right;
+        const overflowingChildren = Array.from(grid.children).filter(
+          (el) => el.getBoundingClientRect().right > rect.right + 2
+        ).length;
+        return {
+          left: rect.left,
+          right: rect.right,
+          rightMargin,
+          innerWidth: window.innerWidth,
+          overflowingChildren,
+        };
+      });
+      expect(geom).not.toBeNull();
+      expect(geom!.right).toBeLessThanOrEqual(geom!.innerWidth);
+      expect(Math.abs(geom!.left - geom!.rightMargin)).toBeLessThanOrEqual(2);
+      expect(geom!.overflowingChildren).toBe(0);
     }
+  });
+
+  test('keeps autopsy hero, inline rail, and prose symmetrically inset on 390px mobile', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/autopsies/third-party-script-xss-takeover/', { waitUntil: 'networkidle' });
+
+    const geom = await page.evaluate(() => {
+      const grid = document.querySelector('.article-grid');
+      const hero = document.querySelector('.piece-block[data-size="hero"]');
+      const inlineRail = document.querySelector('details.article-rail-inline');
+      if (!grid || !hero || !inlineRail) return null;
+      const g = grid.getBoundingClientRect();
+      const h = hero.getBoundingClientRect();
+      const r = inlineRail.getBoundingClientRect();
+      return {
+        gridLeft: g.left,
+        gridRightMargin: window.innerWidth - g.right,
+        heroRight: h.right,
+        railRight: r.right,
+        innerWidth: window.innerWidth,
+      };
+    });
+
+    expect(geom).not.toBeNull();
+    expect(Math.abs(geom!.gridLeft - geom!.gridRightMargin)).toBeLessThanOrEqual(2);
+    expect(geom!.heroRight).toBeLessThanOrEqual(geom!.innerWidth - geom!.gridLeft + 2);
+    expect(geom!.railRight).toBeLessThanOrEqual(geom!.innerWidth - geom!.gridLeft + 2);
   });
 });
