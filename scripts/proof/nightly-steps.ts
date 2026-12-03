@@ -13,4 +13,9 @@ export const NIGHTLY_STEPS: NightlyStep[] = [
     env: 'verifier',
     days: [1],
   },
+  {
+    name: 'crowd-matrix',
+    script: 'scripts/proof/fetch-crowd-matrix.ts',
+    env: 'verifier',
+  },
 ];

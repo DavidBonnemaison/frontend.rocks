@@ -3,6 +3,10 @@
     {
       "path": "beliefs.json",
       "dest": "content/.proof-results/beliefs.json"
+    },
+    {
+      "path": "crowd.json",
+      "dest": "content/.proof-results/crowd.json"
     }
   ]
 }
