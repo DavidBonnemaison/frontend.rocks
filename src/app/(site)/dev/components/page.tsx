@@ -22,8 +22,13 @@ import {
 import { ProofChip } from '@/components/proof/ProofChip';
 import { ProofDegradedBanner } from '@/components/proof/ProofDegradedBanner';
 import { ProofPanel } from '@/components/proof/ProofPanel';
+import { RunProofsButton } from '@/components/proof/RunProofsButton';
+import type { CrowdAggregate } from '@/lib/crowd/aggregate-schema';
 import { PIECE_COLORS } from '@/lib/design/piece-colors';
 import { getSnapshot } from '@/lib/design/schematics-loader';
+import type { BrowserProofItem } from '@/lib/proof/browser-proof-payload';
+import { loadExperimentBundle } from '@/lib/proof/experiment-bundles';
+import type { ExperimentBundle } from '@/lib/proof/experiment-schema';
 import type { PageProofSummary } from '@/lib/proof/page-proof.types';
 import {
   ClaimMarkerDemo,
@@ -395,6 +400,89 @@ export default async function DevComponentsPage() {
         title="Claim Permalink (5 Proof Kinds)"
         render={(theme) => <ClaimPermalinksDemo prefix={theme} />}
       />
+
+      <section id="crowd-demo" className="dev-gallery-section" data-testid="crowd-demo">
+        <h2>Reader Reports &amp; Opt-In Demo</h2>
+        <CrowdDemoBlock />
+      </section>
+    </div>
+  );
+}
+
+const DEMO_CROWD_AGGREGATE: CrowdAggregate = {
+  schemaVersion: 1,
+  generatedAt: '2026-12-03T02:00:00.000Z',
+  windowDays: 90,
+  cells: {
+    'container-query-inline-size#applies-at-480': {
+      'safari-26-ios': {
+        reports: 6,
+        distinctDays: 3,
+        pass: 6,
+        fail: 0,
+        error: 0,
+        dominantObservedHash: 'a'.repeat(64),
+        agreement: 1,
+        displayable: true,
+      },
+      'chrome-131-android': {
+        reports: 4,
+        distinctDays: 2,
+        pass: 2,
+        fail: 2,
+        error: 0,
+        dominantObservedHash: 'a'.repeat(64),
+        agreement: 0.5,
+        displayable: true,
+      },
+      'opera-115-windows': {
+        reports: 2,
+        distinctDays: 1,
+        pass: 2,
+        fail: 0,
+        error: 0,
+        dominantObservedHash: 'a'.repeat(64),
+        agreement: 1,
+        displayable: false,
+      },
+    },
+  },
+  disagreements: [],
+};
+
+function CrowdDemoBlock() {
+  let bundles: Record<string, ExperimentBundle> | null = null;
+  let expectKeys = ['applies-at-480'];
+  try {
+    const bundle = loadExperimentBundle('container-query-inline-size');
+    bundles = { 'container-query-inline-size': bundle };
+    const keys = Object.keys(bundle.expect);
+    if (keys.length > 0) expectKeys = [keys[0]];
+  } catch {
+    // Bundles may not be built during static typecheck.
+  }
+
+  const items: BrowserProofItem[] = [
+    {
+      claimId: 'css-container-queries/applies-at-container-width',
+      slug: 'applies-at-container-width',
+      type: 'observable',
+      experimentId: 'container-query-inline-size',
+      expectKeys,
+      notRunnable: null,
+      ciRatio: null,
+    },
+  ];
+
+  return (
+    <div className="stack">
+      <RunProofsButton
+        items={items}
+        bundles={bundles}
+        pageId="css-container-queries"
+        crowdReportsEnabled
+      />
+      <ProofPanel summary={DEMO_SUMMARY} crowd={DEMO_CROWD_AGGREGATE} />
     </div>
   );
 }

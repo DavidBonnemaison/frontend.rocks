@@ -16,6 +16,8 @@ import { getBuildCommit, getVerifierRepoLinks } from '@/lib/proof/repo-links';
 import { getProofResults } from '@/lib/proof/results-loader';
 import { RecertificationStats } from '@/components/proof/RecertificationStats';
 import { getRecertSummary } from '@/lib/recertification/loader';
+import { readCrowdAggregate } from '@/lib/crowd/crowd-loader';
+import { summarizeCrowdCoverage } from '@/lib/crowd/format';
 import { SITE_URL } from '@/lib/seo-schema';
 import { UI_STRINGS } from '@/lib/ui-strings';
 
@@ -110,6 +112,7 @@ export default function ProofMethodPage() {
   const repoLinks = getVerifierRepoLinks(commit);
   const historyPoints = getGlobalRunHistory(90);
   const recertSummary = getRecertSummary();
+  const readerCoverage = summarizeCrowdCoverage(readCrowdAggregate());
 
   const byStatus: Record<ClaimStatus, number> = {
     pending: 0,
@@ -396,6 +399,66 @@ export default function ProofMethodPage() {
           subject to their upstream licenses (WHATWG CC BY 4.0, W3C Document License, and the
           respective open-source engine licenses).
         </p>
+      </section>
+
+      <section
+        aria-labelledby="reader-coverage-heading"
+        className="proof-panel"
+        data-testid="reader-coverage"
+      >
+        <h2 id="reader-coverage-heading">Reader coverage</h2>
+        <p className="proof-panel-intro">
+          Reports sent by readers&apos; browsers over the last {readerCoverage.windowDays} days.
+          They are not part of the official proof and never change a claim&apos;s status.
+        </p>
+        <dl
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
+            gap: '0.75rem',
+            marginBottom: '1rem',
+          }}
+        >
+          <div>
+            <dt style={{ color: 'var(--text-muted)', fontSize: '0.82rem' }}>
+              Reports ({readerCoverage.windowDays} days)
+            </dt>
+            <dd
+              data-stat="crowd-total-reports"
+              style={{ margin: '0.2rem 0 0', fontSize: '1.25rem', fontWeight: 700 }}
+            >
+              {readerCoverage.totalReports}
+            </dd>
+          </div>
+          <div>
+            <dt style={{ color: 'var(--text-muted)', fontSize: '0.82rem' }}>
+              Displayable browsers
+            </dt>
+            <dd
+              data-stat="crowd-displayable-browsers"
+              style={{ margin: '0.2rem 0 0', fontSize: '1.25rem', fontWeight: 700 }}
+            >
+              {readerCoverage.distinctDisplayableBrowsers}
+            </dd>
+          </div>
+        </dl>
+
+        {readerCoverage.topCombinations.length > 0 ? (
+          <>
+            <h3>Top browser combinations</h3>
+            <ol data-testid="reader-coverage-top" style={{ marginBottom: 0 }}>
+              {readerCoverage.topCombinations.map((item) => (
+                <li key={item.browserKey}>
+                  <span>{item.label}</span> — <strong>{item.reports}</strong> reports
+                </li>
+              ))}
+            </ol>
+          </>
+        ) : (
+          <p className="proof-panel-intro" style={{ marginBottom: 0 }}>
+            No reader browser combinations have reached the display threshold yet.
+          </p>
+        )}
       </section>
 
       <section aria-labelledby="limits-heading" className="proof-panel">
