@@ -2,7 +2,7 @@
 
 @layer layout {
   .article {
-    --frame: min(100vw - 2 * var(--gutter), var(--container-max));
+    --frame: calc(min(100vw - 2 * var(--gutter), 1120px) - 40px);
     --col: calc((var(--frame) - 11 * var(--col-gap)) / 12);
     --rail-w: calc(3 * var(--col) + 2 * var(--col-gap));
     padding-block: var(--space-xl) var(--space-3xl);
@@ -10,7 +10,7 @@
   }
 
   .article-grid {
-    width: var(--frame);
+    width: 100%;
     margin-inline: auto;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -20,6 +20,10 @@
   .article-grid > * {
     grid-column: 1 / -1;
     min-width: 0;
+  }
+
+  .article-grid :not(pre) > code {
+    overflow-wrap: break-word;
   }
 
   .flow > * + * {

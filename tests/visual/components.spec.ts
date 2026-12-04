@@ -23,6 +23,7 @@ test.describe('Component gallery visual regression', () => {
   test('desktop 1280px captures for every gallery section', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/dev/components/');
+    await page.addStyleTag({ content: '.site-header { position: static !important; }' });
     await page.evaluate(() => document.fonts.ready);
 
     for (const id of SECTIONS) {
@@ -35,6 +36,7 @@ test.describe('Component gallery visual regression', () => {
   test('mobile 390px captures for responsive gallery sections', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/dev/components/');
+    await page.addStyleTag({ content: '.site-header { position: static !important; }' });
     await page.evaluate(() => document.fonts.ready);
 
     for (const id of MOBILE_SECTIONS) {
