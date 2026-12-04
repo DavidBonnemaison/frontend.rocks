@@ -30,6 +30,7 @@ test.describe('Instruments gallery visual regression', () => {
   test('desktop 1280px captures for every instrument in light theme', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/dev/instruments/');
+    await page.addStyleTag({ content: '.site-header { position: static !important; }' });
     await waitForInstrumentsReady(page);
 
     for (const name of INSTRUMENT_SECTIONS) {
@@ -42,6 +43,7 @@ test.describe('Instruments gallery visual regression', () => {
   test('desktop 1280px captures for every instrument in dark theme', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/dev/instruments/');
+    await page.addStyleTag({ content: '.site-header { position: static !important; }' });
     await waitForInstrumentsReady(page);
 
     await page.getByTestId('gallery-theme-dark').click();

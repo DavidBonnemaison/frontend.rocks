@@ -41,6 +41,7 @@ test.describe('Site pages visual regression', () => {
   test('claim permalinks 5 proof kinds gallery 1280px', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/dev/components/', { waitUntil: 'networkidle' });
+    await page.addStyleTag({ content: '.site-header { position: static !important; }' });
     await page.evaluate(() => document.fonts.ready);
 
     const section = page.locator('#claim-permalinks');
