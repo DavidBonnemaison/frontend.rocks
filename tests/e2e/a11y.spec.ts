@@ -65,8 +65,10 @@ test.describe('Accessibility (axe-core WCAG 2.2 AA)', () => {
 
     // 3. ClaimMarker popover open
     await page.goto('/dev/components/');
+    await page
+      .locator('#proof-visuals')
+      .evaluate((el) => el.scrollIntoView({ block: 'start', behavior: 'instant' }));
     const marker = page.locator('.claim-marker').first();
-    await marker.scrollIntoViewIfNeeded();
     await marker.click();
     await expect(page.locator('.claim-popover:popover-open').first()).toBeVisible();
     await expectNoAxeViolations(page, 'ClaimMarker popover open');
