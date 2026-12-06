@@ -3,6 +3,19 @@
   "maturity": "living-standard",
   "schemaVersion": 2,
   "sections": {
+    "dom-clearinterval": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "3bc85dec42caaa995141475dbebb0fbaa41cac7c": {
+          "fragment": ":~:text=The%20clearTimeout(id)%20and%20clearInterval(id)%20method,of%20setTimeout%20and%20setInterval%20IDs%5Bid%5D.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The clearTimeout(id) and clearInterval(id) method steps are to remove this's map of setTimeout and setInterval IDs[id].",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "8e04e705bf28d0c1de176ef82ba2fbef77528c6b89f561966c3acf684b915d3a",
+      "sectionTitle": null
+    },
     "dom-cleartimeout": {
       "blockKind": "algorithm",
       "quotes": {
@@ -23,6 +36,12 @@
           "fragment": ":~:text=value%2C%20not%20null.-,If%20id%20does%20not%20exist,uniqueHandle%2C%20then%20abort%20these%20steps.",
           "fragmentUnique": true,
           "quoteOriginal": "If id does not exist in global's map of setTimeout and setInterval IDs, then abort these steps. If global's map of setTimeout and setInterval IDs[id] does not equal uniqueHandle, then abort these steps.",
+          "recordedOn": "2026-12-06"
+        },
+        "b391ffa4175516250d897310bcd237bc6425bc6d": {
+          "fragment": ":~:text=classic%20script%20script.-,If%20id%20does%20not%20exist,timeout%2C%20arguments%2C%20true%2C%20and%20id.",
+          "fragmentUnique": true,
+          "quoteOriginal": "If id does not exist in global's map of setTimeout and setInterval IDs, then abort these steps. If global's map of setTimeout and setInterval IDs[id] does not equal uniqueHandle, then abort these steps. If repeat is true, then perform the timer initialization steps again, given global, handler, timeout, arguments, true, and id.",
           "recordedOn": "2026-12-06"
         },
         "c03928da5931accfabb2b46b650222ba4cd0e67e": {

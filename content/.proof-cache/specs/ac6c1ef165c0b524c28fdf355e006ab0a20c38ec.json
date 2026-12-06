@@ -1,0 +1,49 @@
+{
+  "family": "tc39",
+  "maturity": "ecmascript",
+  "schemaVersion": 2,
+  "sections": {
+    "sec-finalization-registry-objects": {
+      "blockKind": "section",
+      "quotes": {
+        "bb8e6da764d41021a02112635ff900a89cd03464": {
+          "fragment": ":~:text=A%20FinalizationRegistry%20is%20an%20object,and%20symbols%20are%20garbage%20collected.",
+          "fragmentUnique": true,
+          "quoteOriginal": "A FinalizationRegistry is an object that manages registration and unregistration of cleanup operations that are performed when target objects and symbols are garbage collected.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "ed201dc6aba4ac02317e1fbbbf5cd5bb57823a796fab3666f850401e73461a04",
+      "sectionTitle": "FinalizationRegistry Objects"
+    },
+    "sec-weak-ref-objects": {
+      "blockKind": "section",
+      "quotes": {
+        "92a10994126e8c1a655c30ef17466aa47019a1b6": {
+          "fragment": ":~:text=A%20WeakRef%20is%20an%20object,been%20reclaimed%20by%20garbage%20collection.",
+          "fragmentUnique": true,
+          "quoteOriginal": "A WeakRef is an object that is used to refer to a target object or symbol without preserving it from garbage collection. WeakRefs can be dereferenced to allow access to the target value, if the target hasn't been reclaimed by garbage collection.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "179208e8f74afc7e43912a679ffe4d28314e64cf8261e84410c2bd9de4f67769",
+      "sectionTitle": "WeakRef Objects"
+    },
+    "sec-weakrefderef": {
+      "blockKind": "section",
+      "quotes": {
+        "44b22f8e6dd591a12d131339edc15e9869230c79": {
+          "fragment": ":~:text=Let%20target%20be%20weakRef.%5B%5BWeakRefTarget%5D%5D.%20If,AddToKeptObjects(target).%20Return%20target.%20Return%20undefined.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Let target be weakRef.[[WeakRefTarget]]. If target is not empty, then Perform AddToKeptObjects(target). Return target. Return undefined.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "d50b6c509428e3f405f27f0ab48053a0586bbea2d1722af612eb7783a665a595",
+      "sectionTitle": "WeakRefDeref ( weakRef )"
+    }
+  },
+  "specTitle": "Managing Memory",
+  "statusText": null,
+  "url": "https://tc39.es/ecma262/multipage/managing-memory.html"
+}

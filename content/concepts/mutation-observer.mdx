@@ -2,7 +2,7 @@
 id: mutation-observer
 title: MutationObserver and Batched Microtask Delivery
 domain: dom-events
-summary_tldr: "Replace main-thread-freezing Mutation Events with batched microtask delivery—MutationObserver queues DOM edits silently and flushes MutationRecord[] once after the Call Stack unwinds."
+summary_tldr: "Batch DOM writes into one microtask instead of per-node events; filter attributes and drain or disconnect before flush."
 relations:
   - target_id: event-loop-tasks-microtasks
     type: requires
@@ -11,10 +11,10 @@ relations:
     type: contrasts_with
     note: "MutationObserver tracks DOM tree/attribute edits as microtasks; IntersectionObserver tracks post-layout geometry."
 sources:
-  - "https://dom.spec.whatwg.org/#mutation-observers"
   - "https://developer.mozilla.org/en-US/docs/Web/API/MutationObserver"
-last_verified_at: "2026-11-15"
-proof_status: unverified
+  - "https://dom.spec.whatwg.org/#mutation-observers"
+last_verified_at: "2026-12-06"
+proof_status: proven
 keywords:
   - "mutation observer"
   - "mutationrecord"
@@ -24,36 +24,46 @@ keywords:
 
 ## TL;DR
 
-`MutationObserver` records DOM insertions, removals, and attribute changes synchronously, then flushes the entire batch as a `MutationRecord[]` array in a single [Microtask](/concepts/event-loop-tasks-microtasks) before the next paint, eliminating the per-node synchronous thrashing of deprecated Mutation Events.
+<C id="microtask-batching-and-takerecords">Across Chromium, Firefox, and WebKit, synchronous `childList` edits invoke `MutationObserver` once with all queued `MutationRecord`s in a microtask before `setTimeout(0)`, whereas `takeRecords()` drains them synchronously.</C> <C id="draining-or-disconnecting-suppresses-callback">Draining via `takeRecords()` or calling `disconnect()` before the microtask checkpoint empties the queue so the callback skips unless new mutations occur.</C>
 
 ## Interactive Lab
 
-Trace synchronous DOM batching and microtask delivery in `StepMachineLab`.
+<Experiment id="mutation-observer-microtask-batching" />
 
 ## Under the Hood
 
-Blink appends DOM insertions, removals, and attribute writes to an observer's `MutationRecord` queue synchronously without invoking JS, then schedules one [Microtask](/concepts/event-loop-tasks-microtasks) to flush the batch once the Call Stack empties. This prevents per-node callback thrashing.
+1. **Microtask Coalescing**: <C id="queue-mutation-observer-microtask">Queuing a mutation observer microtask returns immediately when the agent's microtask-queued flag is already true; otherwise it sets the flag and queues one microtask to notify mutation observers.</C>
+2. **Observer Options Validation**: <C id="observe-requires-mutation-type">`observe(target, options)` defaults `attributes` or `characterData` when `attributeOldValue`, `attributeFilter`, or `characterDataOldValue` exists, and throws a `TypeError` when `childList`, `attributes`, and `characterData` are all false.</C>
+3. **Target, Subtree, and Attribute Filtering**: <C id="queue-mutation-record-filters">Queuing a mutation record skips an observer when `node` is not `target` with `subtree` false, when the matching type option (`attributes`, `characterData`, `childList`) is unset or false, or when `attributeFilter` excludes the attribute name.</C>
+4. **Batched Delivery**: <C id="notify-mutation-observers-batch">When notifying mutation observers, each pending observer clones and empties its record queue, removes transient registered observers, and invokes its callback with the cloned records if non-empty.</C> <C id="mutation-record-fields">Each `MutationRecord` exposes initialized read-only `type`, `target`, `addedNodes`, `removedNodes`, `previousSibling`, `nextSibling`, `attributeName`, `attributeNamespace`, and `oldValue` attributes.</C>
+5. **Synchronous Drain and Teardown**: <C id="takerecords-drains-queue">Calling `takeRecords()` clones the observer's record queue, empties the queue, and returns the cloned `MutationRecord` array.</C> <C id="disconnect-clears-targets-and-queue">Calling `disconnect()` removes the observer from every observed node's registered observer list, removes transient registered observers, empties its node list, and empties its record queue.</C>
 
-1. **Silent Recording**: Each DOM write appends a `MutationRecord` to the observer's internal queue without pausing JS.
-2. **Microtask Checkpoint**: When the Call Stack empties, the engine schedules one microtask carrying all queued records.
-3. **Targeted Filtering**: Passing `attributeFilter: ['aria-expanded']` avoids waking JS for unrelated `style` or `class` churn.
+<SpecQuote claim="queue-mutation-observer-microtask" />
+
+<C id="disconnect-drops-pending-records">Across Chromium, Firefox, and WebKit, calling `disconnect()` synchronously after attribute writes clears pending records so the callback runs `0` times, whereas staying connected delivers every queued `MutationRecord`.</C>
+
+<Experiment id="mutation-observer-disconnect-drops-pending" />
 
 ```js
-const mo = new MutationObserver((records) => {
-  for (const r of records) {
-    if (r.type === 'attributes') syncPanelState(r.target);
+const observer = new MutationObserver((records) => {
+  for (const record of records) {
+    if (record.type === 'attributes') syncPanelState(record.target);
   }
 });
-mo.observe(panel, { attributes: true, attributeFilter: ['data-open'] });
+observer.observe(panel, { attributes: true, attributeFilter: ['data-open'] });
 ```
 
 ## Problem Genealogy
 
-- **2000 (DOM2 Mutation Events)**: `DOMNodeInserted` fired synchronously on every single node, crippling editor performance and causing browser crashes.
-- **2012 (`MutationObserver`)**: Batched records asynchronously on the Microtask Queue; Mutation Events were formally removed from browsers in 2024.
+<C id="queue-mutation-observer-microtask">Instead of firing per-mutation callbacks, queuing a mutation observer microtask sets the agent's microtask-queued flag once and returns immediately on subsequent writes until notification runs.</C> <C id="microtask-batching-and-takerecords">Across Chromium, Firefox, and WebKit, multiple synchronous `childList` edits coalesce into `1` callback invocation holding all `MutationRecord`s before `setTimeout(0)`, while `takeRecords()` drains them synchronously.</C>
 
 ## Production Pitfalls
 
-- **Self-Mutation Microtask Loops**: Writing an attribute inside a `MutationObserver` callback watching that same attribute starves the render loop forever.
-- **`subtree: true` on `document.body`**: Watching the whole document floods your callback during framework hydration; pair with [IntersectionObserver](/concepts/intersection-observer) for visibility instead.
-- **When not to use `MutationObserver`**: Never use `MutationObserver` to detect element size or viewport visibility, use `ResizeObserver` or `IntersectionObserver`.
+- **Pending Records Dropped**: <C id="disconnect-drops-pending-records">Calling `disconnect()` after synchronous writes clears queued records so the callback runs `0` times across Chromium, Firefox, and WebKit.</C>
+- **Missing Observation Type**: <C id="observe-requires-mutation-type">`observe()` throws a `TypeError` when `childList`, `attributes`, and `characterData` remain false.</C>
+
+### When not to use
+
+<Advice>
+Use [IntersectionObserver](/concepts/intersection-observer) for visibility, `ResizeObserver` for geometry, and avoid heavy work inside [Event Loop](/concepts/event-loop-tasks-microtasks) microtasks.
+</Advice>

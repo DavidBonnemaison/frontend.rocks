@@ -2,14 +2,134 @@
   "pageId": "abortcontroller-cancellation",
   "claims": [
     {
-      "id": "abortcontroller-cancellation/spec-3-2-interface-abortcontroller-1",
+      "id": "abortcontroller-cancellation/controller-aborts-signal",
       "type": "normative",
-      "statement": "To signal abort on an AbortSignal signal with an optional reason: if signal is aborted, return; set signal's abort reason and run abort algorithms.",
+      "statement": "Calling abort(reason) on an AbortController delegates to signaling abort on controller.signal with that optional reason.",
       "proof": {
         "kind": "spec-quote",
         "url": "https://dom.spec.whatwg.org/",
-        "anchor": "interface-abortcontroller",
-        "quote": "To signal abort on an AbortSignal signal with an optional reason: if signal is aborted, return; set signal's abort reason and run abort algorithms."
+        "anchor": "abortcontroller-signal-abort",
+        "quote": "To signal abort on an AbortController controller with an optional reason, signal abort on controller's signal with reason if it is given."
+      }
+    },
+    {
+      "id": "abortcontroller-cancellation/signal-abort-idempotent-reason",
+      "type": "normative",
+      "statement": "Signaling abort on an AbortSignal is a no-op if already aborted; otherwise it sets the signal's abort reason to the given reason or a new \"AbortError\" DOMException.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://dom.spec.whatwg.org/",
+        "anchor": "abortsignal-signal-abort",
+        "quote": "To signal abort, given an AbortSignal object signal and an optional reason: If signal is aborted, then return. Set signal's abort reason to reason if it is given; otherwise to a new \"AbortError\" DOMException."
+      }
+    },
+    {
+      "id": "abortcontroller-cancellation/abortsignal-static-abort",
+      "type": "normative",
+      "statement": "AbortSignal.abort(reason) returns a new AbortSignal whose abort reason is set to reason if provided, or to a new \"AbortError\" DOMException otherwise.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://dom.spec.whatwg.org/",
+        "anchor": "dom-abortsignal-abort",
+        "quote": "The static abort(reason) method steps are: Let signal be a new AbortSignal object. Set signal's abort reason to reason if it is given; otherwise to a new \"AbortError\" DOMException. Return signal."
+      }
+    },
+    {
+      "id": "abortcontroller-cancellation/abortsignal-timeout-deadline",
+      "type": "normative",
+      "statement": "AbortSignal.timeout(ms) queues a timer task to abort the signal with a \"TimeoutError\" DOMException and holds a strong reference from global only while abort listeners are registered.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://dom.spec.whatwg.org/",
+        "anchor": "dom-abortsignal-timeout",
+        "quote": "Queue a global task on the timer task source given global to signal abort given signal and a new \"TimeoutError\" DOMException. For the duration of this timeout, if signal has any event listeners registered for its abort event, there must be a strong reference from global to signal."
+      }
+    },
+    {
+      "id": "abortcontroller-cancellation/abortsignal-any-dependent",
+      "type": "normative",
+      "statement": "When creating a dependent signal via AbortSignal.any(signals), if any input signal is already aborted, the returned signal immediately copies that signal's abort reason.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://dom.spec.whatwg.org/",
+        "anchor": "create-a-dependent-abort-signal",
+        "quote": "For each signal of signals: if signal is aborted, then set resultSignal's abort reason to signal's abort reason and return resultSignal."
+      }
+    },
+    {
+      "id": "abortcontroller-cancellation/add-event-listener-signal-cleanup",
+      "type": "normative",
+      "statement": "Passing a non-null AbortSignal to addEventListener registers abort steps on the signal that remove the listener from the EventTarget when aborted.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://dom.spec.whatwg.org/",
+        "anchor": "add-an-event-listener",
+        "quote": "If listener's signal is non-null, then add the following abort steps to it: Remove an event listener with eventTarget and listener."
+      }
+    },
+    {
+      "id": "abortcontroller-cancellation/fetch-abort-rejects-promise",
+      "type": "normative",
+      "statement": "Aborting a fetch() call rejects its Promise with the abort error and cancels any readable request body stream with that error.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://fetch.spec.whatwg.org/",
+        "anchor": "abort-fetch",
+        "quote": "To abort a fetch() call with a promise, request, responseObject, and an error: Reject promise with error. If request's body is non-null and its stream is readable, then cancel request's body's stream with error."
+      }
+    },
+    {
+      "id": "abortcontroller-cancellation/abortcontroller-signal-removes-listeners",
+      "type": "observable",
+      "statement": "Across Chromium, Firefox, and WebKit, passing { signal: controller.signal } to addEventListener removes all registered listeners on controller.abort() so subsequent dispatches invoke 0 handlers, whereas omitting signal leaves all listeners firing.",
+      "scope": {
+        "engines": [
+          "chromium",
+          "firefox",
+          "webkit"
+        ]
+      },
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "abortcontroller-signal-removes-listeners",
+        "expectKeys": [
+          "listeners-2",
+          "listeners-5"
+        ]
+      }
+    },
+    {
+      "id": "abortcontroller-cancellation/abortsignal-any-propagates-first-reason",
+      "type": "observable",
+      "statement": "Across Chromium, Firefox, and WebKit, AbortSignal.any([c1.signal, c2.signal]) immediately aborts with c1's custom reason and fires 1 abort event when c1.abort(reason) runs, while unlinked c2.signal stays non-aborted.",
+      "scope": {
+        "engines": [
+          "chromium",
+          "firefox",
+          "webkit"
+        ]
+      },
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "abortsignal-any-propagates-first-reason",
+        "expectKeys": [
+          "reason-cancelled",
+          "reason-superseded"
+        ]
+      }
+    },
+    {
+      "id": "abortcontroller-cancellation/controller-abort-rejects-with-abort-error",
+      "type": "derived",
+      "statement": "Calling controller.abort() without an argument stores a new \"AbortError\" DOMException once on controller.signal and rejects an aborted fetch() Promise with that error, making repeated abort() calls no-ops.",
+      "proof": {
+        "kind": "derived",
+        "from": [
+          "abortcontroller-cancellation/controller-aborts-signal",
+          "abortcontroller-cancellation/signal-abort-idempotent-reason",
+          "abortcontroller-cancellation/fetch-abort-rejects-promise"
+        ],
+        "reasoning": "Calling controller.abort() without a reason delegates to signaling abort on controller.signal, which sets its abort reason to a new \"AbortError\" DOMException on the first call and ignores subsequent calls. When a fetch() call is aborted with that error, it rejects its Promise with that error and cancels a readable request body stream."
       }
     }
   ]

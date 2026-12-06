@@ -2,7 +2,7 @@
 id: js-garbage-collection
 title: JavaScript Generational Garbage Collection
 domain: js-runtime
-summary_tldr: "Prevent frame-drop GC pauses by understanding V8's Orinoco collector—short-lived objects evacuate between Young Generation semi-spaces while Old Generation marks concurrently."
+summary_tldr: "Avoid leaked caches and unreliable finalizers by pairing WeakRef turn-liveness with non-enumerable WeakMap keys."
 relations:
   - target_id: execution-context-call-stack
     type: requires
@@ -11,10 +11,11 @@ relations:
     type: under_the_hood
     note: "V8 schedules incremental marking steps and idle-time GC work between Event Loop tasks."
 sources:
-  - "https://v8.dev/blog/trash-talk"
-  - "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Memory_management"
-last_verified_at: "2026-11-15"
-proof_status: unverified
+  - "https://tc39.es/ecma262/multipage/executable-code-and-execution-contexts.html"
+  - "https://tc39.es/ecma262/multipage/keyed-collections.html"
+  - "https://tc39.es/ecma262/multipage/managing-memory.html"
+last_verified_at: "2026-12-06"
+proof_status: proven
 keywords:
   - "garbage collection"
   - "orinoco"
@@ -24,39 +25,46 @@ keywords:
 
 ## TL;DR
 
-V8's Orinoco collector splits the heap into a fast Young Generation (semi-space Scavenger for short-lived allocations) and an Old Generation (concurrent tri-color Mark-Sweep-Compact). Reachability from the [Call Stack](/concepts/execution-context-call-stack) and globals (not reference counting) determines what survives.
+<C id="gc-timing-non-deterministic">ECMAScript does not guarantee when or whether a non-live object or symbol is garbage collected.</C> <C id="finalizers-cannot-replace-explicit-cleanup">Because WeakRef.deref() pins targets in [[KeptAlive]] for the synchronous turn and non-live targets may be collected late or never, weak references and finalizers cannot replace deterministic disposal.</C>
 
 ## Interactive Lab
 
-Observe Young Generation semi-space evacuation and Old Generation promotion in `StepMachineLab`.
+<Experiment id="gc-weakref-deref-live-within-job" />
 
 ## Under the Hood
 
-V8's Orinoco collector partitions the heap into a Young Generation (two semi-spaces scavenged via Cheney's copying algorithm) and an Old Generation (concurrent tri-color Mark-Sweep-Compact). Short-lived allocations evacuate from From-space to To-space in microseconds, while background threads trace Old Generation pointers alongside JS execution.
+1. **Non-Preserving WeakRef**: <C id="weakref-no-gc-preservation">A WeakRef refers to a target object or symbol without preserving it from garbage collection, and deref() returns that target only if it has not been reclaimed.</C>
+2. **Synchronous Turn Liveness**: <C id="weakref-deref-keeps-target-alive">When [[WeakRefTarget]] is not empty, WeakRefDeref passes the target to AddToKeptObjects before returning it, and returns undefined otherwise.</C> <C id="clear-kept-objects-resets-after-turn">Implementations call ClearKeptObjects once a synchronous execution sequence completes, resetting the agent's [[KeptAlive]] list to empty.</C>
+3. **FinalizationRegistry Cells**: <C id="finalization-registry-manages-cleanup">A FinalizationRegistry registers and unregisters cleanup callbacks that run when target objects or symbols are garbage collected.</C>
+4. **WeakMap & WeakSet Opaque Lookup**: <C id="weakmap-unobservable-key-removal">ECMAScript allows arbitrary latency before removing unreachable WeakMap keys and forbids observation APIs that do not present the key.</C> <C id="weakset-non-enumerable-elements">A WeakSet can be queried for a specific value without exposing enumeration, and removes non-live elements under weak-reference liveness rules.</C>
 
-1. **Root Enumeration**: The collector starts from globals, active [Call Stack](/concepts/execution-context-call-stack) frames, and DOM wrappers.
-2. **Young Generation Scavenge**: Objects allocate via bump-pointer in From-space; survivors copy to To-space, and dead objects cost zero to free.
-3. **Promotion**: Surviving two scavenges moves an object into the Old Generation.
-4. **Concurrent Marking**: Background worker threads trace Old Generation pointers alongside JS execution, coordinated with the [Event Loop](/concepts/event-loop-tasks-microtasks).
+<SpecQuote claim="gc-timing-non-deterministic" />
+
+<Experiment id="gc-weakmap-vs-map-key-constraints" />
 
 ```js
-// Reuse buffers instead of allocating per animation frame
-const scratch = new Float32Array(4);
-function projectPoint(x, y) {
-  scratch[0] = x * 1.5;
-  scratch[1] = y * 1.5;
-  return scratch;
+const metadata = new WeakMap();
+const registry = new FinalizationRegistry((label) => releaseExternal(label));
+
+function attachResource(owner, label) {
+  const token = {};
+  metadata.set(owner, new WeakRef(token));
+  registry.register(owner, label, token);
+  return () => registry.unregister(token);
 }
 ```
 
 ## Problem Genealogy
 
-- **1999 (Stop-the-World Mark-Sweep)**: Single-threaded pauses froze pages for hundreds of milliseconds on large heaps.
-- **2017 (V8 Orinoco)**: Parallel scavenging and concurrent marking cut main-thread GC pauses below a few milliseconds.
-- **2021 (ES2021 `WeakRef` & `FinalizationRegistry`)**: Exposed non-deterministic weak references for external caches.
+<C id="weakref-deref-and-unregister-behavior">Across Chromium, Firefox, and WebKit, WeakRef.deref() returns the identical target within a turn, new WeakRef(42) throws TypeError, and FinalizationRegistry.unregister(token) returns true once for a matching token.</C> <C id="weakmap-rejects-primitives-and-hides-size">Across Chromium, Firefox, and WebKit, WeakMap and WeakSet throw TypeError on primitive keys while hiding size, Symbol.iterator, and keys(), whereas Map and Set expose all three.</C>
 
 ## Production Pitfalls
 
-- **Per-Frame Allocation Churn**: Returning fresh `{ x, y }` objects inside `requestAnimationFrame` saturates the Young Generation and triggers janky scavenges.
-- **Finalizer Unreliability**: `FinalizationRegistry` callbacks run only after an indeterminate GC cycle, never synchronously on scope exit.
-- **When not to use `WeakRef`**: Never rely on `WeakRef` to manage critical resources like WebGL textures or file handles; call explicit `.dispose()` or `using` blocks instead.
+- **Deferred Cleanup**: <C id="finalizers-cannot-replace-explicit-cleanup">Non-live targets may be collected late or never, and deref() pins targets for the turn, so finalizers cannot replace explicit disposal.</C>
+- **No Primitive Keys**: <C id="weakmap-rejects-primitives-and-hides-size">WeakMap and WeakSet reject primitive keys with TypeError and omit size and iteration across Chromium, Firefox, and WebKit.</C>
+
+### When not to use
+
+<Advice>
+Never rely on FinalizationRegistry to close handles or sockets; call dispose() explicitly. Keep [Call Stack](/concepts/execution-context-call-stack) roots short-lived across [Event Loop](/concepts/event-loop-tasks-microtasks) turns.
+</Advice>

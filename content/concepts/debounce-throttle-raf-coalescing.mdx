@@ -2,7 +2,7 @@
 id: debounce-throttle-raf-coalescing
 title: "Debounce, Throttle & rAF Coalescing"
 domain: state-architecture
-summary_tldr: "Separates bursty input rates from execution: debounce waits for quietness (API search), throttle caps interval rate (telemetry), and rAF coalescing aligns visual writes to VSync."
+summary_tldr: "Collapse bursty input without dropping frames: cancel timers to debounce quietness or gate writes with rAF per frame."
 relations:
   - target_id: event-loop-tasks-microtasks
     type: requires
@@ -14,11 +14,10 @@ relations:
     type: under_the_hood
     note: "Debounced callbacks must read latest values or cancel on unmount to avoid firing stale closures."
 sources:
-  - "https://developer.mozilla.org/en-US/docs/Web/API/Window/requestAnimationFrame"
-  - "https://html.spec.whatwg.org/multipage/imagebitmap-and-animations.html#animation-frames"
-  - "https://web.dev/articles/optimize-javascript-execution"
-last_verified_at: "2026-11-15"
-proof_status: unverified
+  - "https://html.spec.whatwg.org/multipage/timers-and-user-prompts.html"
+  - "https://html.spec.whatwg.org/multipage/webappapis.html"
+last_verified_at: "2026-12-06"
+proof_status: proven
 keywords:
   - "debounce"
   - "throttle"
@@ -29,19 +28,23 @@ keywords:
 
 ## TL;DR
 
-High-rate gaming mice fire `pointermove` at 240+ Hz, while displays only paint at 60–120 Hz. Use **debounce** to wait for a pause (search API calls), **throttle** to cap steady-state frequency (analytics pings), and **rAF coalescing** to fold multiple visual updates into one VSync frame.
+<C id="debounce-trailing-collapses-burst-run">Across Chromium, Firefox, and WebKit, trailing debounce via `clearTimeout` and `setTimeout` collapses 5 or 10 synchronous burst events into 1 execution with the final value.</C> <C id="raf-coalescing-aligns-visible-frames">For visual writes, gating triggers behind `requestAnimationFrame` batches burst updates once before layout per visible frame and skips hidden tabs.</C>
 
 ## Interactive Lab
 
-Test how `raf-coalesce`, `throttle`, and `debounce` collapse high-frequency input bursts using `ConstraintSimulatorLab`.
+<Experiment id="debounce-trailing-collapses-burst" />
 
 ## Under the Hood
 
-Firing a DOM mutation on every `pointermove` event is like repainting a billboard 240 times a second when the camera shutter only opens 60 times. Each strategy hooks a different phase of the [Event Loop](/concepts/event-loop-tasks-microtasks) and [Browser Rendering Pipeline](/concepts/browser-rendering-pipeline):
+1. **Timer Scheduling (`setTimeout`)**: <C id="settimeout-schedules-timer-task">`setTimeout` schedules a completion step after the timeout elapses that queues a task on the timer task source.</C> <C id="nested-timers-clamp-to-4ms">Timer initialization clamps negative timeouts to 0 ms and forces timeouts below 4 ms up to 4 ms when timer nesting depth exceeds 5.</C>
+2. **Timer Cancellation (`clearTimeout`)**: <C id="cleartimeout-removes-timer-id">Calling `clearTimeout(id)` removes `id` from the global object's map of `setTimeout` and `setInterval` IDs.</C> <C id="cancelled-timer-aborts-before-running">When a timer task executes, it aborts immediately if its `id` is absent from that map or no longer matches its `uniqueHandle`.</C>
+3. **Frame Rendering & rAF Callbacks**: <C id="raf-runs-before-style-and-layout-in-frame">During `update the rendering`, the browser runs animation frame callbacks for each document immediately before recalculating styles and updating layout.</C> <C id="hidden-tabs-skip-rendering-and-raf">The rendering step removes documents whose visibility state is `hidden` or whose navigable lacks a rendering opportunity before iterating `docs`.</C>
 
-- **Debounce**: Resets a `setTimeout` on every event; executes once after `N` ms of silence.
-- **Throttle**: Executes at most once per `N` ms window using a timestamp or cooldown timer.
-- **rAF Coalescing**: Stores the latest coordinates in a variable and schedules a single `requestAnimationFrame` if one isn't already pending, always matching the monitor's exact refresh rate and pausing in background tabs.
+<SpecQuote claim="cancelled-timer-aborts-before-running" />
+
+<C id="raf-coalescing-batches-burst-per-frame-run">Across Chromium, Firefox, and WebKit, gating 20 synchronous triggers behind a pending `requestAnimationFrame` flag runs the handler once in the next frame with the latest value, whereas direct calls run 20 times.</C> <C id="raf-coalescing-aligns-visible-frames">Because `update the rendering` filters out hidden documents and runs animation frame callbacks ahead of style and layout, a pending-flag rAF gate batches burst writes once per visible frame and skips background tabs.</C>
+
+<Experiment id="raf-coalescing-batches-burst-per-frame" />
 
 ```js
 let pendingFrame = 0;
@@ -49,7 +52,7 @@ let latestX = 0;
 
 window.addEventListener('pointermove', (e) => {
   latestX = e.clientX;
-  if (pendingFrame) return; // Coalesce until next VSync
+  if (pendingFrame) return;
   pendingFrame = requestAnimationFrame(() => {
     pendingFrame = 0;
     slider.style.transform = `translateX(${latestX}px)`;
@@ -59,12 +62,15 @@ window.addEventListener('pointermove', (e) => {
 
 ## Problem Genealogy
 
-- **2009 (jQuery Scroll/Resize Handlers)**: Ran synchronously on every pixel scrolled, freezing browsers until developers bolted on Underscore `_.debounce` and `_.throttle`.
-- **2013 (`requestAnimationFrame` Standardization)**: Replaced `setTimeout(..., 16)` hacks that drifted against 60 Hz and 120 Hz VSync intervals.
-- **2016+ (`ResizeObserver` & `IntersectionObserver`)**: Moved common scroll/resize polling natively into the browser's frame lifecycle.
+<C id="debounce-trailing-collapses-burst-run">Unguarded event dispatch invokes the handler once per synchronous burst event across Chromium, Firefox, and WebKit, whereas trailing debounce via `clearTimeout` and `setTimeout` collapses 5 or 10 burst events into 1 trailing run.</C> <C id="raf-coalescing-batches-burst-per-frame-run">Calling visual handlers directly inside a 20-event burst executes 20 redundant updates across all three engines, while gating triggers with `requestAnimationFrame` folds them into 1 frame callback carrying the latest value.</C>
 
 ## Production Pitfalls
 
-- **Debouncing controlled `<input>` state**: Delaying the text box's own `value` state makes typing feel broken; update the input synchronously and debounce only the side-effect query.
-- **Uncancelled timers on unmount**: Leaving a 300 ms debounced `save()` pending after a user navigates away triggers [Stale Closures](/concepts/stale-closures-hooks) or writes to unmounted state, always call `clearTimeout` / `cancelAnimationFrame` on cleanup.
-- **When not to use throttling**: Never throttle discrete state-machine inputs (`keydown` Enter, form `submit`, or `click` toggles), dropping or delaying discrete user intent feels like a broken button.
+- **Nested Timer Clamping**: <C id="nested-timers-clamp-to-4ms">Timers nested beyond 5 levels clamp timeouts under 4 ms to 4 ms.</C>
+- **Background Tab Filtering**: <C id="hidden-tabs-skip-rendering-and-raf">Hidden documents are removed from `docs` during `update the rendering`.</C>
+
+### When not to use
+
+<Advice>
+Skip `requestAnimationFrame` for background tasks; schedule [Event Loop Tasks & Microtasks](/concepts/event-loop-tasks-microtasks) timers instead. Batch visual writes in the [Browser Rendering Pipeline](/concepts/browser-rendering-pipeline), and cancel pending handles on unmount to avoid [Stale Closures](/concepts/stale-closures-hooks).
+</Advice>

@@ -3,6 +3,19 @@
   "maturity": "living-standard",
   "schemaVersion": 2,
   "sections": {
+    "abortcontroller-signal-abort": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "8dbe455c127e2d69f8425880875df69aa54f2598": {
+          "fragment": ":~:text=To%20signal%20abort%20on%20an,reason%20if%20it%20is%20given.",
+          "fragmentUnique": true,
+          "quoteOriginal": "To signal abort on an AbortController controller with an optional reason, signal abort on controller’s signal with reason if it is given.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "8627aa92986f3bd4a66e33cc6ab8f15e19755a09259c61a72ecf20eae1e929f2",
+      "sectionTitle": null
+    },
     "aborting-ongoing-activities": {
       "blockKind": "heading-section",
       "quotes": {
@@ -19,6 +32,12 @@
     "abortsignal-signal-abort": {
       "blockKind": "algorithm",
       "quotes": {
+        "5fe3f32b8de01a0c4f72a14e47d36b438190e958": {
+          "fragment": ":~:text=To%20signal%20abort%2C%20given%20an,to%20a%20new%20%22AbortError%22%20DOMException.",
+          "fragmentUnique": true,
+          "quoteOriginal": "To signal abort, given an AbortSignal object signal and an optional reason: If signal is aborted, then return. Set signal’s abort reason to reason if it is given; otherwise to a new \"AbortError\" DOMException.",
+          "recordedOn": "2026-12-06"
+        },
         "ea1fc926bbaac8b2f268bb5af97f0c478182153a": {
           "fragment": ":~:text=an%20optional%20reason%3A-,If%20signal%20is%20aborted%2C%20then,to%20a%20new%20%22AbortError%22%20DOMException.",
           "fragmentUnique": true,
@@ -27,6 +46,25 @@
         }
       },
       "sectionSha256": "ec312fe23298b30eb85356e2cbc97e66e6d0530b066ba856132b9b0d681b8409",
+      "sectionTitle": null
+    },
+    "add-an-event-listener": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "110b5598c5e68293cf42bba6bdee1567db5c9ff0": {
+          "fragment": ":~:text=If%20listener%E2%80%99s%20signal%20is%20non%2Dnull%2C,listener%20with%20eventTarget%20and%20listener.",
+          "fragmentUnique": true,
+          "quoteOriginal": "If listener’s signal is non-null, then add the following abort steps to it: Remove an event listener with eventTarget and listener.",
+          "recordedOn": "2026-12-06"
+        },
+        "3e633bfab62bd2001ca40018f441b9c5aa04f7f5": {
+          "fragment": ":~:text=If%20eventTarget%E2%80%99s%20event%20listener%20list,listener%20with%20eventTarget%20and%20listener.",
+          "fragmentUnique": true,
+          "quoteOriginal": "If eventTarget’s event listener list does not contain an event listener whose type is listener’s type, callback is listener’s callback, and capture is listener’s capture, then append listener to eventTarget’s event listener list. If listener’s signal is non-null, then add the following abort steps to it: Remove an event listener with eventTarget and listener.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "e2cd6c9d2f97f24a98d8b353d57ba2676c8ba06c126fe13467810abeef17016b",
       "sectionTitle": null
     },
     "concept-cd-replace": {
@@ -87,6 +125,32 @@
       "sectionSha256": "7aa95d66f425d34dee8ba28453e0811b3cfa882964b9181301bee72e6284aaac",
       "sectionTitle": null
     },
+    "concept-node-remove": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "421278dccca77af2d428ac49561b68e187aadd15": {
+          "fragment": ":~:text=Remove%20node%20from%20its%20parent%E2%80%99s%20children.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Remove node from its parent’s children.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "f79025a1a5b1a8630bdc714ca109d9b17341204d139533c8f2073e0b944ccec5",
+      "sectionTitle": null
+    },
+    "create-a-dependent-abort-signal": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "0df96b00c06e8e5c1593e78b94a1e5b423a3581e": {
+          "fragment": ":~:text=signalInterface%20using%20realm.-,For%20each%20signal%20of%20signals%3A,abort%20reason%20and%20return%20resultSignal.",
+          "fragmentUnique": true,
+          "quoteOriginal": "For each signal of signals: if signal is aborted, then set resultSignal’s abort reason to signal’s abort reason and return resultSignal.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "71bd810793eacc1e103eb727a369dddd7ce093d3ddd20575d7dc73b08ec97be9",
+      "sectionTitle": null
+    },
     "default-passive-value": {
       "blockKind": "algorithm",
       "quotes": {
@@ -98,6 +162,19 @@
         }
       },
       "sectionSha256": "acbe05c662f6262f9e7a778d980b72d8134dd85fa1e429238c155712cd938d9e",
+      "sectionTitle": null
+    },
+    "dom-abortsignal-abort": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "8b358ba9b009f4ebb8eea0f9b0431b5042597c9b": {
+          "fragment": ":~:text=The%20static%20abort(reason)%20method%20steps,new%20%22AbortError%22%20DOMException.%20Return%20signal.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The static abort(reason) method steps are: Let signal be a new AbortSignal object. Set signal’s abort reason to reason if it is given; otherwise to a new \"AbortError\" DOMException. Return signal.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "f052d0395ab4db040cab72550bc636397c89996b872245d58ca87b6de4d043ce",
       "sectionTitle": null
     },
     "dom-abortsignal-aborted": {
@@ -112,6 +189,19 @@
       },
       "sectionSha256": "6d09c83f543bd9779d701e224b8132b74ecac6008d9103f9b539a09b92d8a9d7",
       "sectionTitle": "Interface AbortSignal"
+    },
+    "dom-abortsignal-timeout": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "c583d48bb8bec4beea25b61069e66f92eedbab2e": {
+          "fragment": ":~:text=the%20following%20step%3A-,Queue%20a%20global%20task%20on,reference%20from%20global%20to%20signal.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Queue a global task on the timer task source given global to signal abort given signal and a new \"TimeoutError\" DOMException. For the duration of this timeout, if signal has any event listeners registered for its abort event, there must be a strong reference from global to signal.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "93bf5fee97b02f1e6fbb97f63a01470117bd1dd3b07a21991585e807dba6befb",
+      "sectionTitle": null
     },
     "dom-characterdata-data": {
       "blockKind": "algorithm",
@@ -139,6 +229,45 @@
       "sectionSha256": "baf8c957342193a5c47b8a315ac28100a51533c1b9c62b015180f272c6d34c5a",
       "sectionTitle": null
     },
+    "dom-mutationobserver-disconnect": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "d5e4bef5bcff61d0224bca062ce9aecf94be4305": {
+          "fragment": ":~:text=method%20steps%20are%3A-,For%20each%20node%20of%20this%E2%80%99s,list.%20Empty%20this%E2%80%99s%20record%20queue.",
+          "fragmentUnique": true,
+          "quoteOriginal": "For each node of this’s node list: remove any registered observer from node’s registered observer list for which this is the observer. Remove transient registered observers for this. Empty this’s node list. Empty this’s record queue.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "0dc40108bd85e9bd6b0ec2a53f1d2d4b6cf4ed542decd1b9a4b120bebc87fc6d",
+      "sectionTitle": null
+    },
+    "dom-mutationobserver-observe": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "24d0c37cccbe99ff7488531550a0ec083cde5f9d": {
+          "fragment": ":~:text=If%20either%20options%5B%22attributeOldValue%22%5D%20or%20options%5B%22attributeFilter%22%5D,true%2C%20then%20throw%20a%20TypeError.",
+          "fragmentUnique": true,
+          "quoteOriginal": "If either options[\"attributeOldValue\"] or options[\"attributeFilter\"] exists, and options[\"attributes\"] does not exist, then set options[\"attributes\"] to true. If options[\"characterDataOldValue\"] exists and options[\"characterData\"] does not exist, then set options[\"characterData\"] to true. If none of options[\"childList\"], options[\"attributes\"], and options[\"characterData\"] is true, then throw a TypeError.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "aebdd63aadb4b896eb07ee478f6d39b0b5fd14d277839b024be0afd05d8fe86f",
+      "sectionTitle": null
+    },
+    "dom-mutationobserver-takerecords": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "da431db619599cb27b58be70c58d77f6f512c7d5": {
+          "fragment": ":~:text=The%20takeRecords()%20method%20steps%20are%3A,this%E2%80%99s%20record%20queue.%20Return%20records.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The takeRecords() method steps are: Let records be a clone of this’s record queue. Empty this’s record queue. Return records.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "779e2e941d28bf4758794ae32946a09e22cb5e2fd8b424de4882aee18bf15218",
+      "sectionTitle": null
+    },
     "dom-node-textcontent": {
       "blockKind": "enclosing-section",
       "quotes": {
@@ -152,6 +281,19 @@
       "sectionSha256": "539d983498dc435a4c33174886069533b0140b13078d9b80ebe353b47764b659",
       "sectionTitle": "Interface Node"
     },
+    "interface-mutationrecord": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "9e06b460aea237d87ce076ab6b4a136997a8f8e0": {
+          "fragment": ":~:text=The%20type%2C%20target%2C%20addedNodes%2C%20removedNodes%2C,values%20they%20were%20initialized%20to.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The type, target, addedNodes, removedNodes, previousSibling, nextSibling, attributeName, attributeNamespace, and oldValue attributes must return the values they were initialized to.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "afd5b36bc42f0ab14146c9424db5257661338f69ad1bd47725f34e3ea24825d6",
+      "sectionTitle": "Interface MutationRecord"
+    },
     "interface-shadowroot": {
       "blockKind": "heading-section",
       "quotes": {
@@ -164,6 +306,58 @@
       },
       "sectionSha256": "633e9890d177cc3a111d83a0653d0061d9ce1090f165647180c472b960084ae8",
       "sectionTitle": "Interface ShadowRoot"
+    },
+    "notify-mutation-observers": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "d60a417aaa5602193011aeed52d34f43f63e3d01": {
+          "fragment": ":~:text=For%20each%20mo%20of%20notifyList%3A,with%20callback%20this%20value%20mo.",
+          "fragmentUnique": true,
+          "quoteOriginal": "For each mo of notifyList: Let records be a clone of mo’s record queue. Empty mo’s record queue. Remove transient registered observers for mo. If records is not empty, then invoke mo’s callback with « records, mo » and \"report\", and with callback this value mo.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "8e5e07b0afecea982177c93636e0c1e645c291514e132526078a5bb955a7e903",
+      "sectionTitle": null
+    },
+    "queue-a-mutation-observer-compound-microtask": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "2c88a488573504610772d3a625d3dae65352160f": {
+          "fragment": ":~:text=If%20the%20surrounding%20agent%E2%80%99s%20mutation,microtask%20to%20notify%20mutation%20observers.",
+          "fragmentUnique": true,
+          "quoteOriginal": "If the surrounding agent’s mutation observer microtask queued is true, then return. Set the surrounding agent’s mutation observer microtask queued to true. Queue a microtask to notify mutation observers.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "1208ee13a1a1f8562ef18a43f4bd1ed97279bdbb9c11621b3e88e64493f6cf28",
+      "sectionTitle": null
+    },
+    "queue-a-mutation-record": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "447dce2c49dce621ae443f5162967e99c8493092": {
+          "fragment": ":~:text=If%20none%20of%20the%20following,and%20options%5B%22childList%22%5D%20is%20false%20then%3A",
+          "fragmentUnique": true,
+          "quoteOriginal": "If none of the following are true node is not target and options[\"subtree\"] is false type is \"attributes\" and options[\"attributes\"] either does not exist or is false type is \"attributes\", options[\"attributeFilter\"] exists, and options[\"attributeFilter\"] does not contain name or namespace is non-null type is \"characterData\" and options[\"characterData\"] either does not exist or is false type is \"childList\" and options[\"childList\"] is false then:",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "6b0a751a779996f9d92f8e7e9ba48aeddb4f8ea4f5149fdf552f5317888ae52a",
+      "sectionTitle": null
+    },
+    "remove-an-event-listener": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "0d695d2c4d492083530f41c132bf989450dab45a": {
+          "fragment": ":~:text=Set%20listener%E2%80%99s%20removed%20to%20true,from%20eventTarget%E2%80%99s%20event%20listener%20list.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Set listener’s removed to true and remove listener from eventTarget’s event listener list.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "e6d039604aa2e7ac641334d5b614944dbbff351a02a77643a17967dbcee8775b",
+      "sectionTitle": null
     },
     "set-the-canceled-flag": {
       "blockKind": "enclosing-section",

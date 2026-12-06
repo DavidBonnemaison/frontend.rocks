@@ -6,6 +6,12 @@
     "abort-fetch": {
       "blockKind": "algorithm",
       "quotes": {
+        "b0b0139c70a349161bb744975476007ad0342c67": {
+          "fragment": ":~:text=To%20abort%20a%20fetch()%20call,request%E2%80%99s%20body%E2%80%99s%20stream%20with%20error.",
+          "fragmentUnique": true,
+          "quoteOriginal": "To abort a fetch() call with a promise, request, responseObject, and an error: Reject promise with error. If request’s body is non-null and its stream is readable, then cancel request’s body’s stream with error.",
+          "recordedOn": "2026-12-06"
+        },
         "f81e55c04098249f8489330ac32a9f33e28e4ff7": {
           "fragment": ":~:text=To%20abort%20a%20fetch()%20call,error%3A%20Reject%20promise%20with%20error.",
           "fragmentUnique": true,

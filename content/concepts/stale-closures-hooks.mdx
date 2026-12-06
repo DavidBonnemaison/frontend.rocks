@@ -2,7 +2,7 @@
 id: stale-closures-hooks
 title: "Stale Closures in Hooks & Callbacks"
 domain: state-architecture
-summary_tldr: "Explains how JavaScript lexical closures snapshot primitive state per render, causing timers, listeners, and suppressed dependency arrays to read outdated values."
+summary_tldr: "Stale callbacks keep reading render 0's frozen const bindings; read a mutable ref or queue prev => prev + 1."
 relations:
   - target_id: virtual-dom-reconciliation
     type: requires
@@ -18,10 +18,11 @@ relations:
     note: "Hook closures snapshot per-render filter state, whereas URL search params act as a single external source of truth."
 sources:
   - "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Closures"
-  - "https://react.dev/reference/react/useEffect"
   - "https://react.dev/learn/separating-events-from-effects"
-last_verified_at: "2026-11-15"
-proof_status: unverified
+  - "https://react.dev/reference/react/useEffect"
+  - "https://tc39.es/ecma262/multipage/executable-code-and-execution-contexts.html"
+last_verified_at: "2026-12-06"
+proof_status: proven
 keywords:
   - "closures"
   - "hooks"
@@ -32,28 +33,34 @@ keywords:
 
 ## TL;DR
 
-Every component re-render creates a brand-new JavaScript lexical environment with its own frozen `props` and `state` constants. When a `setInterval`, `addEventListener`, or `useEffect(..., [])` skips re-subscribing, its callback keeps reading the ghost of Render #1 forever.
+<C id="stale-closure-captures-old-const-binding">Across Chromium, Firefox, and WebKit, a render-0 callback closes over `const count` and still reads `0` after 3 or 5 renders, while a `{ current }` ref observes the latest count.</C> <C id="stale-closure-functional-updater-avoids-loss">Queuing `prev => prev + 1` reaches 3 or 5, whereas `count + 1` overwrites to 1.</C>
 
 ## Interactive Lab
 
-Step through how a timer's lexical environment drifts from the current render using `StepMachineLab`.
+<Experiment id="stale-closure-captures-old-const-binding" />
 
 ## Under the Hood
 
-A stale closure is standard ECMAScript lexical scoping colliding with [Virtual DOM](/concepts/virtual-dom-reconciliation) re-renders and [Event Loop](/concepts/event-loop-tasks-microtasks) callbacks. Each render prints a dated Polaroid: a timer created in Render #1 carries that Polaroid even after Render #10 hangs a newer photo.
+1. **Per-Evaluation Environment Records**: <C id="env-record-created-per-evaluation">ECMAScript creates a new Environment Record each time a syntactic construct such as a function or block is evaluated, with an `[[OuterEnv]]` reference to its surrounding Environment Record.</C> <C id="execution-context-lexical-env">Each ECMAScript code execution context carries a `LexicalEnvironment` identifying the Environment Record used to resolve identifier references inside that context.</C>
+2. **OuterEnv Chain Resolution**: <C id="function-env-links-outer-env">Invoking a function runs `NewFunctionEnvironment`, which creates a fresh Function Environment Record and sets its `[[OuterEnv]]` to `func.[[Environment]]`.</C> <C id="outer-env-chain-resolution">`GetIdentifierReference` checks `envRecord.HasBinding(name)` and, if absent, recurses along `envRecord.[[OuterEnv]]` until it finds a binding or reaches `null`.</C>
+3. **Immutable vs Mutable Bindings**: <C id="immutable-binding-creation">`CreateImmutableBinding` records a new uninitialized immutable binding in a Declarative Environment Record for the given identifier name.</C> <C id="mutable-binding-creation">`CreateMutableBinding` records a new uninitialized mutable binding for a name.</C> <C id="immutable-binding-rejects-mutation">`SetMutableBinding` updates a mutable binding's value, whereas attempting to change a strict immutable binding throws a `TypeError`.</C>
 
-1. Render #1 declares `const count = 0` and passes `() => setCount(count + 1)` to `setInterval`.
-2. When the timer fires 1,000 ms later, V8 resolves `count` against Render #1's `LexicalEnvironment` (`0`), writing `1` every single tick.
-3. Passing a functional updater `c => c + 1`, reading a mutable `.current` ref, or switching to [Fine-Grained Signals](/concepts/fine-grained-signals) (which pass a live box rather than a frozen primitive) eliminates the snapshot drift.
+<SpecQuote claim="function-env-links-outer-env" />
+
+<C id="per-render-immutable-binding-stays-isolated">Because each evaluation creates a new Environment Record with immutable bindings and `NewFunctionEnvironment` chains `[[OuterEnv]]` to `func.[[Environment]]`, a render-0 callback resolves render 0's `count` rather than later renders' bindings.</C>
+
+<C id="stale-closure-functional-updater-avoids-loss">Across Chromium, Firefox, and WebKit, queuing 3 or 5 batched updates via `prev => prev + 1` reaches 3 or 5, whereas queuing direct values referencing the closed-over `count + 1` overwrites to 1.</C>
+
+<Experiment id="stale-closure-functional-updater-avoids-loss" />
 
 ```js
-// Buggy: closes over Render #1's `count`
+// Stale closure: reads render 0's closed-over `count` on every tick
 useEffect(() => {
   const id = setInterval(() => setCount(count + 1), 1000);
   return () => clearInterval(id);
-}, []); // eslint-disable-next-line react-hooks/exhaustive-deps
+}, []);
 
-// Fixed: functional updater reads latest state from the queue
+// Functional updater: passes a reducer instead of reading `count`
 useEffect(() => {
   const id = setInterval(() => setCount((c) => c + 1), 1000);
   return () => clearInterval(id);
@@ -62,12 +69,16 @@ useEffect(() => {
 
 ## Problem Genealogy
 
-- **2013–2018 (Class `this.state`)**: Avoided stale closures because `this` was a single mutable object, at the cost of unpredictable mid-async `this.state` mutations.
-- **2019 (Hooks & `exhaustive-deps`)**: Embraced pure per-render closures, making async effects deterministic while surfacing stale-closure traps whenever `[]` lied about dependencies.
-- **2023+ (`useEffectEvent` & Signals)**: Separated non-reactive event reads from reactive effect lifecycles.
+- **Frozen Render Snapshots**: <C id="stale-closure-captures-old-const-binding">Keeping a render-0 callback without re-subscribing leaves it reading `0` from render 0's `const count` across Chromium, Firefox, and WebKit, whereas reading through a shared `{ current }` ref observes the latest count after 3 or 5 renders.</C>
+- **Collapsed Batched Updates**: <C id="stale-closure-functional-updater-avoids-loss">Queuing 3 or 5 updates that evaluate `count + 1` against the closed-over snapshot overwrites to `1`, whereas queuing `prev => prev + 1` reaches `3` or `5`.</C>
 
 ## Production Pitfalls
 
-- **Silencing `react-hooks/exhaustive-deps`**: Adding `// eslint-disable-next-line` to force an effect to run once is the fastest way to ship stale auth tokens or outdated filters in WebSocket handlers.
-- **Debounced callbacks capturing old props**: Creating a debounced `save()` inside render without memoizing or reading a ref sends yesterday's form state to the API.
-- **When not to use `useRef` to bypass dependencies**: Don't stuff reactive UI state into a ref just to silence a linter, if the effect should re-run when `userId` changes, keep `userId` in the dependency array, or move filter/navigation state to [URL as State Store](/concepts/url-as-state-store).
+- **Frozen Snapshot**: <C id="stale-closure-captures-old-const-binding">A render-0 callback reading `const count` reads `0` after 3 or 5 renders.</C>
+- **Lost Batch Updates**: <C id="stale-closure-functional-updater-avoids-loss">Queuing `count + 1` overwrites to `1`; `prev => prev + 1` reaches `3` or `5`.</C>
+
+### When not to use
+
+<Advice>
+Avoid `useRef` mirrors for reactive state. Keep [VDOM](/concepts/virtual-dom-reconciliation) and [Event Loop](/concepts/event-loop-tasks-microtasks) dependencies complete, or use [Signals](/concepts/fine-grained-signals) and [URL State](/concepts/url-as-state-store).
+</Advice>

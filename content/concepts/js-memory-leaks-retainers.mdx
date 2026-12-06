@@ -2,7 +2,7 @@
 id: js-memory-leaks-retainers
 title: Memory Leaks, Retainers, and Detached DOM Trees
 domain: js-runtime
-summary_tldr: "Unintended strong reference paths from GC roots—often via global listeners, timers, or shared closure Contexts—that pin dead objects and detached DOM trees."
+summary_tldr: "Break retainer paths pinning detached DOM trees: abort listeners, clear timers, and key metadata with WeakMap."
 relations:
   - target_id: js-garbage-collection
     type: requires
@@ -11,10 +11,11 @@ relations:
     type: requires
     note: "Shared heap Context objects created by lexical closures bind sibling variables together."
 sources:
-  - "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Memory_management"
-  - "https://developer.chrome.com/docs/devtools/memory-problems/heap-snapshots"
-last_verified_at: "2026-11-15"
-proof_status: unverified
+  - "https://dom.spec.whatwg.org/"
+  - "https://html.spec.whatwg.org/multipage/timers-and-user-prompts.html"
+  - "https://tc39.es/ecma262/multipage/keyed-collections.html"
+last_verified_at: "2026-12-06"
+proof_status: proven
 keywords:
   - "memory leak"
   - "detached dom"
@@ -24,39 +25,53 @@ keywords:
 
 ## TL;DR
 
-A memory leak in JavaScript is a forgotten retainer path from a GC root, not missing `free()` calls. Forgotten `window` listeners, unbounded caches, and V8's shared closure `Context` objects routinely pin megabytes of detached DOM trees beyond [Garbage Collection](/concepts/js-garbage-collection).
+<C id="detached-node-still-reachable">Across Chromium, Firefox, and WebKit, calling `node.remove()` sets `isConnected` to `false` while a retained JS reference keeps the detached child subtree reachable until cleared.</C>
+
+<C id="detached-dom-retained-until-cleanup">Detached DOM nodes remain retained through active `window` listeners or repeating timers until `removeEventListener()`, `AbortController.abort()`, or `clearInterval()` breaks the registration.</C>
 
 ## Interactive Lab
 
-Adjust uncleaned listeners, shared closure contexts, and `WeakMap` usage in `ConstraintSimulatorLab`.
+<Experiment id="retainer-detached-node-still-reachable" />
 
 ## Under the Hood
 
-Think of a retainer path like a single stray carabiner clipping a retired climbing rope to the anchor bolt: the entire coil stays suspended off the ground until someone unclips that last link.
+1. **Detaching Without Reclaiming**: <C id="node-remove-detaches-from-parent">DOM's `remove` algorithm removes the target node from its `parent`'s `children` list.</C> <C id="detached-node-still-reachable">Across Chromium, Firefox, and WebKit, `node.remove()` sets `isConnected` to `false`, yet a retained JS reference keeps the detached child nodes reachable until cleared.</C>
+2. **Listener List Retention & Abort Cleanup**: <C id="eventtarget-listener-and-abortsignal">DOM appends each distinct listener to the `EventTarget`'s `event listener list` and attaches an abort step when an `AbortSignal` is supplied.</C> <C id="remove-event-listener-clears-list">Removing an event listener sets its `removed` flag to `true` and deletes it from the `EventTarget`'s `event listener list`.</C>
+3. **Repeating Timer Map**: <C id="setinterval-repeats-until-cleared">Repeating timer tasks abort when `id` is missing from `global`'s timer ID map and otherwise re-run timer initialization when `repeat` is `true`.</C> <C id="clearinterval-removes-timer-id">`clearInterval(id)` removes the entry for `id` from the global scope's map of `setTimeout` and `setInterval` IDs.</C>
+4. **Strong Maps vs. Weak Maps**: <C id="map-retains-key-value-records">`Map.prototype.set()` appends a `{ [[Key]], [[Value]] }` Record to `map.[[MapData]]`.</C> <C id="weakmap-removes-non-live-keys">`WeakMap` restricts keys to objects or symbols, provides no key enumeration, and removes keys that are no longer live.</C>
 
-1. **Detached DOM Subtrees**: Removing a node with `el.remove()` detaches it from the document, yet a single JS reference to any child node pins the entire parent-child subtree.
-2. **Shared Closure Contexts**: V8 allocates one `Context` object per lexical scope; if Closure A is stored globally while Closure B captures a 10 MB buffer, Closure A keeps the buffer alive.
-3. **WeakMap Escape Hatch**: `WeakMap` keys hold weak references that do not block [Garbage Collection](/concepts/js-garbage-collection) and avoid breaking [bfcache Navigation](/concepts/bfcache-navigation).
+<SpecQuote claim="eventtarget-listener-and-abortsignal" />
+
+<Experiment id="retainer-listener-closure-vs-abort-cleanup" />
 
 ```js
-function attachTooltip(target) {
+function attachWindowTracker(panel) {
   const controller = new AbortController();
-  const onMove = () => target.classList.add('active');
-  window.addEventListener('pointermove', onMove, {
-    signal: controller.signal,
-  });
-  return () => controller.abort();
+  const onResize = () => {
+    if (!panel.isConnected) return;
+    panel.dataset.width = String(window.innerWidth);
+  };
+  window.addEventListener('resize', onResize, { signal: controller.signal });
+  return () => {
+    controller.abort();
+    panel.remove();
+  };
 }
 ```
 
 ## Problem Genealogy
 
-- **2006 (IE6 Circular DOM-COM Leaks)**: Native COM wrappers and JS objects formed uncollectable reference cycles.
-- **2015 (ES6 `WeakMap` & `WeakSet`)**: Keyed metadata stores that release entries automatically when DOM nodes disappear.
-- **2021 (`AbortController` for `addEventListener`)**: Single-token teardown for multiple listeners without storing callback references.
+- **Detached Listener Closures**: <C id="listener-closure-vs-abort-cleanup">Across Chromium, Firefox, and WebKit, a `window` listener capturing a detached element keeps firing on dispatch until unregistered via `AbortController.abort()`.</C>
+- **Strong Map Retention**: <C id="map-retains-key-value-records">`Map.prototype.set()` appends a `{ [[Key]], [[Value]] }` Record to `map.[[MapData]]`.</C>
+- **Weak Key Liveness**: <C id="weakmap-removes-non-live-keys">`WeakMap` restricts keys to objects or symbols, provides no key enumeration, and removes keys that are no longer live.</C>
 
 ## Production Pitfalls
 
-- **Console Logging Objects**: `console.log(largeObj)` in production retains a reference in the DevTools console buffer for the lifetime of the tab.
-- **Unbounded LRU-less Caches**: Module-level `Map` caches keyed by request URL grow monotonically in long-lived SPAs.
-- **When not to use `WeakMap`**: Never store primitive keys (strings, numbers) or entries you need to iterate over, `WeakMap` only accepts objects/symbols and has no `.keys()`.
+- **Unaborted Global Listeners**: <C id="listener-closure-vs-abort-cleanup">A `window` listener capturing a detached node keeps firing across Chromium, Firefox, and WebKit until `AbortController.abort()` runs.</C>
+- **Active `setInterval` Loops**: <C id="setinterval-repeats-until-cleared">Repeating timer tasks re-run initialization until `id` leaves `global`'s timer ID map.</C>
+
+### When not to use
+
+<Advice>
+Skip `WeakMap` for primitive keys or iterable collections. Audit [Execution Context & Call Stack](/concepts/execution-context-call-stack) closures and check [Garbage Collection](/concepts/js-garbage-collection) reachability before caching DOM nodes.
+</Advice>

@@ -2,25 +2,122 @@
   "pageId": "debounce-throttle-raf-coalescing",
   "claims": [
     {
-      "id": "debounce-throttle-raf-coalescing/spec-whatwg-html-requestanimationframe-1",
+      "id": "debounce-throttle-raf-coalescing/settimeout-schedules-timer-task",
       "type": "normative",
-      "statement": "requestAnimationFrame schedules a callback to run immediately before the browser performs the next repaint for the active document.",
+      "statement": "setTimeout schedules a completion step via running steps after a timeout that queues a task on the timer task source once the delay elapses.",
       "proof": {
         "kind": "spec-quote",
-        "url": "https://html.spec.whatwg.org/multipage/imagebitmap-and-animations.html",
-        "anchor": "animation-frames",
-        "quote": "requestAnimationFrame schedules a callback to run immediately before the browser performs the next repaint for the active document."
+        "url": "https://html.spec.whatwg.org/multipage/timers-and-user-prompts.html",
+        "anchor": "timer-initialisation-steps",
+        "quote": "Increment nestingLevel by one. Set task's timer nesting level to nestingLevel. Let completionStep be an algorithm step which queues a global task on the timer task source given global to run task. Set uniqueHandle to the result of running steps after a timeout given global, \"setTimeout/setInterval\", timeout, and completionStep."
       }
     },
     {
-      "id": "debounce-throttle-raf-coalescing/spec-mdn-requestanimationframe-2",
+      "id": "debounce-throttle-raf-coalescing/cleartimeout-removes-timer-id",
       "type": "normative",
-      "statement": "The callback frequency generally matches the display refresh rate (60Hz, 120Hz) and pauses automatically in background tabs.",
+      "statement": "Calling clearTimeout(id) removes the entry for id from the global object's map of setTimeout and setInterval IDs.",
       "proof": {
         "kind": "spec-quote",
-        "url": "https://developer.mozilla.org/en-US/docs/Web/API/Window/requestAnimationFrame",
-        "anchor": "__unanchored__",
-        "quote": "The callback frequency generally matches the display refresh rate (60Hz, 120Hz) and pauses automatically in background tabs."
+        "url": "https://html.spec.whatwg.org/multipage/timers-and-user-prompts.html",
+        "anchor": "dom-cleartimeout",
+        "quote": "The clearTimeout(id) and clearInterval(id) method steps are to remove this's map of setTimeout and setInterval IDs[id]."
+      }
+    },
+    {
+      "id": "debounce-throttle-raf-coalescing/cancelled-timer-aborts-before-running",
+      "type": "normative",
+      "statement": "When a timer task executes, it aborts immediately if its id is absent from the ID map or no longer matches its uniqueHandle.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/timers-and-user-prompts.html",
+        "anchor": "timer-initialisation-steps",
+        "quote": "If id does not exist in global's map of setTimeout and setInterval IDs, then abort these steps. If global's map of setTimeout and setInterval IDs[id] does not equal uniqueHandle, then abort these steps."
+      }
+    },
+    {
+      "id": "debounce-throttle-raf-coalescing/nested-timers-clamp-to-4ms",
+      "type": "normative",
+      "statement": "Timer initialization clamps negative timeouts to 0 ms and forces timeouts below 4 ms up to 4 ms when timer nesting depth exceeds 5.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/timers-and-user-prompts.html",
+        "anchor": "timer-initialisation-steps",
+        "quote": "If the surrounding agent's event loop's currently running task is a task that was created by this algorithm, then let nestingLevel be the task's timer nesting level. Otherwise, let nestingLevel be 0. If timeout is less than 0, then set timeout to 0. If nestingLevel is greater than 5, and timeout is less than 4, then set timeout to 4."
+      }
+    },
+    {
+      "id": "debounce-throttle-raf-coalescing/raf-runs-before-style-and-layout-in-frame",
+      "type": "normative",
+      "statement": "During update the rendering, the browser runs animation frame callbacks for each document immediately before recalculating styles and updating layout.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/webappapis.html",
+        "anchor": "update-the-rendering",
+        "quote": "For each doc of docs, run the animation frame callbacks for doc, passing in the relative high resolution time given frameTimestamp and doc's relevant global object as the timestamp. Let unsafeStyleAndLayoutStartTime be the unsafe shared current time. For each doc of docs: Let resizeObserverDepth be 0. While true: Recalculate styles and update layout for doc."
+      }
+    },
+    {
+      "id": "debounce-throttle-raf-coalescing/hidden-tabs-skip-rendering-and-raf",
+      "type": "normative",
+      "statement": "Update the rendering removes documents from docs when visibility state is hidden or when their navigable lacks a rendering opportunity.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/webappapis.html",
+        "anchor": "update-the-rendering",
+        "quote": "Filter non-renderable documents: Remove from docs any Document object doc for which any of the following are true: doc is render-blocked; doc's visibility state is \"hidden\"; doc's rendering is suppressed for view transitions; or doc's node navigable doesn't currently have a rendering opportunity."
+      }
+    },
+    {
+      "id": "debounce-throttle-raf-coalescing/debounce-trailing-collapses-burst-run",
+      "type": "observable",
+      "statement": "Across Chromium, Firefox, and WebKit, trailing debounce via clearTimeout and setTimeout collapses 5 or 10 synchronous burst events into 1 execution with the final value, whereas unguarded dispatch runs once per event.",
+      "scope": {
+        "engines": [
+          "chromium",
+          "firefox",
+          "webkit"
+        ]
+      },
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "debounce-trailing-collapses-burst",
+        "expectKeys": [
+          "debounce-burst-5",
+          "debounce-burst-10"
+        ]
+      }
+    },
+    {
+      "id": "debounce-throttle-raf-coalescing/raf-coalescing-batches-burst-per-frame-run",
+      "type": "observable",
+      "statement": "Across Chromium, Firefox, and WebKit, gating 20 synchronous triggers behind a pending requestAnimationFrame flag executes the callback once in the next frame with the latest value, whereas direct calls run 20 times.",
+      "scope": {
+        "engines": [
+          "chromium",
+          "firefox",
+          "webkit"
+        ]
+      },
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "raf-coalescing-batches-burst-per-frame",
+        "expectKeys": [
+          "coalesce-20-triggers"
+        ]
+      }
+    },
+    {
+      "id": "debounce-throttle-raf-coalescing/raf-coalescing-aligns-visible-frames",
+      "type": "derived",
+      "statement": "Because update the rendering filters out hidden documents before running animation frame callbacks ahead of style and layout, a pending-flag rAF gate batches burst writes once per visible frame and pauses in background tabs.",
+      "proof": {
+        "kind": "derived",
+        "from": [
+          "debounce-throttle-raf-coalescing/raf-runs-before-style-and-layout-in-frame",
+          "debounce-throttle-raf-coalescing/hidden-tabs-skip-rendering-and-raf",
+          "debounce-throttle-raf-coalescing/raf-coalescing-batches-burst-per-frame-run"
+        ],
+        "reasoning": "Update the rendering removes documents with visibility state hidden before iterating docs to run animation frame callbacks ahead of style recalculation and layout, so a pending-flag rAF gate runs one latest-value DOM write per visible frame and skips hidden tabs."
       }
     }
   ]
