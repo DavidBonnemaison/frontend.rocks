@@ -2,25 +2,135 @@
   "pageId": "streaming-ssr-flushing",
   "claims": [
     {
-      "id": "streaming-ssr-flushing/spec-whatwg-html-incremental-tree-constructio-1",
+      "id": "streaming-ssr-flushing/readable-stream-enqueue-fulfills-reader",
       "type": "normative",
-      "statement": "The HTML parser processes bytes incrementally as they arrive over the network, constructing DOM nodes and discovering subresources before EOF.",
+      "statement": "When a ReadableStream is locked with a pending read request, ReadableStreamDefaultControllerEnqueue fulfills that read request directly with the enqueued chunk.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://streams.spec.whatwg.org/",
+        "anchor": "readable-stream-default-controller-enqueue",
+        "quote": "If ! IsReadableStreamLocked(stream) is true and ! ReadableStreamGetNumReadRequests(stream) > 0, perform ! ReadableStreamFulfillReadRequest(stream, chunk, false)."
+      }
+    },
+    {
+      "id": "streaming-ssr-flushing/readable-stream-reader-exclusive-lock",
+      "type": "normative",
+      "statement": "Setting up a ReadableStreamDefaultReader throws a TypeError if the target ReadableStream is already locked, enforcing one active reader at a time.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://streams.spec.whatwg.org/",
+        "anchor": "set-up-readable-stream-default-reader",
+        "quote": "If ! IsReadableStreamLocked(stream) is true, throw a TypeError exception. Perform ! ReadableStreamReaderGenericInitialize(reader, stream)."
+      }
+    },
+    {
+      "id": "streaming-ssr-flushing/pipe-chain-backpressure-propagation",
+      "type": "normative",
+      "statement": "In a Streams pipe chain created with pipeTo() or pipeThrough(), any downstream stage unable to accept chunks propagates backpressure backwards to slow the original source.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://streams.spec.whatwg.org/",
+        "anchor": "pipe-chains",
+        "quote": "If any step in the chain cannot yet accept chunks, it propagates a signal backwards through the pipe chain, until eventually the original source is told to stop producing chunks so fast. This process of normalizing flow from the original source according to how fast the chain can process chunks is called backpressure."
+      }
+    },
+    {
+      "id": "streaming-ssr-flushing/html-tokenizer-hands-off-immediately",
+      "type": "normative",
+      "statement": "The HTML tokenizer hands each emitted token immediately to the tree construction stage without buffering the full document.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/parsing.html",
+        "anchor": "tokenization",
+        "quote": "When a token is emitted, it must immediately be handled by the tree construction stage."
+      }
+    },
+    {
+      "id": "streaming-ssr-flushing/html-tree-construction-extends-dom",
+      "type": "normative",
+      "statement": "HTML tree construction incrementally mutates and extends its associated Document DOM tree as tokens arrive from the tokenizer.",
       "proof": {
         "kind": "spec-quote",
         "url": "https://html.spec.whatwg.org/multipage/parsing.html",
         "anchor": "tree-construction",
-        "quote": "The HTML parser processes bytes incrementally as they arrive over the network, constructing DOM nodes and discovering subresources before EOF."
+        "quote": "The tree construction stage is associated with a DOM Document object when a parser is created. The \"output\" of this stage consists of dynamically modifying or extending that document's DOM tree."
       }
     },
     {
-      "id": "streaming-ssr-flushing/spec-mdn-streams-api-readablestream-chunked-f-2",
+      "id": "streaming-ssr-flushing/template-contents-document-fragment",
       "type": "normative",
-      "statement": "ReadableStream allows servers and workers to enqueue and flush HTML chunks progressively over HTTP/2 or HTTP/3.",
+      "statement": "Every <template> element holds its parsed template contents in an associated DocumentFragment object.",
       "proof": {
         "kind": "spec-quote",
-        "url": "https://developer.mozilla.org/en-US/docs/Web/API/Streams_API/Using_readable_streams",
-        "anchor": "__unanchored__",
-        "quote": "ReadableStream allows servers and workers to enqueue and flush HTML chunks progressively over HTTP/2 or HTTP/3."
+        "url": "https://html.spec.whatwg.org/multipage/scripting.html",
+        "anchor": "template-contents",
+        "quote": "Each template element has an associated DocumentFragment object that is its template contents."
+      }
+    },
+    {
+      "id": "streaming-ssr-flushing/template-contents-inert-document",
+      "type": "normative",
+      "statement": "A <template> element's template contents are owned by an inert Document whose browsing context is null.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/scripting.html",
+        "anchor": "associated-inert-template-document",
+        "quote": "Let newDocument be the result of creating a document that implements Document, given document's relevant realm; its browsing context is null."
+      }
+    },
+    {
+      "id": "streaming-ssr-flushing/stream-emits-shell-before-tail",
+      "type": "observable",
+      "statement": "Across Chromium, Firefox, and WebKit, a ReadableStream that enqueues the shell chunk before awaiting deferred chunks yields chunk 0 before the tail resolves, whereas awaiting the tail first delays the first read.",
+      "scope": {
+        "engines": [
+          "chromium",
+          "firefox",
+          "webkit"
+        ]
+      },
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "ssr-stream-emits-shell-before-tail",
+        "expectKeys": [
+          "chunks-2",
+          "chunks-4"
+        ]
+      }
+    },
+    {
+      "id": "streaming-ssr-flushing/template-clone-swaps-in-place",
+      "type": "observable",
+      "statement": "Across Chromium, Firefox, and WebKit, replacing a placeholder with template.content.cloneNode(true) keeps deferred markup inert before swap and preserves sibling node identity, whereas skipping the swap leaves fallback text.",
+      "scope": {
+        "engines": [
+          "chromium",
+          "firefox",
+          "webkit"
+        ]
+      },
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "ssr-template-out-of-order-swap",
+        "expectKeys": [
+          "swap-replaces-placeholder"
+        ]
+      }
+    },
+    {
+      "id": "streaming-ssr-flushing/incremental-shell-before-deferred-tail",
+      "type": "derived",
+      "statement": "Because ReadableStream delivers enqueued chunks before close and the HTML parser builds DOM per emitted token, flushing a shell early renders initial markup while deferred <template> chunks stay inert in a DocumentFragment until swapped.",
+      "proof": {
+        "kind": "derived",
+        "from": [
+          "streaming-ssr-flushing/readable-stream-enqueue-fulfills-reader",
+          "streaming-ssr-flushing/html-tokenizer-hands-off-immediately",
+          "streaming-ssr-flushing/html-tree-construction-extends-dom",
+          "streaming-ssr-flushing/template-contents-document-fragment",
+          "streaming-ssr-flushing/template-contents-inert-document"
+        ],
+        "reasoning": "ReadableStreamDefaultControllerEnqueue delivers enqueued chunks directly to a pending reader without waiting for close, while the HTML parser emits tokens straight into DOM tree construction. Deferred <template> blocks parse into an inert DocumentFragment owned by a browsing-context-null Document until cloned into the live DOM."
       }
     }
   ]

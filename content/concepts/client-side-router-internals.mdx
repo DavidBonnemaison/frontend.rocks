@@ -2,7 +2,7 @@
 id: client-side-router-internals
 title: "Client-Side Router & Radix Tree Matching"
 domain: framework-internals
-summary_tldr: "Linear regex arrays stall route matching on large apps and leak stale navigation fetches. Radix-tree routers resolve paths in O(path_length), abort superseded loaders, and integrate with browser navigation primitives."
+summary_tldr: "Guard click modifiers and verify URL origin before calling pushState—or hijack new-tab clicks and throw SecurityError."
 relations:
   - target_id: url-as-state-store
     type: requires
@@ -14,10 +14,10 @@ relations:
     type: requires
     note: "Hover prefetching and Speculation Rules warm route chunks and loader data before navigation commits."
 sources:
-  - "https://html.spec.whatwg.org/multipage/nav-history-apis.html#navigation-api"
-  - "https://wicg.github.io/urlpattern/"
-last_verified_at: "2026-11-16"
-proof_status: unverified
+  - "https://html.spec.whatwg.org/multipage/nav-history-apis.html"
+  - "https://url.spec.whatwg.org/"
+last_verified_at: "2026-12-06"
+proof_status: proven
 keywords:
   - "client router"
   - "radix tree"
@@ -27,42 +27,44 @@ keywords:
 
 ## TL;DR
 
-Client routers intercept link clicks, match paths against a compressed radix tree in O(k) character steps, and coordinate parallel data loaders with [AbortController](/concepts/abortcontroller-cancellation). They synchronize UI state with the [URL as State Store](/concepts/url-as-state-store) without full-document reloads.
+<C id="router-click-guard-skips-modified-clicks">Across Chromium, Firefox, and WebKit, checking `button === 0` and modifier flags skips `preventDefault()` on `metaKey` and `ctrlKey` anchor clicks while intercepting unmodified primary clicks.</C> <C id="router-origin-guard-prevents-security-error">Because `pushState()` throws a `"SecurityError"` `DOMException` when scheme, host, or port differs, routers must resolve links with `new URL(url, base)` first.</C>
 
 ## Interactive Lab
 
-Trace radix-tree segment traversal, loader cancellation, and history commit in `StepMachineLab`.
+<Experiment id="router-click-guard-skips-modified-clicks" />
 
 ## Under the Hood
 
-A radix tree (compressed trie) merges shared path prefixes into single edges, avoiding O(N) regular-expression scans across hundreds of routes.
+1. **History `pushState` and `replaceState` Dispatch**: <C id="history-pushstate-shared-steps">`history.pushState(data, unused, url)` runs the shared history push/replace state steps with `historyHandling` set to `"push"`.</C> <C id="history-replacestate-shared-steps">`history.replaceState(data, unused, url)` runs the shared history push/replace state steps with `historyHandling` set to `"replace"`.</C>
+2. **Same-Origin Rewrite Enforcement**: <C id="url-rewrite-requires-same-origin">A `Document` cannot have its URL rewritten to a target URL if the target URL differs from `document`'s URL in scheme, username, password, host, or port.</C> <C id="history-rewrite-throws-security-error">`pushState()` and `replaceState()` throw a `"SecurityError"` `DOMException` if parsing the target URL fails or the document cannot have its URL rewritten to it.</C>
+3. **URL Resolution and Origin Check**: <C id="url-constructor-parses-against-base">`new URL(url, base)` resolves `url` against the base URL via the API URL parser and throws a `TypeError` if parsing fails.</C> <C id="router-url-origin-check-blocks-external-hijack">Across Chromium, Firefox, and WebKit, resolving an anchor `href` with `new URL(href, base)` and comparing `resolved.origin` to `baseOrigin` blocks cross-origin interception while routing relative links.</C>
+4. **History State and Scroll Mode**: <C id="popstate-event-carries-state">`PopStateEvent.state` returns the context state initialized on the event, or `null` when representing the `Document`'s initial state.</C> <C id="history-scroll-restoration-mode">`history.scrollRestoration` reads the active session history entry's scroll restoration mode and throws `"SecurityError"` if the `Document` is not fully active.</C>
 
-1. **Prefix Compression**: Routes like `/users/:id/settings` and `/users/:id/billing` share the `/users/` static node and `:id` dynamic parameter node, branching only at the final segment.
-2. **Parallel Loader Dispatch**: Once the matched route branch is resolved, the router invokes all nested layout loaders concurrently with a shared `AbortSignal`.
-3. **Commit & Focus Restoration**: When loaders resolve, the router calls `history.pushState` (or `Navigation.intercept()`), updates the component tree, and moves focus to the active landmark.
+<SpecQuote claim="history-rewrite-throws-security-error" />
 
-```ts
-function matchRadix(node: RouteNode, segments: string[], i = 0, params: Record<string, string> = {}) {
-  if (i === segments.length) return node.handler ? { handler: node.handler, params } : null;
-  const seg = segments[i];
-  const staticChild = node.staticChildren.get(seg);
-  if (staticChild) return matchRadix(staticChild, segments, i + 1, params);
-  if (node.paramChild) {
-    params[node.paramChild.paramName] = seg;
-    return matchRadix(node.paramChild, segments, i + 1, params);
+<Experiment id="router-url-origin-check-blocks-external-hijack" />
+
+```js
+function shouldIntercept(anchor, event) {
+  if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+    return false;
   }
-  return node.wildcardChild ? { handler: node.wildcardChild.handler, params } : null;
+  const target = new URL(anchor.getAttribute('href') || '', window.location.href);
+  return target.origin === window.location.origin;
 }
 ```
 
 ## Problem Genealogy
 
-- **2014 (Linear Regex Tables)**: Early routers iterated through 300+ `path-to-regexp` entries per click, burning 4–8 ms of main-thread time on route transitions.
-- **2019 (Nested Radix Trees & Parallel Loaders)**: Routers compiled static/dynamic tries and decoupled data fetching from component render waterfalls.
-- **2024 (`URLPattern` & Navigation API)**: Browsers standardized native pattern matching and single-hook `navigate` interception, eliminating custom `popstate` shims.
+<C id="router-click-guard-skips-modified-clicks">Intercepting anchor clicks without checking `button === 0` and modifier flags calls `preventDefault()` on `metaKey` and `ctrlKey` clicks across Chromium, Firefox, and WebKit, whereas guarding modifiers skips `preventDefault()` while intercepting unmodified primary clicks.</C> <C id="router-url-origin-check-blocks-external-hijack">Routing links without comparing `resolved.origin` to `baseOrigin` intercepts cross-origin URLs across all three engines, whereas resolving `new URL(href, base)` blocks cross-origin interception while routing relative links.</C>
 
 ## Production Pitfalls
 
-- **Render-Then-Fetch Waterfalls**: Deferring data fetching until child route components mount serializes network round-trips across nested layouts.
-- **Out-of-Order Navigation Commits**: Failing to pass an `AbortSignal` to route loaders lets a slow response from `/items/1` overwrite `/items/2` after the URL changed.
-- **When not to use a client-side router**: Never ship a 20 KB SPA router for content-heavy marketing or documentation sites with low interactivity; MPA navigation paired with [Speculation Rules](/concepts/speculation-rules-prerender) delivers instant transitions with zero JS hydration cost.
+- **Hijacked Modified Clicks**: <C id="router-click-guard-skips-modified-clicks">Without modifier guards, `preventDefault()` cancels `metaKey` and `ctrlKey` clicks across Chromium, Firefox, and WebKit.</C>
+- **Cross-Origin `SecurityError`**: <C id="router-origin-guard-prevents-security-error">`pushState()` throws `"SecurityError"` on differing scheme, host, or port unless guarded via `new URL(url, base)`.</C>
+
+### When not to use
+
+<Advice>
+Skip routing cross-origin URLs, modified clicks, or static sites suited to [Speculation Rules](/concepts/speculation-rules-prerender). Store state in [URL as a State Store](/concepts/url-as-state-store); cancel loaders via [AbortController](/concepts/abortcontroller-cancellation).
+</Advice>

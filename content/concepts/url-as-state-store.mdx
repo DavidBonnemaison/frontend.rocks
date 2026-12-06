@@ -2,7 +2,7 @@
 id: url-as-state-store
 title: "URL as a State Store"
 domain: state-architecture
-summary_tldr: "Persists shareable, reload-safe view state (filters, tabs, pagination) in URLSearchParams—using pushState for discrete steps and replaceState for continuous edits."
+summary_tldr: "Stop losing filters on reload: keep view state in URLSearchParams, pushState steps, and replaceState edits."
 relations:
   - target_id: bfcache-navigation
     type: under_the_hood
@@ -11,11 +11,10 @@ relations:
     type: contrasts_with
     note: "Reading state from URLSearchParams + popstate gives a single external source of truth across tabs and reloads."
 sources:
-  - "https://developer.mozilla.org/en-US/docs/Web/API/URLSearchParams"
-  - "https://developer.mozilla.org/en-US/docs/Web/API/History_API"
-  - "https://developer.mozilla.org/en-US/docs/Web/API/Navigation_API"
-last_verified_at: "2026-11-15"
-proof_status: unverified
+  - "https://html.spec.whatwg.org/multipage/nav-history-apis.html"
+  - "https://url.spec.whatwg.org/"
+last_verified_at: "2026-12-06"
+proof_status: proven
 keywords:
   - "urlsearchparams"
   - "pushstate"
@@ -26,24 +25,31 @@ keywords:
 
 ## TL;DR
 
-Storing filters, sort order, and active tabs in React `useState` evaporates on page reload and breaks link sharing. Encoding view state in `URLSearchParams` makes the browser's address bar your single source of truth, provided you separate `pushState` (Back-worthy steps) from `replaceState` (live edits).
+<C id="live-searchparams-mutates-url-href">Across Chromium, Firefox, and WebKit, mutating `url.searchParams` updates `url.search` and `url.href` with percent-encoded `application/x-www-form-urlencoded` output, while a standalone `URLSearchParams` leaves `url.href` unchanged.</C> <C id="history-pushstate-vs-replacestate">`history.pushState()` and `history.replaceState()` share the history state steps with `"push"` and `"replace"` handling.</C>
 
 ## Interactive Lab
 
-Compare `pushState` history pollution against clean `replaceState` + `URLSearchParams` updates using `PatternComparatorLab`.
+<Experiment id="url-searchparams-multi-value-get-vs-getall" />
 
 ## Under the Hood
 
-The browser's session history stack is an ordered list of `(URL, state)` tuples that survives reloads and integrates with [bfcache](/concepts/bfcache-navigation). Treating the URL as a state store means avoiding [Stale Closures](/concepts/stale-closures-hooks) by deriving UI directly from the parsed location rather than mirroring it into duplicate component state.
+1. **Live Query Object**: <C id="url-searchparams-getter">`URL.searchParams` returns the `URL` object's associated `URLSearchParams` query object.</C> <C id="urlsearchparams-updates-associated-url">Updating a `URLSearchParams` object serializes its tuple list into its associated `URL`'s query, or returns immediately when its `URL` object is `null`.</C>
+2. **Single vs. Repeated Keys**: <C id="urlsearchparams-get-vs-getall">`URLSearchParams.get(name)` returns only the first matching tuple's value or `null`, whereas `getAll(name)` returns all matching values in list order or an empty sequence.</C>
+3. **Canonical Sorting and Serialization**: <C id="urlsearchparams-sort-code-unit-order">`URLSearchParams.sort()` sorts its tuple list in ascending UTF-16 code unit order by name and triggers an update.</C> <C id="urlencoded-serializer-percent-encoding">The `application/x-www-form-urlencoded` serializer percent-encodes each tuple's name and value and joins pairs with `&` and `=`.</C>
+4. **History Mode and Origin Guard**: <C id="history-pushstate-vs-replacestate">`history.pushState()` and `history.replaceState()` execute the shared history push/replace state steps with history handling set to `"push"` and `"replace"`, respectively.</C> <C id="history-same-origin-url-rewrite">For HTTP(S) documents, rewriting a document's URL requires the target URL to match its scheme, username, password, host, and port.</C>
 
-1. Parse `new URLSearchParams(window.location.search)` through a strict validator that coerces types and falls back to safe defaults on malformed query strings.
-2. Call `history.pushState()` for discrete, Back-navigable transitions (switching tabs, advancing page 1 -> page 2).
-3. Call `history.replaceState()` for continuous or noisy edits (search-as-you-type, map pan coordinates) so the user's Back button still exits cleanly.
+<SpecQuote claim="urlsearchparams-updates-associated-url" />
+
+<C id="live-searchparams-sort-updates-url">Because `url.searchParams` holds a non-null `URL` object reference, calling `sort()` or mutating entries re-serializes the tuple list as percent-encoded `application/x-www-form-urlencoded` into the `URL`'s query, whereas standalone `URLSearchParams` objects leave URLs unchanged.</C>
+
+<Experiment id="url-searchparams-mutates-live-url-href" />
 
 ```js
-function updateSearchParam(key, value, { replace = false } = {}) {
+function updateQuery(key, values, { replace = false } = {}) {
   const url = new URL(window.location.href);
-  value ? url.searchParams.set(key, value) : url.searchParams.delete(key);
+  url.searchParams.delete(key);
+  for (const v of values) url.searchParams.append(key, v);
+  url.searchParams.sort();
   const method = replace ? 'replaceState' : 'pushState';
   window.history[method](null, '', url);
 }
@@ -51,12 +57,15 @@ function updateSearchParam(key, value, { replace = false } = {}) {
 
 ## Problem Genealogy
 
-- **2008 (Hashbangs `#!`)**: Stuffed SPA routes after `#` because mutating paths forced full-page reloads.
-- **2011 (HTML5 History API `pushState`)**: Allowed clean path/query updates without reloads, though developers routinely mirrored URL state into Redux and watched the two drift out of sync.
-- **2022+ (Navigation API & Typed Routers)**: Added centralized `navigate` interception and schema-validated search parameters.
+<C id="multi-value-getall-and-sort">Reading multi-value filters with `get('tag')` drops every repeated tag after the first across Chromium, Firefox, and WebKit, whereas `getAll('tag')` preserves all repeated values after `sort()` canonicalizes parameter order.</C> <C id="live-searchparams-mutates-url-href">Detaching query edits into `new URLSearchParams(url.search)` leaves `url.href` stale across all three engines, whereas mutating `url.searchParams` updates `url.search` and `url.href` immediately.</C>
 
 ## Production Pitfalls
 
-- **Dual-source-of-truth desync**: Copying `?sort=price` into `useState('price')` on mount and forgetting to listen to `popstate` leaves the UI stale when the user clicks Back.
-- **Calling `pushState` on every keystroke**: Pushing 12 history entries for a 12-letter search query traps users inside your search bar.
-- **When not to use the URL as a state store**: Never put sensitive tokens, PII, ephemeral hover/drag coordinates, or multi-kilobyte payloads in the URL (browsers and proxies cap URL lengths around 2–8 KB).
+- **Truncated Multi-Value Filters**: <C id="multi-value-getall-and-sort">`URLSearchParams.get('tag')` drops repeated values beyond the first across Chromium, Firefox, and WebKit.</C>
+- **Detached `URLSearchParams` Writes**: <C id="live-searchparams-mutates-url-href">Mutating `new URLSearchParams(url.search)` leaves `url.href` unchanged across all three engines.</C>
+
+### When not to use
+
+<Advice>
+Skip URL state for secrets, cross-origin targets, or high-frequency drag coordinates. Read queries directly to avoid [Stale Closures](/concepts/stale-closures-hooks), and verify [Back/Forward Cache](/concepts/bfcache-navigation) behavior on history restores.
+</Advice>

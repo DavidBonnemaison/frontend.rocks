@@ -286,6 +286,32 @@
       "sectionSha256": "7420ddd29a5f0fe85dcb87ba545ce5c783a8fe82f5337140b5d76013c86a3953",
       "sectionTitle": null
     },
+    "dom-element-closest": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "d90bf59a8b09ad8cd12f15b5f99b5f9351961bee": {
+          "fragment": ":~:text=The%20closest(selectors)%20method%20steps%20are%3A,this%2C%20returns%20success%2C%20return%20element.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The closest(selectors) method steps are: Let selector be the result of parse a selector from selectors. [SELECTORS4] If selector is failure, then throw a \"SyntaxError\" DOMException. Let elements be this’s inclusive ancestors that are elements, in reverse tree order. For each element of elements: if match a selector against an element, using selector, element, and scoping root this, returns success, return element.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "ae0f6e91dd534819ada3dd2713ca76ae1d07c611bc262212bc0a2d545f383054",
+      "sectionTitle": null
+    },
+    "dom-element-getattribute": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "c8aa099f1913b25027c163c8b1bbacbbb8d00463": {
+          "fragment": ":~:text=The%20getAttribute(qualifiedName)%20method%20steps%20are%3A,return%20null.%20Return%20attr%E2%80%99s%20value.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The getAttribute(qualifiedName) method steps are: Let attr be the result of getting an attribute given qualifiedName and this. If attr is null, return null. Return attr’s value.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "06379cd399cd4e7cec8148d3b10b6197f3e5681242a6d72decd7b8db86de0c2d",
+      "sectionTitle": null
+    },
     "dom-element-setattribute": {
       "blockKind": "algorithm",
       "quotes": {
@@ -351,6 +377,19 @@
       "sectionSha256": "779e2e941d28bf4758794ae32946a09e22cb5e2fd8b424de4882aee18bf15218",
       "sectionTitle": null
     },
+    "dom-node-childnodes": {
+      "blockKind": "enclosing-section",
+      "quotes": {
+        "3b3f41c355ec38dd2f7fe31f5a5ab5852f8d2c30": {
+          "fragment": ":~:text=The%20childNodes%20getter%20steps%20are,to%20return%20this%E2%80%99s%20first%20child.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The childNodes getter steps are to return a NodeList rooted at this matching only children. The firstChild getter steps are to return this’s first child.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "539d983498dc435a4c33174886069533b0140b13078d9b80ebe353b47764b659",
+      "sectionTitle": "Interface Node"
+    },
     "dom-node-insertbefore": {
       "blockKind": "enclosing-section",
       "quotes": {
@@ -377,6 +416,19 @@
       "sectionSha256": "539d983498dc435a4c33174886069533b0140b13078d9b80ebe353b47764b659",
       "sectionTitle": "Interface Node"
     },
+    "dom-text-text": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "52b7d349d5394c9a2f1d097805a32119015060d9": {
+          "fragment": ":~:text=The%20new%20Text(data)%20constructor%20steps,current%20global%20object%E2%80%99s%20associated%20Document.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The new Text(data) constructor steps are to set this’s data to data and this’s node document to current global object’s associated Document.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "fd62e774821771ee8ce74abba48f7ec12aab311ed0479851d5cb3ee80275f3a2",
+      "sectionTitle": null
+    },
     "interface-mutationrecord": {
       "blockKind": "heading-section",
       "quotes": {
@@ -389,6 +441,19 @@
       },
       "sectionSha256": "afd5b36bc42f0ab14146c9424db5257661338f69ad1bd47725f34e3ea24825d6",
       "sectionTitle": "Interface MutationRecord"
+    },
+    "interface-node": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "48401d1ef845550c4e43a563d8b2065369be36d1": {
+          "fragment": ":~:text=A%20node%E2%80%99s%20get%20the%20parent,is%20assigned%3B%20otherwise%20node%E2%80%99s%20parent.",
+          "fragmentUnique": true,
+          "quoteOriginal": "A node’s get the parent algorithm, given an event, returns the node’s assigned slot, if node is assigned; otherwise node’s parent.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "539d983498dc435a4c33174886069533b0140b13078d9b80ebe353b47764b659",
+      "sectionTitle": "Interface Node"
     },
     "interface-shadowroot": {
       "blockKind": "heading-section",

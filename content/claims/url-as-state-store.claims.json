@@ -2,25 +2,134 @@
   "pageId": "url-as-state-store",
   "claims": [
     {
-      "id": "url-as-state-store/spec-whatwg-url-standard-urlsearchparams-1",
+      "id": "url-as-state-store/url-searchparams-getter",
       "type": "normative",
-      "statement": "The URLSearchParams interface defines utility methods to work with the query string of a URL.",
+      "statement": "URL.searchParams returns the URL object's associated URLSearchParams query object.",
       "proof": {
         "kind": "spec-quote",
-        "url": "https://developer.mozilla.org/en-US/docs/Web/API/URLSearchParams",
-        "anchor": "__unanchored__",
-        "quote": "The URLSearchParams interface defines utility methods to work with the query string of a URL."
+        "url": "https://url.spec.whatwg.org/",
+        "anchor": "dom-url-searchparams",
+        "quote": "The searchParams getter steps are to return this's query object."
       }
     },
     {
-      "id": "url-as-state-store/spec-whatwg-html-history-pushstate-vs-replace-2",
+      "id": "url-as-state-store/urlsearchparams-updates-associated-url",
       "type": "normative",
-      "statement": "pushState() adds a new entry to the browser's session history stack, while replaceState() modifies the current history entry without creating a new Back step.",
+      "statement": "Updating a URLSearchParams object serializes its list into its associated URL's query, or returns immediately when its URL object is null.",
       "proof": {
         "kind": "spec-quote",
-        "url": "https://developer.mozilla.org/en-US/docs/Web/API/History/pushState",
-        "anchor": "__unanchored__",
-        "quote": "pushState() adds a new entry to the browser's session history stack, while replaceState() modifies the current history entry without creating a new Back step."
+        "url": "https://url.spec.whatwg.org/",
+        "anchor": "concept-urlsearchparams-update",
+        "quote": "To update a URLSearchParams object query: If query's URL object is null, then return. Let serializedQuery be the serialization of query's list. If serializedQuery is the empty string, then set serializedQuery to null. Set query's URL object's URL's query to serializedQuery."
+      }
+    },
+    {
+      "id": "url-as-state-store/urlsearchparams-get-vs-getall",
+      "type": "normative",
+      "statement": "URLSearchParams.get(name) returns only the first matching tuple value or null, whereas getAll(name) returns all matching values in list order or an empty sequence.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://url.spec.whatwg.org/",
+        "anchor": "interface-urlsearchparams",
+        "quote": "The get(name) method steps are to return the value of the first tuple whose name is name in this's list, if there is such a tuple; otherwise null. The getAll(name) method steps are to return the values of all tuples whose name is name in this's list, in list order; otherwise the empty sequence."
+      }
+    },
+    {
+      "id": "url-as-state-store/urlsearchparams-sort-code-unit-order",
+      "type": "normative",
+      "statement": "URLSearchParams.sort() sorts its tuple list in ascending UTF-16 code unit order by parameter name and triggers an update.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://url.spec.whatwg.org/",
+        "anchor": "dom-urlsearchparams-sort",
+        "quote": "The sort() method steps are: Set this's list to the result of sorting in ascending order this's list, with a being less than b if a's name is code unit less than b's name. Update this."
+      }
+    },
+    {
+      "id": "url-as-state-store/urlencoded-serializer-percent-encoding",
+      "type": "normative",
+      "statement": "The application/x-www-form-urlencoded serializer percent-encodes each tuple's name and value and joins pairs with & and =.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://url.spec.whatwg.org/",
+        "anchor": "concept-urlencoded-serializer",
+        "quote": "Let name be the result of running percent-encode after encoding with encoding, tuple's name, and the application/x-www-form-urlencoded percent-encode set. Let value be the result of running percent-encode after encoding with encoding, tuple's value, and the application/x-www-form-urlencoded percent-encode set. If output is not the empty string, then append U+0026 (&) to output. Append name, followed by U+003D (=), followed by value, to output. Return output."
+      }
+    },
+    {
+      "id": "url-as-state-store/history-pushstate-vs-replacestate",
+      "type": "normative",
+      "statement": "history.pushState() and history.replaceState() run the shared history push/replace state steps with history handling set to \"push\" and \"replace\", respectively.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/nav-history-apis.html",
+        "anchor": "the-history-interface",
+        "quote": "The pushState(data, unused, url) method steps are to run the shared history push/replace state steps given this, data, url, and \"push\". The replaceState(data, unused, url) method steps are to run the shared history push/replace state steps given this, data, url, and \"replace\"."
+      }
+    },
+    {
+      "id": "url-as-state-store/history-same-origin-url-rewrite",
+      "type": "normative",
+      "statement": "For HTTP(S) documents, rewriting a document's URL requires the target URL to match its scheme, username, password, host, and port.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/nav-history-apis.html",
+        "anchor": "can-have-its-url-rewritten",
+        "quote": "Let documentURL be document's URL. If targetURL and documentURL differ in their scheme, username, password, host, or port components, then return false. If targetURL's scheme is an HTTP(S) scheme, then return true."
+      }
+    },
+    {
+      "id": "url-as-state-store/multi-value-getall-and-sort",
+      "type": "observable",
+      "statement": "Across Chromium, Firefox, and WebKit, URLSearchParams.getAll('tag') preserves all repeated tagCount values after sort() canonicalizes parameter order, whereas get('tag') returns only the first value.",
+      "scope": {
+        "engines": [
+          "chromium",
+          "firefox",
+          "webkit"
+        ]
+      },
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "url-searchparams-multi-value-get-vs-getall",
+        "expectKeys": [
+          "multi-tag-2",
+          "multi-tag-4"
+        ]
+      }
+    },
+    {
+      "id": "url-as-state-store/live-searchparams-mutates-url-href",
+      "type": "observable",
+      "statement": "Across Chromium, Firefox, and WebKit, mutating url.searchParams immediately updates url.search and url.href with percent-encoded application/x-www-form-urlencoded output, whereas mutating new URLSearchParams(url.search) leaves url.href unchanged.",
+      "scope": {
+        "engines": [
+          "chromium",
+          "firefox",
+          "webkit"
+        ]
+      },
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "url-searchparams-mutates-live-url-href",
+        "expectKeys": [
+          "live-vs-detached-searchparams"
+        ]
+      }
+    },
+    {
+      "id": "url-as-state-store/live-searchparams-sort-updates-url",
+      "type": "derived",
+      "statement": "Mutating or sorting url.searchParams re-serializes the tuple list as percent-encoded application/x-www-form-urlencoded into the URL's query, whereas standalone URLSearchParams has a null URL object and leaves any URL unchanged.",
+      "proof": {
+        "kind": "derived",
+        "from": [
+          "url-as-state-store/url-searchparams-getter",
+          "url-as-state-store/urlsearchparams-updates-associated-url",
+          "url-as-state-store/urlsearchparams-sort-code-unit-order",
+          "url-as-state-store/urlencoded-serializer-percent-encoding"
+        ],
+        "reasoning": "URL.searchParams returns the URL's associated query object whose URL object is non-null. Operations like sort() invoke the update steps, which run the application/x-www-form-urlencoded serializer and write the query to the URL. A standalone URLSearchParams has a null URL object, so update returns early."
       }
     }
   ]

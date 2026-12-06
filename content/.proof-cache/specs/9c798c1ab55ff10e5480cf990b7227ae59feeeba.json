@@ -43,6 +43,12 @@
           "fragmentUnique": true,
           "quoteOriginal": "The optional reviver parameter is a function that can filter and transform the results. For each value produced by the parse, reviver is called with three arguments (the associated property key, the value, and a context object).",
           "recordedOn": "2026-12-06"
+        },
+        "c4589e1b3b8c39706254770499319d09337a0d9a": {
+          "fragment": ":~:text=This%20function%20parses%20a%20JSON,realized%20as%20ECMAScript%20Array%20instances.",
+          "fragmentUnique": true,
+          "quoteOriginal": "This function parses a JSON text (a JSON-formatted String) and produces an ECMAScript language value. The JSON format represents literals, arrays, and objects with a syntax similar to the syntax for ECMAScript literals, Array Initializers, and Object Initializers. After parsing, JSON objects are realized as ECMAScript objects. JSON arrays are realized as ECMAScript Array instances.",
+          "recordedOn": "2026-12-06"
         }
       },
       "sectionSha256": "a61b088ec9179d11cac1b1210fdbbd363d5ad802fea356d30a6d2208d1aef252",

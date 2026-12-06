@@ -3,6 +3,71 @@
   "maturity": "living-standard",
   "schemaVersion": 2,
   "sections": {
+    "concept-urlencoded-serializer": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "b78599c62d42e9912ace00352a698f451624e603": {
+          "fragment": ":~:text=Let%20name%20be%20the%20result,value%2C%20to%20output.%20Return%20output.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Let name be the result of running percent-encode after encoding with encoding, tuple’s name, and the application/x-www-form-urlencoded percent-encode set. Let value be the result of running percent-encode after encoding with encoding, tuple’s value, and the application/x-www-form-urlencoded percent-encode set. If output is not the empty string, then append U+0026 (&) to output. Append name, followed by U+003D (=), followed by value, to output. Return output.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "10b8e93fed9b51c1b02f1c53d54a9ab456d5e5fa8b811c16df353f14f593a0cf",
+      "sectionTitle": null
+    },
+    "concept-urlsearchparams-update": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "216e16269a5c54dfddeaae2041d8bb324e1cc09a": {
+          "fragment": ":~:text=To%20update%20a%20URLSearchParams%20object,object%E2%80%99s%20URL%E2%80%99s%20query%20to%20serializedQuery.",
+          "fragmentUnique": true,
+          "quoteOriginal": "To update a URLSearchParams object query: If query’s URL object is null, then return. Let serializedQuery be the serialization of query’s list. If serializedQuery is the empty string, then set serializedQuery to null. Set query’s URL object’s URL’s query to serializedQuery.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "f97900a2de8a0b9141cee22d8083ff910b76c2b1f65dd0b8c6612c4f06ec1459",
+      "sectionTitle": null
+    },
+    "dom-url-searchparams": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "8dffcfd2370a8663194c00e6d9f4376db15e9ba8": {
+          "fragment": ":~:text=The%20searchParams%20getter%20steps%20are%20to%20return%20this%E2%80%99s%20query%20object.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The searchParams getter steps are to return this’s query object.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "a85cafa6acae30d556e492b74b3e9a0ea5ac72c9846c92025778a039516182b3",
+      "sectionTitle": null
+    },
+    "dom-url-url": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "6341ba5a929e9a49f6aeebf5f3bbbd3a885e0a80": {
+          "fragment": ":~:text=The%20new%20URL(url%2C%20base)%20constructor,TypeError.%20Initialize%20this%20with%20parsedURL.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The new URL(url, base) constructor steps are: Let parsedURL be the result of running the API URL parser on url with base, if given. If parsedURL is failure, then throw a TypeError. Initialize this with parsedURL.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "37bce3d4593ccdfa8801033545d233a328917181cd300c155584b4e4cccb400f",
+      "sectionTitle": null
+    },
+    "dom-urlsearchparams-sort": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "0ba33f2d960a81f58e600d5d723e1fd43f2b68ab": {
+          "fragment": ":~:text=The%20sort()%20method%20steps%20are%3A,than%20b%E2%80%99s%20name.%20Update%20this.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The sort() method steps are: Set this’s list to the result of sorting in ascending order this’s list, with a being less than b if a’s name is code unit less than b’s name. Update this.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "16ab6f5992d50e935b0688e80725cdfaedb73a20e698feca558830b414b914e9",
+      "sectionTitle": null
+    },
     "interface-urlsearchparams": {
       "blockKind": "heading-section",
       "quotes": {
@@ -16,6 +81,12 @@
           "fragment": ":~:text=URLSearchParams%20class-,%5BExposed%3D*%5D%20interface%20URLSearchParams%20%7B%20constructor(optional,sort()%3B%20iterable%3CUSVString%2C%20USVString%3E%3B%20stringifier%3B%20%7D%3B",
           "fragmentUnique": true,
           "quoteOriginal": "[Exposed=*] interface URLSearchParams { constructor(optional (sequence<sequence<USVString>> or record<USVString, USVString> or USVString) init = \"\"); readonly attribute unsigned long size; undefined append(USVString name, USVString value); undefined delete(USVString name, optional USVString value); USVString? get(USVString name); sequence<USVString> getAll(USVString name); boolean has(USVString name, optional USVString value); undefined set(USVString name, USVString value); undefined sort(); iterable<USVString, USVString>; stringifier; };",
+          "recordedOn": "2026-12-06"
+        },
+        "f2c1cf8d0e33f075c81393874201a00b304c6493": {
+          "fragment": ":~:text=The%20get(name)%20method%20steps%20are,order%3B%20otherwise%20the%20empty%20sequence.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The get(name) method steps are to return the value of the first tuple whose name is name in this’s list, if there is such a tuple; otherwise null. The getAll(name) method steps are to return the values of all tuples whose name is name in this’s list, in list order; otherwise the empty sequence.",
           "recordedOn": "2026-12-06"
         }
       },
