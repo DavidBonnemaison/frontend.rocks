@@ -2,14 +2,123 @@
   "pageId": "v8-hidden-classes-ic",
   "claims": [
     {
-      "id": "v8-hidden-classes-ic/spec-fast-properties-in-v8-1",
+      "id": "v8-hidden-classes-ic/ordinary-object-create-slots",
       "type": "normative",
-      "statement": "HiddenClasses (Maps) store property descriptors and offsets so property loads compile to direct memory offsets.",
+      "statement": "OrdinaryObjectCreate allocates every new ordinary object with [[Prototype]] and [[Extensible]] internal slots and binds [[Prototype]] to the specified prototype.",
       "proof": {
         "kind": "spec-quote",
-        "url": "https://v8.dev/blog/fast-properties",
-        "anchor": "__unanchored__",
-        "quote": "HiddenClasses (Maps) store property descriptors and offsets so property loads compile to direct memory offsets."
+        "url": "https://tc39.es/ecma262/multipage/ordinary-and-exotic-objects-behaviours.html",
+        "anchor": "sec-ordinaryobjectcreate",
+        "quote": "Let internalSlotsList be « [[Prototype]], [[Extensible]] ». If additionalInternalSlotsList is present, set internalSlotsList to the list-concatenation of internalSlotsList and additionalInternalSlotsList. Let obj be MakeBasicObject(internalSlotsList). Set obj.[[Prototype]] to proto. Return obj."
+      }
+    },
+    {
+      "id": "v8-hidden-classes-ic/ordinary-object-prototype-slot",
+      "type": "normative",
+      "statement": "Every ordinary object carries an internal [[Prototype]] slot set to null or an object, and missing own properties inherit data properties from that prototype.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://tc39.es/ecma262/multipage/ordinary-and-exotic-objects-behaviours.html",
+        "anchor": "sec-ordinary-object-internal-methods-and-internal-slots",
+        "quote": "All ordinary objects have an internal slot called [[Prototype]]. The value of this internal slot is either null or an object and is used for implementing inheritance. Assume a property named propertyKey is missing from an ordinary object obj but exists on its [[Prototype]] object. If propertyKey refers to a data property on the [[Prototype]] object, obj inherits it for get access, making it behave as if propertyKey was a property of obj."
+      }
+    },
+    {
+      "id": "v8-hidden-classes-ic/ordinary-get-walks-prototype",
+      "type": "normative",
+      "statement": "OrdinaryGet inspects own property descriptors first; only when the own descriptor is undefined does it walk [[Prototype]] via [[GetPrototypeOf]] until hitting null or a property.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://tc39.es/ecma262/multipage/ordinary-and-exotic-objects-behaviours.html",
+        "anchor": "sec-ordinaryget",
+        "quote": "Let propertyDesc be ? obj.[[GetOwnProperty]](propertyKey). If propertyDesc is undefined, then Let parent be ? obj.[[GetPrototypeOf]](). If parent is null, return undefined. Return ? parent.[[Get]](propertyKey, receiver). If IsDataDescriptor(propertyDesc) is true, return propertyDesc.[[Value]]."
+      }
+    },
+    {
+      "id": "v8-hidden-classes-ic/ordinary-set-creates-own-property",
+      "type": "normative",
+      "statement": "When receiver lacks an own property during OrdinarySetWithOwnDescriptor, assignment creates a new own data property on receiver via CreateDataProperty.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://tc39.es/ecma262/multipage/ordinary-and-exotic-objects-behaviours.html",
+        "anchor": "sec-ordinarysetwithowndescriptor",
+        "quote": "Let existingDesc be ? receiver.[[GetOwnProperty]](propertyKey). If existingDesc is undefined, then Assert: receiver does not currently have a property propertyKey. Return ? CreateDataProperty(receiver, propertyKey, value)."
+      }
+    },
+    {
+      "id": "v8-hidden-classes-ic/ordinary-delete-removes-configurable",
+      "type": "normative",
+      "statement": "OrdinaryDelete removes an own property from an object when its descriptor has [[Configurable]] set to true, returning true if absent or removed.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://tc39.es/ecma262/multipage/ordinary-and-exotic-objects-behaviours.html",
+        "anchor": "sec-ordinarydelete",
+        "quote": "Let propertyDesc be ? obj.[[GetOwnProperty]](propertyKey). If propertyDesc is undefined, return true. If propertyDesc.[[Configurable]] is true, then Remove the own property with name propertyKey from obj. Return true. Return false."
+      }
+    },
+    {
+      "id": "v8-hidden-classes-ic/ordinary-own-property-keys-order",
+      "type": "normative",
+      "statement": "OrdinaryOwnPropertyKeys emits array index keys in ascending numeric order, followed by non-index string keys in ascending chronological order of property creation.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://tc39.es/ecma262/multipage/ordinary-and-exotic-objects-behaviours.html",
+        "anchor": "sec-ordinaryownpropertykeys",
+        "quote": "For each own property key propertyKey of obj such that propertyKey is an array index, in ascending numeric index order, do Append propertyKey to keys. For each own property key propertyKey of obj such that propertyKey is a String and propertyKey is not an array index, in ascending chronological order of property creation, do Append propertyKey to keys."
+      }
+    },
+    {
+      "id": "v8-hidden-classes-ic/property-order-and-delete-reorder-own-keys",
+      "type": "observable",
+      "statement": "Across Chromium, Firefox, and WebKit, Object.keys preserves creation order ({a: 1, b: 2} yields ['a', 'b'], {b: 2, a: 1} yields ['b', 'a']), while deleting and re-adding a moves it to the end and assigning undefined keeps ['a', 'b'].",
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "v8-property-order-own-keys-shape",
+        "expectKeys": [
+          "a-first-delete-reorders",
+          "b-first-preserves-b-order"
+        ]
+      },
+      "scope": {
+        "engines": [
+          "chromium",
+          "firefox",
+          "webkit"
+        ]
+      }
+    },
+    {
+      "id": "v8-hidden-classes-ic/monomorphic-faster-than-megamorphic-delete",
+      "type": "measured",
+      "statement": "Reading properties across 16 heterogeneous object shapes with delete transitions takes at least 1.5x longer in hot loops than reading the same properties from a uniform object shape.",
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "v8-monomorphic-vs-megamorphic-property-access",
+        "expectKeys": [
+          "megamorphic-slower-than-monomorphic"
+        ]
+      },
+      "scope": {
+        "engines": [
+          "chromium",
+          "firefox",
+          "webkit"
+        ]
+      }
+    },
+    {
+      "id": "v8-hidden-classes-ic/uniform-creation-order-avoids-shape-churn",
+      "type": "derived",
+      "statement": "Initializing properties in a fixed creation order and assigning undefined instead of using delete preserves uniform own-key order and avoids the measured multi-shape and delete lookup penalty.",
+      "proof": {
+        "kind": "derived",
+        "from": [
+          "v8-hidden-classes-ic/ordinary-own-property-keys-order",
+          "v8-hidden-classes-ic/ordinary-delete-removes-configurable",
+          "v8-hidden-classes-ic/property-order-and-delete-reorder-own-keys",
+          "v8-hidden-classes-ic/monomorphic-faster-than-megamorphic-delete"
+        ],
+        "reasoning": "Because non-index string keys track chronological creation order, deleting and re-adding or branching initialization order alters key order, whereas fixed creation order with undefined avoids multi-shape and delete lookup slowdowns."
       }
     }
   ]

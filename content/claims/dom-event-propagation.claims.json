@@ -2,14 +2,134 @@
   "pageId": "dom-event-propagation",
   "claims": [
     {
-      "id": "dom-event-propagation/spec-2-9-dispatching-events-1",
+      "id": "dom-event-propagation/dispatch-capturing-pass",
       "type": "normative",
-      "statement": "Events propagate through the event path in capturing, target, and bubbling phases.",
+      "statement": "Event dispatch first walks the event path in reverse order, setting eventPhase to AT_TARGET on shadow-adjusted targets and CAPTURING_PHASE on ancestors before invoking capturing listeners.",
       "proof": {
         "kind": "spec-quote",
         "url": "https://dom.spec.whatwg.org/",
-        "anchor": "dispatching-events",
-        "quote": "Events propagate through the event path in capturing, target, and bubbling phases."
+        "anchor": "concept-event-dispatch",
+        "quote": "For each item of event's path, in reverse order: If item's shadow-adjusted target is non-null, then set event's eventPhase attribute to AT_TARGET. Otherwise, set event's eventPhase attribute to CAPTURING_PHASE. Invoke with item, event, \"capturing\", and legacyOutputDidListenersThrowFlag if given."
+      }
+    },
+    {
+      "id": "dom-event-propagation/dispatch-bubbling-pass",
+      "type": "normative",
+      "statement": "On the upward pass, dispatch invokes AT_TARGET listeners even when bubbles is false, and skips ancestor BUBBLING_PHASE items unless bubbles is true.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://dom.spec.whatwg.org/",
+        "anchor": "concept-event-dispatch",
+        "quote": "For each item of event's path: If item's shadow-adjusted target is non-null, then set event's eventPhase attribute to AT_TARGET. Otherwise: If event's bubbles attribute is false, then continue. Set event's eventPhase attribute to BUBBLING_PHASE. Invoke with item, event, \"bubbling\", and legacyOutputDidListenersThrowFlag if given."
+      }
+    },
+    {
+      "id": "dom-event-propagation/invoke-returns-on-stop-propagation",
+      "type": "normative",
+      "statement": "When an event's stop propagation flag is set, the invoke step returns immediately for subsequent event path items.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://dom.spec.whatwg.org/",
+        "anchor": "concept-event-listener-invoke",
+        "quote": "If event's stop propagation flag is set, then return."
+      }
+    },
+    {
+      "id": "dom-event-propagation/inner-invoke-breaks-on-stop-immediate",
+      "type": "normative",
+      "statement": "When an event's stop immediate propagation flag is set, inner invoke breaks out of the current target's listener loop immediately.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://dom.spec.whatwg.org/",
+        "anchor": "concept-event-listener-inner-invoke",
+        "quote": "If event's stop immediate propagation flag is set, then break."
+      }
+    },
+    {
+      "id": "dom-event-propagation/canceled-flag-requires-non-passive",
+      "type": "normative",
+      "statement": "Setting the canceled flag on a cancelable event succeeds only when the event's in passive listener flag is unset; otherwise setting the canceled flag does nothing.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://dom.spec.whatwg.org/",
+        "anchor": "set-the-canceled-flag",
+        "quote": "To set the canceled flag, given an event event, if event's cancelable attribute value is true and event's in passive listener flag is unset, then set event's canceled flag, and do nothing otherwise."
+      }
+    },
+    {
+      "id": "dom-event-propagation/default-passive-root-scroll-listeners",
+      "type": "normative",
+      "statement": "Listeners for touchstart, touchmove, wheel, and mousewheel on a Window, Document, documentElement, or body element default to passive: true.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://dom.spec.whatwg.org/",
+        "anchor": "default-passive-value",
+        "quote": "Return true if all of the following are true: type is one of \"touchstart\", \"touchmove\", \"wheel\", or \"mousewheel\". [TOUCH-EVENTS] [UIEVENTS] eventTarget is a Window object, or is a node whose node document is eventTarget, or is a node whose node document's document element is eventTarget, or is a node whose node document's body element is eventTarget. [HTML] Return false."
+      }
+    },
+    {
+      "id": "dom-event-propagation/shadow-root-composed-boundary",
+      "type": "normative",
+      "statement": "A shadow root's get the parent step returns null if the event's composed flag is unset and the shadow root is the root of the first path item's invocation target, otherwise returning its host.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://dom.spec.whatwg.org/",
+        "anchor": "interface-shadowroot",
+        "quote": "A shadow root's get the parent algorithm, given an event, returns null if event's composed flag is unset and shadow root is the root of event's path's first event path item's invocation target; otherwise shadow root's host."
+      }
+    },
+    {
+      "id": "dom-event-propagation/capture-target-bubble-and-stop-order",
+      "type": "observable",
+      "statement": "Across Chromium, Firefox, and WebKit, dispatching a bubbling event invokes capture listeners top-down, target listeners at AT_TARGET, and bubble listeners bottom-up; stopPropagation() skips ancestor bubbling while stopImmediatePropagation() also halts sibling target listeners.",
+      "scope": {
+        "engines": [
+          "chromium",
+          "firefox",
+          "webkit"
+        ]
+      },
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "dom-event-capture-target-bubble-order",
+        "expectKeys": [
+          "bubbles-none",
+          "stop-propagation",
+          "stop-immediate-propagation"
+        ]
+      }
+    },
+    {
+      "id": "dom-event-propagation/passive-listener-ignores-prevent-default",
+      "type": "observable",
+      "statement": "Across Chromium, Firefox, and WebKit, calling preventDefault() on a cancelable wheel event inside a { passive: true } listener leaves defaultPrevented false and dispatchEvent() returning true, whereas { passive: false } sets defaultPrevented true.",
+      "scope": {
+        "engines": [
+          "chromium",
+          "firefox",
+          "webkit"
+        ]
+      },
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "dom-event-passive-ignores-prevent-default",
+        "expectKeys": [
+          "passive-ignores-prevent-default"
+        ]
+      }
+    },
+    {
+      "id": "dom-event-propagation/stop-flags-preserve-vs-halt-sibling-listeners",
+      "type": "derived",
+      "statement": "Calling stopPropagation() lets sibling listeners on the current target finish before halting subsequent path nodes, whereas stopImmediatePropagation() halts remaining listeners on the same target and subsequent nodes.",
+      "proof": {
+        "kind": "derived",
+        "from": [
+          "dom-event-propagation/invoke-returns-on-stop-propagation",
+          "dom-event-propagation/inner-invoke-breaks-on-stop-immediate",
+          "dom-event-propagation/capture-target-bubble-and-stop-order"
+        ],
+        "reasoning": "Because invoke checks the stop propagation flag per path item while inner invoke breaks out of the current target's listener loop only when the stop immediate propagation flag is set, stopPropagation() preserves sibling target listeners whereas stopImmediatePropagation() aborts them too."
       }
     }
   ]

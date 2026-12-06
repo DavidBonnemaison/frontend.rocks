@@ -1,0 +1,88 @@
+{
+  "family": "tc39",
+  "maturity": "ecmascript",
+  "schemaVersion": 2,
+  "sections": {
+    "sec-ordinary-object-internal-methods-and-internal-slots": {
+      "blockKind": "section",
+      "quotes": {
+        "3abd9a10ae981e4fd9779a09f6a46175e6b1c120": {
+          "fragment": ":~:text=All%20ordinary%20objects%20have%20an,was%20a%20property%20of%20obj.",
+          "fragmentUnique": true,
+          "quoteOriginal": "All ordinary objects have an internal slot called [[Prototype]]. The value of this internal slot is either null or an object and is used for implementing inheritance. Assume a property named propertyKey is missing from an ordinary object obj but exists on its [[Prototype]] object. If propertyKey refers to a data property on the [[Prototype]] object, obj inherits it for get access, making it behave as if propertyKey was a property of obj.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "f7627647eabaaef0a651afa00f7f25de2137958188afa0163979de909d98d093",
+      "sectionTitle": "Ordinary Object Internal Methods and Internal Slots"
+    },
+    "sec-ordinarydelete": {
+      "blockKind": "section",
+      "quotes": {
+        "6af9271ac51397072bf3786fed883dd5b6d70a6d": {
+          "fragment": "",
+          "fragmentUnique": false,
+          "quoteOriginal": "Let propertyDesc be ? obj.[[GetOwnProperty]](propertyKey). If propertyDesc is undefined, return true. If propertyDesc.[[Configurable]] is true, then Remove the own property with name propertyKey from obj. Return true. Return false.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "e4671a9db97875ea9f517d1331ea9cff0fc2cd3855e0cfcbbf13a0fa5d36bd1b",
+      "sectionTitle": "OrdinaryDelete ( obj, propertyKey )"
+    },
+    "sec-ordinaryget": {
+      "blockKind": "section",
+      "quotes": {
+        "b5ddc7f849a688b3e41d789308d9104772babc0b": {
+          "fragment": "",
+          "fragmentUnique": false,
+          "quoteOriginal": "Let propertyDesc be ? obj.[[GetOwnProperty]](propertyKey). If propertyDesc is undefined, then Let parent be ? obj.[[GetPrototypeOf]](). If parent is null, return undefined. Return ? parent.[[Get]](propertyKey, receiver). If IsDataDescriptor(propertyDesc) is true, return propertyDesc.[[Value]].",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "1fbc8500029359a1d7475cfab5887fd6aa647945ce9343511550b780344209e2",
+      "sectionTitle": "OrdinaryGet ( obj, propertyKey, receiver )"
+    },
+    "sec-ordinaryobjectcreate": {
+      "blockKind": "section",
+      "quotes": {
+        "22f2922682c231957f405b398cf84fd5aa077263": {
+          "fragment": "",
+          "fragmentUnique": false,
+          "quoteOriginal": "Let internalSlotsList be « [[Prototype]], [[Extensible]] ». If additionalInternalSlotsList is present, set internalSlotsList to the list-concatenation of internalSlotsList and additionalInternalSlotsList. Let obj be MakeBasicObject(internalSlotsList). Set obj.[[Prototype]] to proto. Return obj.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "4eb7793a43083d3f916541e5f1789c5907d234425ef92230217612277ba54dfd",
+      "sectionTitle": "OrdinaryObjectCreate ( proto [ , additionalInternalSlotsList ] )"
+    },
+    "sec-ordinaryownpropertykeys": {
+      "blockKind": "section",
+      "quotes": {
+        "568c90f82944e75bacc650c82cde1c26725cc816": {
+          "fragment": ":~:text=new%20empty%20List.-,For%20each%20own%20property%20key,do%20Append%20propertyKey%20to%20keys.",
+          "fragmentUnique": true,
+          "quoteOriginal": "For each own property key propertyKey of obj such that propertyKey is an array index, in ascending numeric index order, do Append propertyKey to keys. For each own property key propertyKey of obj such that propertyKey is a String and propertyKey is not an array index, in ascending chronological order of property creation, do Append propertyKey to keys.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "9fbe3d7d47774a0e643308fcdc97d84a8454aca9eedfdf11176c08c0879c3334",
+      "sectionTitle": "OrdinaryOwnPropertyKeys ( obj )"
+    },
+    "sec-ordinarysetwithowndescriptor": {
+      "blockKind": "section",
+      "quotes": {
+        "b21e46b39af5b5ddf8e9ac3f14aac1242cb8c964": {
+          "fragment": ":~:text=Let%20existingDesc%20be%20%3F%20receiver.%5B%5BGetOwnProperty%5D%5D(propertyKey).,Return%20%3F%20CreateDataProperty(receiver%2C%20propertyKey%2C%20value).",
+          "fragmentUnique": true,
+          "quoteOriginal": "Let existingDesc be ? receiver.[[GetOwnProperty]](propertyKey). If existingDesc is undefined, then Assert: receiver does not currently have a property propertyKey. Return ? CreateDataProperty(receiver, propertyKey, value).",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "b918d364aa125b2a83e64dcda5280a35ca8a64c89d3fc42ce318695ced57fa80",
+      "sectionTitle": "OrdinarySetWithOwnDescriptor ( obj, propertyKey, value, receiver, ownDesc )"
+    }
+  },
+  "specTitle": "Ordinary and Exotic Objects Behaviours",
+  "statusText": null,
+  "url": "https://tc39.es/ecma262/multipage/ordinary-and-exotic-objects-behaviours.html"
+}

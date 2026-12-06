@@ -2,14 +2,134 @@
   "pageId": "native-dialog-element",
   "claims": [
     {
-      "id": "native-dialog-element/spec-4-11-4-the-dialog-element-1",
+      "id": "native-dialog-element/dialog-element-purpose",
       "type": "normative",
-      "statement": "showModal() adds the dialog to the document's top layer and marks the rest of the document inert.",
+      "statement": "The dialog element represents a transitory dialog box window for performing a task or gathering information that the application or user can close.",
       "proof": {
         "kind": "spec-quote",
         "url": "https://html.spec.whatwg.org/multipage/interactive-elements.html",
-        "anchor": "dom-dialog-showmodal",
-        "quote": "showModal() adds the dialog to the document's top layer and marks the rest of the document inert."
+        "anchor": "the-dialog-element",
+        "quote": "The dialog element represents a transitory part of an application, in the form of a small window (\"dialog box\"), which the user interacts with to perform a task or gather information. Once the user is done, the dialog can be automatically closed by the application, or manually closed by the user."
+      }
+    },
+    {
+      "id": "native-dialog-element/show-modal-blocks-document",
+      "type": "normative",
+      "statement": "Showing a modal dialog adds an empty-string open attribute, sets is modal to true, and marks the dialog's node document as blocked by the modal dialog.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/interactive-elements.html",
+        "anchor": "show-a-modal-dialog",
+        "quote": "Add an open attribute to subject, whose value is the empty string. Assert: subject's close watcher is not null. Set is modal of subject to true. Set subject's node document to be blocked by the modal dialog subject."
+      }
+    },
+    {
+      "id": "native-dialog-element/show-modal-adds-to-top-layer",
+      "type": "normative",
+      "statement": "Showing a modal dialog adds the element to its node document's top layer if absent and stores the currently focused element as previously focused element.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/interactive-elements.html",
+        "anchor": "show-a-modal-dialog",
+        "quote": "If subject's node document's top layer does not already contain subject, then add an element to the top layer given subject. Set subject's previously focused element to the focused element."
+      }
+    },
+    {
+      "id": "native-dialog-element/show-non-modal-sets-open",
+      "type": "normative",
+      "statement": "dialog.show() adds an empty-string open attribute and stores the currently focused element as previously focused element.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/interactive-elements.html",
+        "anchor": "dom-dialog-show",
+        "quote": "Add an open attribute to this, whose value is the empty string. Set this's previously focused element to the focused element."
+      }
+    },
+    {
+      "id": "native-dialog-element/close-updates-state-and-returnvalue",
+      "type": "normative",
+      "statement": "Closing a dialog removes open, requests top-layer removal when modal, clears is modal, and sets returnValue when a non-null result is provided.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/interactive-elements.html",
+        "anchor": "close-the-dialog",
+        "quote": "Remove subject's open attribute. If is modal of subject is true, then request an element to be removed from the top layer given subject. Let wasModal be the value of subject's is modal flag. Set is modal of subject to false. If result is not null, then set subject's returnValue attribute to result."
+      }
+    },
+    {
+      "id": "native-dialog-element/close-queues-close-event",
+      "type": "normative",
+      "statement": "Closing a dialog queues an element task on the user interaction task source to fire a close event at the dialog element.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/interactive-elements.html",
+        "anchor": "close-the-dialog",
+        "quote": "Queue an element task on the user interaction task source given the subject element to fire an event named close at subject."
+      }
+    },
+    {
+      "id": "native-dialog-element/returnvalue-idl-attribute",
+      "type": "normative",
+      "statement": "dialog.returnValue initializes to the empty string when the element is created and returns or updates the last value set.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/interactive-elements.html",
+        "anchor": "dom-dialog-returnvalue",
+        "quote": "The returnValue IDL attribute, on getting, must return the last value to which it was set. On setting, it must be set to the new value. When the element is created, it must be set to the empty string."
+      }
+    },
+    {
+      "id": "native-dialog-element/showmodal-escapes-stacking-context",
+      "type": "observable",
+      "statement": "Across Chromium, Firefox, and WebKit, dialog.showModal() paints above a z-index: 9999 header and escapes a z-index: 1, overflow: hidden parent, whereas dialog.show() stays trapped and clipped.",
+      "scope": {
+        "engines": [
+          "chromium",
+          "firefox",
+          "webkit"
+        ]
+      },
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "native-dialog-showmodal-escapes-stacking-context",
+        "expectKeys": [
+          "escapes-z-9999",
+          "escapes-z-100"
+        ]
+      }
+    },
+    {
+      "id": "native-dialog-element/close-sets-returnvalue-and-fires-event",
+      "type": "observable",
+      "statement": "Across Chromium, Firefox, and WebKit, dialog.close(val) removes open, sets dialog.returnValue to val, and fires a close event, whereas removing open directly leaves returnValue empty without firing close.",
+      "scope": {
+        "engines": [
+          "chromium",
+          "firefox",
+          "webkit"
+        ]
+      },
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "native-dialog-close-returnvalue",
+        "expectKeys": [
+          "close-confirmed",
+          "close-cancelled"
+        ]
+      }
+    },
+    {
+      "id": "native-dialog-element/showmodal-eliminates-portal-reparenting",
+      "type": "derived",
+      "statement": "showModal() promotes the dialog into the document top layer and blocks the node document while escaping ancestor stacking contexts and overflow clipping without DOM reparenting.",
+      "proof": {
+        "kind": "derived",
+        "from": [
+          "native-dialog-element/show-modal-blocks-document",
+          "native-dialog-element/show-modal-adds-to-top-layer",
+          "native-dialog-element/showmodal-escapes-stacking-context"
+        ],
+        "reasoning": "Because showModal() adds the dialog to the document's top layer and blocks the node document while bypassing ancestor z-index: 1 stacking contexts and overflow: hidden clipping, modals escape local traps in place without reparenting nodes."
       }
     }
   ]

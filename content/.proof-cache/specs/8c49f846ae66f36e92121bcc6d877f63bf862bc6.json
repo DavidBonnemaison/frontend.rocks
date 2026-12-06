@@ -1,0 +1,74 @@
+{
+  "family": "whatwg",
+  "maturity": "living-standard",
+  "schemaVersion": 2,
+  "sections": {
+    "build-not-restored-reasons-for-a-top-level-traversable-and-its-descendants": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "35e6b137e9d29e55ee25890022b83ff795fd241f": {
+          "fragment": ":~:text=If%20reasonsForCrossOriginChild's%20reasons%20is%20not,topLevelTraversable's%20active%20document%20and%20%22masked%22.",
+          "fragmentUnique": true,
+          "quoteOriginal": "If reasonsForCrossOriginChild's reasons is not empty, set crossOriginDescendantsPreventsBfcache to true. Set reasonsForCrossOriginChild's URL to null. Set reasonsForCrossOriginChild's reasons to null. Set reasonsForCrossOriginChild's children to null. If crossOriginDescendantsPreventsBfcache is true, make document unsalvageable given topLevelTraversable's active document and \"masked\".",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "717114d686d0e57b49a3c794b02932eaa05372823ee4ed3e0595e28505e0021d",
+      "sectionTitle": null
+    },
+    "make-document-unsalvageable": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "fe82a8eaeccc0199c905624cd4b313c9aa8b67eb": {
+          "fragment": ":~:text=To%20make%20document%20unsalvageable%2C%20given,document's%20salvageable%20state%20to%20false.",
+          "fragmentUnique": true,
+          "quoteOriginal": "To make document unsalvageable, given a Document document and a string reason: Let details be a new not restored reason details whose reason is reason. Append details to document's bfcache blocking details. Set document's salvageable state to false.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "c78f7b8c330887adc441ea74525873af8ed691329b80032dbdbb82c490f44434",
+      "sectionTitle": null
+    },
+    "reactivate-a-document": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "1409d40b7841ca62509487ff54a315b92ba76d3c": {
+          "fragment": ":~:text=For%20each%20formControl%20of%20form,the%20reset%20algorithm%20for%20formControl.",
+          "fragmentUnique": true,
+          "quoteOriginal": "For each formControl of form controls in document with an autofill field name of \"off\", invoke the reset algorithm for formControl.",
+          "recordedOn": "2026-12-06"
+        },
+        "cd81abefddc180f0fe5c238619b091e3440d2eff": {
+          "fragment": ":~:text=If%20document's%20current%20document%20readiness,relevant%20global%20object%20with%20true.",
+          "fragmentUnique": true,
+          "quoteOriginal": "If document's current document readiness is \"complete\", and document's page showing is false: Set document's page showing to true. Set document's has been revealed to false. Update the visibility state of document to \"visible\". Fire a page transition event named pageshow at document's relevant global object with true.",
+          "recordedOn": "2026-12-06"
+        },
+        "eebedd4e0433765320853470b705d4d26e3b067c": {
+          "fragment": ":~:text=If%20document's%20suspended%20timer%20handles,then%20increase%20activeTimers%5Bhandle%5D%20by%20suspendDuration.",
+          "fragmentUnique": true,
+          "quoteOriginal": "If document's suspended timer handles is not empty: Assert: document's suspension time is not zero. Let suspendDuration be the current high resolution time minus document's suspension time. Let activeTimers be document's relevant global object's map of active timers. For each handle in document's suspended timer handles, if activeTimers[handle] exists, then increase activeTimers[handle] by suspendDuration.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "5a47e220d27762f04a3442048361dee8fd8f9a55cf46c11e53b8b259cc1a5856",
+      "sectionTitle": null
+    },
+    "update-document-for-history-step-application": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "ece928579af3a53733f43a1e16eed25ffb740a59": {
+          "fragment": ":~:text=Otherwise%2C%20if%20documentsEntryChanged%20is%20false,document%20given%20entry%20and%20entriesForNavigationAPI.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Otherwise, if documentsEntryChanged is false and doNotReactivate is false: Assert: entriesForNavigationAPI is given. Reactivate document given entry and entriesForNavigationAPI.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "8280ef7c71ce656289aaccdadb3faae5dc7afbaf6b172121f646ac75772ce50c",
+      "sectionTitle": null
+    }
+  },
+  "specTitle": "HTML",
+  "statusText": null,
+  "url": "https://html.spec.whatwg.org/multipage/browsing-the-web.html"
+}

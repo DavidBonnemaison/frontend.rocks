@@ -1,0 +1,87 @@
+{
+  "family": "whatwg",
+  "maturity": "living-standard",
+  "schemaVersion": 2,
+  "sections": {
+    "close-the-dialog": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "4e95c619d78784fdf90c49d1e0d676fdb66040d3": {
+          "fragment": ":~:text=Queue%20an%20element%20task%20on,event%20named%20close%20at%20subject.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Queue an element task on the user interaction task source given the subject element to fire an event named close at subject.",
+          "recordedOn": "2026-12-06"
+        },
+        "743957e280eaa175d2eddd48514953f5dd3457d2": {
+          "fragment": ":~:text=Remove%20subject's%20open%20attribute.%20If,subject's%20returnValue%20attribute%20to%20result.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Remove subject's open attribute. If is modal of subject is true, then request an element to be removed from the top layer given subject. Let wasModal be the value of subject's is modal flag. Set is modal of subject to false. If result is not null, then set subject's returnValue attribute to result.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "7c89c3ccb0207c22b0dc3edf4bf15aa7bf3b35a48111008d4bf751c5d731ae3c",
+      "sectionTitle": null
+    },
+    "dom-dialog-returnvalue": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "edcce4ceb7d331ab1d13dfc1cbb3425b6521ef25": {
+          "fragment": ":~:text=The%20returnValue%20IDL%20attribute%2C%20on,set%20to%20the%20empty%20string.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The returnValue IDL attribute, on getting, must return the last value to which it was set. On setting, it must be set to the new value. When the element is created, it must be set to the empty string.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "5a82250f574a3f7c518c7d82371f811a779d99025f1daad57071f354e6173d1a",
+      "sectionTitle": null
+    },
+    "dom-dialog-show": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "39e37cbe60d3ea486c5c58deb7afdf2cef0d5d0d": {
+          "fragment": ":~:text=%22open%22%2C%20and%20null.-,Add%20an%20open%20attribute%20to,element%20to%20the%20focused%20element.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Add an open attribute to this, whose value is the empty string. Set this's previously focused element to the focused element.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "3e0cc612ad8ded0615a4d0f1fbb74b79c3eaf2cf9197763e0307c5dc1c7cd704",
+      "sectionTitle": null
+    },
+    "show-a-modal-dialog": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "019f7c7c8e73675b232fc09208180aa1da9d4db0": {
+          "fragment": ":~:text=%22open%22%2C%20and%20source.-,Add%20an%20open%20attribute%20to,by%20the%20modal%20dialog%20subject.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Add an open attribute to subject, whose value is the empty string. Assert: subject's close watcher is not null. Set is modal of subject to true. Set subject's node document to be blocked by the modal dialog subject.",
+          "recordedOn": "2026-12-06"
+        },
+        "39c81621d32b4e7d2b75bd61dda8d9d7b779c129": {
+          "fragment": ":~:text=If%20subject's%20node%20document's%20top,element%20to%20the%20focused%20element.",
+          "fragmentUnique": true,
+          "quoteOriginal": "If subject's node document's top layer does not already contain subject, then add an element to the top layer given subject. Set subject's previously focused element to the focused element.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "459e4f62f09e98376e07d86fd2d5886229adb03a8b0d062dd07bb8364fa240d9",
+      "sectionTitle": null
+    },
+    "the-dialog-element": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "b3b7123fb60c34395ddfc2dc7fa3e35bb08a03d4": {
+          "fragment": ":~:text=The%20dialog%20element%20represents%20a,manually%20closed%20by%20the%20user.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The dialog element represents a transitory part of an application, in the form of a small window (\"dialog box\"), which the user interacts with to perform a task or gather information. Once the user is done, the dialog can be automatically closed by the application, or manually closed by the user.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "812d13aff9d47de95d5e836a2f9885676e7913370cd391b41705a9fea1a5e65b",
+      "sectionTitle": "The dialog element"
+    }
+  },
+  "specTitle": "HTML",
+  "statusText": null,
+  "url": "https://html.spec.whatwg.org/multipage/interactive-elements.html"
+}

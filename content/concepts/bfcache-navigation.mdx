@@ -2,7 +2,7 @@
 id: bfcache-navigation
 title: Back/Forward Cache (bfcache)
 domain: network-perf
-summary_tldr: "In-memory cache snapshotting the full JS heap and DOM tree on outbound navigation to restore the page instantaneously on Back/Forward."
+summary_tldr: "Full-document reactivation cuts Back/Forward reload latency, but blockers and stale timers break unguarded pageshow code."
 relations:
   - target_id: event-loop-tasks-microtasks
     type: under_the_hood
@@ -11,10 +11,9 @@ relations:
     type: under_the_hood
     note: "Freezes the full DOM, layout tree, and compositor state in RAM to restore frames without re-parsing."
 sources:
-  - "https://web.dev/articles/bfcache"
-  - "https://developer.mozilla.org/en-US/docs/Glossary/bfcache"
-last_verified_at: "2026-11-15"
-proof_status: unverified
+  - "https://html.spec.whatwg.org/multipage/browsing-the-web.html"
+last_verified_at: "2026-12-06"
+proof_status: proven
 keywords:
   - "pageshow"
   - "unload"
@@ -24,37 +23,44 @@ keywords:
 
 ## TL;DR
 
-*bfcache* freezes a page's entire state in RAM (DOM, V8 heap, scroll position) when the user navigates away. Pressing Back/Forward restores the page in milliseconds without network requests or re-running JS.
+<C id="history-step-reactivates-unchanged-entry">When a history step returns to an entry whose document is unchanged and reactivatable, the engine reactivates that document instead of loading a new one.</C> <C id="pageshow-persisted-distinguishes-bfcache-restore">Checking `event.persisted` inside a `pageshow` listener isolates reactivated restores from non-persisted events as `visibilityState` returns to `"visible"`.</C>
 
 ## Interactive Lab
 
-Step through the freeze and restoration lifecycle of a page in bfcache using `StepMachineLab`.
+<Experiment id="bfcache-pagetransition-event-persisted" />
 
 ## Under the Hood
 
-Unlike the HTTP disk cache (which only saves raw response bytes and forces a full rebuild), bfcache acts like a laptop's hibernate-to-RAM: the entire DOM, [Browser Rendering Pipeline](/concepts/browser-rendering-pipeline) state, and V8 heap are snapshotted intact and thawed on return.
+1. **History Step Reactivation**: <C id="history-step-reactivates-unchanged-entry">Applying a history step whose target entry still holds the same document and allows reactivation invokes document reactivation rather than loading a new document.</C>
+2. **Visibility and `pageshow`**: <C id="reactivate-fires-pageshow-persisted">When reactivating a completed hidden document, the engine updates its visibility state to `"visible"` and fires `pageshow` with `persisted` set to `true`.</C>
+3. **Timer Shift**: <C id="reactivate-shifts-suspended-timers">During reactivation, suspended timers in the document's active timer map are shifted forward by the elapsed suspension duration.</C>
+4. **Form Reset (`autocomplete="off"`)**: <C id="reactivate-resets-autocomplete-off">Reactivating a cached document resets every form control whose autofill field name is `"off"`.</C>
+5. **Unsalvageable State**: <C id="unsalvageable-records-blocking-reason">Marking a document unsalvageable appends the blocking reason to its bfcache blocking details and sets its salvageable state to `false`.</C>
 
-1. On outbound navigation, the engine checks for blockers (`unload` listeners, open WebSockets/IndexedDB transactions, `Cache-Control: no-store`).
-2. If eligible, the engine fires `pagehide` with `event.persisted === true` and freezes all [Event Loop](/concepts/event-loop-tasks-microtasks) task queues and timers.
-3. On Back/Forward navigation, the memory snapshot is thawed and `pageshow` (`event.persisted === true`) fires without re-firing `DOMContentLoaded` or `load`.
+<SpecQuote claim="reactivate-fires-pageshow-persisted" />
+
+<C id="pagetransition-exposes-boolean-persisted">Across Chromium, Firefox, and WebKit, dispatching `PageTransitionEvent('pageshow', { persisted })` on `window` exposes a boolean `event.persisted` flag, whereas a plain `Event` leaves `persisted` undefined.</C> <C id="pagehide-visibilitychange-preserve-persisted">Across Chromium, Firefox, and WebKit, `window` `pagehide` and `document` `visibilitychange` listeners fire synchronously via `dispatchEvent` while keeping boolean `event.persisted` intact on `PageTransitionEvent`.</C>
+
+<Experiment id="bfcache-pagehide-visibilitychange-lifecycle" />
 
 ```js
 window.addEventListener('pageshow', (event) => {
   if (event.persisted) {
-    // Page was thawed from bfcache: refresh volatile auth or cart state
-    refreshSessionBanner();
+    refreshVolatileState();
   }
 });
 ```
 
 ## Problem Genealogy
 
-- **2005 (HTTP Cache only)**: Back navigation re-parsed HTML and re-executed JS from disk cache.
-- **2019 (Multi-process bfcache)**: Re-architected in Chrome/Firefox/Safari to isolate and freeze each origin in memory.
-- **2024+ (`unload` Deprecation)**: Mandatory migration from `unload` to `pagehide` / `visibilitychange`, because nothing says "legacy enterprise telemetry" quite like a 3-line `unload` script nuking instant back-navigation site-wide.
+<C id="history-step-reactivates-unchanged-entry">History step application reactivates an unchanged document instead of loading a new document whenever reactivation is permitted.</C> <C id="unsalvageable-records-blocking-reason">When a blocker intervenes, marking the document unsalvageable appends the blocking reason and sets salvageable state to `false`.</C> <C id="pageshow-persisted-distinguishes-bfcache-restore">Checking `event.persisted` inside a `pageshow` listener distinguishes a reactivated restore from non-persisted events as `visibilityState` returns to `"visible"`.</C> <C id="cross-origin-iframe-masks-blocking-reason">When a cross-origin descendant iframe holds non-empty not-restored reasons, its URL, reasons, and children are nulled out and the top-level document becomes unsalvageable as `"masked"`.</C>
 
 ## Production Pitfalls
 
-- **`unload` listener in a third-party script**: A single `window.addEventListener('unload', ...)` disables bfcache across the entire site.
-- **Stale state on return**: A shopping cart or CSRF token restored from bfcache remains frozen; listen to `pageshow` (`if (e.persisted)`) to refresh volatile data.
-- **When not to use bfcache**: On banking or authenticated views displaying sensitive data after logout, enforce `Cache-Control: no-store` or clear sensitive DOM on `pagehide`.
+- **Suspended timer shift**: <C id="reactivate-shifts-suspended-timers">During reactivation, suspended timers in the active timer map shift forward by the suspension duration.</C>
+
+### When not to use
+
+<Advice>
+Do not retain sensitive views after logout; clear volatile DOM inside `pagehide` or `visibilitychange` handlers instead of relying on [Event Loop](/concepts/event-loop-tasks-microtasks) timers or stale [Browser Rendering Pipeline](/concepts/browser-rendering-pipeline) frames.
+</Advice>
