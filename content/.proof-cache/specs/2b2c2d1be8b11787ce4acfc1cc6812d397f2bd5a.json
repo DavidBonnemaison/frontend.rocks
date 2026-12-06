@@ -3,6 +3,32 @@
   "maturity": "living-standard",
   "schemaVersion": 2,
   "sections": {
+    "aborting-ongoing-activities": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "34f2c7ea3c4efeb61ddfc8c19190f9641b9d76ba": {
+          "fragment": ":~:text=AbortController%20is%20meant%20to%20support,to%20determine%20how%20to%20proceed.",
+          "fragmentUnique": true,
+          "quoteOriginal": "AbortController is meant to support these requirements by providing an abort() method that toggles the state of a corresponding AbortSignal object. The API which wishes to support aborting can accept an AbortSignal object, and use its state to determine how to proceed.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "9ee990dcf6b84e2ef6688d20786b47da74e2e6622ab3644df4c66110e1499b98",
+      "sectionTitle": "Aborting ongoing activities"
+    },
+    "abortsignal-signal-abort": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "ea1fc926bbaac8b2f268bb5af97f0c478182153a": {
+          "fragment": ":~:text=an%20optional%20reason%3A-,If%20signal%20is%20aborted%2C%20then,to%20a%20new%20%22AbortError%22%20DOMException.",
+          "fragmentUnique": true,
+          "quoteOriginal": "If signal is aborted, then return. Set signal’s abort reason to reason if it is given; otherwise to a new \"AbortError\" DOMException.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "ec312fe23298b30eb85356e2cbc97e66e6d0530b066ba856132b9b0d681b8409",
+      "sectionTitle": null
+    },
     "concept-cd-replace": {
       "blockKind": "algorithm",
       "quotes": {
@@ -73,6 +99,19 @@
       },
       "sectionSha256": "acbe05c662f6262f9e7a778d980b72d8134dd85fa1e429238c155712cd938d9e",
       "sectionTitle": null
+    },
+    "dom-abortsignal-aborted": {
+      "blockKind": "enclosing-section",
+      "quotes": {
+        "3ac54066526c47ece3977f103d41807dddfb3856": {
+          "fragment": ":~:text=The%20aborted%20getter%20steps%20are,this%20is%20aborted%3B%20otherwise%20false.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The aborted getter steps are to return true if this is aborted; otherwise false.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "6d09c83f543bd9779d701e224b8132b74ecac6008d9103f9b539a09b92d8a9d7",
+      "sectionTitle": "Interface AbortSignal"
     },
     "dom-characterdata-data": {
       "blockKind": "algorithm",

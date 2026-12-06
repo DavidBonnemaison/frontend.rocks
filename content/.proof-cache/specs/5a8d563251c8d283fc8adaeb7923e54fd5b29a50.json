@@ -1,0 +1,55 @@
+{
+  "family": "whatwg",
+  "maturity": "living-standard",
+  "schemaVersion": 2,
+  "sections": {
+    "the-localstorage-attribute": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "16eb94b3be11871fcdb1542eaa698f5d8a95661a": {
+          "fragment": ":~:text=The%20localStorage%20getter%20steps%20are%3A,then%20throw%20a%20%22SecurityError%22%20DOMException.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The localStorage getter steps are: If this's associated Document's local storage holder is non-null, then return this's associated Document's local storage holder. Let map be the result of running obtain a local storage bottle map with this's relevant settings object and \"localStorage\". If map is failure, then throw a \"SecurityError\" DOMException.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "b978cbf6235683da25854e844833bec0c356eaf49e50d6ddd58d02df9ebc30dc",
+      "sectionTitle": "The localStorage getter"
+    },
+    "the-sessionstorage-attribute": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "ecbcfd5b59a7b582e852a5eb803ff29dd822be36": {
+          "fragment": ":~:text=The%20sessionStorage%20getter%20steps%20are%3A,then%20throw%20a%20%22SecurityError%22%20DOMException.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The sessionStorage getter steps are: If this's associated Document's session storage holder is non-null, then return this's associated Document's session storage holder. Let map be the result of running obtain a session storage bottle map with this's relevant settings object and \"sessionStorage\". If map is failure, then throw a \"SecurityError\" DOMException.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "29fc64de65f4ab4ff89b183ace979e7b5815c9b39a9fef47f68e93c859a97510",
+      "sectionTitle": "The sessionStorage getter"
+    },
+    "the-storage-interface": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "0a0138d2692fee650a718392b222e8da239348bb": {
+          "fragment": ":~:text=%5BExposed%3DWindow%5D%20interface%20Storage%20%7B%20readonly,removeItem(DOMString%20key)%3B%20undefined%20clear()%3B%20%7D%3B",
+          "fragmentUnique": true,
+          "quoteOriginal": "[Exposed=Window] interface Storage { readonly attribute unsigned long length; DOMString? key(unsigned long index); getter DOMString? getItem(DOMString key); setter undefined setItem(DOMString key, DOMString value); deleter undefined removeItem(DOMString key); undefined clear(); };",
+          "recordedOn": "2026-12-06"
+        },
+        "abc47c173e24a9a25daa028022908191c6fe890f": {
+          "fragment": ":~:text=Let%20remoteStorages%20be%20all%20Storage,thisDocument's%20node%20navigable's%20traversable%20navigable.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Let remoteStorages be all Storage objects excluding storage whose: type is storage's type relevant settings object's origin is same origin with storage's relevant settings object's origin and, if type is \"session\", whose relevant settings object's associated Document's node navigable's traversable navigable is thisDocument's node navigable's traversable navigable.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "164bd6479db748bf943dff63a6b35f2f81f7cee0bcb5fe415412c9a24ca1b945",
+      "sectionTitle": "The Storage interface"
+    }
+  },
+  "specTitle": "HTML",
+  "statusText": null,
+  "url": "https://html.spec.whatwg.org/multipage/webstorage.html"
+}

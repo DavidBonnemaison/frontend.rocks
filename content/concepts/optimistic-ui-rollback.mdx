@@ -2,7 +2,7 @@
 id: optimistic-ui-rollback
 title: "Optimistic UI & Rollback Safety"
 domain: state-architecture
-summary_tldr: "Applies speculative UI state immediately on user action while retaining an immutable confirmed snapshot for atomic rollback if the network request fails."
+summary_tldr: "Speculate UI at 0 ms without corrupting it: clone snapshots for rollback, check response.ok, and drop stale writes."
 relations:
   - target_id: core-web-vitals-mechanics
     type: under_the_hood
@@ -14,11 +14,10 @@ relations:
     type: contrasts_with
     note: "Optimistic rollback reverts failed pending mutations, whereas undo/redo tracks user-confirmed history via structural sharing."
 sources:
-  - "https://react.dev/reference/react/useOptimistic"
-  - "https://tanstack.com/query/latest/docs/framework/react/guides/optimistic-updates"
-  - "https://web.dev/articles/inp"
-last_verified_at: "2026-11-15"
-proof_status: unverified
+  - "https://fetch.spec.whatwg.org/"
+  - "https://tc39.es/ecma262/multipage/control-abstraction-objects.html"
+last_verified_at: "2026-12-06"
+proof_status: proven
 keywords:
   - "optimistic-ui"
   - "rollback"
@@ -29,42 +28,52 @@ keywords:
 
 ## TL;DR
 
-Optimistic UI renders the expected post-mutation state immediately at 0 ms instead of trapping the user behind a spinner. To avoid corrupting the screen when requests fail or arrive out of order, keep confirmed server state separate from the speculative overlay and restore the snapshot on error.
+<C id="rollback-restores-snapshot-on-rejection">Across Chromium, Firefox, and WebKit, restoring a `structuredClone` snapshot in `catch` reverts the DOM count when a mutation rejects, while omitting rollback leaves stale state.</C> <C id="http-error-requires-explicit-ok-guard">Because `fetch()` resolves HTTP 4xx and 5xx responses without rejecting, `catch` rollback requires checking `Response.ok` and throwing explicitly.</C>
 
 ## Interactive Lab
 
-Step through refetch cancellation, speculative overlay, and error rollback using `StepMachineLab`.
+<Experiment id="optimistic-rollback-restores-snapshot" />
 
 ## Under the Hood
 
-Optimistic UI works like an accountant's pencil-and-ink ledger: you write the expected balance in pencil right away so the customer sees instant feedback for [Core Web Vitals](/concepts/core-web-vitals-mechanics) INP, and only ink it over (or erase it) once the bank clears the check.
+1. **HTTP Status Range (`200–299`)**: <C id="fetch-ok-status-range">Fetch defines an `ok` status as a status in the range `200` to `299`, inclusive.</C> <C id="response-ok-checks-status">`Response.ok` returns `true` when the response status is an `ok` status and returns `false` otherwise.</C>
+2. **`fetch()` Settlement Semantics**: <C id="fetch-resolves-non-network-responses">`fetch()` rejects its promise with a `TypeError` on a network error and otherwise resolves with a `Response` object.</C> <C id="fetch-abort-rejects-promise">Aborting an in-flight `fetch()` call rejects its promise with the abort error.</C>
+3. **One-Shot Promise Settlement**: <C id="promise-settled-states">A `Promise` is settled when it is either fulfilled or rejected, and attempting to resolve or reject an already resolved `Promise` has no effect.</C>
+4. **Rejection Reactions and `catch`**: <C id="promise-reject-triggers-reactions">`RejectPromise` transitions a pending `Promise` to `rejected` and triggers its rejection reactions with the rejection reason.</C> <C id="promise-catch-delegates-to-then">`Promise.prototype.catch(onRejected)` delegates to `promise.then(undefined, onRejected)` to attach the rejection handler.</C>
 
-1. **Cancel in-flight reads**: Abort or ignore any running `GET` refetch for the same entity so an older server payload cannot clobber the new optimistic state.
-2. **Snapshot & overlay**: Save the last confirmed value (or use `useOptimistic`, which overlays temporary state over base props without mutating them) and avoid [Stale Closures](/concepts/stale-closures-hooks) by reading from a functional reducer.
-3. **Reconcile or rollback**: On `200 OK`, replace the speculative entry with the server's authoritative record; on `4xx`/`5xx`, revert to the snapshot and surface an explicit retry action.
+<SpecQuote claim="fetch-resolves-non-network-responses" />
+
+<C id="http-error-requires-explicit-ok-guard">Because `fetch()` resolves HTTP 4xx and 5xx responses with `Response.ok === false` and `Promise.prototype.catch` runs only on `RejectPromise`, callers must check `response.ok` and throw before rollback runs.</C> <C id="version-guard-drops-stale-response">Across Chromium, Firefox, and WebKit, guarding reconciliation with a monotonic request token drops out-of-order earlier responses and preserves the newer DOM state, whereas unguarded writes overwrite it.</C>
+
+<Experiment id="optimistic-version-guard-drops-stale-response" />
 
 ```js
+let latestToken = 0;
 async function toggleLike(postId, nextLiked) {
-  const snapshot = store.get(postId);
+  const token = ++latestToken;
+  const snapshot = structuredClone(store.get(postId));
   store.set(postId, { ...snapshot, liked: nextLiked, pending: true });
   try {
-    const confirmed = await api.setLike(postId, nextLiked);
-    store.set(postId, confirmed);
-  } catch (err) {
-    store.set(postId, snapshot); // Atomic rollback on failure
-    notifyRetry('Could not save like', () => toggleLike(postId, nextLiked));
+    const res = await fetch(`/api/posts/${postId}/like`, { method: 'POST' });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    if (token === latestToken) store.set(postId, await res.json());
+  } catch {
+    if (token === latestToken) store.set(postId, snapshot);
   }
 }
 ```
 
 ## Problem Genealogy
 
-- **2005 (Spinner-Driven AJAX)**: Blocked buttons with loading spinners for every 300 ms `POST`, making web apps feel sluggish compared to desktop software.
-- **2014 (Client Cache Stores, Relay/Apollo)**: Normalized entity graphs and introduced optimistic response patches, often tangled with manual rollback bugs.
-- **2023+ (`useOptimistic` & Scoped Mutations)**: Built ephemeral overlay semantics directly into UI runtimes so failed mutations auto-discard when transitions settle.
+<C id="rollback-restores-snapshot-on-rejection">Omitting rollback after a failed optimistic write leaves the incremented count stuck in the DOM across Chromium, Firefox, and WebKit, whereas cloning a snapshot and restoring it in `catch` returns the DOM to the initial state.</C> <C id="version-guard-drops-stale-response">Without a monotonically incremented request token, an earlier slow response arriving after a newer mutation overwrites the newer DOM state across all three engines.</C>
 
 ## Production Pitfalls
 
-- **Out-of-order toggle races**: Rapidly clicking Like -> Unlike fires two requests; if Request #1 resolves slower than Request #2, naive reconciliation flickers the UI back to Liked. Use a monotonic request counter or `AbortController`.
-- **Fake IDs leaking into URLs**: Creating a comment optimistically with `id: "temp-123"` and letting the user click `/comments/temp-123` before the server assigns a real ID breaks deep links.
-- **When not to use Optimistic UI**: Never fake success on irreversible or high-stakes actions, payment charges, inventory reservations, password changes, or destructive account deletions; for local multi-step editing history, use [Undo/Redo & Structural Sharing](/concepts/undo-redo-structural-sharing) instead.
+- **4xx/5xx Skips `catch`**: <C id="http-error-requires-explicit-ok-guard">`fetch()` resolves 4xx/5xx responses with `Response.ok === false`, skipping `catch` unless you throw.</C>
+- **Out-of-Order Overwrite**: <C id="version-guard-drops-stale-response">Without a monotonic token, delayed responses overwrite newer DOM state across Chromium, Firefox, and WebKit.</C>
+
+### When not to use
+
+<Advice>
+Skip speculative UI on payments or deletions. Use [Undo/Redo & Structural Sharing](/concepts/undo-redo-structural-sharing) for local history, avoid [Stale Closures](/concepts/stale-closures-hooks), and track [Core Web Vitals](/concepts/core-web-vitals-mechanics).
+</Advice>

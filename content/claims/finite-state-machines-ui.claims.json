@@ -2,25 +2,135 @@
   "pageId": "finite-state-machines-ui",
   "claims": [
     {
-      "id": "finite-state-machines-ui/spec-w3c-scxml-state-chart-xml-1",
+      "id": "finite-state-machines-ui/abortcontroller-toggles-signal-state",
       "type": "normative",
-      "statement": "A state machine defines a finite set of states and explicit transitions triggered by events, ensuring only valid state-event pairs execute.",
+      "statement": "AbortController provides an abort() method that toggles the state of its corresponding AbortSignal so consuming APIs can inspect that state to determine how to proceed.",
       "proof": {
         "kind": "spec-quote",
-        "url": "https://www.w3.org/TR/scxml/",
-        "anchor": "__unanchored__",
-        "quote": "A state machine defines a finite set of states and explicit transitions triggered by events, ensuring only valid state-event pairs execute."
+        "url": "https://dom.spec.whatwg.org/",
+        "anchor": "aborting-ongoing-activities",
+        "quote": "AbortController is meant to support these requirements by providing an abort() method that toggles the state of a corresponding AbortSignal object. The API which wishes to support aborting can accept an AbortSignal object, and use its state to determine how to proceed."
       }
     },
     {
-      "id": "finite-state-machines-ui/spec-stately-xstate-finite-state-machines-2",
+      "id": "finite-state-machines-ui/abortsignal-aborted-getter",
       "type": "normative",
-      "statement": "Modeling UI flows as finite states eliminates impossible boolean flag combinations such as isLoading && isError.",
+      "statement": "The AbortSignal aborted getter returns true when the signal is aborted and false otherwise.",
       "proof": {
         "kind": "spec-quote",
-        "url": "https://stately.ai/docs/state-machines-and-statecharts",
-        "anchor": "__unanchored__",
-        "quote": "Modeling UI flows as finite states eliminates impossible boolean flag combinations such as isLoading && isError."
+        "url": "https://dom.spec.whatwg.org/",
+        "anchor": "dom-abortsignal-aborted",
+        "quote": "The aborted getter steps are to return true if this is aborted; otherwise false."
+      }
+    },
+    {
+      "id": "finite-state-machines-ui/abortsignal-signal-abort-idempotent",
+      "type": "normative",
+      "statement": "The signal abort algorithm returns immediately if the AbortSignal is already aborted; otherwise it sets the signal's abort reason to the given reason or a new AbortError DOMException.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://dom.spec.whatwg.org/",
+        "anchor": "abortsignal-signal-abort",
+        "quote": "If signal is aborted, then return. Set signal's abort reason to reason if it is given; otherwise to a new \"AbortError\" DOMException."
+      }
+    },
+    {
+      "id": "finite-state-machines-ui/promise-mutually-exclusive-states",
+      "type": "normative",
+      "statement": "Every Promise is in one of three mutually exclusive states: fulfilled, rejected, or pending.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://tc39.es/ecma262/multipage/control-abstraction-objects.html",
+        "anchor": "sec-promise-objects",
+        "quote": "Any Promise is in one of three mutually exclusive states: fulfilled, rejected, and pending: A promise p is fulfilled if p.then(f, r) will immediately enqueue a Job to call the function f. A promise p is rejected if p.then(f, r) will immediately enqueue a Job to call the function r. A promise is pending if it is neither fulfilled nor rejected."
+      }
+    },
+    {
+      "id": "finite-state-machines-ui/promise-settled-once-cannot-transition",
+      "type": "normative",
+      "statement": "A settled promise is either fulfilled or rejected, and attempting to resolve or reject an already resolved promise has no effect.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://tc39.es/ecma262/multipage/control-abstraction-objects.html",
+        "anchor": "sec-promise-objects",
+        "quote": "A promise is said to be settled if it is not pending, i.e. if it is either fulfilled or rejected. A promise is resolved if it is settled or if it has been \"locked in\" to match the state of another promise. Attempting to resolve or reject a resolved promise has no effect."
+      }
+    },
+    {
+      "id": "finite-state-machines-ui/fulfill-promise-requires-pending",
+      "type": "normative",
+      "statement": "FulfillPromise asserts that [[PromiseState]] is pending, clears both reaction lists, and transitions [[PromiseState]] to fulfilled.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://tc39.es/ecma262/multipage/control-abstraction-objects.html",
+        "anchor": "sec-fulfillpromise",
+        "quote": "Assert: promise.[[PromiseState]] is pending. Let reactions be promise.[[PromiseFulfillReactions]]. Set promise.[[PromiseResult]] to value. Set promise.[[PromiseFulfillReactions]] to undefined. Set promise.[[PromiseRejectReactions]] to undefined. Set promise.[[PromiseState]] to fulfilled."
+      }
+    },
+    {
+      "id": "finite-state-machines-ui/reject-promise-requires-pending",
+      "type": "normative",
+      "statement": "RejectPromise asserts that [[PromiseState]] is pending, clears both reaction lists, and transitions [[PromiseState]] to rejected.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://tc39.es/ecma262/multipage/control-abstraction-objects.html",
+        "anchor": "sec-rejectpromise",
+        "quote": "Assert: promise.[[PromiseState]] is pending. Let reactions be promise.[[PromiseRejectReactions]]. Set promise.[[PromiseResult]] to reason. Set promise.[[PromiseFulfillReactions]] to undefined. Set promise.[[PromiseRejectReactions]] to undefined. Set promise.[[PromiseState]] to rejected."
+      }
+    },
+    {
+      "id": "finite-state-machines-ui/transition-table-blocks-double-submit",
+      "type": "observable",
+      "statement": "Across Chromium, Firefox, and WebKit, a deterministic transition table dispatches 1 request across 2 or 4 rapid SUBMIT events and never enters loading && error on failure-retry, whereas unguarded boolean flags dispatch 2 or 4 requests and allow isLoading && isError.",
+      "scope": {
+        "engines": [
+          "chromium",
+          "firefox",
+          "webkit"
+        ]
+      },
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "fsm-transition-table-blocks-double-submit",
+        "expectKeys": [
+          "two-rapid-clicks",
+          "four-rapid-clicks"
+        ]
+      }
+    },
+    {
+      "id": "finite-state-machines-ui/abort-signal-one-way-transition",
+      "type": "observable",
+      "statement": "Across Chromium, Firefox, and WebKit, calling AbortController.abort() flips signal.aborted from false to true once, locks signal.reason to the first reason, and dispatches exactly 1 abort event across repeated abort() calls.",
+      "scope": {
+        "engines": [
+          "chromium",
+          "firefox",
+          "webkit"
+        ]
+      },
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "fsm-abort-signal-one-way-transition",
+        "expectKeys": [
+          "repeated-abort-fires-once"
+        ]
+      }
+    },
+    {
+      "id": "finite-state-machines-ui/explicit-states-prevent-reentry-and-invalid-combinations",
+      "type": "derived",
+      "statement": "Modeling async UI flows with mutually exclusive states and guarded transitions prevents duplicate request dispatches and impossible state overlaps such as loading && error.",
+      "proof": {
+        "kind": "derived",
+        "from": [
+          "finite-state-machines-ui/promise-mutually-exclusive-states",
+          "finite-state-machines-ui/promise-settled-once-cannot-transition",
+          "finite-state-machines-ui/abortsignal-signal-abort-idempotent",
+          "finite-state-machines-ui/transition-table-blocks-double-submit",
+          "finite-state-machines-ui/abort-signal-one-way-transition"
+        ],
+        "reasoning": "Because mutually exclusive states allow only one active mode at a time and transition guards return early once an object leaves its initial or active state, invalid combinations like loading && error cannot arise and duplicate events after transition have no effect."
       }
     }
   ]

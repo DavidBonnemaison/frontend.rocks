@@ -2,25 +2,136 @@
   "pageId": "optimistic-ui-rollback",
   "claims": [
     {
-      "id": "optimistic-ui-rollback/spec-react-useoptimistic-speculative-mutation-1",
+      "id": "optimistic-ui-rollback/fetch-ok-status-range",
       "type": "normative",
-      "statement": "useOptimistic lets you show a different state while an async action is underway, automatically reverting to the authoritative base state when the action settles.",
+      "statement": "Fetch defines an ok status as a status in the range 200 to 299, inclusive.",
       "proof": {
         "kind": "spec-quote",
-        "url": "https://react.dev/reference/react/useOptimistic",
-        "anchor": "__unanchored__",
-        "quote": "useOptimistic lets you show a different state while an async action is underway, automatically reverting to the authoritative base state when the action settles."
+        "url": "https://fetch.spec.whatwg.org/",
+        "anchor": "ok-status",
+        "quote": "An ok status is a status in the range 200 to 299, inclusive."
       }
     },
     {
-      "id": "optimistic-ui-rollback/spec-tanstack-query-snapshot-rollback-2",
+      "id": "optimistic-ui-rollback/response-ok-checks-status",
       "type": "normative",
-      "statement": "Cancel outgoing refetches, snapshot the previous cache value, apply the optimistic update, and roll back to the snapshot on error.",
+      "statement": "Response.ok returns true if the response's status is an ok status and returns false otherwise.",
       "proof": {
         "kind": "spec-quote",
-        "url": "https://tanstack.com/query/latest/docs/framework/react/guides/optimistic-updates",
-        "anchor": "__unanchored__",
-        "quote": "Cancel outgoing refetches, snapshot the previous cache value, apply the optimistic update, and roll back to the snapshot on error."
+        "url": "https://fetch.spec.whatwg.org/",
+        "anchor": "dom-response-ok",
+        "quote": "The ok getter steps are to return true if this's response's status is an ok status; otherwise false."
+      }
+    },
+    {
+      "id": "optimistic-ui-rollback/fetch-resolves-non-network-responses",
+      "type": "normative",
+      "statement": "fetch() rejects its promise with a TypeError on a network error and otherwise resolves with a Response object.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://fetch.spec.whatwg.org/",
+        "anchor": "dom-global-fetch",
+        "quote": "If response is a network error, then reject p with a TypeError and abort these steps. Set responseObject to the result of creating a Response object, given response, \"immutable\", and relevantRealm. Resolve p with responseObject."
+      }
+    },
+    {
+      "id": "optimistic-ui-rollback/fetch-abort-rejects-promise",
+      "type": "normative",
+      "statement": "Aborting a fetch() call rejects its promise with the abort error.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://fetch.spec.whatwg.org/",
+        "anchor": "abort-fetch",
+        "quote": "To abort a fetch() call with a promise, request, responseObject, and an error: Reject promise with error."
+      }
+    },
+    {
+      "id": "optimistic-ui-rollback/promise-settled-states",
+      "type": "normative",
+      "statement": "A Promise is settled when it is either fulfilled or rejected, and attempting to resolve or reject an already resolved Promise has no effect.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://tc39.es/ecma262/multipage/control-abstraction-objects.html",
+        "anchor": "sec-promise-objects",
+        "quote": "A promise is said to be settled if it is not pending, i.e. if it is either fulfilled or rejected. A promise is resolved if it is settled or if it has been \"locked in\" to match the state of another promise. Attempting to resolve or reject a resolved promise has no effect."
+      }
+    },
+    {
+      "id": "optimistic-ui-rollback/promise-reject-triggers-reactions",
+      "type": "normative",
+      "statement": "RejectPromise transitions a pending Promise's [[PromiseState]] to rejected and invokes TriggerPromiseReactions with the promise's rejection reactions and reason.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://tc39.es/ecma262/multipage/control-abstraction-objects.html",
+        "anchor": "sec-rejectpromise",
+        "quote": "Set promise.[[PromiseState]] to rejected. If promise.[[PromiseIsHandled]] is false, perform HostPromiseRejectionTracker(promise, \"reject\"). Perform TriggerPromiseReactions(reactions, reason)."
+      }
+    },
+    {
+      "id": "optimistic-ui-rollback/promise-catch-delegates-to-then",
+      "type": "normative",
+      "statement": "Promise.prototype.catch(onRejected) delegates to promise.then(undefined, onRejected) to attach a rejection handler.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://tc39.es/ecma262/multipage/control-abstraction-objects.html",
+        "anchor": "sec-promise.prototype.catch",
+        "quote": "Let promise be the this value. Return ? Invoke(promise, \"then\", « undefined, onRejected »)."
+      }
+    },
+    {
+      "id": "optimistic-ui-rollback/rollback-restores-snapshot-on-rejection",
+      "type": "observable",
+      "statement": "Across Chromium, Firefox, and WebKit, cloning state via structuredClone and restoring that snapshot in catch returns the DOM count to its initial value when a mutation rejects, whereas omitting rollback leaves stale state.",
+      "scope": {
+        "engines": [
+          "chromium",
+          "firefox",
+          "webkit"
+        ]
+      },
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "optimistic-rollback-restores-snapshot",
+        "expectKeys": [
+          "rollback-from-10",
+          "rollback-from-42"
+        ]
+      }
+    },
+    {
+      "id": "optimistic-ui-rollback/version-guard-drops-stale-response",
+      "type": "observable",
+      "statement": "Across Chromium, Firefox, and WebKit, guarding reconciliation with a monotonically incremented request token drops an out-of-order earlier response and preserves the newer DOM state, whereas unguarded writes overwrite the newer state with the stale response.",
+      "scope": {
+        "engines": [
+          "chromium",
+          "firefox",
+          "webkit"
+        ]
+      },
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "optimistic-version-guard-drops-stale-response",
+        "expectKeys": [
+          "stale-delay-10",
+          "stale-delay-30"
+        ]
+      }
+    },
+    {
+      "id": "optimistic-ui-rollback/http-error-requires-explicit-ok-guard",
+      "type": "derived",
+      "statement": "Because fetch() resolves its Promise with a Response object for non-network-error HTTP responses and Promise.prototype.catch runs only when RejectPromise fires, HTTP 4xx and 5xx responses bypass rollback unless the caller checks Response.ok (200-299) and throws explicitly.",
+      "proof": {
+        "kind": "derived",
+        "from": [
+          "optimistic-ui-rollback/fetch-ok-status-range",
+          "optimistic-ui-rollback/response-ok-checks-status",
+          "optimistic-ui-rollback/fetch-resolves-non-network-responses",
+          "optimistic-ui-rollback/promise-reject-triggers-reactions",
+          "optimistic-ui-rollback/promise-catch-delegates-to-then"
+        ],
+        "reasoning": "fetch() rejects with TypeError only on network errors (or on abort), resolving with a Response object for HTTP 4xx and 5xx statuses where Response.ok returns false. Since Promise.prototype.catch attaches an onRejected handler that runs only when RejectPromise triggers rejection reactions, rollback inside catch never executes on HTTP error statuses unless the handler checks response.ok and throws."
       }
     }
   ]

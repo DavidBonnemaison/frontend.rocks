@@ -1,0 +1,159 @@
+{
+  "family": "whatwg",
+  "maturity": "living-standard",
+  "schemaVersion": 2,
+  "sections": {
+    "abort-fetch": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "f81e55c04098249f8489330ac32a9f33e28e4ff7": {
+          "fragment": ":~:text=To%20abort%20a%20fetch()%20call,error%3A%20Reject%20promise%20with%20error.",
+          "fragmentUnique": true,
+          "quoteOriginal": "To abort a fetch() call with a promise, request, responseObject, and an error: Reject promise with error.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "16867b45fe722eef039390e3e03e19de2f4848d4d0cc2cc662b7a9663ffa843a",
+      "sectionTitle": null
+    },
+    "concept-body-clone": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "5e4f94fbaac3e3490672abe769fde47cf53d64da": {
+          "fragment": ":~:text=To%20clone%20a%20body%20body%2C,members%20are%20copied%20from%20body.",
+          "fragmentUnique": true,
+          "quoteOriginal": "To clone a body body, run these steps: Let « out1, out2 » be the result of teeing body’s stream. Set body’s stream to out1. Return a body whose stream is out2 and other members are copied from body.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "b5150719e61055f6d8a62d08f4cc4fe133f54bb24135755f614aa72629ba98fa",
+      "sectionTitle": null
+    },
+    "concept-body-consume-body": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "3438164b369500da65cb583d8ec12d6cd94d38d5": {
+          "fragment": ":~:text=If%20object%20is%20unusable%2C%20then,promise%20rejected%20with%20a%20TypeError.",
+          "fragmentUnique": true,
+          "quoteOriginal": "If object is unusable, then return a promise rejected with a TypeError.",
+          "recordedOn": "2026-12-06"
+        },
+        "909826cb0972365f9f99544654d1bd3c4a563436": {
+          "fragment": ":~:text=promise%20with%20error.-,Let%20successSteps%20given%20a%20byte,run%20errorSteps%20with%20that%20exception.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Let successSteps given a byte sequence data be to resolve promise with the result of running convertBytesToJSValue with data. If that threw an exception, then run errorSteps with that exception.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "4d19652ea00934d67aae4e19b95c3592b2593c621a432cfb4b521259f0f8a295",
+      "sectionTitle": null
+    },
+    "concept-header-list-get": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "a7d2d3f4275dac2186f2224b06efd6f5a1fa5c45": {
+          "fragment": ":~:text=then%20return%20null.-,Return%20the%20values%20of%20all,by%200x2C%200x20%2C%20in%20order.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Return the values of all headers in list whose name is a byte-case-insensitive match for name, separated from each other by 0x2C 0x20, in order.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "1175d72b1b9c8d98a8e5fdc346404ec465b5b23480ea0eafaf002310525c081a",
+      "sectionTitle": null
+    },
+    "dom-body-bodyused": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "a87407bdb759452d2a41872bddcd84da375f4fc5": {
+          "fragment": ":~:text=The%20bodyUsed%20getter%20steps%20are,stream%20is%20disturbed%3B%20otherwise%20false.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The bodyUsed getter steps are to return true if this’s body is non-null and this’s body’s stream is disturbed; otherwise false.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "7abf69688a9541ee7cd43aa2db29021635fd034c964fe50a3e0f1e9010571454",
+      "sectionTitle": null
+    },
+    "dom-body-json": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "bc1040d6db4ca2eeeedc3ce42b46bbae355e9155": {
+          "fragment": ":~:text=The%20json()%20method%20steps%20are,and%20parse%20JSON%20from%20bytes.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The json() method steps are to return the result of running consume body with this and parse JSON from bytes.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "60b1812f39e1dfb75fdaeeb0d3cefc242b98a5519ed9599d8ef117c016e39607",
+      "sectionTitle": null
+    },
+    "dom-global-fetch": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "839d6fd53797b3df18aadc8c889e9f68e1243a7a": {
+          "fragment": ":~:text=Abort%20these%20steps.-,If%20response%20is%20a%20network,relevantRealm.%20Resolve%20p%20with%20responseObject.",
+          "fragmentUnique": true,
+          "quoteOriginal": "If response is a network error, then reject p with a TypeError and abort these steps. Set responseObject to the result of creating a Response object, given response, \"immutable\", and relevantRealm. Resolve p with responseObject.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "f9f12b9c24e8f535578476c733afbf45c231f03ae414427b25cc207ef5850158",
+      "sectionTitle": null
+    },
+    "dom-request-clone": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "163f419564530837532190fdb21e2623769b3deb": {
+          "fragment": "",
+          "fragmentUnique": false,
+          "quoteOriginal": "The clone() method steps are: If this is unusable, then throw a TypeError. Let clonedRequest be the result of cloning this’s request.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "d6189c714fb3cdcef199da6e69f8ea8947b7ed956e20be23b759d851a2c00851",
+      "sectionTitle": null
+    },
+    "dom-response-clone": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "e9765f68524731dcd0ef1c0ff0c81b802c6d16ea": {
+          "fragment": "",
+          "fragmentUnique": false,
+          "quoteOriginal": "The clone() method steps are: If this is unusable, then throw a TypeError. Let clonedResponse be the result of cloning this’s response.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "8ac673b0a8ae5d199709d4d366eae36015e2ba611508da878db3783b9bbc1db8",
+      "sectionTitle": null
+    },
+    "dom-response-ok": {
+      "blockKind": "enclosing-section",
+      "quotes": {
+        "3cc7a1a5203c2e65819951f003b57239ca0c96f9": {
+          "fragment": ":~:text=The%20ok%20getter%20steps%20are,an%20ok%20status%3B%20otherwise%20false.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The ok getter steps are to return true if this’s response’s status is an ok status; otherwise false.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "807b2ff8b3fcf3891a9ecfa8506ed5e44c72f95592db51939434ea0b9ef2676b",
+      "sectionTitle": "Response class"
+    },
+    "ok-status": {
+      "blockKind": "enclosing-section",
+      "quotes": {
+        "f1bad474239fb40d868ca41b1b38f8c233a96132": {
+          "fragment": ":~:text=An%20ok%20status%20is%20a,range%20200%20to%20299%2C%20inclusive.",
+          "fragmentUnique": true,
+          "quoteOriginal": "An ok status is a status in the range 200 to 299, inclusive.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "017ad5c542914939d9709dcd1ec9839430751e9076f1849f2d80ee854e9b1ea3",
+      "sectionTitle": "Statuses"
+    }
+  },
+  "specTitle": "Fetch",
+  "statusText": null,
+  "url": "https://fetch.spec.whatwg.org/"
+}
