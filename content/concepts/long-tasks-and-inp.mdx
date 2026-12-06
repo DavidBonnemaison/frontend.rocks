@@ -2,7 +2,7 @@
 id: long-tasks-and-inp
 title: Long Tasks and Interaction to Next Paint (INP)
 domain: js-runtime
-summary_tldr: "Fix sluggish clicks and fail-threshold INP (>200 ms) by breaking >50 ms Long Tasks—Input Delay, Processing Duration, and Presentation Delay all compete on one main thread."
+summary_tldr: "Stop sluggish clicks and 104 ms+ Event Timing stalls by yielding between work chunks instead of blocking paint."
 relations:
   - target_id: event-loop-tasks-microtasks
     type: requires
@@ -14,10 +14,10 @@ relations:
     type: under_the_hood
     note: "Presentation Delay reflects the Style, Layout, Paint, and Composite cost after the handler returns."
 sources:
-  - "https://w3c.github.io/longtasks/"
-  - "https://web.dev/articles/inp"
-last_verified_at: "2026-11-15"
-proof_status: unverified
+  - "https://html.spec.whatwg.org/multipage/webappapis.html"
+  - "https://w3c.github.io/event-timing/"
+last_verified_at: "2026-12-06"
+proof_status: proven
 keywords:
   - "inp"
   - "long tasks"
@@ -27,40 +27,46 @@ keywords:
 
 ## TL;DR
 
-A Long Task is any main-thread task exceeding 50 ms. Interaction to Next Paint (INP) sums three slices (Input Delay (waiting for active Long Tasks), Processing Duration (event handlers), and Presentation Delay ([Rendering Pipeline](/concepts/browser-rendering-pipeline))) and requires keeping the 75th percentile under 200 ms.
+<C id="blocking-task-delays-next-raf">Across Chromium, Firefox, and WebKit, a synchronous 70 ms or 110 ms busy loop stalls a queued `requestAnimationFrame` callback past that block, whereas yielding lets the frame run first.</C> <C id="long-tasks-inflate-inp-via-single-task-loop">Because the event loop finishes one task and its microtask checkpoint before rendering, unchunked blocks push Event Timing entries over the 104 ms threshold.</C>
 
 ## Interactive Lab
 
-Simulate Input Delay, handler duration, and `scheduler.yield()` chunking in `ConstraintSimulatorLab`.
+<Experiment id="inp-blocking-task-delays-next-raf" />
 
 ## Under the Hood
 
-Chromium measures Interaction to Next Paint (INP) from the hardware input timestamp to the next compositor frame swap, summing Input Delay, Processing Duration, and Presentation Delay. Because the main thread runs tasks to completion, an active Long Task stalls the input handler before [Layout and Paint](/concepts/browser-rendering-pipeline) can even begin.
+1. **Single-Task Event Loop**: <C id="event-loop-single-task-runs-to-completion">On each iteration, the [Event Loop](/concepts/event-loop-tasks-microtasks) removes one runnable task from a task queue, runs its steps to completion, clears `currently running task`, and performs a microtask checkpoint.</C> <C id="event-loop-rendering-task-queued">When a navigable has a rendering opportunity, the window event loop queues a global task on the rendering task source to update the rendering ([Browser Rendering Pipeline](/concepts/browser-rendering-pipeline)).</C>
+2. **Event Dispatch Timestamps**: <C id="event-timing-entry-init">Initializing event timing creates a `PerformanceEventTiming` entry with `entryType` `"event"`, `startTime` set to `event.timeStamp`, and `processingStart` set to the handler start timestamp.</C> <C id="event-timing-finalize-processing-end">Finalizing event timing assigns the passed `processingEnd` timestamp onto the entry when the target's relevant global object implements `Window`.</C>
+3. **Duration Granularity and Interaction Grouping**: <C id="event-timing-duration-granularity">Event Timing computes entry `duration` as `renderingTimestamp` minus `startTime`, coarsened to a granularity of `8 ms` or less.</C> <C id="event-timing-interaction-id">`compute interactionId` returns `0` for untrusted events and for any event type outside `keyup`, `compositionstart`, `input`, `pointercancel`, `pointerup`, `click`, or `contextmenu`.</C>
+4. **Reporting Thresholds**: <C id="event-timing-duration-threshold">`PerformanceObserver` buffers `"event"` entries using a default `durationThreshold` of `104 ms`, clamping any explicit `durationThreshold` to at least `16 ms`.</C>
 
-1. **Input Delay**: Because the [Event Loop](/concepts/event-loop-tasks-microtasks) runs tasks to completion, a 180 ms hydration task stalls a user's tap before the `click` handler even starts.
-2. **Processing Duration**: Synchronous state updates and DOM mutations inside `click`, `keydown`, or `pointerup`.
-3. **Presentation Delay**: Recalculating style, layout, paint, and compositor layers to show visual feedback.
-4. **Long Animation Frames (LoAF)**: Newer Chromium telemetry attributes scripts and style/layout time across the entire slow frame.
+<SpecQuote claim="event-timing-duration-threshold" />
+
+<C id="chunked-yield-allows-interleaved-task">Across Chromium, Firefox, and WebKit, yielding with `setTimeout(0)` between six work units lets a queued macrotask execute before chunk six completes, whereas a monolithic loop blocks that task until all six units finish.</C>
+
+<Experiment id="inp-chunked-yield-allows-interleaved-task" />
 
 ```js
-// Measure Long Animation Frames in the field
 new PerformanceObserver((list) => {
   for (const entry of list.getEntries()) {
-    if (entry.duration > 50) {
-      reportSlowFrame(entry.duration, entry.scripts);
+    if (entry.interactionId !== 0 && entry.duration >= 104) {
+      reportSlowInteraction(entry.name, entry.duration, entry.processingEnd - entry.processingStart);
     }
   }
-}).observe({ type: 'long-animation-frame', buffered: true });
+}).observe({ type: 'event', buffered: true, durationThreshold: 16 });
 ```
 
 ## Problem Genealogy
 
-- **2017 (`PerformanceLongTaskTiming`)**: Defined the 50 ms threshold, the longest task leaving headroom for a 100 ms human perception budget.
-- **2020 (First Input Delay - FID)**: Measured only the first interaction's Input Delay, ignoring slow handlers and later clicks.
-- **2024 (INP Core Web Vital)**: Replaced FID, capturing full Input + Processing + Presentation latency across the entire page session.
+<C id="blocking-task-delays-next-raf">Running heavy JavaScript as one synchronous 70 ms or 110 ms loop delays the next `requestAnimationFrame` callback past the block duration across Chromium, Firefox, and WebKit.</C> <C id="chunked-yield-allows-interleaved-task">Without `setTimeout(0)` boundaries between work units, a monolithic loop blocks queued macrotasks from running until the entire batch completes.</C>
 
 ## Production Pitfalls
 
-- **Optimizing Only the Click Handler**: Shaving 10 ms off `onClick` fails when a background analytics Long Task causes 220 ms of Input Delay.
-- **Synchronous `alert()` or `localStorage` Scans**: Blocking main-thread APIs inside `pointerdown` freeze presentation until dismissed.
-- **When not to use `requestAnimationFrame` for non-visual work**: Never defer heavy analytics or state cleanup into `rAF`, it runs inside the critical frame window and inflates Presentation Delay; use [scheduler.yield()](/concepts/scheduler-api-yield) instead.
+- **High Default Threshold**: <C id="event-timing-duration-threshold">Default `PerformanceObserver` filtering drops `"event"` entries under `104 ms` unless `durationThreshold` is lowered toward `16 ms`.</C>
+- **Unchunked Synchronous Loops**: <C id="long-tasks-inflate-inp-via-single-task-loop">Monolithic tasks block the event loop until completion and microtask drain, inflating Event Timing duration past `104 ms`.</C>
+
+### When not to use
+
+<Advice>
+Avoid unchunked synchronous loops inside user-facing handlers. Yield between units with [scheduler.yield()](/concepts/scheduler-api-yield) or `setTimeout(0)` instead.
+</Advice>

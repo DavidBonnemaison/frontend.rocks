@@ -2,7 +2,7 @@
 id: css-custom-properties-cascade
 title: "CSS Custom Properties & Cascade"
 domain: css-layout
-summary_tldr: "Custom properties inherit through the DOM tree and resolve var() at computed-value time, enabling dynamic theming without preprocessor compilation."
+summary_tldr: "Live --* tokens inherit and resolve var() at computed time; bad values trigger IACVT, discarding prior lines."
 relations:
   - target_id: css-specificity-inheritance
     type: requires
@@ -11,10 +11,10 @@ relations:
     type: contrasts_with
     note: "Untyped custom properties defer validation to var() substitution, whereas @property type-checks at parse time."
 sources:
-  - "https://drafts.csswg.org/css-variables-1/"
   - "https://developer.mozilla.org/en-US/docs/Web/CSS/Using_CSS_custom_properties"
-last_verified_at: "2026-11-15"
-proof_status: unverified
+  - "https://drafts.csswg.org/css-variables-1/"
+last_verified_at: "2026-12-06"
+proof_status: proven
 keywords:
   - "CSS variables"
   - "var()"
@@ -26,37 +26,50 @@ web_feature_id: custom-properties
 
 ## TL;DR
 
-CSS Custom Properties (`--token`) are live, inheriting cascade values resolved at computed-value time rather than compile time. Because `var()` bypasses parse-time type checks, a mismatched substitution triggers Invalid At Computed Value Time (IACVT), resetting the property to its initial value instead of an earlier CSS line.
+<C id="custom-property-ordinary-inheritance-cascade">Custom properties cascade and inherit down the DOM tree like ordinary CSS properties.</C> <C id="iacvt-discards-prior-declaration">Across Chromium, Firefox, and WebKit, substituting `16px` into `color: var(--bad)` discards an earlier `color` rule and resets `color` to inherited blue and `background-color` to transparent via IACVT.</C>
 
 ## Interactive Lab
 
-Step through parse-time acceptance, inheritance, and IACVT reset in `StepMachineLab`.
+<Experiment id="css-var-iacvt-discards-prior-declaration" />
 
 ## Under the Hood
 
-Sass variables are baked into concrete numbers before the browser ever sees them; CSS custom properties are live pointers evaluated inside [Specificity & Inheritance](/concepts/css-specificity-inheritance).
+1. **Cascade & Inheritance**: <C id="custom-property-ordinary-inheritance-cascade">Custom properties are ordinary properties declared on any element and resolved with normal inheritance, cascade rules, `@media` conditions, style attributes, and the CSSOM.</C>
+2. **Grammar Check**: <C id="custom-property-var-grammar-validation">A custom property value containing a `var()` reference is invalid and ignored unless that `var()` call matches the `var()` grammar.</C>
+3. **Computed-Value Lookup**: <C id="custom-property-var-computed-value">Replacing `var()` parses its first argument as a custom property name and reads that custom property's computed value on the element, or yields the guaranteed-invalid value.</C>
+4. **Inline Fallback**: <C id="custom-property-var-fallback-value">The second argument to `var()` supplies a fallback value when the referenced custom property evaluates to the guaranteed-invalid value.</C>
+5. **IACVT Reset**: <C id="custom-property-guaranteed-invalid-iacvt">When the guaranteed-invalid value appears in a property value, that property becomes invalid at computed-value time (IACVT).</C>
 
-1. **Parse-Time Optimism**: Any rule containing `var()` is assumed valid during parsing, so earlier fallback lines are thrown away.
-2. **Inheritance**: `--tokens` inherit down the DOM unless overridden by a closer ancestor or `@property` with `inherits: false`.
-3. **IACVT Reset**: If `var(--bg)` resolves to `12px` inside `background`, it becomes Invalid At Computed Value Time, falling back to `initial` (`transparent`), not the line above.
+<SpecQuote claim="custom-property-var-computed-value" />
+
+<C id="subtree-override-updates-inherited-var">Across Chromium, Firefox, and WebKit, overriding `--gap` on a descendant container updates `padding: var(--gap)` on its child subtree without redeclaring `padding`, while sibling elements keep the root `--gap` value.</C>
+
+<Experiment id="css-var-inherits-and-substitutes-at-computed-time" />
+
+<C id="cycle-triggers-guaranteed-invalid">Across Chromium, Firefox, and WebKit, mutually cyclic custom properties (`--a` referencing `--b` and `--b` referencing `--a`) become guaranteed-invalid, activating `var(--a, 24px)` fallback or resetting unbacked `padding-left` to `0px` via IACVT.</C>
+
+<Experiment id="css-var-cycle-triggers-iacvt" />
 
 ```css
-.alert {
-  /* Use var() inline fallback, not a separate line above */
-  background: var(--alert-bg, #fef2f2);
-  color: var(--alert-fg, #991b1b);
+.card {
+  --gap: 16px;
+  /* Inline fallback catches missing or cyclic tokens; a prior line is discarded */
+  padding: var(--gap, 12px);
+  color: var(--text-token, inherit);
 }
 ```
 
-To add parse-time type safety and animation interpolation, upgrade key tokens with [CSS Houdini `@property`](/concepts/css-houdini-property).
-
 ## Problem Genealogy
 
-- **2009–2015**: Sass/Less variables solved static theming but could not respond to media queries, `@container`, or runtime dark-mode toggles without duplicating CSS.
-- **2016+**: CSS Custom Properties shipped across browsers, turning design tokens into runtime cascade primitives.
+<C id="custom-property-ordinary-inheritance-cascade">Custom properties act as ordinary properties declared on any element, resolving through normal inheritance, cascade rules, `@media` conditions, inline `style` attributes, and the CSSOM.</C> <C id="subtree-override-updates-inherited-var">Across Chromium, Firefox, and WebKit, overriding `--gap` on a nested container updates `padding: var(--gap)` across its child subtree without redeclaring `padding`.</C>
 
 ## Production Pitfalls
 
-- **Mutating `:root` variables on `scroll` or `mousemove`**: Updating `--x` on `document.documentElement` invalidates inherited styles across thousands of elements per frame.
-- **Space-toggle tricks**: Overly clever `--on: initial; --off: ;` hacks hurt readability and break minifiers; prefer explicit classes or container style queries.
-- **When not to use custom properties**: Avoid putting high-frequency per-frame animation coordinates on `:root`; animate `transform` or scope the variable to the single animated element.
+- **Discarded fallback**: <C id="static-fallback-before-var-is-discarded">A prior static rule cannot rescue an invalid `var()` substitution because IACVT resets to the inherited or initial value.</C>
+- **Cyclic references**: <C id="cycle-triggers-guaranteed-invalid">Cyclic `--a` and `--b` tokens become guaranteed-invalid across Chromium, Firefox, and WebKit.</C>
+
+### When not to use
+
+<Advice>
+Use [CSS Houdini `@property`](/concepts/css-houdini-property) for interpolated animations, and apply [CSS Specificity & Inheritance](/concepts/css-specificity-inheritance) rules directly for static overrides.
+</Advice>

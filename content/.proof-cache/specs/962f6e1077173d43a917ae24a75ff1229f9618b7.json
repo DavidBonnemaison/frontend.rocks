@@ -60,6 +60,19 @@
       "sectionSha256": "14276081ef4a77ab3e24ab944411a82cc29e555a2f48493d1eb8c172e78e8452",
       "sectionTitle": null
     },
+    "timer-nesting-level": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "defe75c94ce8ba9c6ddac257d8293a48d52da1d9": {
+          "fragment": ":~:text=If%20timeout%20is%20less%20than,then%20set%20timeout%20to%204.",
+          "fragmentUnique": true,
+          "quoteOriginal": "If timeout is less than 0, then set timeout to 0. If nestingLevel is greater than 5, and timeout is less than 4, then set timeout to 4.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "14276081ef4a77ab3e24ab944411a82cc29e555a2f48493d1eb8c172e78e8452",
+      "sectionTitle": null
+    },
     "timers": {
       "blockKind": "heading-section",
       "quotes": {

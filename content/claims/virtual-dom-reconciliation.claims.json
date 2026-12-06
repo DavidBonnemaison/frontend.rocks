@@ -2,25 +2,134 @@
   "pageId": "virtual-dom-reconciliation",
   "claims": [
     {
-      "id": "virtual-dom-reconciliation/spec-react-reconciliation-tree-diffing-keys-1",
+      "id": "virtual-dom-reconciliation/insertbefore-pre-inserts",
       "type": "normative",
-      "statement": "When a component renders, React compares the returned tree with the previous render using element type and key to decide whether to update or remount DOM nodes.",
+      "statement": "Node.insertBefore(node, child) delegates to pre-inserting node into the target parent before child.",
       "proof": {
         "kind": "spec-quote",
-        "url": "https://react.dev/learn/preserving-and-resetting-state",
-        "anchor": "__unanchored__",
-        "quote": "When a component renders, React compares the returned tree with the previous render using element type and key to decide whether to update or remount DOM nodes."
+        "url": "https://dom.spec.whatwg.org/",
+        "anchor": "dom-node-insertbefore",
+        "quote": "The insertBefore(node, child) method steps are to return the result of pre-inserting node into this before child."
       }
     },
     {
-      "id": "virtual-dom-reconciliation/spec-mdn-dom-mutation-cost-2",
+      "id": "virtual-dom-reconciliation/insert-adopts-existing-node",
       "type": "normative",
-      "statement": "Mutating live DOM nodes triggers style recalculation and layout invalidation; batching minimal mutations reduces browser pipeline work.",
+      "statement": "During insertion, the DOM adopts each node into parent's node document and inserts it into parent's children before child.",
       "proof": {
         "kind": "spec-quote",
-        "url": "https://developer.mozilla.org/en-US/docs/Web/API/Document_Object_Model",
-        "anchor": "__unanchored__",
-        "quote": "Mutating live DOM nodes triggers style recalculation and layout invalidation; batching minimal mutations reduces browser pipeline work."
+        "url": "https://dom.spec.whatwg.org/",
+        "anchor": "concept-node-insert",
+        "quote": "For each node in nodes, in tree order: Adopt node into parent's node document. If child is null, then append node to parent's children. Otherwise, insert node into parent's children before child's index."
+      }
+    },
+    {
+      "id": "virtual-dom-reconciliation/adopt-detaches-previous-parent",
+      "type": "normative",
+      "statement": "Adopting a node checks its node document and removes the node if its current parent is non-null.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://dom.spec.whatwg.org/",
+        "anchor": "concept-node-adopt",
+        "quote": "To adopt a node node into a document document: Let oldDocument be node's node document. If node's parent is non-null, then remove node."
+      }
+    },
+    {
+      "id": "virtual-dom-reconciliation/childnode-remove-detaches",
+      "type": "normative",
+      "statement": "ChildNode.remove() returns immediately if this's parent is null and otherwise runs the remove algorithm on this.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://dom.spec.whatwg.org/",
+        "anchor": "dom-childnode-remove",
+        "quote": "The remove() method steps are: If this's parent is null, then return. Remove this."
+      }
+    },
+    {
+      "id": "virtual-dom-reconciliation/setattribute-updates-in-place",
+      "type": "normative",
+      "statement": "Element.setAttribute(qualifiedName, value) looks up the first matching attribute on the element and, when non-null, changes it to verifiedValue and returns.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://dom.spec.whatwg.org/",
+        "anchor": "dom-element-setattribute",
+        "quote": "Let attribute be the first attribute in this's attribute list whose qualified name is qualifiedName, and null otherwise. If attribute is non-null, then change attribute to verifiedValue and return."
+      }
+    },
+    {
+      "id": "virtual-dom-reconciliation/documentfragment-batches-insertions",
+      "type": "normative",
+      "statement": "Inserting a DocumentFragment collects all of its children into nodes, removes them from the fragment with suppressObservers set to true, and queues a mutation record for the fragment.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://dom.spec.whatwg.org/",
+        "anchor": "concept-node-insert",
+        "quote": "Let nodes be node's children, if node is a DocumentFragment node; otherwise « node ». Let count be nodes's size. If count is 0, then return. If node is a DocumentFragment node: Remove its children with suppressObservers set to true. Queue a tree mutation record for node with « », nodes, null, and null."
+      }
+    },
+    {
+      "id": "virtual-dom-reconciliation/mutationobserver-childlist-records",
+      "type": "normative",
+      "statement": "Queuing a tree mutation record requires addedNodes or removedNodes to be non-empty and queues a childList MutationRecord for the target node.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://dom.spec.whatwg.org/",
+        "anchor": "queue-a-tree-mutation-record",
+        "quote": "To queue a tree mutation record for target with addedNodes, removedNodes, previousSibling, and nextSibling: Assert: either addedNodes or removedNodes is not empty. Queue a mutation record of \"childList\" for target with null, null, null, addedNodes, removedNodes, previousSibling, and nextSibling."
+      }
+    },
+    {
+      "id": "virtual-dom-reconciliation/keyed-reorder-preserves-dom-state",
+      "type": "observable",
+      "statement": "Across Chromium, Firefox, and WebKit, keyed reconciliation prepends a new item via insertBefore and keeps the typed input value on item-1, whereas index reuse shifts that value onto the prepended item-0.",
+      "scope": {
+        "engines": [
+          "chromium",
+          "firefox",
+          "webkit"
+        ]
+      },
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "vdom-keyed-reorder-preserves-dom-state",
+        "expectKeys": [
+          "three-items",
+          "five-items"
+        ]
+      }
+    },
+    {
+      "id": "virtual-dom-reconciliation/minimal-patch-avoids-full-rebuild",
+      "type": "observable",
+      "statement": "Across Chromium, Firefox, and WebKit, patching textContent on 1 of 10 list items triggers 0 childList mutations and preserves all 10 DOM nodes, whereas innerHTML removes and recreates all 10 nodes.",
+      "scope": {
+        "engines": [
+          "chromium",
+          "firefox",
+          "webkit"
+        ]
+      },
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "vdom-minimal-patch-vs-full-rebuild",
+        "expectKeys": [
+          "patch-one-of-ten"
+        ]
+      }
+    },
+    {
+      "id": "virtual-dom-reconciliation/in-place-patches-avoid-childlist-churn",
+      "type": "derived",
+      "statement": "Reusing matched elements via in-place Element.setAttribute updates and moving existing nodes through DOM adoption avoids queuing unnecessary childList mutations, which only fire when child nodes are added or removed.",
+      "proof": {
+        "kind": "derived",
+        "from": [
+          "virtual-dom-reconciliation/insert-adopts-existing-node",
+          "virtual-dom-reconciliation/adopt-detaches-previous-parent",
+          "virtual-dom-reconciliation/setattribute-updates-in-place",
+          "virtual-dom-reconciliation/mutationobserver-childlist-records"
+        ],
+        "reasoning": "Element.setAttribute changes an existing attribute directly and returns without adding or removing children, and insert/adopt relocates an already-parented node without creating a new one; queue a tree mutation record asserts non-empty addedNodes or removedNodes before queuing a childList MutationRecord."
       }
     }
   ]

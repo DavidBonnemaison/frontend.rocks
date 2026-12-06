@@ -62,6 +62,12 @@
           "fragmentUnique": true,
           "quoteOriginal": "If eventTarget’s event listener list does not contain an event listener whose type is listener’s type, callback is listener’s callback, and capture is listener’s capture, then append listener to eventTarget’s event listener list. If listener’s signal is non-null, then add the following abort steps to it: Remove an event listener with eventTarget and listener.",
           "recordedOn": "2026-12-06"
+        },
+        "ad3b95531caf9731720c9100d25865403e95dd68": {
+          "fragment": ":~:text=If%20listener%E2%80%99s%20passive%20is%20null%2C,given%20listener%E2%80%99s%20type%20and%20eventTarget.",
+          "fragmentUnique": true,
+          "quoteOriginal": "If listener’s passive is null, then set it to the default passive value given listener’s type and eventTarget.",
+          "recordedOn": "2026-12-06"
         }
       },
       "sectionSha256": "e2cd6c9d2f97f24a98d8b353d57ba2676c8ba06c126fe13467810abeef17016b",
@@ -102,6 +108,12 @@
     "concept-event-listener-inner-invoke": {
       "blockKind": "algorithm",
       "quotes": {
+        "8abb58b7bb66d498fd314a8223f47e43bec6c67b": {
+          "fragment": ":~:text=If%20listener%E2%80%99s%20passive%20is%20true%2C,event%E2%80%99s%20in%20passive%20listener%20flag.",
+          "fragmentUnique": true,
+          "quoteOriginal": "If listener’s passive is true, then set event’s in passive listener flag.",
+          "recordedOn": "2026-12-06"
+        },
         "f1254134ce482511520d681dd4e4300bc6d1f8c9": {
           "fragment": ":~:text=If%20event%E2%80%99s%20stop%20immediate%20propagation%20flag%20is%20set%2C%20then%20break.",
           "fragmentUnique": true,
@@ -123,6 +135,38 @@
         }
       },
       "sectionSha256": "7aa95d66f425d34dee8ba28453e0811b3cfa882964b9181301bee72e6284aaac",
+      "sectionTitle": null
+    },
+    "concept-node-adopt": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "44043959c50bb0b705c41ac0b76f0f1a323aca8e": {
+          "fragment": ":~:text=To%20adopt%20a%20node%20node,is%20non%2Dnull%2C%20then%20remove%20node.",
+          "fragmentUnique": true,
+          "quoteOriginal": "To adopt a node node into a document document: Let oldDocument be node’s node document. If node’s parent is non-null, then remove node.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "717406480782fe8afb0751dbd56633898684730fa1c84b0239d61d44f23c7e00",
+      "sectionTitle": null
+    },
+    "concept-node-insert": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "244d0255e0906f9e7342a87237c0602d8f2a9050": {
+          "fragment": ":~:text=Let%20nodes%20be%20node%E2%80%99s%20children%2C,%C2%BB%2C%20nodes%2C%20null%2C%20and%20null.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Let nodes be node’s children, if node is a DocumentFragment node; otherwise « node ». Let count be nodes’s size. If count is 0, then return. If node is a DocumentFragment node: Remove its children with suppressObservers set to true. Queue a tree mutation record for node with « », nodes, null, and null.",
+          "recordedOn": "2026-12-06"
+        },
+        "6818f965ffd9e72219427a1177fe7205cb87c4e7": {
+          "fragment": ":~:text=For%20each%20node%20in%20nodes%2C,parent%E2%80%99s%20children%20before%20child%E2%80%99s%20index.",
+          "fragmentUnique": true,
+          "quoteOriginal": "For each node in nodes, in tree order: Adopt node into parent’s node document. If child is null, then append node to parent’s children. Otherwise, insert node into parent’s children before child’s index.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "3a8c8ad10dd7a2168b2d630158cf5041dfdcf6c9ee499882d16f33af49cd092c",
       "sectionTitle": null
     },
     "concept-node-remove": {
@@ -203,6 +247,19 @@
       "sectionSha256": "93bf5fee97b02f1e6fbb97f63a01470117bd1dd3b07a21991585e807dba6befb",
       "sectionTitle": null
     },
+    "dom-addeventlisteneroptions-passive": {
+      "blockKind": "enclosing-section",
+      "quotes": {
+        "6d8134979e6182292d19de381d3e9e62db678c24": {
+          "fragment": "",
+          "fragmentUnique": false,
+          "quoteOriginal": "dictionary AddEventListenerOptions : EventListenerOptions { boolean passive; boolean once = false; AbortSignal signal; };",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "cdf2408426768d5f6b6d831027916c1279fb8aaaf64479d4270762ee3d43288d",
+      "sectionTitle": "Interface EventTarget"
+    },
     "dom-characterdata-data": {
       "blockKind": "algorithm",
       "quotes": {
@@ -214,6 +271,32 @@
         }
       },
       "sectionSha256": "ade0b3d3420120d90fc8be61bb20ff2fda0869225c29908c83cb65722d3ed5c4",
+      "sectionTitle": null
+    },
+    "dom-childnode-remove": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "696d85a6ac604cbfb04931546c1c1243c4c89c2d": {
+          "fragment": ":~:text=The%20remove()%20method%20steps%20are%3A,null%2C%20then%20return.%20Remove%20this.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The remove() method steps are: If this’s parent is null, then return. Remove this.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "7420ddd29a5f0fe85dcb87ba545ce5c783a8fe82f5337140b5d76013c86a3953",
+      "sectionTitle": null
+    },
+    "dom-element-setattribute": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "30f0ee329989c4b22ae0a88cdaee8d152eb7c691": {
+          "fragment": ":~:text=and%20value.%20%5BTRUSTED%2DTYPES%5D-,Let%20attribute%20be%20the%20first,attribute%20to%20verifiedValue%20and%20return.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Let attribute be the first attribute in this’s attribute list whose qualified name is qualifiedName, and null otherwise. If attribute is non-null, then change attribute to verifiedValue and return.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "3c40fdc1457aea8cf1fe72227c7072340248c9f04858ae23fc07c79ddcd4cb4c",
       "sectionTitle": null
     },
     "dom-eventtarget-dispatchevent": {
@@ -268,6 +351,19 @@
       "sectionSha256": "779e2e941d28bf4758794ae32946a09e22cb5e2fd8b424de4882aee18bf15218",
       "sectionTitle": null
     },
+    "dom-node-insertbefore": {
+      "blockKind": "enclosing-section",
+      "quotes": {
+        "1c7add0d35acfe192b48203e2cbf685c6bce8374": {
+          "fragment": ":~:text=The%20insertBefore(node%2C%20child)%20method%20steps,node%20into%20this%20before%20child.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The insertBefore(node, child) method steps are to return the result of pre-inserting node into this before child.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "539d983498dc435a4c33174886069533b0140b13078d9b80ebe353b47764b659",
+      "sectionTitle": "Interface Node"
+    },
     "dom-node-textcontent": {
       "blockKind": "enclosing-section",
       "quotes": {
@@ -320,6 +416,19 @@
       "sectionSha256": "8e5e07b0afecea982177c93636e0c1e645c291514e132526078a5bb955a7e903",
       "sectionTitle": null
     },
+    "observing-event-listeners": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "9d98c5880d8ed6b3e0fb6b4a1fb7b530bf99f166": {
+          "fragment": ":~:text=For%20example%2C%20non%2Dpassive%20TouchEvent%20listeners,calls%20to%20preventDefault()%20are%20ignored).",
+          "fragmentUnique": true,
+          "quoteOriginal": "For example, non-passive TouchEvent listeners must block scrolling, but if all listeners are passive then scrolling can be allowed to start in parallel by making the TouchEvent uncancelable (so that calls to preventDefault() are ignored).",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "f11dd2e81e4cfb760f760889199674fa990fb5cce237e055dbb2a9651a9cb8e3",
+      "sectionTitle": "Observing event listeners"
+    },
     "queue-a-mutation-observer-compound-microtask": {
       "blockKind": "algorithm",
       "quotes": {
@@ -344,6 +453,19 @@
         }
       },
       "sectionSha256": "6b0a751a779996f9d92f8e7e9ba48aeddb4f8ea4f5149fdf552f5317888ae52a",
+      "sectionTitle": null
+    },
+    "queue-a-tree-mutation-record": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "83c078ab080d57e1f2ed78a42659d0c5dda0c2cc": {
+          "fragment": ":~:text=To%20queue%20a%20tree%20mutation,addedNodes%2C%20removedNodes%2C%20previousSibling%2C%20and%20nextSibling.",
+          "fragmentUnique": true,
+          "quoteOriginal": "To queue a tree mutation record for target with addedNodes, removedNodes, previousSibling, and nextSibling: Assert: either addedNodes or removedNodes is not empty. Queue a mutation record of \"childList\" for target with null, null, null, addedNodes, removedNodes, previousSibling, and nextSibling.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "3170b6b16240d2bf701e45e6a5804d4f6b82f5a7f34c1b5eb53e47311163adca",
       "sectionTitle": null
     },
     "remove-an-event-listener": {

@@ -64,10 +64,28 @@
     "event-loop-processing-model": {
       "blockKind": "heading-section",
       "quotes": {
+        "1a90b135bb37dd4e3969fe5c22936ba5cfca355f": {
+          "fragment": ":~:text=Set%20oldestTask%20to%20the%20first,null.%20Perform%20a%20microtask%20checkpoint.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Set oldestTask to the first runnable task in taskQueue, and remove it from taskQueue. If oldestTask's document is not null, then record task start time given taskStartTime and oldestTask's document. Set the event loop's currently running task to oldestTask. Perform oldestTask's steps. Set the event loop's currently running task back to null. Perform a microtask checkpoint.",
+          "recordedOn": "2026-12-06"
+        },
         "a15685c9922ee95dccccca601e98f48ea6cc4955": {
           "fragment": ":~:text=Set%20taskStartTime%20to%20the%20unsafe,null.%20Perform%20a%20microtask%20checkpoint.",
           "fragmentUnique": true,
           "quoteOriginal": "Set taskStartTime to the unsafe shared current time. Set oldestTask to the first runnable task in taskQueue, and remove it from taskQueue. If oldestTask's document is not null, then record task start time given taskStartTime and oldestTask's document. Set the event loop's currently running task to oldestTask. Perform oldestTask's steps. Set the event loop's currently running task back to null. Perform a microtask checkpoint.",
+          "recordedOn": "2026-12-06"
+        },
+        "bbc34985af109781f2789bc3eff5e89ca0673974": {
+          "fragment": ":~:text=If%20the%20event%20loop%20has,chosen%20in%20an%20implementation%2Ddefined%20manner.",
+          "fragmentUnique": true,
+          "quoteOriginal": "If the event loop has a task queue with at least one runnable task: Let taskQueue be one such task queue, chosen in an implementation-defined manner.",
+          "recordedOn": "2026-12-06"
+        },
+        "c7a9856cf97d847557192fa4d9027dafb27ee7b0": {
+          "fragment": ":~:text=Perform%20oldestTask's%20steps.%20Set%20the,null.%20Perform%20a%20microtask%20checkpoint.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Perform oldestTask's steps. Set the event loop's currently running task back to null. Perform a microtask checkpoint.",
           "recordedOn": "2026-12-06"
         }
       },
@@ -100,6 +118,32 @@
       "sectionSha256": "c603b85ffd6453141b19547ca94e0c56ff60c0f09c998d65493991100bcccfbb",
       "sectionTitle": null
     },
+    "task-queue": {
+      "blockKind": "enclosing-section",
+      "quotes": {
+        "d96f1de3238ca3d342ca8199e0cb2020b8be8cb9": {
+          "fragment": ":~:text=An%20event%20loop%20has%20one,is%20a%20set%20of%20tasks.",
+          "fragmentUnique": true,
+          "quoteOriginal": "An event loop has one or more task queues. A task queue is a set of tasks.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "bb3a7a5567c63649342c8b9a70acd9c81924615d6b91273de53108b55513020e",
+      "sectionTitle": "Definitions"
+    },
+    "task-source": {
+      "blockKind": "enclosing-section",
+      "quotes": {
+        "cdcb23860cf2d36cd952101ef7a19bdc73db10f1": {
+          "fragment": ":~:text=Per%20its%20source%20field%2C%20each,with%20a%20specific%20task%20queue.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Per its source field, each task is defined as coming from a specific task source. For each event loop, every task source must be associated with a specific task queue.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "bb3a7a5567c63649342c8b9a70acd9c81924615d6b91273de53108b55513020e",
+      "sectionTitle": "Definitions"
+    },
     "update-the-rendering": {
       "blockKind": "algorithm",
       "quotes": {
@@ -107,6 +151,12 @@
           "fragment": ":~:text=a%20top%2Dlevel%20traversable.-,For%20each%20doc%20of%20docs%2C,fullscreen%20steps%20for%20doc.%20%5BFULLSCREEN%5D",
           "fragmentUnique": true,
           "quoteOriginal": "For each doc of docs, run the resize steps for doc. [CSSOMVIEW] For each doc of docs, run the scroll steps for doc. [CSSOMVIEW] For each doc of docs, evaluate media queries and report changes for doc. [CSSOMVIEW] For each doc of docs, update animations and send events for doc, passing in relative high resolution time given frameTimestamp and doc's relevant global object as the timestamp. [WEBANIMATIONS] For each doc of docs, run the fullscreen steps for doc. [FULLSCREEN]",
+          "recordedOn": "2026-12-06"
+        },
+        "1581f9297c14f921471cd745b1d805b5222ebd3e": {
+          "fragment": ":~:text=Wait%20until%20at%20least%20one,window%20to%20update%20the%20rendering%3A",
+          "fragmentUnique": true,
+          "quoteOriginal": "Wait until at least one navigable whose active document's relevant agent's event loop is eventLoop might have a rendering opportunity. Set eventLoop's last render opportunity time to the unsafe shared current time. For each navigable that has a rendering opportunity, queue a global task on the rendering task source given navigable's active window to update the rendering:",
           "recordedOn": "2026-12-06"
         },
         "31effdc424b7ff2c596420cdbb09b251f6d89425": {
@@ -160,6 +210,19 @@
       },
       "sectionSha256": "40e9541405c3c4b2657cf81d9e8e8a2628621c30da0a2e5ff89d69c2a137c4d6",
       "sectionTitle": null
+    },
+    "user-interaction-task-source": {
+      "blockKind": "enclosing-section",
+      "quotes": {
+        "6b176619929ba1d406c18df341662627830f1ffb": {
+          "fragment": ":~:text=Events%20sent%20in%20response%20to,the%20user%20interaction%20task%20source.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Events sent in response to user input (e.g., click events) must be fired using tasks queued with the user interaction task source.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "c0c3c89d3964457f1fdff7a9b44ca23a14d58a70f255af83bbaf7f343f1b22ee",
+      "sectionTitle": "Generic task sources"
     }
   },
   "specTitle": "HTML",

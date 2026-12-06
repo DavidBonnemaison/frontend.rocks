@@ -2,14 +2,141 @@
   "pageId": "css-custom-properties-cascade",
   "claims": [
     {
-      "id": "css-custom-properties-cascade/spec-3-using-cascading-variables-the-var-nota-1",
+      "id": "css-custom-properties-cascade/custom-property-ordinary-inheritance-cascade",
       "type": "normative",
-      "statement": "If a property contains one or more var() functions, and those functions are syntactically valid, the entire property’s grammar must be assumed to be valid at parse time.",
+      "statement": "Custom properties are ordinary properties declared on any element and resolved with normal inheritance, cascade rules, @media conditions, style attributes, and the CSSOM.",
       "proof": {
         "kind": "spec-quote",
         "url": "https://drafts.csswg.org/css-variables-1/",
-        "anchor": "__unanchored__",
-        "quote": "If a property contains one or more var() functions, and those functions are syntactically valid, the entire property’s grammar must be assumed to be valid at parse time."
+        "anchor": "defining-variables",
+        "quote": "Custom properties are ordinary properties, so they can be declared on any element, are resolved with the normal inheritance and cascade rules, can be made conditional with @media and other conditional rules, can be used in HTML’s style attribute, can be read or set using the CSSOM, etc."
+      }
+    },
+    {
+      "id": "css-custom-properties-cascade/custom-property-var-grammar-validation",
+      "type": "normative",
+      "statement": "If a custom property value contains a var() reference, that var() call must match the var() grammar or the custom property declaration is invalid and ignored.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-variables-1/",
+        "anchor": "syntax",
+        "quote": "In addition, if the value of a custom property contains a var() reference, the var() reference must be valid according to the specified var() grammar. If not, the custom property is invalid and must be ignored."
+      }
+    },
+    {
+      "id": "css-custom-properties-cascade/custom-property-var-computed-value",
+      "type": "normative",
+      "statement": "Replacing var() parses its first argument as a custom property name and reads that custom property's computed value on the element, or yields the guaranteed-invalid value.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-variables-1/",
+        "anchor": "replace-a-var-function",
+        "quote": "Substitute arbitrary substitution functions in first arg, then parse it as a <custom-property-name>. If parsing returned a <custom-property-name>, let result be the computed value of the corresponding custom property on el. Otherwise, let result be the guaranteed-invalid value."
+      }
+    },
+    {
+      "id": "css-custom-properties-cascade/custom-property-var-fallback-value",
+      "type": "normative",
+      "statement": "The second argument to var() provides a fallback value substituted when the referenced custom property's value is the guaranteed-invalid value.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-variables-1/",
+        "anchor": "using-variables",
+        "quote": "The first argument to the function is the name of the custom property to be substituted. The second argument to the function, if provided, is a fallback value, which is used as the substitution value when the value of the referenced custom property is the guaranteed-invalid value."
+      }
+    },
+    {
+      "id": "css-custom-properties-cascade/custom-property-guaranteed-invalid-iacvt",
+      "type": "normative",
+      "statement": "When the guaranteed-invalid value appears in a property value, that property becomes invalid at computed-value time (IACVT).",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-variables-1/",
+        "anchor": "guaranteed-invalid",
+        "quote": "The guaranteed-invalid value is, well, guaranteed to be invalid. If it ever appears in a property value, then at computed value time that property becomes invalid at computed-value time."
+      }
+    },
+    {
+      "id": "css-custom-properties-cascade/iacvt-discards-prior-declaration",
+      "type": "observable",
+      "statement": "Across Chromium, Firefox, and WebKit, when color: var(--bad) and background-color: var(--bad) receive 16px, IACVT discards the earlier declaration and resets color to inherited blue and background-color to transparent.",
+      "scope": {
+        "engines": [
+          "chromium",
+          "firefox",
+          "webkit"
+        ]
+      },
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "css-var-iacvt-discards-prior-declaration",
+        "expectKeys": [
+          "iacvt-prior-red",
+          "iacvt-prior-green"
+        ]
+      }
+    },
+    {
+      "id": "css-custom-properties-cascade/subtree-override-updates-inherited-var",
+      "type": "observable",
+      "statement": "Across Chromium, Firefox, and WebKit, overriding --gap on a descendant container updates padding: var(--gap) on its child subtree without redeclaring padding while leaving sibling elements at the root --gap value.",
+      "scope": {
+        "engines": [
+          "chromium",
+          "firefox",
+          "webkit"
+        ]
+      },
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "css-var-inherits-and-substitutes-at-computed-time",
+        "expectKeys": [
+          "subtree-gap-32",
+          "subtree-gap-48"
+        ]
+      }
+    },
+    {
+      "id": "css-custom-properties-cascade/cycle-triggers-guaranteed-invalid",
+      "type": "observable",
+      "statement": "Across Chromium, Firefox, and WebKit, mutually cyclic custom properties (--a referencing --b and --b referencing --a) become guaranteed-invalid, activating var(--a, 24px) fallback or resetting unbacked padding-left to 0px via IACVT.",
+      "scope": {
+        "engines": [
+          "chromium",
+          "firefox",
+          "webkit"
+        ]
+      },
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "css-var-cycle-triggers-iacvt",
+        "expectKeys": [
+          "cyclic-var-triggers-iacvt"
+        ]
+      }
+    },
+    {
+      "id": "css-custom-properties-cascade/static-fallback-before-var-is-discarded",
+      "type": "derived",
+      "statement": "Placing a static declaration before var() cannot rescue an invalid token substitution because var() wins the cascade and IACVT resets to the inherited or initial value.",
+      "proof": {
+        "kind": "derived",
+        "from": [
+          "css-custom-properties-cascade/custom-property-var-computed-value",
+          "css-custom-properties-cascade/custom-property-guaranteed-invalid-iacvt",
+          "css-custom-properties-cascade/iacvt-discards-prior-declaration"
+        ],
+        "reasoning": "Because var() resolves against the element's computed custom property value after cascade sorting has already discarded earlier declarations, an unconvertible token yields IACVT at computed-value time and falls back to the inherited or initial value rather than the prior rule."
+      }
+    },
+    {
+      "id": "css-custom-properties-cascade/support-custom-properties",
+      "type": "support",
+      "statement": "Custom properties is Baseline Widely available (since 2019-10-05).",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "css.properties.custom-property",
+        "webFeatureId": "custom-properties"
       }
     }
   ]

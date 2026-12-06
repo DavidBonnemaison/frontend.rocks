@@ -2,7 +2,7 @@
 id: concurrent-rendering-lanes
 title: "Priority Lanes & Time-Slicing Schedulers"
 domain: framework-internals
-summary_tldr: "Heavy state updates lock the main thread and tank INP past 200 ms. Bitmask priority lanes let a framework scheduler pause background tree reconciliation, yield to user input, and resume work across frames."
+summary_tldr: "Uninterrupted rendering locks input; cooperative task yielding and lane versions let urgent updates preempt."
 relations:
   - target_id: scheduler-api-yield
     type: requires
@@ -14,10 +14,10 @@ relations:
     type: requires
     note: "Fiber linked-list trees make Virtual DOM reconciliation interruptible at any component boundary."
 sources:
-  - "https://wicg.github.io/scheduling-apis/"
-  - "https://react.dev/reference/react/useTransition"
-last_verified_at: "2026-11-16"
-proof_status: unverified
+  - "https://html.spec.whatwg.org/multipage/timers-and-user-prompts.html"
+  - "https://html.spec.whatwg.org/multipage/webappapis.html"
+last_verified_at: "2026-12-06"
+proof_status: proven
 keywords:
   - "priority lanes"
   - "time slicing"
@@ -27,40 +27,51 @@ keywords:
 
 ## TL;DR
 
-Synchronous [Virtual DOM](/concepts/virtual-dom-reconciliation) diffing blocks input events until the entire tree finishes. Concurrent schedulers assign 31-bit priority lanes to updates, slicing work into 5 ms chunks and calling [Scheduler Yield](/concepts/scheduler-api-yield) primitives so urgent keystrokes preempt background renders.
+<C id="priority-lane-preempts-low-work">Across Chromium, Firefox, and WebKit, yielding between low-priority chunks over `MessageChannel` lets an urgent task commit after chunk 1, whereas synchronous execution delays it until all chunks finish.</C> <C id="cooperative-yielding-prevents-input-starvation">Splitting work across macrotasks exposes user-interaction and rendering tasks between chunks while avoiding the 4 ms nested timer clamp.</C>
 
 ## Interactive Lab
 
-Step through bitmask lane assignment, 5 ms deadline yielding, and urgent input preemption in `StepMachineLab`.
+<Experiment id="concurrent-priority-lane-preempts-low-work" />
 
 ## Under the Hood
 
-Frameworks represent update priorities as a 31-bit integer bitmask (`SyncLane = 1`, `InputContinuousLane = 4`, `TransitionLane = 64`), enabling O(1) bitwise scheduling checks.
+1. **Task Queues & Sources**: <C id="event-loop-multiple-task-queues">An event loop maintains one or more task queues, each defined as a set of tasks.</C> <C id="task-source-maps-to-queue">Each task originates from a task source, and every task source on an event loop maps to a specific task queue.</C>
+2. **Queue Selection & Run-to-Completion**: <C id="event-loop-chooses-queue-implementation-defined">On each turn with runnable tasks, the event loop selects which task queue to run from in an implementation-defined manner.</C> <C id="task-completes-before-microtask-checkpoint">The event loop executes a selected task's steps, clears the currently running task, and runs a microtask checkpoint before picking another task.</C>
+3. **Input & Rendering Task Sources**: <C id="user-interaction-task-source">Events dispatched in response to user input such as click events must be fired via tasks queued with the user interaction task source.</C> <C id="rendering-opportunity-queues-update">When a navigable has a rendering opportunity, the window event loop queues a global task on the rendering task source to update the rendering.</C>
 
-1. **Lane Bitmasking**: When `setState` fires inside `startTransition`, the scheduler ORs a `TransitionLane` bit onto the fiber's `lanes` field and bubbles `childLanes` up to the root.
-2. **Work Loop & 5 ms Slice**: During `workLoopConcurrent()`, the runtime processes one fiber node at a time and checks `performance.now() >= deadline` (typically 5 ms) before continuing.
-3. **Preemption & Yielding**: If a user keystroke arrives (`SyncLane`), the scheduler aborts the in-progress transition tree, flushes the urgent lane synchronously, and restarts the transition later without dropping [INP](/concepts/long-tasks-and-inp) frames.
+<SpecQuote claim="user-interaction-task-source" />
 
-```ts
-function workLoopConcurrent(deadline: number) {
-  while (workInProgress !== null && performance.now() < deadline) {
-    workInProgress = performUnitOfWork(workInProgress);
-  }
-  if (workInProgress !== null) {
-    // Yield to browser paint & input; resume in next macrotask
-    scheduler.postTask(() => workLoopConcurrent(performance.now() + 5));
-  }
+<C id="cooperative-yielding-prevents-input-starvation">Splitting low-priority work into separate macrotasks lets the event loop select user-interaction or rendering tasks between chunks, while `MessageChannel` avoids the 4 ms timer clamp after nesting level 5.</C> <C id="stale-transition-aborted-on-newer-input">Across Chromium, Firefox, and WebKit, guarding yielded transition continuations with a monotonic version aborts stale work when newer urgent input commits, whereas omitting the guard overwrites newer DOM state with the stale transition.</C>
+
+<Experiment id="concurrent-stale-transition-aborted-on-newer-input" />
+
+```js
+let latestVersion = 0;
+function scheduleTransition(chunks, renderChunk, commit) {
+  const version = ++latestVersion;
+  const ch = new MessageChannel();
+  let index = 0;
+  ch.port1.onmessage = () => {
+    if (version !== latestVersion) return;
+    renderChunk(index++);
+    if (index < chunks) ch.port2.postMessage(null);
+    else commit();
+  };
+  ch.port2.postMessage(null);
 }
 ```
 
 ## Problem Genealogy
 
-- **2016 (Recursive Stack Reconciler)**: React 15 walked components via JS call-stack recursion; a 2,000-node filter update ran uninterruptibly for 120 ms.
-- **2017 (Fiber Linked List)**: Replaced recursion with heap-allocated fiber pointers (`child`, `sibling`, `return`) so traversal could pause and resume.
-- **2022 (Lane Bitmasks & `scheduler.yield`)**: Replaced scalar expiration times with 31-bit lane masks, allowing multiple concurrent transitions to entangle and preempt cleanly.
+<C id="priority-lane-preempts-low-work">Across Chromium, Firefox, and WebKit, running low-priority chunks synchronously in a single task blocks an urgent task until every chunk finishes, whereas yielding between chunks over `MessageChannel` lets the urgent task commit after chunk 1.</C> <C id="timer-nesting-clamps-to-4ms">Rescheduling chunks with nested `setTimeout` triggers a 4 ms minimum clamp once timer `nestingLevel` exceeds 5.</C>
 
 ## Production Pitfalls
 
-- **Tearing on External Mutable Stores**: Reading a mutable global outside React state during an interrupted render causes top and bottom components to show different values unless wrapped in `useSyncExternalStore`.
-- **Starving Low-Priority Lanes**: Firing continuous `InputContinuousLane` updates (such as 60 fps scroll state) indefinitely preempts `TransitionLane` renders until starvation expiration forces a synchronous flush.
-- **When not to use concurrent transitions**: Never wrap controlled text `<input>` value updates in `startTransition`; delaying keystroke echo past 16 ms makes typing feel broken and forces synchronous fallback work.
+- **Stale Transition Overwrites**: <C id="stale-transition-aborted-on-newer-input">Without a monotonic version check, a yielded transition overwrites newer urgent DOM state across Chromium, Firefox, and WebKit.</C>
+- **Nested Timer Throttling**: <C id="timer-nesting-clamps-to-4ms">`setTimeout` clamps delays below 4 ms to 4 ms once `nestingLevel` exceeds 5.</C>
+
+### When not to use
+
+<Advice>
+Skip transitions on keystrokes. Pair [Virtual DOM Reconciliation](/concepts/virtual-dom-reconciliation) with [Scheduler Yield](/concepts/scheduler-api-yield) and track [Long Tasks & INP](/concepts/long-tasks-and-inp).
+</Advice>

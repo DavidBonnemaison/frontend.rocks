@@ -32,6 +32,18 @@
     "box-generation": {
       "blockKind": "heading-section",
       "quotes": {
+        "020223161efce8837ea427a6441c8ca776a43dd2": {
+          "fragment": ":~:text=The%20element%20and%20its%20descendants,it%20generates%20no%20text%20sequences.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The element and its descendants generate no boxes or text sequences. Similarly, if a text node is defined to behave as display: none, it generates no text sequences.",
+          "recordedOn": "2026-12-06"
+        },
+        "ba5154ff8ac23be8bd64317e497d44cb25f2082b": {
+          "fragment": ":~:text=The%20element%20itself%20does%20not,element%20tree%20by%20its%20contents",
+          "fragmentUnique": true,
+          "quoteOriginal": "The element itself does not generate any boxes, but its children and pseudo-elements still generate boxes and text sequences as normal. For the purposes of box generation and layout, the element must be treated as if it had been replaced in the element tree by its contents",
+          "recordedOn": "2026-12-06"
+        },
         "eb9f28c833d8db60e9314df137e1d8273c1bc36f": {
           "fragment": ":~:text=The%20element%20and%20its%20descendants,no%20boxes%20or%20text%20sequences.",
           "fragmentUnique": true,
@@ -45,6 +57,18 @@
     "intro": {
       "blockKind": "heading-section",
       "quotes": {
+        "31f1d08a3c07b8234487561bbd60028952d9ba71": {
+          "fragment": ":~:text=Typically%2C%20an%20element%20generates%20a,generate%20any%20boxes%20at%20all.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Typically, an element generates a single box, the principal box, which represents itself and contains its contents in the box tree. However, some display values (e.g. display: list-item) generate more than one box (e.g. a principal block box and a child marker box). And some values (such as none or contents) cause the element and/or its descendants to not generate any boxes at all.",
+          "recordedOn": "2026-12-06"
+        },
+        "47ec0246db73ed250bc19b8c957c73523581e73c": {
+          "fragment": ":~:text=An%20anonymous%20box%20is%20a,generated%20from%20the%20element%20tree.",
+          "fragmentUnique": true,
+          "quoteOriginal": "An anonymous box is a box that is not associated with any element. Anonymous boxes are generated in certain circumstances to fix up the box tree when it requires a particular nested structure that is not provided by the boxes generated from the element tree.",
+          "recordedOn": "2026-12-06"
+        },
         "9d3e2a72c0684957fb5d671b9daf65f3dfa39cdf": {
           "fragment": ":~:text=To%20create%20the%20box%20tree%2C,node%20in%20the%20source%20tree.",
           "fragmentUnique": true,

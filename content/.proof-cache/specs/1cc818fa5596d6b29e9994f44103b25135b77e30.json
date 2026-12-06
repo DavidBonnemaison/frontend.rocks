@@ -1,0 +1,75 @@
+{
+  "family": "w3c-ed",
+  "maturity": "editors-draft",
+  "schemaVersion": 2,
+  "sections": {
+    "sec-computing-interactionid": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "36f20d1d5cd104cacfe337242276ebc624e41b44": {
+          "fragment": ":~:text=When%20asked%20to%20compute%20interactionId,click%2C%20or%20contextmenu%2C%20return%200.",
+          "fragmentUnique": true,
+          "quoteOriginal": "When asked to compute interactionId with event as input, run the following steps: If event’s isTrusted attribute value is false, return 0. Let type be event’s type attribute value. If type is not one among keyup, compositionstart, input, pointercancel, pointerup, click, or contextmenu, return 0.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "3dcf19092c79671767814894fc43143ef1f875e32e48ef4b4b57c86b351d546a",
+      "sectionTitle": "Computing interactionId"
+    },
+    "sec-dispatch-pending": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "2d87fa3be68f0c77084a0813fe16631f65d0cec6": {
+          "fragment": ":~:text=Let%20start%20be%20timingEntry%E2%80%99s%20startTime,granularity%20of%208ms%20or%20less.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Let start be timingEntry’s startTime attribute value. Set timingEntry’s duration to a DOMHighResTimeStamp resulting from renderingTimestamp - start, with granularity of 8ms or less.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "87e5373636ba88abb66bf2704d53f7af1e8c4656f386f66d29f73005659037d8",
+      "sectionTitle": "Dispatch pending Event Timing entries"
+    },
+    "sec-fin-event-timing": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "6d078b3f80569c6cae969d043ffa05eaaef7869e": {
+          "fragment": ":~:text=When%20asked%20to%20finalize%20event,Set%20timingEntry%E2%80%99s%20processingEnd%20to%20processingEnd.",
+          "fragmentUnique": true,
+          "quoteOriginal": "When asked to finalize event timing, with timingEntry, event, target, and processingEnd as inputs, run the following steps: If timingEntry is null, then return. Let relevantGlobal be target’s relevant global object. If relevantGlobal does not implement Window, return. Set timingEntry’s processingEnd to processingEnd.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "23d2a09443c1a493e29380ff2a4fa0e88d0085ee716f8fc724763f07fdde376f",
+      "sectionTitle": "Finalize event timing"
+    },
+    "sec-init-event-timing": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "42ca218dbadaa8aa1061a52b290f85337a47e835": {
+          "fragment": ":~:text=Let%20timingEntry%20be%20a%20new,Set%20timingEntry%E2%80%99s%20processingStart%20to%20processingStart.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Let timingEntry be a new PerformanceEventTiming object with event’s relevant realm. Set timingEntry’s name to event’s type attribute value. Set timingEntry’s entryType to \"event\". Set timingEntry’s startTime to event’s timeStamp attribute value. Set timingEntry’s processingStart to processingStart.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "0a6dfea34a59530920579172a8c3932e169f8d72b0814740927014eb7fca0774",
+      "sectionTitle": "Initialize event timing"
+    },
+    "sec-should-add-performanceeventtiming": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "f8ca578c5a56b07ce392ab481cfa5df7326fdbfa": {
+          "fragment": ":~:text=If%20options%20is%20not%20present,equal%20to%20minDuration%2C%20return%20true.",
+          "fragmentUnique": true,
+          "quoteOriginal": "If options is not present or if options’s durationThreshold is not present, let minDuration be 104. Otherwise, let minDuration be the maximum between 16 and options’s durationThreshold value. If entry’s duration attribute value is greater than or equal to minDuration, return true.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "e9db995d9d194fb32807b8a63c3750f3e81da24155cdfc5964f908bca77c42e4",
+      "sectionTitle": "Should add PerformanceEventTiming"
+    }
+  },
+  "specTitle": "Event Timing API",
+  "statusText": null,
+  "url": "https://w3c.github.io/event-timing/"
+}
