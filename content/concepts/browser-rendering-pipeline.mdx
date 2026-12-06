@@ -2,22 +2,34 @@
 id: browser-rendering-pipeline
 title: Browser Rendering Pipeline (Critical Rendering Path)
 domain: rendering-pipeline
-summary_tldr: "Avoid 60fps-killing main-thread reflows by targeting compositor-only properties—every geometric DOM write forces Style, Layout, Paint, and Composite to re-run."
+summary_tldr: "Alternating geometric DOM writes with layout properties like offsetHeight in a tight loop incurs massive overhead compared to batching mutations. Grouping DOM writes inside a single requestAnimationFrame callback allows the engine to digest them in the subsequent layout pass."
 relations:
-  - target_id: dom-cssom-construction
-    type: requires
-    note: "Style calculation requires parsed DOM and CSSOM trees before constructing the render tree."
-  - target_id: gpu-compositor-layers
+  - target_id: event-loop-tasks-microtasks
     type: under_the_hood
-    note: "Delegates promoted element layers to the GPU compositor thread after paint and layerization."
+    note: "Rendering updates run as scheduled tasks within the overarching browser event loop."
+  - target_id: requestanimationframe-vsync
+    type: under_the_hood
+    note: "Frame animation callbacks fire before style recalculation and layout in each update."
   - target_id: content-visibility
     type: contrasts_with
-    note: "content-visibility: auto skips Layout and Paint for offscreen subtrees instead of running the full pipeline."
+    note: "Proximity checks on auto-hidden subtrees can trigger recursive style and layout passes."
+  - target_id: intersection-observer
+    type: under_the_hood
+    note: "IntersectionObserver observations are evaluated after layout and paint timing settle."
+  - target_id: layout-thrashing
+    type: under_the_hood
+    note: "Synchronous geometric reads force intermediate reflows during JavaScript execution."
+  - target_id: js-resize-observer-pattern
+    type: under_the_hood
+    note: "ResizeObserver notifications cycle through additional style and layout iterations."
+  - target_id: css-container-queries
+    type: under_the_hood
+    note: "Container queries avoid the circular ResizeObserver style and layout loops."
 sources:
-  - "https://developer.mozilla.org/en-US/docs/Web/Performance/Critical_rendering_path"
-  - "https://web.dev/articles/renderingng-architecture"
-last_verified_at: "2026-11-15"
-proof_status: unverified
+  - "https://drafts.csswg.org/css-display-3/"
+  - "https://html.spec.whatwg.org/multipage/webappapis.html"
+last_verified_at: "2026-12-06"
+proof_status: proven
 keywords:
   - "reflow"
   - "repaint"
@@ -28,48 +40,56 @@ keywords:
 
 ## TL;DR
 
-The rendering engine executes five sequential phases: Style, Layout, Paint, Layerize, and Composite. Mutating geometric properties invalidates every downstream phase; mutating `transform` or `opacity` bypasses Style, Layout, and Paint directly to the Compositor Thread.
+<C id="interleaved-dom-writes-and-reads-force-layout-thrashing">Alternating geometric DOM writes with layout properties like `offsetHeight` in a tight loop incurs massive overhead compared to batching mutations.</C> <C id="raf-is-safe-batch-window-before-layout">Grouping DOM writes inside a single `requestAnimationFrame` callback allows the engine to digest them in the subsequent layout pass without extra reflows.</C>
 
 ## Interactive Lab
 
-Simulate how each DOM/CSS mutation triggers specific phases of the Blink pipeline in `StepMachineLab`.
+<Experiment id="raf-before-resize-observer" />
 
 ## Under the Hood
 
-Blink executes frame rendering as a strict unidirectional pipeline from Style through Layout, Paint, Layerize, and Composite. Modifying geometry at Layout invalidates every downstream stage, whereas mutating `transform` or `opacity` updates a GPU compositor matrix directly without re-running Style, Layout, or Paint.
+1. **Rendering Task and Eligibility**: <C id="rendering-step-runs-as-event-loop-task">The [event loop](/concepts/event-loop-tasks-microtasks) queues a task on the rendering task source whenever a navigable encounters an opportunity to repaint.</C> <C id="hidden-or-render-blocked-documents-skipped">During this step, documents that are render-blocked, marked `hidden`, suppressed for view transitions, or without a rendering opportunity get stripped from the pipeline.</C>
+2. **Shadow-Tree Traversal**: <C id="document-order-parent-before-child">Active documents run in topological order where ancestor documents precede child frames, and siblings resolve in shadow-including tree order.</C>
+3. **Synchronous Pre-Layout Handlers**: <C id="rendering-pipeline-callback-order">The pipeline fires resize hooks, scroll steps, media query evaluations, Web Animations updates, and fullscreen callbacks strictly in sequence.</C>
+4. **Scripted Animation Callbacks**: <C id="raf-runs-before-style-layout-and-resize-observer">Scheduled [`requestAnimationFrame`](/concepts/requestanimationframe-vsync) callbacks execute prior to style resolution, layout calculation, and `ResizeObserver` notifications.</C>
+5. **Formatting and Layout Invalidation**: <C id="css-box-tree-generated-from-element-tree">The engine builds a CSS box formatting tree from the element tree according to the `display` properties of each node.</C> <C id="containing-block-drives-box-sizing-and-positioning">For root continuous media, the initial containing block establishes a block formatting context matching the small viewport on the canvas.</C>
+6. **Proximity & Offscreen Re-passes**: <C id="content-visibility-auto-triggers-extra-layout-pass">When elements with [`content-visibility: auto`](/concepts/content-visibility) become relevant during proximity checks, the rendering loop triggers another style and layout pass.</C>
+7. **Observation and Visual Emission**: <C id="intersection-observer-and-paint-follow-layout">Once style, layout, and ResizeObserver cycles settle, the engine delivers [IntersectionObserver](/concepts/intersection-observer) records, captures timing metrics, and paints visual output.</C>
 
-1. **Style (Recalc Style)**: Blink matches every node from [DOM & CSSOM Construction](/concepts/dom-cssom-construction) against CSSOM rules (governed by [CSS Cascade Layers](/concepts/css-cascade-layers)) and computes resolved `ComputedStyle` values (unless skipped offscreen via [content-visibility](/concepts/content-visibility)).
-2. **Layout (Reflow)**: The engine computes exact geometry (boxes, `x/y` coordinates, widths, heights) in the `LayoutTree`.
-3. **Paint**: Emits a list of draw instructions (`DisplayItems`: backgrounds, borders, glyphs) sorted by [CSS Stacking Context](/concepts/css-stacking-context), without rasterizing yet.
-4. **Composite**: The `Compositor Thread` splits [GPU Compositor Layers](/concepts/gpu-compositor-layers) into tiles, rasterizes them on GPU, and applies `transform` / `opacity` without blocking the main thread.
+<SpecQuote claim="raf-runs-before-style-layout-and-resize-observer" />
 
-```css
-/* Triggers Layout -> Paint -> Composite (expensive on main thread) */
-.drawer.open {
-  left: 0;
-  width: 320px;
-}
+<C id="raf-executes-before-resize-observer-in-frame">In Chromium and Firefox, an element size change triggers its scheduled `requestAnimationFrame` callback before delivering the `ResizeObserver` notification with the updated geometry.</C>
 
-/* Skips Layout and Paint; runs on Compositor Thread */
-.drawer-fast.open {
-  transform: translate3d(0, 0, 0);
-}
+```js from="raf-before-resize-observer:treatment"
+window.__useRenderingStep = true;
 ```
-
-| Mutated Property | Triggered Phases | Main Thread Cost |
-| :--- | :--- | :--- |
-| `width` / `top` / `margin` | Style -> Layout -> Paint -> Composite | High |
-| `background-color` / `box-shadow` | Style -> Paint -> Composite | Medium |
-| `transform` / `opacity` | Composite only (if promoted layer) | Near zero |
 
 ## Problem Genealogy
 
-- **1999 (DOM Level 1)**: Every DOM read/write triggers synchronous recalculations on a single thread, an architecture designed for static hypertext, later abused for interactive apps.
-- **2008 (Hardware Acceleration)**: Separation of the `Compositor Thread` to animate scrolling and transforms off the main thread.
-- **2021+ (RenderingNG)**: Modular pipeline architecture isolating each phase for parallel GPU rasterization.
+<C id="rendering-step-runs-as-event-loop-task">The HTML standard formalizes frame updates as a single rendering task in the event loop rather than letting scripts observe arbitrary intermediate paint states.</C> <C id="raf-runs-before-style-layout-and-resize-observer">Ordering `requestAnimationFrame` ahead of style, layout, and `ResizeObserver` gives scripts one deterministic batch window before geometry settles.</C>
 
 ## Production Pitfalls
 
-- **[Layout Thrashing](/concepts/layout-thrashing)**: Reading `element.offsetHeight` immediately after writing `element.style.width` inside a `for` loop forces a synchronous Layout on every iteration, turning a 16 ms frame budget into a 200 ms stall.
-- **Layer Explosion**: Applying `will-change: transform` to hundreds of nodes exhausts mobile GPU VRAM and crashes tabs.
-- **When not to use manual promotion**: Do not force `translateZ(0)` on static elements; let the engine promote layers only during active animations.
+- **Layout Thrashing via Synchronous Reads**: <C id="interleaved-dom-writes-and-reads-force-layout-thrashing">Alternating geometric DOM writes with layout properties like `offsetHeight` in a tight loop incurs massive overhead compared to batching mutations.</C> See [Layout Thrashing](/concepts/layout-thrashing) for read/write batching patterns.
+- **Infinite Resize Cascades**: <C id="resize-observer-loop-repeats-style-and-layout">Delivering active [`ResizeObserver`](/concepts/js-resize-observer-pattern) notifications requires recursive style recalculation and layout in the same frame, flagging skipped deeper entries with errors.</C> <C id="resize-observer-mutation-loop-triggers-error-event">In Chromium and Firefox, modifying an observed ancestor's dimensions inside a `ResizeObserver` handler creates circular dependencies that trigger a loop error on `window`.</C>
+- **Wasted Frame Scheduling Work**: <C id="unnecessary-rendering-skipped-without-raf">The engine drops a document from the rendering pass when visual changes are absent and the animation callback map has no registered entries.</C> <C id="empty-raf-keeps-rendering-step-active">Re-registering no-op `requestAnimationFrame` loops defeats this cull phase on visible idle documents, forcing frame scheduling overhead on every tick.</C>
+
+```js from="interleaved-writes-reads-layout-thrashing:treatment"
+
+let total = 0;
+for (let i = 0; i < items.length; i++) {
+  items[i].style.width = (100 + (i % 50)) + 'px';
+  total += items[i].offsetHeight;
+}
+return total;
+```
+
+### When not to use
+
+<Advice>
+Do not maintain continuous `requestAnimationFrame` loops for passive tracking on idle pages. <C id="empty-raf-keeps-rendering-step-active">Re-registering no-op `requestAnimationFrame` loops defeats this cull phase on visible idle documents, forcing frame scheduling overhead on every tick.</C> Rely on [IntersectionObserver](/concepts/intersection-observer) instead.
+</Advice>
+
+<Advice>
+Do not write sizing styles back to parent nodes within a `ResizeObserver` callback. <C id="resize-observer-loop-repeats-style-and-layout">Delivering active `ResizeObserver` notifications requires recursive style recalculation and layout in the same frame, flagging skipped deeper entries with errors.</C> Use [CSS Container Queries](/concepts/css-container-queries) for layout adaptability.
+</Advice>

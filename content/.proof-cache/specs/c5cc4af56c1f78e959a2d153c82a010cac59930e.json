@@ -1,0 +1,71 @@
+{
+  "family": "whatwg",
+  "maturity": "living-standard",
+  "schemaVersion": 2,
+  "sections": {
+    "update-the-rendering": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "020cd07f2ab1c4d9790fb0f52888a287e801cb83": {
+          "fragment": ":~:text=a%20top%2Dlevel%20traversable.-,For%20each%20doc%20of%20docs%2C,fullscreen%20steps%20for%20doc.%20%5BFULLSCREEN%5D",
+          "fragmentUnique": true,
+          "quoteOriginal": "For each doc of docs, run the resize steps for doc. [CSSOMVIEW] For each doc of docs, run the scroll steps for doc. [CSSOMVIEW] For each doc of docs, evaluate media queries and report changes for doc. [CSSOMVIEW] For each doc of docs, update animations and send events for doc, passing in relative high resolution time given frameTimestamp and doc's relevant global object as the timestamp. [WEBANIMATIONS] For each doc of docs, run the fullscreen steps for doc. [FULLSCREEN]",
+          "recordedOn": "2026-12-06"
+        },
+        "31effdc424b7ff2c596420cdbb09b251f6d89425": {
+          "fragment": ":~:text=Filter%20non%2Drenderable%20documents%3A%20Remove%20from,currently%20have%20a%20rendering%20opportunity.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Filter non-renderable documents: Remove from docs any Document object doc for which any of the following are true: doc is render-blocked; doc's visibility state is \"hidden\"; doc's rendering is suppressed for view transitions; or doc's node navigable doesn't currently have a rendering opportunity.",
+          "recordedOn": "2026-12-06"
+        },
+        "4702dd94d23c8c81fd5d907751804d33122845be": {
+          "fragment": ":~:text=If%20checkForInitialDetermination%20is%20true%20and,hadInitialVisibleContentVisibilityDetermination%20is%20true%2C%20then%20continue.",
+          "fragmentUnique": true,
+          "quoteOriginal": "If checkForInitialDetermination is true and element is now relevant to the user, then set hadInitialVisibleContentVisibilityDetermination to true. If hadInitialVisibleContentVisibilityDetermination is true, then continue.",
+          "recordedOn": "2026-12-06"
+        },
+        "63efa9fc34d9d2c487ca1dbc20e59c7dff97bbbc": {
+          "fragment": ":~:text=Gather%20active%20resize%20observations%20at,resize%20loop%20error%20given%20doc.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Gather active resize observations at depth resizeObserverDepth for doc. If doc has active resize observations: Set resizeObserverDepth to the result of broadcasting active resize observations given doc. Continue. Otherwise, break. If doc has skipped resize observations, then deliver resize loop error given doc.",
+          "recordedOn": "2026-12-06"
+        },
+        "721e5d38b0151b44139d92b2330b8c73d75c8dfc": {
+          "fragment": ":~:text=For%20each%20navigable%20that%20has,window%20to%20update%20the%20rendering%3A",
+          "fragmentUnique": true,
+          "quoteOriginal": "For each navigable that has a rendering opportunity, queue a global task on the rendering task source given navigable's active window to update the rendering:",
+          "recordedOn": "2026-12-06"
+        },
+        "73aa9f60c78a6df5b3468980dcc5c9ba0e184ea7": {
+          "fragment": ":~:text=for%20doc.%20%5BCSSVIEWTRANSITIONS%5D-,For%20each%20doc%20of%20docs%2C,to%20reflect%20the%20current%20state.",
+          "fragmentUnique": true,
+          "quoteOriginal": "For each doc of docs, run the update intersection observations steps for doc, passing in the relative high resolution time given now and doc's relevant global object as the timestamp. [INTERSECTIONOBSERVER] For each doc of docs, record rendering time for doc given unsafeStyleAndLayoutStartTime. For each doc of docs, mark paint timing for doc. For each doc of docs, update the rendering or user interface of doc and its node navigable to reflect the current state.",
+          "recordedOn": "2026-12-06"
+        },
+        "79305aa057127bacf86f09bed1276600ceb89da7": {
+          "fragment": ":~:text=Any%20Document%20B%20whose%20container,containers%20in%20C's%20node%20tree.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Any Document B whose container document is A must be listed after A in the list. If there are two documents A and B that both have the same non-null container document C, then the order of A and B in the list must match the shadow-including tree order of their respective navigable containers in C's node tree.",
+          "recordedOn": "2026-12-06"
+        },
+        "9dffa995f25ff160c0126023356c4393292802f6": {
+          "fragment": ":~:text=Unnecessary%20rendering%3A%20Remove%20from%20docs,animation%20frame%20callbacks%20is%20empty.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Unnecessary rendering: Remove from docs any Document object doc for which all of the following are true: the user agent believes that updating the rendering of doc's node navigable would have no visible effect; and doc's map of animation frame callbacks is empty.",
+          "recordedOn": "2026-12-06"
+        },
+        "f878a86a306a6b85dd58f75db5d903d2bac094a2": {
+          "fragment": ":~:text=contextrestored%20at%20canvas.-,For%20each%20doc%20of%20docs%2C,and%20update%20layout%20for%20doc.",
+          "fragmentUnique": true,
+          "quoteOriginal": "For each doc of docs, run the animation frame callbacks for doc, passing in the relative high resolution time given frameTimestamp and doc's relevant global object as the timestamp. Let unsafeStyleAndLayoutStartTime be the unsafe shared current time. For each doc of docs: Let resizeObserverDepth be 0. While true: Recalculate styles and update layout for doc.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "40e9541405c3c4b2657cf81d9e8e8a2628621c30da0a2e5ff89d69c2a137c4d6",
+      "sectionTitle": null
+    }
+  },
+  "specTitle": "HTML",
+  "statusText": null,
+  "url": "https://html.spec.whatwg.org/multipage/webappapis.html"
+}

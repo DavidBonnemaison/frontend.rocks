@@ -1,0 +1,80 @@
+{
+  "family": "csswg",
+  "maturity": "editors-draft",
+  "schemaVersion": 2,
+  "sections": {
+    "dont-global": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "88f062d9f5bf76920d3f91891f43d463999a033b": {
+          "fragment": ":~:text=Telling%20it%20to%20do%20so,slow%20down%20or%20even%20crash.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Telling it to do so explicitly doesn’t help anything, and in fact has the capacity to do a lot of harm; some of the stronger optimizations that are likely to be tied to will-change end up using a lot of a machine’s resources, and when overused like this can cause the page to slow down or even crash.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "e4e6260cd076e7a65ed9cd08628cce3f3e260c62aef9aa32802156a89f97bfeb",
+      "sectionTitle": "Don't Spam will-change Across Too Many Properties or Elements"
+    },
+    "dont-waste": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "732dde70db30c56954bbf173de1c008539f755c3": {
+          "fragment": ":~:text=Because%20the%20optimizations%20browsers%20use,the%20browser%20would%20otherwise%20do.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Because the optimizations browsers use for changing some properties are expensive, browsers remove them and revert to normal behavior as soon as they can in normal circumstances. However, will-change will generally override this behavior, maintaining the optimizations for much longer than the browser would otherwise do.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "bcce942177d8295bcde513531aadbd168b93b9fe1d86b6b11fa2bdc37b4a1ab8",
+      "sectionTitle": "Don't Waste Resources On Elements That Have Stopped Changing"
+    },
+    "give-time": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "fdaa9afdbcb80846c60fa8a9cc95d4afdb0648ea": {
+          "fragment": ":~:text=Another%20common%20bad%20pattern%20is,has%20little%20to%20no%20effect.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Another common bad pattern is to apply will-change to an element immediately before starting the animation or property change that it’s meant to help with. Unfortunately, most of those optimizations need time to be applied, and so they don’t have enough time to set-up when this is done, and the will-change has little to no effect.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "2ab1408bc5f2b34d18842e57e1a0889220f0d38cf921b2524ae1e9a364b05402",
+      "sectionTitle": "Give will-change Sufficient Time To Work"
+    },
+    "will-change": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "031486dbb7d2841a733a5dde76318444f718f1e4": {
+          "fragment": ":~:text=absolutely%20positioned%20elements.-,If%20any%20non%2Dinitial%20value%20of,block%20for%20fixed%20positioned%20elements.",
+          "fragmentUnique": true,
+          "quoteOriginal": "If any non-initial value of a property would cause the element to generate a containing block for fixed positioned elements, specifying that property in will-change must cause the element to generate a containing block for fixed positioned elements.",
+          "recordedOn": "2026-12-06"
+        },
+        "6aa06657ec6cb546ad358c0ef189b5d88cff1cb6": {
+          "fragment": ":~:text=The%20will%2Dchange%20property%20provides%20a,changing%20or%20animating%20that%20feature.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The will-change property provides a rendering hint to the user agent, stating what kinds of changes the author expects to perform on the element. This allows the user agent to perform ahead-of-time any optimizations necessary for rendering those changes smoothly, avoiding “jank” when the author does begin changing or animating that feature.",
+          "recordedOn": "2026-12-06"
+        },
+        "725cf5ca1eec0369cabe81dee759fa3e5f5e9b67": {
+          "fragment": "",
+          "fragmentUnique": false,
+          "quoteOriginal": "If any non-initial value of a property would create a stacking context on the element, specifying that property in will-change must create a stacking context on the element.",
+          "recordedOn": "2026-12-06"
+        },
+        "af2eb7aef1e092cb249533a8f097628e9d614930": {
+          "fragment": ":~:text=fixed%20positioned%20elements.-,If%20any%20non%2Dinitial%20value%20of,the%20property%20is%20eventually%20changed.",
+          "fragmentUnique": true,
+          "quoteOriginal": "If any non-initial value of a property would cause rendering differences on the element (such as using a different anti-aliasing strategy for text), the user agent should use that alternate rendering when the property is specified in will-change, to avoid sudden rendering differences when the property is eventually changed.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "6cc92727ac49f01a10dfe6bccf924952b5a11f74ff5bd1e3f723d09d2ac446f5",
+      "sectionTitle": "Hinting at Future Behavior: the will-change property"
+    }
+  },
+  "specTitle": "CSS Will Change Module Level 1",
+  "statusText": null,
+  "url": "https://drafts.csswg.org/css-will-change-1/"
+}
