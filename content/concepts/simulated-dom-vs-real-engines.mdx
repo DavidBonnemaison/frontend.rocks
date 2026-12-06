@@ -2,7 +2,7 @@
 id: simulated-dom-vs-real-engines
 title: "Simulated DOM (JSDOM/HappyDOM) vs Real Browser Engines"
 domain: testing-verification
-summary_tldr: "Green JSDOM tests ship broken layouts because Node.js DOM shims lack a layout engine, returning zeros for geometry and ignoring stacking contexts and CORS."
+summary_tldr: "DOM shims pass tests with 0px stubs; real browser engines resolve boxes, overflow, hit-testing, and media queries."
 relations:
   - target_id: render-tree-layout
     type: requires
@@ -14,11 +14,10 @@ relations:
     type: requires
     note: "Simulated fetch mocks bypass browser CORS preflight and SameSite cookie enforcement."
 sources:
-  - "https://html.spec.whatwg.org/multipage/dom.html"
-  - "https://github.com/jsdom/jsdom"
-  - "https://playwright.dev/docs/browsers"
-last_verified_at: "2026-11-16"
-proof_status: unverified
+  - "https://drafts.csswg.org/cssom/"
+  - "https://drafts.csswg.org/cssom-view-1/"
+last_verified_at: "2026-12-06"
+proof_status: proven
 keywords:
   - "jsdom"
   - "happydom"
@@ -29,37 +28,49 @@ keywords:
 
 ## TL;DR
 
-Simulated DOMs (JSDOM, HappyDOM) execute DOM tree mutations in Node.js without a style, layout, or paint pipeline. They return `0` for `getBoundingClientRect()`, skip [CSS Stacking Context](/concepts/css-stacking-context) hit-testing, and bypass [CORS Preflight](/concepts/cors-preflight-samesite) checks that only real browser engines enforce.
+<C id="layout-box-required-for-geometry-apis">Without rendered CSS boxes, geometry and overflow metrics collapse to zero.</C> <C id="real-engine-media-query-matches-viewport">At an 800x600 viewport, `matchMedia('(min-width: 600px)')` matches while `matchMedia('(max-width: 500px)')` is false across Chromium, Firefox, and WebKit.</C>
 
 ## Interactive Lab
 
-Compare how a simulated DOM and a real Blink engine evaluate element geometry, stacking order, and network boundaries in `StepMachineLab`.
+<Experiment id="real-engine-computed-geometry-and-overflow" />
 
 ## Under the Hood
 
-Blink, Gecko, and WebKit run a multi-stage C++ pipeline from HTML parsing to GPU compositing. Simulated DOM libraries reimplement only the JavaScript object model in Node.js and stub out geometry.
+1. **Rendered Browsing Context Requirement**: <C id="getcomputedstyle-requires-rendered-context">`getComputedStyle()` populates resolved longhand values from the document's style rules only when the element is connected, in the flat tree, and rooted in a rendered browsing context.</C>
+2. **Used vs. Computed Resolution**: <C id="resolved-value-uses-layout-when-rendered">For layout properties such as `width` and `height`, `getComputedStyle()` returns the used value only when `display` is neither `none` nor `contents`; otherwise it returns the computed value.</C>
+3. **Box-Fragment Bounding Rects**: <C id="getboundingclientrect-requires-layout-boxes">`getBoundingClientRect()` derives its `DOMRect` from `getClientRects()` box fragments and returns zero `x`, `y`, `width`, and `height` when no layout boxes exist.</C>
+4. **Padding-Edge Width**: <C id="clientwidth-measures-padding-edge">`Element.clientWidth` returns zero when an element has an inline box or no associated box, and otherwise returns the unscaled padding-edge width excluding any rendered scrollbar.</C>
+5. **Scrolling Area Width**: <C id="scrollwidth-measures-scrolling-area">`Element.scrollWidth` returns zero when an element has no associated layout box and otherwise returns the width of the element's scrolling area.</C>
+6. **Viewport Hit-Testing**: <C id="elementfrompoint-hit-tests-viewport-boxes">`document.elementFromPoint(x, y)` returns `null` without a viewport or outside viewport bounds, and otherwise returns the element whose transformed box is a hit-test target at `(x, y)`.</C>
+7. **Document-Bound Media Queries**: <C id="matchmedia-evaluates-document-state">A `MediaQueryList` object's `matches` boolean is true only when its parsed media query list matches the current state of its associated document.</C>
 
-1. **No CSSOM or Box Tree**: JSDOM parses inline styles into strings but never runs cascade resolution or [Render Tree Layout](/concepts/render-tree-layout), so `offsetWidth` and `getBoundingClientRect()` return `0`.
-2. **Missing Hit-Testing**: `elementFromPoint()` and synthetic clicks in JSDOM dispatch DOM events directly on the target node without checking `pointer-events: none`, `z-index` occlusion, or `overflow: hidden` clipping.
-3. **Permissive Network Stack**: Node.js `undici` or mocked `fetch()` skips browser origin policies, `SameSite` cookie jars, and mixed-content blocks.
+<SpecQuote claim="resolved-value-uses-layout-when-rendered" />
+
+<C id="real-engine-computed-geometry-and-overflow">Across Chromium, Firefox, and WebKit, a rendered 160px block box with a 320px child resolves `getComputedStyle().width` to `160px`, `rectWidth` to `160`, and `scrollWidth` `320` > `clientWidth` `160`, whereas `display: none` collapses all four metrics to `0` and `auto`.</C>
+
+<C id="real-engine-media-query-matches-viewport">Across Chromium, Firefox, and WebKit at an 800x600 viewport, `window.matchMedia('(min-width: 600px)').matches` is `true`, `'(max-width: 500px)'` is `false`, and `@media (min-width: 600px)` widens the probe from `120px` to `640px`.</C>
+
+<Experiment id="real-engine-media-query-matches-viewport" />
 
 ```ts
-// JSDOM passes even when an overlay blocks the button
-test('submit button geometry', () => {
-  document.body.innerHTML = `<button style="width:120px">Save</button>`;
-  const btn = document.querySelector('button')!;
-  expect(btn.getBoundingClientRect().width).toBe(0); // JSDOM stub
-});
+const box = document.getElementById('box')!;
+const rect = box.getBoundingClientRect();
+const resolvedWidth = getComputedStyle(box).width;
+const overflows = box.scrollWidth > box.clientWidth;
+const matchesDesktop = window.matchMedia('(min-width: 600px)').matches;
 ```
 
 ## Problem Genealogy
 
-- **2010 (JSDOM in Node.js)**: Eliminated 1.5s-3s per-suite browser startup overhead, cutting pure JS unit test suites from minutes to sub-second runs.
-- **2019 (HappyDOM)**: Traded spec completeness for 2x-4x faster HTML parsing in SSR and component tests, while keeping geometry stubbed at `0`.
-- **2022 (Vitest Browser Mode & Playwright CT)**: Reintroduced real Chromium/WebKit frames over WebDriver BiDi and CDP, adding ~300ms worker boot cost in exchange for authentic layout and security boundaries.
+<C id="getboundingclientrect-requires-layout-boxes">`getBoundingClientRect()` derives its `DOMRect` from `getClientRects()` box fragments and returns zero `x`, `y`, `width`, and `height` when no layout boxes exist.</C> <C id="layout-box-required-for-geometry-apis">Without an active box tree and viewport, CSSOM and CSSOM View geometry, overflow, and resolved layout styles collapse to zero or computed fallbacks.</C>
 
 ## Production Pitfalls
 
-- **Invisible Occlusion Bugs**: A modal backdrop with `z-index: 50` covers a submit button in production, yet JSDOM `fireEvent.click(btn)` succeeds because it never executes hit-testing.
-- **False-Negative ResizeObserver Tests**: Components relying on `ResizeObserver` or `IntersectionObserver` never receive real viewport intersections in Node.js unless manually mocked, hiding infinite-loop layout bugs.
-- **When not to use Simulated DOMs**: Never validate sticky positioning, scroll-snap thresholds, `getBoundingClientRect()` measurements, focus-trap visibility, or [CORS](/concepts/cors-preflight-samesite) cookie flows in JSDOM or HappyDOM; execute those assertions inside a real headless browser engine.
+- **Zeroed Geometry & Overflow**: <C id="layout-box-required-for-geometry-apis">Without rendered boxes, geometry, overflow, and resolved layout styles collapse to zero or computed fallbacks.</C>
+- **Null Hit-Tests**: <C id="elementfrompoint-hit-tests-viewport-boxes">`document.elementFromPoint(x, y)` returns `null` when no viewport exists.</C>
+
+### When not to use
+
+<Advice>
+Never assert [render-tree layout](/concepts/render-tree-layout) metrics, [CSS stacking context](/concepts/css-stacking-context) hit-testing, viewport media queries, or [CORS preflight](/concepts/cors-preflight-samesite) boundaries in a simulated DOM; run those checks in a real browser engine.
+</Advice>

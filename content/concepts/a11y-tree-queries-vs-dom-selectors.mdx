@@ -2,7 +2,7 @@
 id: a11y-tree-queries-vs-dom-selectors
 title: "Accessibility-Tree Queries vs DOM Implementation Coupling"
 domain: testing-verification
-summary_tldr: "CSS and data-testid selectors pass on clickable divs that screen readers and keyboards cannot reach; querying by computed ARIA role and accessible name tests the user-facing contract."
+summary_tldr: "CSS and testid selectors pass on unfocusable <div>s; ARIA role and AccName queries enforce real control semantics."
 relations:
   - target_id: accessibility-tree-aria
     type: requires
@@ -11,11 +11,10 @@ relations:
     type: requires
     note: "Accessibility-tree queries respect aria-hidden and inert subtrees when filtering exposed controls."
 sources:
-  - "https://www.w3.org/TR/accname-1.2/"
-  - "https://www.w3.org/TR/wai-aria-1.2/"
-  - "https://testing-library.com/docs/queries/byrole/"
-last_verified_at: "2026-11-16"
-proof_status: unverified
+  - "https://w3c.github.io/accname/"
+  - "https://w3c.github.io/aria/"
+last_verified_at: "2026-12-06"
+proof_status: proven
 keywords:
   - "accessibility-tree"
   - "getbyrole"
@@ -26,37 +25,44 @@ keywords:
 
 ## TL;DR
 
-Querying tests with `.btn-primary` or `data-testid` couples assertions to private markup while passing on inaccessible `<div onClick>` elements. Resolving controls by computed [Accessibility Tree](/concepts/accessibility-tree-aria) role and accessible name enforces semantic HTML, excludes [inert](/concepts/inert-attribute-focus) subtrees, and survives DOM refactors.
+<C id="native-button-focusable-and-disableable">Across Chromium, Firefox, and WebKit, a native `<button>` has `tabIndex` `0` and suppresses click events when `disabled`, whereas a `<div class="btn">` has `tabIndex` `-1` and ignores `disabled`.</C> <C id="a11y-tree-contract-verifies-semantics-and-visibility">Evaluating ARIA roles, AccName precedence, and `aria-hidden` pruning separates accessible `<button>` and `<label for>` controls from non-focusable `<div>` markup and hidden subtrees.</C>
 
 ## Interactive Lab
 
-Compare how a CSS selector and a computed ARIA role query resolve against broken markup in `PatternComparatorLab`.
+<Experiment id="a11y-label-association-control-binding" />
 
 ## Under the Hood
 
-Role-based locators in Playwright and Testing Library run a subset of the browser's WAI-ARIA role and AccName 1.2 algorithms on the DOM subtree before matching.
+1. **Role Token Resolution**: <C id="role-first-valid-token">In the [Accessibility Tree](/concepts/accessibility-tree-aria), the first non-abstract WAI-ARIA role token (ASCII case-insensitive) in a `role` attribute defines the role exposed by the user agent.</C>
+2. **AccName Precedence (`aria-labelledby` over `aria-label`)**: <C id="aria-labelledby-beats-aria-label">User agents give precedence to `aria-labelledby` over `aria-label` when computing an element's accessible name property.</C> <C id="aria-label-without-dom-text">Authors may set `aria-label` when DOM text or a tooltip is undesirable, but should use `aria-labelledby` when visible label text exists in the DOM.</C>
+3. **Native Markup and Content Fallbacks**: <C id="accname-host-label-precedence">In AccName computation, Host Language Label runs as an `Otherwise` fallback that reads native attributes (`alt`) or elements (HTML `<label>` or SVG `<title>`) unless the node is presentational.</C> <C id="accname-content-fallback">Name From Content runs as the next `Otherwise` fallback when the node's role allows name from content or it is referenced by `aria-labelledby`, `aria-describedby`, or a host language label.</C>
+4. **Visibility and Presentational Pruning**: <C id="aria-hidden-excludes-subtree">An element is excluded from the accessibility tree when it or any accessibility ancestor is not rendered (such as `display: none`) or sets `aria-hidden="true"`.</C> <C id="none-presentation-hides-element-role">On non-focusable elements, `role="none"` or `role="presentation"` suppresses native semantics from accessibility APIs while exposing non-presentational descendants.</C>
 
-1. **Implicit & Explicit Role Resolution**: The locator maps native elements (`<button>`, `<a href>`, `<input type="checkbox">`) to implicit ARIA roles unless overridden by an explicit `role` attribute.
-2. **AccName 1.2 Computation**: The query walks `aria-labelledby`, `aria-label`, associated `<label>`, inner text, and `alt` attributes in strict spec priority to compute the accessible name.
-3. **Subtree Pruning**: Nodes inside `display: none`, `visibility: hidden`, `aria-hidden="true"`, or [inert](/concepts/inert-attribute-focus) containers are excluded from the queryable tree.
+<SpecQuote claim="aria-labelledby-beats-aria-label" />
+
+<C id="label-for-binds-control-and-focus">Across Chromium, Firefox, and WebKit, `<label for="email">` binds `label.control`, sets `input.labels.length` to `1`, and forwards click activation to the input, whereas a `<div>` or `<label>` without `for` leaves it unbound.</C>
+
+<Experiment id="a11y-button-vs-div-keyboard-activation" />
 
 ```ts
-// Fails if <div onClick> replaces <button> or label text disappears
-await page.getByRole('button', { name: 'Confirm order' }).click();
+// Fails if <div class="btn"> replaces <button> or aria-hidden="true" hides the control
+await page.getByRole('button', { name: 'Submit order' }).click();
 
-// Fails if dialog lacks role="dialog" or accessible heading
-const modal = page.getByRole('dialog', { name: 'Payment' });
-await expect(modal).toBeVisible();
+// Fails if <label for="email"> is replaced by a styled <div>
+await page.getByRole('textbox', { name: 'Work email' }).fill('user@example.com');
 ```
 
 ## Problem Genealogy
 
-- **2014 (CSS Selector Suites in Selenium/Enzyme)**: Tests queried `.header > div:nth-child(2) > span`, breaking on every CSS refactor and passing when buttons were non-focusable `<div>` tags.
-- **2018 (`data-testid` Everywhere)**: Eliminated CSS class coupling, yet still masked missing `<label>` associations and broken `aria-hidden` states in 40%+ of audited forms.
-- **2020 (`getByRole` Default)**: Standardized AccName 1.2 queries in Testing Library and Playwright, turning accessibility regressions into immediate test failures.
+<C id="role-first-valid-token">In the [Accessibility Tree](/concepts/accessibility-tree-aria), user agents resolve an element's role from the first non-abstract WAI-ARIA role token in its `role` attribute.</C> <C id="a11y-tree-contract-verifies-semantics-and-visibility">Resolving ARIA roles, AccName precedence, and `aria-hidden` pruning separates accessible native controls (`<button>`, `<label for>`) from non-focusable `<div>` markup and hidden subtrees.</C>
 
 ## Production Pitfalls
 
-- **Slow `getByRole` Scans on Huge DOMs**: Running `getByRole` across 5,000+ unvirtualized table cells in JSDOM executes JS AccName traversal synchronously and can add 150ms-400ms per query.
-- **Overusing `name` Regexes on Dynamic Badges**: Matching `/save/i` against a button containing an unread count badge or icon `aria-label` breaks when copy changes unless scoped cleanly.
-- **When not to use `getByRole`**: Never force `getByRole` for purely decorative `<canvas>` charts, third-party SVG primitives without semantic roles, or unlabelled layout containers; use `data-testid` explicitly for non-interactive visual anchors.
+- **Non-Focusable Wrappers**: <C id="none-presentation-hides-element-role">On non-focusable elements, `role="none"` or `role="presentation"` strips native semantics while still exposing non-presentational descendants.</C>
+- **Conflicting Labels**: <C id="aria-labelledby-beats-aria-label">User agents prioritize `aria-labelledby` over `aria-label` when computing the accessible name.</C>
+
+### When not to use
+
+<Advice>
+Use [inert](/concepts/inert-attribute-focus) instead of `aria-hidden="true"` on containers with focusable descendants, and omit role queries on unlabeled decorative canvases or layout wrappers.
+</Advice>

@@ -1,0 +1,36 @@
+{
+  "family": "csswg",
+  "maturity": "editors-draft",
+  "schemaVersion": 2,
+  "sections": {
+    "dom-window-getcomputedstyle": {
+      "blockKind": "enclosing-section",
+      "quotes": {
+        "2996e65a495dea25da611486ccce7c3ea230ac0b": {
+          "fragment": ":~:text=If%20obj%20is%20not%20null%2C,style%20rules%20associated%20with%20doc.",
+          "fragmentUnique": true,
+          "quoteOriginal": "If obj is not null, and elt is connected, part of the flat tree, and its shadow-including root has a browsing context which either doesn’t have a browsing context container, or whose browsing context container is being rendered, set decls to a list of all longhand properties that are supported CSS properties, in lexicographical order, with the value being the resolved value computed for obj using the style rules associated with doc.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "b3ca01eb689756ff81856fc18cb30f5ecf82aa6ae9c9da59fd606225ecfee6e4",
+      "sectionTitle": "Extensions to the Window Interface"
+    },
+    "resolved-values": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "886d934eeadf9c03c3f146aa7640562d5c6f0fa5": {
+          "fragment": "",
+          "fragmentUnique": false,
+          "quoteOriginal": "If the property applies to the element or pseudo-element and the resolved value of the display property is not none or contents, then the resolved value is the used value. Otherwise the resolved value is the computed value.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "2a85470f6eee0c39545dadfc15e7d2c44e0e1aa32cabed8188b41a135c4bc13b",
+      "sectionTitle": "Resolved Values"
+    }
+  },
+  "specTitle": "CSS Object Model (CSSOM) Module Level 1",
+  "statusText": null,
+  "url": "https://drafts.csswg.org/cssom/"
+}

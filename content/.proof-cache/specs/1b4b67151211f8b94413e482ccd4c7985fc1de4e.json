@@ -1,0 +1,49 @@
+{
+  "family": "tc39",
+  "maturity": "ecmascript",
+  "schemaVersion": 2,
+  "sections": {
+    "sec-set.prototype.add": {
+      "blockKind": "section",
+      "quotes": {
+        "763daf254d78781fb1a1d04b2c7dcc0ae4cdf028": {
+          "fragment": "",
+          "fragmentUnique": false,
+          "quoteOriginal": "Set value to CanonicalizeKeyedCollectionKey(value). For each element entry of set.[[SetData]], do If entry is not empty and SameValue(entry, value) is true, then Return set. Append value to set.[[SetData]]. Return set.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "e0f6907a701b91e70ac570432768ecff45d5f9089632fa1e23f25b49f01b7049",
+      "sectionTitle": "Set.prototype.add ( value )"
+    },
+    "sec-set.prototype.clear": {
+      "blockKind": "section",
+      "quotes": {
+        "f53409445dea50bd62c66fc33c69641b6a800a63": {
+          "fragment": ":~:text=%3F%20RequireInternalSlot(set%2C%20%5B%5BSetData%5D%5D).-,For%20each%20element%20entry%20of,value%20is%20empty.%20Return%20undefined.",
+          "fragmentUnique": true,
+          "quoteOriginal": "For each element entry of set.[[SetData]], do Replace the element of set.[[SetData]] whose value is entry with an element whose value is empty. Return undefined.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "ca0f9ce8e457864d4ee05bb85d3015026abaec075d12687637152c71017edca5",
+      "sectionTitle": "Set.prototype.clear ( )"
+    },
+    "sec-weakmap.prototype.set": {
+      "blockKind": "section",
+      "quotes": {
+        "0e77f4b3dfb07911a5d824d6c6d7c638cfd092b8": {
+          "fragment": "",
+          "fragmentUnique": false,
+          "quoteOriginal": "If CanBeHeldWeakly(key) is false, throw a TypeError exception. For each Record { [[Key]], [[Value]] } entry of weakMap.[[WeakMapData]], do If entry.[[Key]] is not empty and SameValue(entry.[[Key]], key) is true, then Set entry.[[Value]] to value. Return weakMap.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "d3678e7ea16386ce13bb8e0cf80632326b7e69d7bc15fe7078174efbe94d8771",
+      "sectionTitle": "WeakMap.prototype.set ( key, value )"
+    }
+  },
+  "specTitle": "Keyed Collections",
+  "statusText": null,
+  "url": "https://tc39.es/ecma262/multipage/keyed-collections.html"
+}

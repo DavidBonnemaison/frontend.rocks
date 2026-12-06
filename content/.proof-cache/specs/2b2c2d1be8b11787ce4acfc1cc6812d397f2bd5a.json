@@ -3,6 +3,19 @@
   "maturity": "living-standard",
   "schemaVersion": 2,
   "sections": {
+    "concept-cd-replace": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "eff95b2b1d2aaf51bb3cd9894c970ec3b24d555e": {
+          "fragment": ":~:text=length%20%E2%88%92%20offset.-,Queue%20a%20mutation%20record%20of,data%20after%20offset%20code%20units.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Queue a mutation record of \"characterData\" for node with null, null, node’s data, « », « », null, and null. Insert data into node’s data after offset code units.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "fb400991a5c42503ae3b206c0ef48269cf565bc99889064d8c071d4d7d241665",
+      "sectionTitle": null
+    },
     "concept-event-dispatch": {
       "blockKind": "algorithm",
       "quotes": {
@@ -59,6 +72,32 @@
         }
       },
       "sectionSha256": "acbe05c662f6262f9e7a778d980b72d8134dd85fa1e429238c155712cd938d9e",
+      "sectionTitle": null
+    },
+    "dom-characterdata-data": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "cb92581cd33a5dee7d538c8e5601415a1c9791af": {
+          "fragment": ":~:text=The%20data%20getter%20steps%20are,length%2C%20and%20the%20given%20value.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The data getter steps are to return this’s data. Its setter steps are to replace data of this with 0, this’s length, and the given value.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "ade0b3d3420120d90fc8be61bb20ff2fda0869225c29908c83cb65722d3ed5c4",
+      "sectionTitle": null
+    },
+    "dom-eventtarget-dispatchevent": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "5a380f2033a9a45e8f9086bf87f2b9b09a198418": {
+          "fragment": ":~:text=The%20dispatchEvent(event)%20method%20steps%20are%3A,of%20dispatching%20event%20to%20this.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The dispatchEvent(event) method steps are: If event’s dispatch flag is set, or if its initialized flag is not set, then throw an \"InvalidStateError\" DOMException. Initialize event’s isTrusted attribute to false. Return the result of dispatching event to this.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "baf8c957342193a5c47b8a315ac28100a51533c1b9c62b015180f272c6d34c5a",
       "sectionTitle": null
     },
     "interface-shadowroot": {

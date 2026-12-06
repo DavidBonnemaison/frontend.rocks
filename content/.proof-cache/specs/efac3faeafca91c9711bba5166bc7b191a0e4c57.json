@@ -1,0 +1,75 @@
+{
+  "family": "w3c-ed",
+  "maturity": "editors-draft",
+  "schemaVersion": 2,
+  "sections": {
+    "aria-hidden": {
+      "blockKind": "section",
+      "quotes": {
+        "b148fe1328914ecad405d9b8470c97b88def78cb": {
+          "fragment": ":~:text=User%20agents%20determine%20an%20element's,attribute%20value%20set%20to%20true.",
+          "fragmentUnique": true,
+          "quoteOriginal": "User agents determine an element's hidden status based on whether it is rendered, and the rendering is usually controlled by CSS. For example, an element whose display property is set to none is not rendered. An element will be excluded from the accessibility tree if it or any of its accessibility ancestors are hidden or have their aria-hidden attribute value set to true.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "a52af41b1ef6d75866973993cb3142e30b874917d3780a7d7e75dc8fa446fd81",
+      "sectionTitle": "aria-hidden state"
+    },
+    "aria-label": {
+      "blockKind": "section",
+      "quotes": {
+        "07561a2a0af9a72218f91275d73afdd191fe4b8f": {
+          "fragment": ":~:text=In%20the%20cases%20where%20DOM,and%20SHOULD%20NOT%20use%20aria%2Dlabel.",
+          "fragmentUnique": true,
+          "quoteOriginal": "In the cases where DOM content or a tooltip is undesirable, authors MAY set the accessible name of the element using aria-label, if the element does not prohibit use of the attribute. If the label text is available in the DOM (i.e., typically visible text content), authors SHOULD use aria-labelledby and SHOULD NOT use aria-label.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "73e0278f805955d68820f650a9c53cc5f2c1b243d47bf998fdf41f2eed318d13",
+      "sectionTitle": "aria-label property"
+    },
+    "aria-labelledby": {
+      "blockKind": "section",
+      "quotes": {
+        "7aa4bf3436d18bb10e6da57dbe7e4987d8a969f6": {
+          "fragment": ":~:text=aria%2Dlabelledby%20is%20prohibited.-,As%20required%20by%20the%20Accessible,computing%20the%20accessible%20name%20property.",
+          "fragmentUnique": true,
+          "quoteOriginal": "As required by the Accessible Name and Description Computation [ACCNAME-1.2], user agents give precedence to aria-labelledby over aria-label when computing the accessible name property.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "2bd0500d2c6b2d4b301b5b6dc859e17a0b3779583f7cfdbc3f8305daa89e94ba",
+      "sectionTitle": "aria-labelledby property"
+    },
+    "host_general_role": {
+      "blockKind": "section",
+      "quotes": {
+        "fc00fe2ee02ccccf2ba7f9311ca7ac2a57f037fd": {
+          "fragment": ":~:text=The%20first%20token%20in%20the,agent%20MUST%20process%20the%20element.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The first token in the sequence of tokens in the role attribute value that is an ASCII case-insensitive match for the name of a non-abstract WAI-ARIA role defines the role according to which the user agent MUST process the element.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "10dc0edd7ab5a5c76561854743a3d56acc6d3fe7f51ac50a7ba598c932082ffa",
+      "sectionTitle": "Role Attribute"
+    },
+    "none": {
+      "blockKind": "section",
+      "quotes": {
+        "791cd9c760098dcb83284035b408217b0ba9b0ab": {
+          "fragment": ":~:text=rows%2C%20cells%2C%20etc.-,For%20any%20element%20with%20a,or%20inherited%20role%20of%20none%2Fpresentation.",
+          "fragmentUnique": true,
+          "quoteOriginal": "For any element with a role of none/presentation and which is not focusable, the user agent MUST NOT expose the implicit native semantics of the element (the role and its states and properties) to accessibility APIs. However, the user agent MUST expose content and descendant elements that do not have an explicit or inherited role of none/presentation.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "999373939f9e3f0fc64bc3e6e16317da1aa1a9def8ad3b704356f6d2c7a7f870",
+      "sectionTitle": "none role"
+    }
+  },
+  "specTitle": "Accessible Rich Internet Applications (WAI-ARIA) 1.3",
+  "statusText": null,
+  "url": "https://w3c.github.io/aria/"
+}
