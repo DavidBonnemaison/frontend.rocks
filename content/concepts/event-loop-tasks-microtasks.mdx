@@ -2,7 +2,7 @@
 id: event-loop-tasks-microtasks
 title: Event Loop, Macrotasks, and Microtask Queue
 domain: js-runtime
-summary_tldr: "Prevent 60fps frame starvation and Promise-loop freezes—the Event Loop drains the entire Microtask Queue after every single macrotask before painting."
+summary_tldr: "Recursive microtasks starve frame paints and pending timers because every task finishes with a checkpoint that drains the microtask queue until empty. Yield heavy continuations across task queues instead of chaining Promise callbacks ahead of rendering."
 relations:
   - target_id: browser-rendering-pipeline
     type: under_the_hood
@@ -11,10 +11,9 @@ relations:
     type: contrasts_with
     note: "Raw tasks and microtasks fire per event, whereas rAF coalescing batches callbacks once per vsync frame."
 sources:
-  - "https://html.spec.whatwg.org/multipage/webappapis.html#event-loops"
-  - "https://developer.mozilla.org/en-US/docs/Web/API/HTML_DOM_API/Microtask_guide"
-last_verified_at: "2026-11-15"
-proof_status: unverified
+  - "https://html.spec.whatwg.org/multipage/webappapis.html"
+last_verified_at: "2026-12-06"
+proof_status: proven
 keywords:
   - "promise"
   - "setTimeout"
@@ -24,35 +23,49 @@ keywords:
 
 ## TL;DR
 
-The Event Loop dequeues one macrotask, runs the Call Stack until empty, then drains every microtask (Promises, `queueMicrotask`, `MutationObserver`) before the engine can paint the next frame.
+<C id="microtask-drains-nested-before-macrotask">Microtasks queued with `queueMicrotask` and nested `Promise.resolve().then` callbacks drain completely before an earlier `0` ms `setTimeout` runs.</C> <C id="unbounded-microtasks-starve-rendering-and-tasks">Because each checkpoint empties the microtask queue before rendering or the next task, recursive microtasks starve paint updates and pending macrotasks.</C>
 
 ## Interactive Lab
 
-Trace the strict drain order across Call Stack, Microtask Queue, and Render Steps in `StepMachineLab`.
+<Experiment id="event-loop-microtask-drains-before-macrotask" />
 
 ## Under the Hood
 
-The browser Event Loop dequeues one macrotask, runs the Call Stack to completion, and drains the entire Microtask Queue (including microtasks queued during the drain) before entering `Update the Rendering`. Like a tollbooth with an express VIP lane, the next frame waits until the microtask lane is empty.
+1. **Task Queues and Run-to-Completion**: <C id="task-queues-associate-task-sources">Every task originates from a task source associated with a specific task queue on the agent's event loop.</C> <C id="event-loop-runs-one-task-then-microtask-checkpoint">On each iteration, the event loop removes the first runnable task from a chosen task queue, executes its steps as the currently running task, clears that slot, and performs a microtask checkpoint.</C>
+2. **Microtask Queue Enqueuing**: <C id="event-loop-has-microtask-queue">Alongside those task queues, each event loop maintains a separate microtask queue for tasks created via the `queue a microtask` algorithm.</C> <C id="queue-a-microtask-enqueues-on-microtask-queue">Queuing a microtask constructs a task tagged with the microtask task source and appends it directly to the surrounding agent's microtask queue.</C>
+3. **Full Checkpoint Drain and Stack Unwind**: <C id="microtask-checkpoint-drains-until-empty">The checkpoint guards against reentrancy and loops while the microtask queue is non-empty, dequeuing and running each oldest microtask until the queue empties.</C> <C id="script-cleanup-triggers-microtask-checkpoint">Script cleanup also runs a microtask checkpoint whenever removing a realm execution context leaves the JavaScript execution context stack empty.</C>
+4. **Rendering Update Scheduling**: <C id="rendering-updates-queued-on-rendering-task-source">When a navigable has a rendering opportunity, a window event loop queues a global task on the rendering task source to update the [Browser Rendering Pipeline](/concepts/browser-rendering-pipeline).</C> <C id="microtask-runs-before-raf">Across Chromium, Firefox, and WebKit, a `queueMicrotask` callback queued in a synchronous task executes after the stack unwinds and before a `requestAnimationFrame` callback registered in that same task.</C>
 
-1. **Task (Macrotask)**: An event (`click`, `setTimeout`, initial script) enters the Call Stack and executes run-to-completion without preemption.
-2. **Microtask Checkpoint**: Once the Call Stack empties, V8 drains every queued microtask, including new microtasks scheduled during the drain.
-3. **Update the Rendering**: When a frame is due (16.6 ms at 60 Hz), the engine runs `requestAnimationFrame` callbacks, then Style, Layout, Paint, and Composite in the [Browser Rendering Pipeline](/concepts/browser-rendering-pipeline).
+<SpecQuote claim="microtask-checkpoint-drains-until-empty" />
+
+<Experiment id="event-loop-microtask-before-raf" />
 
 ```js
-setTimeout(() => console.log('4: macrotask'), 0);
-requestAnimationFrame(() => console.log('3: before paint'));
-Promise.resolve().then(() => console.log('2: microtask'));
-console.log('1: synchronous call stack');
+setTimeout(() => console.log('next macrotask turn'), 0);
+requestAnimationFrame(() => console.log('rendering task callback'));
+queueMicrotask(() => {
+  Promise.resolve().then(() => console.log('same checkpoint (nested)'));
+  console.log('same checkpoint (first)');
+});
+console.log('synchronous call stack');
 ```
 
 ## Problem Genealogy
 
-- **1995 (Single-threaded JS)**: Synchronous execution model driven by timer and DOM event callbacks.
-- **2015 (ES6 Promises)**: Dedicated priority queue (Microtask Queue) introduced to settle promises before the next render cycle.
-- **2024+ (`scheduler.yield()`)**: Explicit API to yield the main thread while retaining higher priority than third-party tasks, fixing the old `setTimeout(fn, 0)` hack that sent your continuation to the back of the queue.
+<C id="task-queues-associate-task-sources">HTML groups tasks by task source and associates each source with a specific task queue on the event loop.</C> <C id="queue-a-microtask-enqueues-on-microtask-queue">By contrast, queuing a microtask tags work with the microtask task source and places it on the event loop's microtask queue rather than a regular task queue.</C> <C id="microtask-drains-nested-before-macrotask">Across Chromium, Firefox, and WebKit, callbacks on that microtask queue—including nested `Promise.resolve().then` continuations—drain ahead of an already-scheduled `0` ms `setTimeout`.</C>
 
 ## Production Pitfalls
 
-- **Render Starvation**: A recursive `Promise.resolve().then(...)` loop prevents the Event Loop from ever reaching the render phase, freezing the tab completely.
-- **rAF vs Promise Ordering**: Scheduling a DOM read inside `.then()` runs before `requestAnimationFrame` (see [Debounce, Throttle, and rAF Coalescing](/concepts/debounce-throttle-raf-coalescing)) and can trigger [Layout Thrashing](/concepts/layout-thrashing) on unsynchronized styles.
-- **When not to use `queueMicrotask`**: Never chunk heavy CPU work with microtasks (they still block the frame); use `scheduler.yield()` or a Web Worker.
+- **Frozen Tabs and Missed Frames**: <C id="unbounded-microtasks-starve-rendering-and-tasks">Recursively queuing microtasks prevents the checkpoint from emptying, starving both rendering updates and pending macrotasks on the event loop.</C>
+- **Microtasks Firing Ahead of `requestAnimationFrame`**: <C id="microtask-runs-before-raf">Across Chromium, Firefox, and WebKit, a `queueMicrotask` callback scheduled inside a task executes before a `requestAnimationFrame` callback registered in that same task.</C> See [Debounce, Throttle, and rAF Coalescing](/concepts/debounce-throttle-raf-coalescing).
+- **Nested Microtask Chains Delaying `0` ms Timers**: <C id="microtask-drains-nested-before-macrotask">Across Chromium, Firefox, and WebKit, `queueMicrotask` and nested `Promise.resolve().then` chains drain completely before an earlier `0` ms `setTimeout` runs.</C> <C id="script-cleanup-triggers-microtask-checkpoint">Each time script cleanup empties the JavaScript execution context stack, another microtask checkpoint drains pending microtasks immediately.</C>
+
+### When not to use
+
+<Advice>
+Do not split CPU-heavy loops across `queueMicrotask` or chained `Promise.resolve().then` calls to keep the UI responsive. <C id="unbounded-microtasks-starve-rendering-and-tasks">Because a microtask checkpoint loops until the microtask queue is empty before the event loop advances to rendering or subsequent task queues, recursively queuing microtasks starves both paint updates and pending macrotasks.</C> Break long work across separate tasks instead of chaining microtasks, and see [Browser Rendering Pipeline](/concepts/browser-rendering-pipeline).
+</Advice>
+
+<Advice>
+Do not schedule per-frame visual mutations inside microtasks when events fire in bursts. <C id="microtask-runs-before-raf">A microtask queued via `queueMicrotask` inside a synchronous task executes after the call stack unwinds and before a `requestAnimationFrame` callback registered in the same task.</C> Batch visual work with [rAF Coalescing](/concepts/debounce-throttle-raf-coalescing) instead of flushing per microtask checkpoint.
+</Advice>

@@ -3,6 +3,77 @@
   "maturity": "living-standard",
   "schemaVersion": 2,
   "sections": {
+    "clean-up-after-running-script": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "2d660bcfea3e9076ecbecad68a7e8d6468416da8": {
+          "fragment": ":~:text=Remove%20settings's%20realm%20execution%20context,empty%2C%20perform%20a%20microtask%20checkpoint.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Remove settings's realm execution context from the JavaScript execution context stack. If the JavaScript execution context stack is now empty, perform a microtask checkpoint.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "a8bd8beaef1433f10f23b429f2d7a8a5512cd99f92ad6c3b0f0342c5a98acc41",
+      "sectionTitle": null
+    },
+    "definitions-3": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "596d96fc45be0fdfc55bbb97de252a0d4f13cb94": {
+          "fragment": ":~:text=to%20handle%20reentrancy.-,Each%20event%20loop%20has%20a,the%20queue%20a%20microtask%20algorithm.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Each event loop has a microtask queue, which is a queue of microtasks, initially empty. A microtask is a colloquial way of referring to a task that was created via the queue a microtask algorithm.",
+          "recordedOn": "2026-12-06"
+        },
+        "cdcb23860cf2d36cd952101ef7a19bdc73db10f1": {
+          "fragment": ":~:text=Per%20its%20source%20field%2C%20each,with%20a%20specific%20task%20queue.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Per its source field, each task is defined as coming from a specific task source. For each event loop, every task source must be associated with a specific task queue.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "bb3a7a5567c63649342c8b9a70acd9c81924615d6b91273de53108b55513020e",
+      "sectionTitle": "Definitions"
+    },
+    "event-loop-processing-model": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "a15685c9922ee95dccccca601e98f48ea6cc4955": {
+          "fragment": ":~:text=Set%20taskStartTime%20to%20the%20unsafe,null.%20Perform%20a%20microtask%20checkpoint.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Set taskStartTime to the unsafe shared current time. Set oldestTask to the first runnable task in taskQueue, and remove it from taskQueue. If oldestTask's document is not null, then record task start time given taskStartTime and oldestTask's document. Set the event loop's currently running task to oldestTask. Perform oldestTask's steps. Set the event loop's currently running task back to null. Perform a microtask checkpoint.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "c2bfbe8224ac0b0e01203c9cbb84f2ac2156308d1674db17d6864acbc31fabdc",
+      "sectionTitle": "Processing model"
+    },
+    "perform-a-microtask-checkpoint": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "9eb06bcc55b7c62e8c1283fbe0352fff499a3b7c": {
+          "fragment": ":~:text=If%20the%20event%20loop's%20performing,task%20to%20oldestMicrotask.%20Run%20oldestMicrotask.",
+          "fragmentUnique": true,
+          "quoteOriginal": "If the event loop's performing a microtask checkpoint is true, then return. Set the event loop's performing a microtask checkpoint to true. While the event loop's microtask queue is not empty: Let oldestMicrotask be the result of dequeuing from the event loop's microtask queue. Set the event loop's currently running task to oldestMicrotask. Run oldestMicrotask.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "e8f3d74574a9b621bb4bc8fd6a1bcd33eaec7749115fe5251f1dddc887cd5c95",
+      "sectionTitle": null
+    },
+    "queue-a-microtask": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "dbc138421a9f2926d40f854cce259300154b7cb8": {
+          "fragment": ":~:text=Let%20eventLoop%20be%20the%20surrounding,microtask%20on%20eventLoop's%20microtask%20queue.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Let eventLoop be the surrounding agent's event loop. If document was not given, set document to the implied document. Let microtask be a new task. Set microtask's steps to steps. Set microtask's source to the microtask task source. Set microtask's document to document. Set microtask's script evaluation environment settings object set to an empty set. Enqueue microtask on eventLoop's microtask queue.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "c603b85ffd6453141b19547ca94e0c56ff60c0f09c998d65493991100bcccfbb",
+      "sectionTitle": null
+    },
     "update-the-rendering": {
       "blockKind": "algorithm",
       "quotes": {

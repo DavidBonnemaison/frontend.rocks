@@ -1,0 +1,62 @@
+{
+  "family": "csswg",
+  "maturity": "editors-draft",
+  "schemaVersion": 2,
+  "sections": {
+    "containment-inline-size": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "bf9d67e57f69f2cc45c6e58ed9f8bfdeea6b5dd4": {
+          "fragment": ":~:text=Inline%2DSize%20Containment-,Giving%20an%20element%20inline%2Dsize%20containment,normally%20in%20the%20block%20axis.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Giving an element inline-size containment applies size containment to the inline-axis sizing of its principal box. This means the inline-axis intrinsic sizes of the principal box are determined as if the element had no content. However, content continues to impact the box’s block-axis intrinsic sizes as usual, and the box is allowed to fragment normally in the block axis.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "69c2778c96f94d88abbb1b5f74d99bf3fd49eda1916ddbec1dae4dc574d86382",
+      "sectionTitle": "Inline-Size Containment"
+    },
+    "containment-layout": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "7e9ebbd6b9d999b093f208b429a99edf20ade382": {
+          "fragment": ":~:text=The%20layout%20containment%20box%20creates%20a%20stacking%20context.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The layout containment box creates a stacking context.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "a13b109f27178db706450a03c1b08589165fc9da31e81d42143f9a9e8bfeb13e",
+      "sectionTitle": "Layout Containment"
+    },
+    "containment-paint": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "2b07373dadf7dd28e47f73a480cba6d3fdb6758f": {
+          "fragment": ":~:text=The%20paint%20containment%20box%20creates%20a%20stacking%20context.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The paint containment box creates a stacking context.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "7b7d332feaf85e4de3aabecf0707df04e22bf0f808671c8eab9db8076d818830",
+      "sectionTitle": "Paint Containment"
+    },
+    "containment-size": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "8da49fe792618e5d1873e1484101991c97446cab": {
+          "fragment": ":~:text=The%20intrinsic%20sizes%20of%20the,when%20sizing%20as%20if%20empty.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The intrinsic sizes of the size containment box are determined as if the element had no content, following the same logic as when sizing as if empty.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "f79ca1c4f9643b0a1a344e14677477ad6626daeaf2a77ed1e02b2722578cebf9",
+      "sectionTitle": "Size Containment"
+    }
+  },
+  "specTitle": "CSS Containment Module Level 2",
+  "statusText": null,
+  "url": "https://drafts.csswg.org/css-contain-2/"
+}

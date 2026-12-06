@@ -1,0 +1,68 @@
+{
+  "family": "csswg",
+  "maturity": "editors-draft",
+  "schemaVersion": 2,
+  "sections": {
+    "container-queries": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "367fbc0004a82df9f9446f1cf6783dd4e0d7fc03": {
+          "fragment": ":~:text=By%20default%2C%20all%20elements%20are,the%20%40container%20conditional%20group%20rule.",
+          "fragmentUnique": true,
+          "quoteOriginal": "By default, all elements are query containers for the purpose of container style queries, and can be established as query containers for container size queries and container scroll-state queries by specifying the additional query types using the container-type property (or the container shorthand). Style rules applying to a query container’s flat tree descendants can be conditioned by querying against it, using the @container conditional group rule.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "d6d0958530c0003567e0b1bc013610498abdb77a6ff8beb3de2df73b1f9f9078",
+      "sectionTitle": "Container Queries"
+    },
+    "container-rule": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "3074f5edd4c16326d9017f237392b1ebb935baaa": {
+          "fragment": ":~:text=For%20each%20element%2C%20the%20query,a%20matching%20query%20container%20name.",
+          "fragmentUnique": true,
+          "quoteOriginal": "For each element, the query container to be queried is selected from among the element’s ancestor query containers that are established as a valid query container for all the container features in the <container-query>. If the <container-query> contains unknown or unsupported container features, no query container will be selected for that <container-condition>. The <container-name> filters the set of query containers considered to just those with a matching query container name.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "c85e6cfd49392ab2057eed9faca4e632b7bf0f3f0e495d849f24ca68d52e3ca3",
+      "sectionTitle": "Container Queries: the @container rule"
+    },
+    "container-type": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "4d64e4546d633375a204500250b1028f88046a6f": {
+          "fragment": ":~:text=formatting%20context.%20inline%2Dsize-,Establishes%20a%20query%20container%20for,establishes%20an%20independent%20formatting%20context.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Establishes a query container for container size queries on the container’s own inline axis. Applies style containment and inline-size containment to the principal box, and establishes an independent formatting context.",
+          "recordedOn": "2026-12-06"
+        },
+        "583c51a0d14add6bcf86f54b1730d280847f327a": {
+          "fragment": ":~:text=following%20meanings%3A%20size-,Establishes%20a%20query%20container%20for,establishes%20an%20independent%20formatting%20context.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Establishes a query container for container size queries on both the inline and block axis. Applies style containment and size containment to the principal box, and establishes an independent formatting context.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "16fe22cb3323c408641deb85216a5660584c8caf01827f0b454b21447d23ace0",
+      "sectionTitle": "Creating Query Containers: the container-type property"
+    },
+    "size-container": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "bbfad1ec714005067af1b1ec3bfc89be15826a94": {
+          "fragment": ":~:text=If%20the%20query%20container%20does,the%20size%20feature%20is%20unknown.",
+          "fragmentUnique": true,
+          "quoteOriginal": "If the query container does not have a principal box, or the principal box is not a layout containment box, or the query container does not support container size queries on the relevant axes, then the result of evaluating the size feature is unknown.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "0df82584b2fd04478b6d306c8219ec3dcddb3fe8692840a70a03253f78991f96",
+      "sectionTitle": "Size Container Features"
+    }
+  },
+  "specTitle": "CSS Conditional Rules Module Level 5",
+  "statusText": null,
+  "url": "https://drafts.csswg.org/css-conditional-5/"
+}

@@ -2,14 +2,134 @@
   "pageId": "event-loop-tasks-microtasks",
   "claims": [
     {
-      "id": "event-loop-tasks-microtasks/spec-8-1-7-3-perform-a-microtask-checkpoint-1",
+      "id": "event-loop-tasks-microtasks/task-queues-associate-task-sources",
       "type": "normative",
-      "statement": "While the microtask queue is not empty, pop the oldest microtask and run it.",
+      "statement": "Each task comes from a specific task source, and every task source on an event loop is associated with a specific task queue.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/webappapis.html",
+        "anchor": "definitions-3",
+        "quote": "Per its source field, each task is defined as coming from a specific task source. For each event loop, every task source must be associated with a specific task queue."
+      }
+    },
+    {
+      "id": "event-loop-tasks-microtasks/event-loop-has-microtask-queue",
+      "type": "normative",
+      "statement": "Each event loop has an initially empty microtask queue holding microtasks created via the queue a microtask algorithm.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/webappapis.html",
+        "anchor": "definitions-3",
+        "quote": "Each event loop has a microtask queue, which is a queue of microtasks, initially empty. A microtask is a colloquial way of referring to a task that was created via the queue a microtask algorithm."
+      }
+    },
+    {
+      "id": "event-loop-tasks-microtasks/queue-a-microtask-enqueues-on-microtask-queue",
+      "type": "normative",
+      "statement": "Queuing a microtask creates a task tagged with the microtask task source and enqueues it on the surrounding agent's event loop microtask queue.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/webappapis.html",
+        "anchor": "queue-a-microtask",
+        "quote": "Let eventLoop be the surrounding agent's event loop. If document was not given, set document to the implied document. Let microtask be a new task. Set microtask's steps to steps. Set microtask's source to the microtask task source. Set microtask's document to document. Set microtask's script evaluation environment settings object set to an empty set. Enqueue microtask on eventLoop's microtask queue."
+      }
+    },
+    {
+      "id": "event-loop-tasks-microtasks/event-loop-runs-one-task-then-microtask-checkpoint",
+      "type": "normative",
+      "statement": "In each iteration, the event loop removes and runs the first runnable task from a chosen task queue, clears the currently running task, and performs a microtask checkpoint.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/webappapis.html",
+        "anchor": "event-loop-processing-model",
+        "quote": "Set taskStartTime to the unsafe shared current time. Set oldestTask to the first runnable task in taskQueue, and remove it from taskQueue. If oldestTask's document is not null, then record task start time given taskStartTime and oldestTask's document. Set the event loop's currently running task to oldestTask. Perform oldestTask's steps. Set the event loop's currently running task back to null. Perform a microtask checkpoint."
+      }
+    },
+    {
+      "id": "event-loop-tasks-microtasks/microtask-checkpoint-drains-until-empty",
+      "type": "normative",
+      "statement": "Performing a microtask checkpoint guards against reentrancy and loops while the microtask queue is not empty, dequeuing and running the oldest microtask until the queue empties.",
       "proof": {
         "kind": "spec-quote",
         "url": "https://html.spec.whatwg.org/multipage/webappapis.html",
         "anchor": "perform-a-microtask-checkpoint",
-        "quote": "While the microtask queue is not empty, pop the oldest microtask and run it."
+        "quote": "If the event loop's performing a microtask checkpoint is true, then return. Set the event loop's performing a microtask checkpoint to true. While the event loop's microtask queue is not empty: Let oldestMicrotask be the result of dequeuing from the event loop's microtask queue. Set the event loop's currently running task to oldestMicrotask. Run oldestMicrotask."
+      }
+    },
+    {
+      "id": "event-loop-tasks-microtasks/script-cleanup-triggers-microtask-checkpoint",
+      "type": "normative",
+      "statement": "Cleaning up after running script removes the realm execution context and performs a microtask checkpoint whenever the JavaScript execution context stack becomes empty.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/webappapis.html",
+        "anchor": "clean-up-after-running-script",
+        "quote": "Remove settings's realm execution context from the JavaScript execution context stack. If the JavaScript execution context stack is now empty, perform a microtask checkpoint."
+      }
+    },
+    {
+      "id": "event-loop-tasks-microtasks/rendering-updates-queued-on-rendering-task-source",
+      "type": "normative",
+      "statement": "When a navigable has a rendering opportunity, the window event loop queues a global task on the rendering task source to update the rendering.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/webappapis.html",
+        "anchor": "update-the-rendering",
+        "quote": "For each navigable that has a rendering opportunity, queue a global task on the rendering task source given navigable's active window to update the rendering:"
+      }
+    },
+    {
+      "id": "event-loop-tasks-microtasks/microtask-drains-nested-before-macrotask",
+      "type": "observable",
+      "statement": "Microtasks queued via queueMicrotask and nested Promise.resolve().then callbacks drain completely before an earlier 0 ms setTimeout macrotask executes.",
+      "scope": {
+        "engines": [
+          "chromium",
+          "firefox",
+          "webkit"
+        ]
+      },
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "event-loop-microtask-drains-before-macrotask",
+        "expectKeys": [
+          "drain-depth-1",
+          "drain-depth-3"
+        ]
+      }
+    },
+    {
+      "id": "event-loop-tasks-microtasks/microtask-runs-before-raf",
+      "type": "observable",
+      "statement": "A microtask queued via queueMicrotask inside a synchronous task executes after the call stack unwinds and before a requestAnimationFrame callback registered in the same task.",
+      "scope": {
+        "engines": [
+          "chromium",
+          "firefox",
+          "webkit"
+        ]
+      },
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "event-loop-microtask-before-raf",
+        "expectKeys": [
+          "microtask-runs-before-raf"
+        ]
+      }
+    },
+    {
+      "id": "event-loop-tasks-microtasks/unbounded-microtasks-starve-rendering-and-tasks",
+      "type": "derived",
+      "statement": "Because a microtask checkpoint loops until the microtask queue is empty before the event loop advances to rendering or subsequent task queues, recursively queuing microtasks starves both paint updates and pending macrotasks.",
+      "proof": {
+        "kind": "derived",
+        "from": [
+          "event-loop-tasks-microtasks/event-loop-runs-one-task-then-microtask-checkpoint",
+          "event-loop-tasks-microtasks/microtask-checkpoint-drains-until-empty",
+          "event-loop-tasks-microtasks/microtask-drains-nested-before-macrotask",
+          "event-loop-tasks-microtasks/microtask-runs-before-raf"
+        ],
+        "reasoning": "The event loop performs a microtask checkpoint after each task before advancing to the next task queue or rendering update, and the checkpoint loops while the microtask queue is non-empty, draining nested microtasks ahead of both 0 ms timers and requestAnimationFrame callbacks."
       }
     }
   ]

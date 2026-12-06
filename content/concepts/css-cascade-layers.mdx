@@ -2,7 +2,7 @@
 id: css-cascade-layers
 title: CSS Cascade Layers (@layer)
 domain: css-layout
-summary_tldr: "Native CSS cascade mechanism allowing explicit stylesheet priority ordering before selector specificity is even evaluated."
+summary_tldr: "CSS @layer sets cascade precedence before specificity; unlayered rules win normal cascade and !important reverses layer order."
 relations:
   - target_id: browser-rendering-pipeline
     type: under_the_hood
@@ -11,10 +11,9 @@ relations:
     type: contrasts_with
     note: "@layer orders global stylesheet precedence, whereas @scope bounds selector reach and proximity within a subtree."
 sources:
-  - "https://drafts.csswg.org/css-cascade-5/#layering"
-  - "https://developer.mozilla.org/en-US/docs/Web/CSS/@layer"
-last_verified_at: "2026-11-15"
-proof_status: unverified
+  - "https://drafts.csswg.org/css-cascade-5/"
+last_verified_at: "2026-12-06"
+proof_status: proven
 keywords:
   - "@layer"
   - "specificity"
@@ -25,40 +24,53 @@ web_feature_id: cascade-layers
 
 ## TL;DR
 
-`@layer` places layer priority above selector specificity in the CSS cascade algorithm. An `#id` selector inside a lower layer loses to a plain `.btn` class inside a higher layer.
+<C id="later-layer-beats-id-and-unlayered-beats-layers">Across Chromium, Firefox, and WebKit, a lower-specificity `.btn` selector in a later `@layer` overrides an `#id` selector in an earlier layer, while an unlayered rule overrides both.</C> <C id="layer-rules-precedence-normal-vs-important">Normal declarations resolve to the latest layer in order, whereas `!important` rules resolve to the earliest layer.</C>
 
 ## Interactive Lab
 
-Step through CSS cascade resolution with `@layer` in `StepMachineLab`.
+<Experiment id="cascade-layer-order-beats-specificity" />
 
 ## Under the Hood
 
-1. During the `Recalc Style` phase of the [Browser Rendering Pipeline](/concepts/browser-rendering-pipeline), the engine sorts declarations by **Origin** (User-Agent, User, Author) and then by **Layer** in declaration order.
-2. Unlayered styles form an implicit anonymous layer with **higher** priority than all named layers.
-3. Selector specificity (`#id`, `.class`, `[attr]`) is only compared between rules within the same layer.
+1. **First-Declaration Layer Ordering**: <C id="layer-ordering-by-first-declaration">Cascade layers are sorted by the order in which they are first declared, with nested layers grouped inside their parent layer and unlayered rules sorted later than layered rules.</C>
+2. **Upfront Order Locking**: <C id="layer-statement-predeclares-order">Empty `@layer` statement rules are valid before `@import` and `@namespace` rules and can declare multiple comma-separated layer names in order.</C>
+3. **Normal vs. Important Direction**: <C id="layer-rules-precedence-normal-vs-important">When comparing declarations across different cascade layers, normal rules pick the latest layer in layer order while `!important` rules pick the earliest layer.</C>
+4. **Implicit Final Layer**: <C id="unlayered-added-to-implicit-final-layer">Any declaration outside an explicit cascade layer enters an implicit final layer during cascade sorting.</C>
+5. **Anonymous Isolation**: <C id="anonymous-layer-cannot-be-referenced">An `@layer` block without a layer name or an `@import` using the `layer` keyword gains a unique anonymous layer segment and cannot be referenced from outside.</C>
+6. **Layer Rollback**: <C id="revert-layer-rolls-back-current-layer">The `revert-layer` CSS-wide keyword rolls back a property's cascaded value to an earlier cascade layer as if no rules existed in the current layer.</C>
+
+<SpecQuote claim="layer-rules-precedence-normal-vs-important" />
+
+<C id="earlier-layer-important-beats-later-and-unlayered">Across Chromium, Firefox, and WebKit, an `!important` declaration in an earlier `@layer` overrides both a higher-specificity `!important` rule in a later `@layer` and an unlayered `!important` rule.</C>
+
+<Experiment id="cascade-layer-important-reverses-order" />
 
 ```css
 @layer reset, components, utilities;
 
 @layer components {
-  /* Higher specificity (1, 1, 0), lower layer -> LOSES */
-  #checkout .btn-primary { background: #1e293b; }
+  /* Specificity (1,1,0) in an earlier layer loses to utilities */
+  #checkout .btn-primary { width: 120px; }
 }
 
 @layer utilities {
-  /* Lower specificity (0, 1, 0), higher layer -> WINS */
-  .bg-sky { background: #0284c7; }
+  /* Specificity (0,1,0) in a later layer wins for normal rules */
+  .btn-wide { width: 240px; }
 }
 ```
 
 ## Problem Genealogy
 
-- **2013 (BEM & ITCSS)**: Manual naming conventions to keep all selectors at flat `(0,1,0)` specificity, which worked until a single third-party widget arrived with `#widget .btn`.
-- **2019 (Escalating `!important`)**: Specificity wars between resets, CSS frameworks, and local overrides.
-- **2022+ (`@layer` Baseline)**: Explicit, deterministic layer hierarchy built into CSS Cascade Level 5.
+<C id="layer-precedence-over-specificity">Cascade layers allow authors to explicitly order cascade precedence across stylesheets before selector specificity is compared.</C> <C id="layer-statement-predeclares-order">Declaring multiple comma-separated layer names in an empty `@layer` statement before `@import` establishes that layer order ahead of later rule blocks.</C>
 
 ## Production Pitfalls
 
-- **Inversion of `!important`**: Inside `@layer`, an `!important` rule in a **lower** layer beats an `!important` rule in a **higher** layer (reversed by the spec to protect base invariants).
-- **Unlayered third-party styles**: Importing a library without `layer(...)` places it in the final anonymous layer, overriding your named layers, just like an unlayered global CSS rule leaking past [CSS Container Queries](/concepts/css-container-queries) overrides.
-- **When not to use `@layer`**: Inside a strictly isolated Shadow DOM or [CSS Nesting & @scope](/concepts/css-nesting-and-scope) component without competing global stylesheets, `@layer` adds unnecessary indirection.
+- **Unlayered Overrides**: <C id="unlayered-styles-override-named-layers-for-normal-rules">Normal unlayered rules override every named `@layer` regardless of specificity.</C>
+- **Inverted `!important`**: <C id="earlier-layer-important-beats-later-and-unlayered">`!important` in an earlier `@layer` beats `!important` in later layers and unlayered styles.</C>
+- **Anonymous Layers**: <C id="anonymous-layer-cannot-be-referenced">Unnamed `@layer` blocks cannot be targeted later by external stylesheets.</C>
+
+### When not to use
+
+<Advice>
+Use [CSS Nesting & @scope](/concepts/css-nesting-and-scope) for isolated DOM subtrees instead of global `@layer` ordering in the [browser rendering pipeline](/concepts/browser-rendering-pipeline).
+</Advice>

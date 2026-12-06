@@ -2,7 +2,7 @@
 id: css-container-queries
 title: CSS Container Queries (@container)
 domain: css-layout
-summary_tldr: "CSS queries evaluating an explicit parent container's dimensions or styles instead of the global viewport, resolved natively during Layout."
+summary_tldr: "Viewport queries miss slot widths, while container-type: size collapses unsized block containers to 0px when children drive height. Declaring container-type: inline-size isolates inline sizing so @container adapts components without collapsing block height."
 relations:
   - target_id: js-resize-observer-pattern
     type: replaces
@@ -11,10 +11,10 @@ relations:
     type: under_the_hood
     note: "Requires contain: inline-size (layout containment) to break parent-child circular dependencies."
 sources:
-  - "https://drafts.csswg.org/css-contain-3/"
-  - "https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_containment/Container_queries"
-last_verified_at: "2026-11-15"
-proof_status: unverified
+  - "https://drafts.csswg.org/css-conditional-5/"
+  - "https://drafts.csswg.org/css-contain-2/"
+last_verified_at: "2026-12-06"
+proof_status: proven
 keywords:
   - "@container"
   - "container-type"
@@ -25,17 +25,27 @@ web_feature_id: container-queries
 
 ## TL;DR
 
-`@container` applies CSS rules based on the width or height of an ancestor declared with `container-type: inline-size`. Components adapt to their actual insertion slot (sidebar, grid, modal) with zero JavaScript.
+<C id="inline-size-query-responds-to-slot-width">Across Chromium, Firefox, and WebKit, `@container (min-width: 420px)` with `container-type: inline-size` switches a grid card to two columns at 480px and keeps one column at 320px under a 1280px viewport.</C> <C id="inline-size-breaks-circular-dependency-without-block-collapse">Declaring `container-type: inline-size` breaks the inline-axis circular sizing dependency without collapsing content-driven block height to 0px.</C>
 
 ## Interactive Lab
 
-Adjust parent container width to compare `@container` against `@media` in `ConstraintSimulatorLab`.
+<Experiment id="css-container-query-inline-size-response" />
 
 ## Under the Hood
 
-1. `container-type: inline-size` enables inline-axis size containment: the container's width no longer depends on its children.
-2. This containment breaks the circular sizing dependency that historically blocked parent queries (and forced teams into the [JS ResizeObserver Pattern](/concepts/js-resize-observer-pattern)).
-3. During the Layout pass of the [Browser Rendering Pipeline](/concepts/browser-rendering-pipeline), the engine resolves container size, evaluates `@container` rules, and resolves descendant styles and geometry in a single top-down pass.
+1. **Explicit Size Query Containers**: <C id="container-queries-test-element-aspects">By default all elements are style query containers, whereas size and scroll-state query containers require `container-type` or `container`, conditioning flat tree descendants via `@container`.</C>
+2. **Inline-Axis Containment**: <C id="container-type-inline-size-containment">`container-type: inline-size` establishes an inline-axis size query container, applies style and inline-size [containment](/concepts/css-containment) to the principal box, and establishes an independent formatting context.</C>
+3. **Preserved Block Sizing**: <C id="inline-size-containment-preserves-block-sizing">Inline-size containment sizes a principal box's inline axis as if empty while allowing content to determine its block-axis intrinsic size and fragmentation.</C>
+4. **Two-Axis Size Containment**: <C id="container-type-size-containment">`container-type: size` establishes a query container for both inline and block size queries, applies style and size containment to the principal box, and establishes an independent formatting context.</C>
+5. **Empty-Box Intrinsic Sizing**: <C id="size-containment-ignores-content-sizes">Size containment determines a principal box's intrinsic sizes in both axes as if the element had no content.</C>
+6. **Ancestor Selection and Naming**: <C id="container-rule-selects-matching-ancestor">`@container` selects a valid ancestor query container for all features in its query, filters candidates by optional `container-name`, and selects none if any feature is unknown or unsupported.</C>
+7. **Unknown Size Evaluation**: <C id="size-feature-unknown-without-containment">Evaluating a size feature produces `unknown` if the query container lacks a principal box, lacks layout containment, or does not support size queries on the queried axes.</C>
+
+<SpecQuote claim="container-type-inline-size-containment" />
+
+<C id="size-containment-collapses-unsized-block-height">Across Chromium, Firefox, and WebKit, an unsized block container with an 80px child collapses to 0px height under `container-type: size`, while `container-type: inline-size` preserves the 80px container height.</C>
+
+<Experiment id="css-container-query-size-collapse" />
 
 ```css
 .card-slot {
@@ -47,19 +57,27 @@ Adjust parent container width to compare `@container` against `@media` in `Const
   .card {
     display: grid;
     grid-template-columns: 160px 1fr;
-    gap: 1rem;
+    gap: 12px;
   }
 }
 ```
 
 ## Problem Genealogy
 
-- **2010 (`@media`)**: Viewport-only adaptation, unusable for reusable components dropped into sidebars or drawers.
-- **2018 (`ResizeObserver` + React state)**: Post-paint JS measurement causing double renders, hydration flash, and 150 lines of hook plumbing for a two-column card.
-- **2023+ (`@container` Baseline)**: Native resolution inside the CSS engine without JS or hydration mismatch.
+<C id="container-queries-test-element-aspects">Size and scroll-state query containers established via `container-type` or `container` let `@container` rules condition flat tree descendants against ancestor elements.</C> <C id="inline-size-breaks-circular-dependency-without-block-collapse">Declaring `container-type: inline-size` breaks the inline-axis circular sizing dependency for `@container` width queries without collapsing content-driven block height to 0px.</C>
 
 ## Production Pitfalls
 
-- **Container collapsing to 0 px**: Applying `container-type: inline-size` on an `inline` element or flex/grid item without intrinsic width collapses it to `0px`.
-- **Missing `container-name`**: Without a name, `@container` targets the nearest ancestor container, which can misfire in nested layouts.
-- **When not to use `@container`**: For macro page layout (global navigation, main page grid), keep viewport `@media` queries.
+- **Auto-Height Wrapper Collapses to 0px**: <C id="size-containment-collapses-unsized-block-height">Across Chromium, Firefox, and WebKit, an unsized block container with an 80px child collapses to 0px height under `container-type: size`, while `container-type: inline-size` preserves the 80px container height.</C> <C id="size-containment-ignores-content-sizes">Size containment determines a principal box's intrinsic sizes in both axes as if the element had no content.</C>
+- **Rules Silently Ignored on Missing or Unsupported Containers**: <C id="size-feature-unknown-without-containment">Evaluating a size feature produces `unknown` if the query container lacks a principal box, lacks layout containment, or does not support size queries on the queried axes.</C>
+- **Nested Containers Misfire Without `container-name`**: <C id="container-rule-selects-matching-ancestor">`@container` selects a valid ancestor query container for all features in its query, filters candidates by optional `container-name`, and selects none if any feature is unknown or unsupported.</C>
+
+### When not to use
+
+<Advice>
+Do not declare `container-type: size` on a container whose block height depends on child content. <C id="container-type-size-containment">`container-type: size` establishes a query container for both inline and block size queries, applies style and size containment to the principal box, and establishes an independent formatting context.</C> Use `container-type: inline-size` whenever height must expand with content.
+</Advice>
+
+<Advice>
+Do not apply `container-type: inline-size` to an element that lacks a principal box or cannot establish inline-size containment, or query a container whose width is shrink-wrapped solely by its own children. <C id="size-feature-unknown-without-containment">Evaluating a size feature produces `unknown` if the query container lacks a principal box, lacks layout containment, or does not support size queries on the queried axes.</C> Keep layout-driven responsiveness inside the CSS [browser rendering pipeline](/concepts/browser-rendering-pipeline) with `@container` or viewport `@media` queries, and fall back to the [JS ResizeObserver Pattern](/concepts/js-resize-observer-pattern) only when JavaScript geometry measurement is strictly required.
+</Advice>

@@ -2,14 +2,122 @@
   "pageId": "preload-scanner-hints",
   "claims": [
     {
-      "id": "preload-scanner-hints/spec-2-6-8-fetch-priority-attributes-1",
+      "id": "preload-scanner-hints/preload-fetches-for-current-navigation",
       "type": "normative",
-      "statement": "The fetchpriority attribute provides a hint to the user agent about the relative priority of the fetch.",
+      "statement": "A preload link instructs the user agent to preemptively fetch and cache a resource for the current navigation using the destination from as and priority from fetchpriority.",
       "proof": {
         "kind": "spec-quote",
-        "url": "https://html.spec.whatwg.org/multipage/urls-and-fetching.html",
-        "anchor": "fetch-priority-attributes",
-        "quote": "The fetchpriority attribute provides a hint to the user agent about the relative priority of the fetch."
+        "url": "https://html.spec.whatwg.org/multipage/links.html",
+        "anchor": "link-type-preload",
+        "quote": "The preload keyword indicates that the user agent will preemptively fetch and cache the specified resource according to the preload destination given by the as attribute, and the priority given by the fetchpriority attribute, as it is highly likely that the user will require this resource for the current navigation."
+      }
+    },
+    {
+      "id": "preload-scanner-hints/preload-valid-as-destinations",
+      "type": "normative",
+      "statement": "Valid preload destinations for the as attribute are \"fetch\", \"font\", \"image\", \"script\", \"style\", or \"track\".",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/links.html",
+        "anchor": "link-type-preload",
+        "quote": "A preload destination is \"fetch\", \"font\", \"image\", \"script\", \"style\", or \"track\"."
+      }
+    },
+    {
+      "id": "preload-scanner-hints/preconnect-initiates-origin-handshake",
+      "type": "normative",
+      "statement": "A preconnect link requests preemptive DNS, TCP, and TLS handshakes for an origin, though user agents may fall back to partial handshakes or skip them under resource constraints.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/links.html",
+        "anchor": "link-type-preconnect",
+        "quote": "The user agent should attempt to initiate a preconnect and perform the full connection handshake (DNS+TCP for HTTP, and DNS+TCP+TLS for HTTPS origins) whenever possible, but is allowed to elect to perform a partial handshake (DNS only for HTTP, and DNS or DNS+TCP for HTTPS origins), or skip it entirely, due to resource constraints or other reasons."
+      }
+    },
+    {
+      "id": "preload-scanner-hints/dns-prefetch-resolves-origin-dns",
+      "type": "normative",
+      "statement": "A dns-prefetch link signals that preemptively resolving DNS for the target resource's origin is likely to reduce DNS resolution latency.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/links.html",
+        "anchor": "link-type-dns-prefetch",
+        "quote": "The dns-prefetch keyword indicates that preemptively performing DNS resolution for the origin of the specified resource is likely to be beneficial, as it is highly likely that the user will require resources located at that origin, and the user experience would be improved by preempting the latency costs associated with DNS resolution."
+      }
+    },
+    {
+      "id": "preload-scanner-hints/modulepreload-populates-module-map",
+      "type": "normative",
+      "statement": "A modulepreload link fetches module scripts with module semantics and stores the result in the document's module map, whereas preload only populates the preload cache.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/links.html",
+        "anchor": "link-type-modulepreload",
+        "quote": "The modulepreload keyword is a specialized alternative to the preload keyword, with a processing model geared toward preloading module scripts. In particular, it uses the specific fetch behavior for module scripts (including, e.g., a different interpretation of the crossorigin attribute), and places the result into the appropriate module map for later evaluation. In contrast, a similar external resource link using the preload keyword would place the result in the preload cache, without affecting the document's module map."
+      }
+    },
+    {
+      "id": "preload-scanner-hints/prefetch-caches-for-future-navigations",
+      "type": "normative",
+      "statement": "A prefetch link requests preemptive fetching and caching of a resource or same-site document likely required for future navigations.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/links.html",
+        "anchor": "link-type-prefetch",
+        "quote": "The prefetch keyword indicates that preemptively fetching and caching the specified resource or same-site document is likely to be beneficial, as it is highly likely that the user will require this resource for future navigations."
+      }
+    },
+    {
+      "id": "preload-scanner-hints/preload-as-attribute-reflected-and-supported",
+      "type": "observable",
+      "statement": "Across Chromium, Firefox, and WebKit, link.relList.supports('preload') returns true while unsupported rel tokens return false, and setting the as attribute to 'image' or 'script' reflects directly on link.as.",
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "preload-link-as-attribute-support",
+        "expectKeys": [
+          "preload-as-image",
+          "preload-as-script"
+        ]
+      },
+      "scope": {
+        "engines": [
+          "chromium",
+          "firefox",
+          "webkit"
+        ]
+      }
+    },
+    {
+      "id": "preload-scanner-hints/fetchpriority-reflects-known-keywords-and-defaults-auto",
+      "type": "observable",
+      "statement": "Across Chromium, Firefox, and WebKit, setting fetchpriority to 'high' or 'low' reflects on img.fetchPriority and link.fetchPriority, whereas an invalid keyword falls back to 'auto', and relList.supports('preconnect') returns true.",
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "preload-link-fetchpriority-reflection",
+        "expectKeys": [
+          "priority-high",
+          "priority-low"
+        ]
+      },
+      "scope": {
+        "engines": [
+          "chromium",
+          "firefox",
+          "webkit"
+        ]
+      }
+    },
+    {
+      "id": "preload-scanner-hints/modulepreload-avoids-double-fetch-over-preload",
+      "type": "derived",
+      "statement": "Preloading ES modules with modulepreload rather than generic preload ensures module fetch semantics and populates the document's module map directly.",
+      "proof": {
+        "kind": "derived",
+        "from": [
+          "preload-scanner-hints/preload-fetches-for-current-navigation",
+          "preload-scanner-hints/modulepreload-populates-module-map"
+        ],
+        "reasoning": "Because preload places resources only in the preload cache using destination and crossorigin rules from the link element while modulepreload uses module-script fetch semantics and commits directly into the document's module map, modulepreload prevents a mismatch or missed module-map hit when preloading ES modules."
       }
     }
   ]
