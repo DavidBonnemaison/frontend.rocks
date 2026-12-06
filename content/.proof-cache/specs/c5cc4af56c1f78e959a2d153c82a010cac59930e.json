@@ -165,6 +165,12 @@
           "quoteOriginal": "Filter non-renderable documents: Remove from docs any Document object doc for which any of the following are true: doc is render-blocked; doc's visibility state is \"hidden\"; doc's rendering is suppressed for view transitions; or doc's node navigable doesn't currently have a rendering opportunity.",
           "recordedOn": "2026-12-06"
         },
+        "348d1116d77d56f0c3fd617c5376647856172014": {
+          "fragment": ":~:text=doc%20given%20unsafeStyleAndLayoutStartTime.-,For%20each%20doc%20of%20docs%2C,to%20reflect%20the%20current%20state.",
+          "fragmentUnique": true,
+          "quoteOriginal": "For each doc of docs, mark paint timing for doc. For each doc of docs, update the rendering or user interface of doc and its node navigable to reflect the current state.",
+          "recordedOn": "2026-12-06"
+        },
         "4702dd94d23c8c81fd5d907751804d33122845be": {
           "fragment": ":~:text=If%20checkForInitialDetermination%20is%20true%20and,hadInitialVisibleContentVisibilityDetermination%20is%20true%2C%20then%20continue.",
           "fragmentUnique": true,

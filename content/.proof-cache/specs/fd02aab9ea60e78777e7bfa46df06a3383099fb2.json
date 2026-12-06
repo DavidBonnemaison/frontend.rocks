@@ -51,6 +51,12 @@
           "quoteOriginal": "If any non-initial value of a property would cause the element to generate a containing block for fixed positioned elements, specifying that property in will-change must cause the element to generate a containing block for fixed positioned elements.",
           "recordedOn": "2026-12-06"
         },
+        "5f4a185616660f8b0d13d040214755c7718f3806": {
+          "fragment": ":~:text=The%20will%2Dchange%20property%20has%20no,containing%20blocks%20as%20specified%20above.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The will-change property has no direct effect on the element it is specified on, beyond the creation of stacking contexts and containing blocks as specified above.",
+          "recordedOn": "2026-12-06"
+        },
         "6aa06657ec6cb546ad358c0ef189b5d88cff1cb6": {
           "fragment": ":~:text=The%20will%2Dchange%20property%20provides%20a,changing%20or%20animating%20that%20feature.",
           "fragmentUnique": true,

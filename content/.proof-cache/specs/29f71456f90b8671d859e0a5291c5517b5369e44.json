@@ -3,6 +3,19 @@
   "maturity": "editors-draft",
   "schemaVersion": 2,
   "sections": {
+    "contain-property": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "f8e56472ad88536ef21236e028563480c4c0ae48": {
+          "fragment": ":~:text=This%20value%20computes%20to%20layout,size%20containment%20for%20the%20element.",
+          "fragmentUnique": true,
+          "quoteOriginal": "This value computes to layout paint style, and thus turns on all forms of containment except size containment for the element.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "ac396f58908fc4ca0d85235041649173b192be49252e43416a69710a7e41d00f",
+      "sectionTitle": "Strong Containment: the contain property"
+    },
     "containment-inline-size": {
       "blockKind": "heading-section",
       "quotes": {
@@ -19,6 +32,12 @@
     "containment-layout": {
       "blockKind": "heading-section",
       "quotes": {
+        "31aa23d0320ca55243c029c9c7020a74a8d7c5eb": {
+          "fragment": "",
+          "fragmentUnique": false,
+          "quoteOriginal": "The layout containment box establishes an absolute positioning containing block and a fixed positioning containing block.",
+          "recordedOn": "2026-12-06"
+        },
         "7e9ebbd6b9d999b093f208b429a99edf20ade382": {
           "fragment": ":~:text=The%20layout%20containment%20box%20creates%20a%20stacking%20context.",
           "fragmentUnique": true,
@@ -37,6 +56,18 @@
           "fragmentUnique": true,
           "quoteOriginal": "The paint containment box creates a stacking context.",
           "recordedOn": "2026-12-06"
+        },
+        "6169831eba53cef5c3dfd64e7d5942ee98fda558": {
+          "fragment": ":~:text=The%20contents%20of%20the%20element,taking%20corner%20clipping%20into%20account.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The contents of the element including any ink or scrollable overflow must be clipped to the overflow clip edge of the paint containment box, taking corner clipping into account.",
+          "recordedOn": "2026-12-06"
+        },
+        "dfad44db6aa6807a7765474bd34d66de88f7ab59": {
+          "fragment": "",
+          "fragmentUnique": false,
+          "quoteOriginal": "The paint containment box establishes an absolute positioning containing block and a fixed positioning containing block. The paint containment box creates a stacking context.",
+          "recordedOn": "2026-12-06"
         }
       },
       "sectionSha256": "7b7d332feaf85e4de3aabecf0707df04e22bf0f808671c8eab9db8076d818830",
@@ -54,6 +85,38 @@
       },
       "sectionSha256": "f79ca1c4f9643b0a1a344e14677477ad6626daeaf2a77ed1e02b2722578cebf9",
       "sectionTitle": "Size Containment"
+    },
+    "content-visibility": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "48cf40f4eadd451110ff98bae74277a7d285a349": {
+          "fragment": ":~:text=The%20element%20skips%20its%20contents.,nor%20be%20selectable%20or%20focusable.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The element skips its contents. The skipped contents must not be accessible to user-agent features, such as find-in-page, tab-order navigation, etc., nor be selectable or focusable.",
+          "recordedOn": "2026-12-06"
+        },
+        "8f08d4e01070c28d7109218809ff9ff03bf1974c": {
+          "fragment": ":~:text=Changes%20the%20used%20value%20of,it%20also%20skips%20its%20contents.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Changes the used value of the contain property so as to turn on layout containment, style containment, and paint containment for the element. If the element is not relevant to the user, it also skips its contents.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "625d076b8a6e0072a05fc1d2ffc8dc53debe6193d1e192e154216d1865d7f53a",
+      "sectionTitle": "Suppressing An Element's Contents Entirely: the content-visibility property"
+    },
+    "skips-its-contents": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "eefa987749fa8aebadd795b3197e7629a596d12d": {
+          "fragment": ":~:text=When%20an%20element%20skips%20its,paint%20containment%2C%20and%20size%20containment.",
+          "fragmentUnique": true,
+          "quoteOriginal": "When an element skips its contents, the user agent must change the used value of the contain property so as to turn on layout containment, style containment, paint containment, and size containment.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "0d97fba1adbc7dfedaa8b84f88e51cfe4968856c30f11c5fa91ba75a3af30dc5",
+      "sectionTitle": null
     }
   },
   "specTitle": "CSS Containment Module Level 2",
