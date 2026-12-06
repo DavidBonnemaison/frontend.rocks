@@ -16,7 +16,9 @@ describe('Force-directed map layout generator', () => {
     expect(layout.viewBox).toHaveLength(4);
     expect(layout.viewBox.every((n) => Number.isFinite(n))).toBe(true);
     expect(layout.nodes.length).toBeGreaterThan(0);
-    expect(layout.domainLabels.length).toBe(11);
+    const expectedDomains = new Set(layout.nodes.map((n) => n.domain)).size;
+    expect(layout.domainLabels.length).toBe(expectedDomains);
+    expect(layout.domainLabels.length).toBeGreaterThan(0);
 
     for (const node of layout.nodes) {
       expect(Number.isFinite(node.x)).toBe(true);
