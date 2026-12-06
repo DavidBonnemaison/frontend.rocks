@@ -1,0 +1,101 @@
+{
+  "family": "w3c-ed",
+  "maturity": "editors-draft",
+  "schemaVersion": 2,
+  "sections": {
+    "allow-all-inline": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "210529161563363948e9e4797f2d64bc7dcca028": {
+          "fragment": ":~:text=inline%20be%20false.-,For%20each%20expression%20of%20list%3A,%22'strict%2Ddynamic'%22%2C%20return%20%22Does%20Not%20Allow%22.",
+          "fragmentUnique": true,
+          "quoteOriginal": "For each expression of list: If expression matches the nonce-source or hash-source grammar, return \"Does Not Allow\". If type is \"script\", \"script attribute\" or \"navigation\" and expression matches the keyword-source \"'strict-dynamic'\", return \"Does Not Allow\".",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "2992482f121f5bd89ebd497108f8340c8593d95e7482f74cdd891a67a707c87a",
+      "sectionTitle": "Does a source list allow all inline behavior for type?"
+    },
+    "directive-script-src": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "051bc8bde60d7ab6861a467e1c2fdbf4c96d1842": {
+          "fragment": ":~:text=Inline%20script%20blocks%20MUST%20pass,that%20matches%20the%20inline%20block.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Inline script blocks MUST pass through § 4.2.3 Should element’s inline type behavior be blocked by Content Security Policy?. Their behavior will be blocked unless every policy allows inline script, either implicitly by not specifying a script-src (or default-src) directive, or explicitly, by specifying \"unsafe-inline\", a nonce-source or a hash-source that matches the inline block.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "e56b1cfc5da24c2175746b3eee24e946e91ee84dd17b4a3dc74b7f164bf781d6",
+      "sectionTitle": "script-src"
+    },
+    "match-element-to-source-list": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "f2ccb4aaf69b93ad9db162af64e4a248b9f73a7a": {
+          "fragment": ":~:text=type%2C%20return%20%22Matches%22.-,If%20type%20is%20%22script%22%20or,expression%E2%80%99s%20base64%2Dvalue%20part%2C%20return%20%22Matches%22.",
+          "fragmentUnique": true,
+          "quoteOriginal": "If type is \"script\" or \"style\", and § 6.7.3.1 Is element nonceable? returns \"Nonceable\" when executed upon element: For each expression of list: If expression matches the nonce-source grammar, and element has a nonce attribute whose value is expression’s base64-value part, return \"Matches\".",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "d7a097ea32142d84d844b6acb9f724631bf917fb898f892a0d017f2ae15b2795",
+      "sectionTitle": "Does element match source list for type and source?"
+    },
+    "match-nonce-to-source-list": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "a1c397af55d7f455762c527c0abcc547e52d1046": {
+          "fragment": ":~:text=If%20nonce%20is%20the%20empty,%22Matches%22.%20Return%20%22Does%20Not%20Match%22.",
+          "fragmentUnique": true,
+          "quoteOriginal": "If nonce is the empty string, return \"Does Not Match\". For each expression of source list: If expression matches the nonce-source grammar, and nonce is identical to expression’s base64-value part, return \"Matches\". Return \"Does Not Match\".",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "2b044d8f53b9d168d015b4f99ff9ba2961ce2c763b891a57b0feb9668e8e4a07",
+      "sectionTitle": "Does nonce match source list?"
+    },
+    "report-violation": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "656d1e890c0b292fadf66373e7b91dca95d70cc8": {
+          "fragment": ":~:text=If%20target%20implements%20EventTarget%2C%20fire,its%20attributes%20initialized%20as%20follows%3A",
+          "fragmentUnique": true,
+          "quoteOriginal": "If target implements EventTarget, fire an event named securitypolicyviolation that uses the SecurityPolicyViolationEvent interface at target with its attributes initialized as follows:",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "aab04423dbc6fc7e16e6d9554c7734ce616d88b2d6e6f06d99419ca8bd3a9b5e",
+      "sectionTitle": "Report a violation"
+    },
+    "script-pre-request": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "11fcfdc21b5f860384860d74ffcd34f07dd8eab6": {
+          "fragment": "",
+          "fragmentUnique": false,
+          "quoteOriginal": "If directive’s value contains a source expression that is an ASCII case-insensitive match for the \"'strict-dynamic'\" keyword-source: If the request’s parser metadata is \"parser-inserted\", return \"Blocked\". Otherwise, return \"Allowed\".",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "45e2cc6d0eacfc6b68a5c7506cf3b9edd3c825e51f7cd6ca450d21f0a2d569da",
+      "sectionTitle": "Script directives pre-request check"
+    },
+    "security-nonces": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "44c6c4e8371fcb387ea9e02957bd349fc8de4dab": {
+          "fragment": ":~:text=If%20a%20server%20delivers%20a,for%20an%20attacker%20to%20predict.",
+          "fragmentUnique": true,
+          "quoteOriginal": "If a server delivers a nonce-source expression as part of a policy, the server MUST generate a unique value each time it transmits a policy. The generated value SHOULD be at least 128 bits long (before encoding), and SHOULD be generated via a cryptographically secure random number generator in order to ensure that the value is difficult for an attacker to predict.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "fe329f85a8b31a6ec278a66cf29326a02e8a95a965293eef3b0a13b250abd3b8",
+      "sectionTitle": "Nonce Reuse"
+    }
+  },
+  "specTitle": "Content Security Policy Level 3",
+  "statusText": null,
+  "url": "https://w3c.github.io/webappsec-csp/"
+}

@@ -2,7 +2,7 @@
 id: cross-origin-isolation-coop-coep
 title: Cross-Origin Isolation with COOP and COEP
 domain: security-a11y
-summary_tldr: "Process-level browser isolation enabled by Cross-Origin-Opener-Policy and Cross-Origin-Embedder-Policy headers, unlocking SharedArrayBuffer and high-resolution timers by blocking unverified cross-origin bytes."
+summary_tldr: "Isolate your renderer process against side-channel reads without breaking embeds: pair COOP same-origin with COEP."
 relations:
   - target_id: cors-preflight-samesite
     type: requires
@@ -11,10 +11,11 @@ relations:
     type: under_the_hood
     note: "Browsers gate SharedArrayBuffer and microsecond performance.now() precision behind crossOriginIsolated."
 sources:
-  - "https://developer.mozilla.org/en-US/docs/Web/API/Window/crossOriginIsolated"
-  - "https://html.spec.whatwg.org/multipage/browsers.html#cross-origin-opener-policies"
-last_verified_at: "2026-11-15"
-proof_status: unverified
+  - "https://html.spec.whatwg.org/multipage/browsers.html"
+  - "https://html.spec.whatwg.org/multipage/origin.html"
+  - "https://html.spec.whatwg.org/multipage/webappapis.html"
+last_verified_at: "2026-12-06"
+proof_status: proven
 keywords:
   - "COOP"
   - "COEP"
@@ -24,33 +25,42 @@ keywords:
 
 ## TL;DR
 
-Serving both `Cross-Origin-Opener-Policy: same-origin` (COOP) and `Cross-Origin-Embedder-Policy: require-corp` (COEP) places a document into an isolated OS process (`self.crossOriginIsolated === true`). That boundary prevents Spectre memory-reading attacks, unlocking `SharedArrayBuffer`, `Atomics`, and high-resolution `performance.now()` timers.
+<C id="isolation-requires-both-coop-and-coep">Cross-origin isolation requires both `Cross-Origin-Opener-Policy: same-origin` and a compatible `Cross-Origin-Embedder-Policy` (`require-corp` or `credentialless`) so the browsing context group enters isolation mode and flips `self.crossOriginIsolated`.</C> <C id="non-isolated-flag-false-fallback">Without both headers, `window.crossOriginIsolated` stays `false` across Chromium, Firefox, and WebKit, so gated allocators fall back to `ArrayBuffer`.</C>
 
 ## Interactive Lab
 
-Toggle COOP, COEP, and subresource `CORP`/`CORS` headers to test isolation eligibility.
+<Experiment id="coop-coep-non-isolated-flag-false" />
 
 ## Under the Hood
 
-COOP and COEP work like a cleanroom airlock: COOP locks the side door so cross-origin popups cannot share your process, and COEP inspects every incoming crate so no uninvited cross-origin bytes enter your memory space.
+1. **COOP Window Isolation**: <C id="coop-same-origin-auxiliary-restriction">`Cross-Origin-Opener-Policy: same-origin` requires auxiliary browsing contexts to hold same-origin documents with the same opener policy, or they appear closed to the opener.</C> <C id="coop-same-origin-plus-coep-upgrade">When paired with a compatible COEP header, the opener policy upgrades to `same-origin-plus-COEP`.</C>
+2. **Browsing Context Group Mode**: <C id="coop-browsing-context-group-isolation-mode">Creating a new top-level browsing context with `same-origin-plus-COEP` sets its group's cross-origin isolation mode to `logical` or `concrete`.</C>
+3. **COEP Subresource Opt-In**: <C id="coep-require-corp-permission">`Cross-Origin-Embedder-Policy: require-corp` requires cross-origin fetches to carry explicit server permission via [CORS](/concepts/cors-preflight-samesite) or `Cross-Origin-Resource-Policy`.</C> <C id="coep-credentialless-and-compatibility">With `credentialless`, cross-origin no-CORS fetches omit credentials instead of requiring CORP, and only `credentialless` or `require-corp` is compatible with cross-origin isolation.</C>
+4. **Runtime Capability Flag**: <C id="self-cross-origin-isolated-getter">`self.crossOriginIsolated` returns the relevant settings object's cross-origin isolated capability.</C> <C id="settings-object-cross-origin-isolated-capability">That capability boolean governs whether scripts may call APIs that require cross-origin isolation.</C>
 
-1. **COOP (`same-origin`)**: Severs `window.opener` references to cross-origin windows, forcing separate browsing context groups and OS processes.
-2. **COEP (`require-corp`)**: Blocks any cross-origin image, script, iframe, or [CORS](/concepts/cors-preflight-samesite) fetch that lacks `Cross-Origin-Resource-Policy: cross-origin` or valid CORS headers.
-3. **Unlocked Primitives**: Once `crossOriginIsolated` is `true`, the engine exposes [SharedArrayBuffer](/concepts/shared-array-buffer-atomics) and sub-millisecond `performance.now()` precision.
+<SpecQuote claim="coop-same-origin-plus-coep-upgrade" />
+
+<C id="response-headers-expose-coop-coep-corp">Across Chromium, Firefox, and WebKit, Fetch `Response` headers preserve normalized `Cross-Origin-Opener-Policy`, `Cross-Origin-Embedder-Policy`, and `Cross-Origin-Resource-Policy` values when set, while omitting COEP leaves the isolation header pair incomplete.</C>
+
+<Experiment id="coop-coep-corp-header-check" />
 
 ```http
 Cross-Origin-Opener-Policy: same-origin
 Cross-Origin-Embedder-Policy: require-corp
+Cross-Origin-Resource-Policy: cross-origin
 ```
 
 ## Problem Genealogy
 
-- **2018 (Spectre CPU Side-Channel)**: Any attacker `<iframe>` sharing a renderer process could read secrets from cross-origin images or scripts in memory using high-resolution timers.
-- **2020 (COOP + COEP Shipping)**: Browsers tied `SharedArrayBuffer` to explicit opt-in process isolation.
-- **2022+ (`COEP: credentialless`)**: Added a softer mode in Chromium and Firefox that strips cookies from cross-origin fetches instead of requiring `CORP` headers everywhere.
+<C id="non-isolated-flag-false-fallback">Serving a document without COOP and COEP headers leaves `window.crossOriginIsolated` at `false` across Chromium, Firefox, and WebKit, so a feature-gated allocator falls back to `ArrayBuffer`.</C> <C id="response-headers-expose-coop-coep-corp">Pairing `Cross-Origin-Opener-Policy: same-origin` with `Cross-Origin-Embedder-Policy` (`require-corp` or `credentialless`) completes the isolation header pair, whereas omitting COEP leaves the pair incomplete across all three engines.</C>
 
 ## Production Pitfalls
 
-- **Breaking third-party embeds**: Payment widgets, YouTube iframes, and CDN avatars without `CORP` or `CORS` fail to load under `require-corp`; scope COOP/COEP to heavy Wasm/editor routes rather than the entire marketing site.
-- **OAuth popup `window.opener === null`**: `COOP: same-origin` breaks popup-based OAuth `opener.postMessage()`; handle OAuth on a same-origin redirect page and signal the main tab via [BroadcastChannel](/concepts/broadcast-channel-web-locks).
-- **When not to use Cross-Origin Isolation**: Standard CRUD apps that do not run multi-threaded Wasm (`SharedArrayBuffer`) gain little from COOP/COEP while paying steep third-party embed compatibility costs.
+- **Closed Popups**: <C id="coop-same-origin-auxiliary-restriction">`COOP: same-origin` makes cross-origin or mismatched-policy popups appear closed to the opener.</C>
+- **Blocked Assets**: <C id="coep-require-corp-permission">`COEP: require-corp` requires [CORS](/concepts/cors-preflight-samesite) or `Cross-Origin-Resource-Policy` permission on cross-origin fetches.</C>
+
+### When not to use
+
+<Advice>
+Avoid COOP/COEP on pages with third-party embeds lacking [CORS](/concepts/cors-preflight-samesite) or CORP headers. Scope isolation headers to routes needing [SharedArrayBuffer](/concepts/shared-array-buffer-atomics).
+</Advice>

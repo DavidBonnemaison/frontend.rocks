@@ -1,0 +1,49 @@
+{
+  "family": "whatwg",
+  "maturity": "living-standard",
+  "schemaVersion": 2,
+  "sections": {
+    "browsing-context-group-switches-due-to-cross-origin-opener-policy": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "a82ac56f2fee0ce2b99063909a77f26cbe05aec4": {
+          "fragment": ":~:text=Let%20newBrowsingContext%20be%20the%20first,to%20either%20%22logical%22%20or%20%22concrete%22.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Let newBrowsingContext be the first return value of creating a new top-level browsing context and document. Let navigationCOOP be navigationParams's cross-origin opener policy. If navigationCOOP's value is \"same-origin-plus-COEP\", then set newBrowsingContext's group's cross-origin isolation mode to either \"logical\" or \"concrete\".",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "086c00b6acee49547f187efd97375c0566e739508d00d57e19962f5996771512",
+      "sectionTitle": "Browsing context group switches due to opener policy"
+    },
+    "cross-origin-opener-policies": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "752cbd24b8f61dd2016ce71f9368dc6ffafd81bd": {
+          "fragment": ":~:text=%22same%2Dorigin%22%20This%20behaves%20the%20same,appear%20closed%20to%20the%20opener.",
+          "fragmentUnique": true,
+          "quoteOriginal": "\"same-origin\" This behaves the same as \"same-origin-allow-popups\", with the addition that any auxiliary browsing context created needs to contain same origin documents that also have the same opener policy or it will appear closed to the opener.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "f7d575a8b7594cab676269c43ef9e1900807af5621b244c518b610591c1c254e",
+      "sectionTitle": "Cross-origin opener policies"
+    },
+    "the-coop-headers": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "336b1e8c945c46054891be62a8c09439d2134fa5": {
+          "fragment": "",
+          "fragmentUnique": false,
+          "quoteOriginal": "If parsedItem[0] is \"same-origin\": Let coep be the result of obtaining a cross-origin embedder policy from response and reservedEnvironment. If coep's value is compatible with cross-origin isolation, then set policy's value to \"same-origin-plus-COEP\". Otherwise, set policy's value to \"same-origin\".",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "c4485d647618def3f393ed6885fbd636568b6261ac14c57058fa46abe85ead53",
+      "sectionTitle": "The headers"
+    }
+  },
+  "specTitle": "HTML",
+  "statusText": null,
+  "url": "https://html.spec.whatwg.org/multipage/browsers.html"
+}

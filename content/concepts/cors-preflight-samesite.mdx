@@ -2,7 +2,7 @@
 id: cors-preflight-samesite
 title: CORS Preflight and SameSite Cookie Boundaries
 domain: security-a11y
-summary_tldr: "Fetch-layer cross-origin read gating via OPTIONS preflight handshakes, paired with SameSite cookie attributes that restrict cross-site credential attachment."
+summary_tldr: "Avoid silent cross-origin blocks: satisfy CORS preflights, credentialed origin checks, and no-cors header limits."
 relations:
   - target_id: beacon-api-visibilitychange
     type: under_the_hood
@@ -12,9 +12,9 @@ relations:
     note: "CORS governs JS response readability; COEP/CORP governs embedding binary resources in isolated processes."
 sources:
   - "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS"
-  - "https://fetch.spec.whatwg.org/#http-cors-protocol"
-last_verified_at: "2026-11-15"
-proof_status: unverified
+  - "https://fetch.spec.whatwg.org/"
+last_verified_at: "2026-12-06"
+proof_status: proven
 keywords:
   - "CORS"
   - "preflight"
@@ -24,19 +24,25 @@ keywords:
 
 ## TL;DR
 
-CORS relaxes the Same-Origin Policy by letting servers declare which origins may read responses via `Access-Control-Allow-Origin`, preceded by an `OPTIONS` preflight for non-simple requests. `SameSite` cookies control whether credentials attach to cross-site requests in the first place.
+<C id="cors-preflight-options-request">A CORS-preflight request checks CORS protocol support using the `OPTIONS` method and the `Access-Control-Request-Method` header.</C> <C id="no-cors-hides-response-and-strips-auth">Setting `mode: "no-cors"` to bypass CORS errors strips custom headers like `Authorization` and returns an opaque response with status `0`, empty headers, and a `null` body.</C>
 
 ## Interactive Lab
 
-Step through a credentialed cross-origin `POST` request, its `OPTIONS` preflight, and `SameSite` cookie evaluation.
+<Experiment id="cors-no-cors-strips-custom-headers" />
 
 ## Under the Hood
 
-CORS is a bouncer checking whether JavaScript may *read* the response; `SameSite` is the lock on your wallet deciding whether cookies even leave your pocket on a cross-site trip.
+1. **Safelisted Methods**: <C id="cors-safelisted-method-list">Fetch defines a CORS-safelisted method strictly as `GET`, `HEAD`, or `POST`.</C>
+2. **Safelisted Headers**: <C id="no-cors-safelisted-header-names">Fetch limits no-CORS-safelisted request-header names to `Accept`, `Accept-Language`, `Content-Language`, and `Content-Type`.</C> <C id="cors-safelisted-content-type-essence">`Content-Type` is CORS-safelisted only without unsafe bytes and when its parsed MIME essence is `application/x-www-form-urlencoded`, `multipart/form-data`, or `text/plain`.</C>
+3. **Preflight Handshake & Cache**: <C id="cors-preflight-options-request">A CORS-preflight request checks CORS protocol support using `OPTIONS` and `Access-Control-Request-Method`.</C> <C id="cors-max-age-preflight-cache">`Access-Control-Max-Age` sets how many seconds (`5` by default) `Access-Control-Allow-Methods` and `Access-Control-Allow-Headers` from a preflight response can be cached.</C>
+4. **Wildcard vs Credentials**: <C id="cors-check-wildcard-credentials">In the CORS check, `Access-Control-Allow-Origin: *` succeeds only when credentials mode is not `include`; with `include`, the header must match the serialized origin and `Access-Control-Allow-Credentials` must be `true`.</C>
+5. **`no-cors` Opaque Filtering**: <C id="no-cors-opaque-filtered-response">An opaque filtered response has type `opaque`, an empty URL list, status `0`, an empty status message, an empty header list, and a `null` body.</C>
 
-1. **Simple vs Preflight**: `GET`/`POST` with `text/plain` or `application/x-www-form-urlencoded` skips preflight; `application/json` or `Authorization` triggers an `OPTIONS` handshake first, including on cross-origin [Beacon API](/concepts/beacon-api-visibilitychange) calls.
-2. **Wildcard Ban with Credentials**: When `credentials: 'include'` is set, `Access-Control-Allow-Origin: *` is rejected; the server must echo the exact verified origin and set `Vary: Origin`.
-3. **Site vs Origin**: `SameSite` checks the **eTLD+1** (`app.example.com` and `api.example.com` are *same-site*, though *cross-origin*), whereas CORS and [Cross-Origin Isolation](/concepts/cross-origin-isolation-coop-coep) enforce strict `(scheme, host, port)` origin equality.
+<SpecQuote claim="cors-check-wildcard-credentials" />
+
+<C id="request-mode-and-credentials-defaults">Across Chromium, Firefox, and WebKit, `new Request(url)` defaults to `mode: "cors"` and `credentials: "same-origin"`, explicit `credentials: "include"` sets `req.credentials` to `"include"`, and `mode: "no-cors"` with `PUT` or `DELETE` throws `TypeError`.</C>
+
+<Experiment id="cors-request-mode-and-credentials-defaults" />
 
 ```http
 HTTP/1.1 204 No Content
@@ -50,12 +56,15 @@ Vary: Origin
 
 ## Problem Genealogy
 
-- **1995 (Same-Origin Policy)**: Blocked cross-origin DOM/XHR reads, forcing brittle `JSONP` `<script>` tag hacks.
-- **2009–2014 (CORS W3C Recommendation)**: Standardized `OPTIONS` preflights and `Access-Control-Allow-*` headers.
-- **2020 (`SameSite=Lax` Default)**: Browsers switched default cookies from `None` to `Lax`, cutting off classic cross-site CSRF vectors.
+<C id="no-cors-strips-custom-headers">Across Chromium, Firefox, and WebKit, constructing `Request` with `mode: "no-cors"` strips non-safelisted custom headers such as `Authorization` and `X-Custom-Token` while preserving `Content-Type: text/plain`, whereas `mode: "cors"` keeps the custom header.</C> <C id="request-mode-and-credentials-defaults">When callers pass non-safelisted methods such as `PUT` or `DELETE` alongside `mode: "no-cors"`, `Request` throws `TypeError` across all three engines.</C>
 
 ## Production Pitfalls
 
-- **Missing `Vary: Origin`**: Caching a response with `Access-Control-Allow-Origin: https://a.test` on a CDN without `Vary: Origin` breaks `https://b.test` with mysterious CORS errors.
-- **Zero `Access-Control-Max-Age`**: Omitting `Max-Age` forces an `OPTIONS` round-trip before every single API call; set `7200` (2 hours, Chromium's cap).
-- **When not to use `SameSite=None`**: Never set `SameSite=None` on session cookies unless a third-party iframe genuinely requires them; `SameSite=Lax` protects standard first-party apps against CSRF.
+- **Wildcard with Credentials**: <C id="cors-check-wildcard-credentials">`Access-Control-Allow-Origin: *` fails when `credentials` is `"include"`.</C>
+- **5-Second Preflight Default**: <C id="cors-max-age-preflight-cache">When `Access-Control-Max-Age` is absent or invalid, the preflight cache max-age defaults to `5` seconds.</C>
+
+### When not to use
+
+<Advice>
+Never use `mode: "no-cors"` for authenticated APIs. Audit [Beacon API](/concepts/beacon-api-visibilitychange) payloads and pair [Cross-Origin Isolation](/concepts/cross-origin-isolation-coop-coep) for embedded resources.
+</Advice>

@@ -2,7 +2,7 @@
 id: web-crypto-subtle
 title: Web Crypto API and SubtleCrypto
 domain: web-apis
-summary_tldr: "Native C++-backed cryptographic primitives (AES-GCM, SHA-256, ECDSA, HKDF) running off the JS thread in secure contexts with non-extractable CryptoKey handles."
+summary_tldr: "Off-thread encryption and CSPRNG in secure contexts; non-extractable keys block raw key reads from script."
 relations:
   - target_id: event-loop-tasks-microtasks
     type: requires
@@ -13,8 +13,8 @@ relations:
 sources:
   - "https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto"
   - "https://w3c.github.io/webcrypto/"
-last_verified_at: "2026-11-15"
-proof_status: unverified
+last_verified_at: "2026-12-06"
+proof_status: proven
 keywords:
   - "SubtleCrypto"
   - "CryptoKey"
@@ -25,24 +25,31 @@ web_feature_id: web-cryptography
 
 ## TL;DR
 
-`window.crypto.subtle` delegates hashing, authenticated encryption, and key derivation to the browser's native C++ cryptographic library (`BoringSSL`, `NSS`, or `CommonCrypto`). Operations run off the main thread, require HTTPS, and can lock raw key material inside non-extractable `CryptoKey` objects.
+<C id="non-extractable-key-blocks-export">Across Chromium, Firefox, and WebKit, setting `extractable` to `false` lets `crypto.subtle` encrypt with AES-GCM while rejecting `exportKey('raw', key)` with `InvalidAccessError`.</C> <C id="subtlecrypto-secure-context">`Crypto.subtle` and `randomUUID()` require a `[SecureContext]` global, whereas `getRandomValues()` runs without `[SecureContext]`.</C>
 
 ## Interactive Lab
 
-Compare a pure-JavaScript crypto bundle against native `crypto.subtle` execution.
+<Experiment id="webcrypto-non-extractable-key-blocks-export" />
 
 ## Under the Hood
 
-`SubtleCrypto` is a bank safe-deposit box with a slot in the door: you slide plaintext in, and ciphertext slides out, while the key inside can be marked `extractable: false` so even an [XSS](/concepts/dom-xss-trusted-types) script cannot read the raw key bytes.
+1. **Secure-Context Gate**: <C id="subtlecrypto-secure-context">The `Crypto` interface marks `subtle` and `randomUUID()` with `[SecureContext]`, while `getRandomValues(array)` omits `[SecureContext]` across `Window` and `Worker`.</C>
+2. **Key Generation and Usages**: <C id="subtlecrypto-generatekey-usages">`SubtleCrypto.generateKey()` passes `extractable` and `usages` to the algorithm's key generator and throws `SyntaxError` if a secret or private key receives an empty `usages` sequence.</C>
+3. **Non-Extractable Slots**: <C id="cryptokey-extractable-slot">`CryptoKey.extractable` reflects the `[[extractable]]` internal slot, indicating whether the application may export raw keying material.</C> <C id="exportkey-rejects-non-extractable">Calling `SubtleCrypto.exportKey()` with `[[extractable]]` set to `false` rejects with `InvalidAccessError`.</C>
+4. **Parallel Digest Execution**: <C id="subtlecrypto-digest-parallel-task">`SubtleCrypto.digest()` runs the digest operation in parallel and queues a global task on the crypto task source to resolve its Promise.</C>
+5. **Authenticated Ciphertext Output**: <C id="aes-gcm-auth-tag-concatenation">AES-GCM encryption executes NIST SP 800-38D Authenticated Encryption with `iv`, optional `additionalData`, and `tagLength` and returns `C | T`, concatenating ciphertext and authentication tag.</C>
+6. **CSPRNG 65536-Byte Ceiling**: <C id="getrandomvalues-65536-byte-quota">`Crypto.getRandomValues()` checks the typed array's `byteLength` and throws `QuotaExceededError` if it exceeds 65536 bytes.</C>
 
-1. **Native Offload**: Calls dispatch to an internal browser crypto thread pool, resolving Promises on the [Event Loop](/concepts/event-loop-tasks-microtasks) without blocking frames.
-2. **Non-Extractable Keys**: Keys generated or imported with `extractable: false` can be stored in [IndexedDB](/concepts/indexeddb-transactions-quotas) and used to sign or decrypt, yet `exportKey()` rejects.
-3. **Hardware Acceleration**: Engines route AES-GCM and SHA-256 to CPU AES-NI / ARMv8 crypto instructions.
+<SpecQuote claim="exportkey-rejects-non-extractable" />
+
+<C id="non-extractable-aes-gcm-key-isolation">Because `Crypto.subtle` requires `[SecureContext]`, `generateKey()` binds `extractable` and `usages`, and `exportKey()` throws `InvalidAccessError` when `[[extractable]]` is `false`, scripts can run AES-GCM encryption without reading raw key bytes.</C>
+
+<Experiment id="webcrypto-getrandomvalues-quota-limit" />
 
 ```js
 const key = await crypto.subtle.generateKey(
   { name: 'AES-GCM', length: 256 },
-  false, // non-extractable: JS can never read raw key bytes
+  false,
   ['encrypt', 'decrypt']
 );
 const iv = crypto.getRandomValues(new Uint8Array(12));
@@ -55,12 +62,15 @@ const ciphertext = await crypto.subtle.encrypt(
 
 ## Problem Genealogy
 
-- **2010–2014 (JS Crypto Libraries)**: Pure-JS implementations shipped tens of kilobytes, stalled the UI thread, and suffered timing side-channels.
-- **2015 (W3C Web Crypto API)**: Standardized `SubtleCrypto` and `crypto.getRandomValues()` across engines.
-- **2024+ (Ed25519 & X25519)**: Modern curves landed in `SubtleCrypto`, retiring legacy RSA-OAEP boilerplate.
+<C id="getrandomvalues-enforces-65536-byte-limit">Across Chromium, Firefox, and WebKit, `crypto.getRandomValues()` fills 32-byte and 65536-byte `Uint8Array` buffers while throwing `QuotaExceededError` on a 65537-byte buffer.</C> <C id="subtlecrypto-digest-parallel-task">`SubtleCrypto.digest()` executes hashing in parallel and queues a task on the crypto task source to resolve its Promise.</C>
 
 ## Production Pitfalls
 
-- **Reusing an AES-GCM IV**: Encrypting two messages with the same key and 12-byte `iv` destroys confidentiality and authentication; always call `crypto.getRandomValues(new Uint8Array(12))` per message.
-- **Missing `window.isSecureContext`**: `crypto.subtle` is `undefined` on plain `http://` staging URLs; test over HTTPS or `localhost`.
-- **When not to use `SubtleCrypto`**: Never roll custom client-side password hashing to replace server-side Argon2id or TLS transport security.
+- **Insecure Origins**: <C id="subtlecrypto-secure-context">`Crypto.subtle` requires `[SecureContext]`, whereas `getRandomValues()` does not.</C>
+- **65536-Byte CSPRNG Cap**: <C id="getrandomvalues-65536-byte-quota">`getRandomValues()` throws `QuotaExceededError` above 65536 bytes.</C>
+
+### When not to use
+
+<Advice>
+Skip client-side `SubtleCrypto` when non-`[SecureContext]` origins must run, split random fills above 65536 bytes, isolate XSS with [Trusted Types](/concepts/dom-xss-trusted-types), and track [Event Loop](/concepts/event-loop-tasks-microtasks) tasks.
+</Advice>

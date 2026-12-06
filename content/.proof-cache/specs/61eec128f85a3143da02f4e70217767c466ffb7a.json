@@ -1,0 +1,88 @@
+{
+  "family": "w3c-ed",
+  "maturity": "editors-draft",
+  "schemaVersion": 2,
+  "sections": {
+    "dom-trustedtypepolicyfactory-createpolicy": {
+      "blockKind": "enclosing-section",
+      "quotes": {
+        "1847414a22c08e3b56bfba3ee1322ff64af1f0ef": {
+          "fragment": ":~:text=If%20the%20policy%20name%20is,creation%20fails%20with%20a%20TypeError.",
+          "fragmentUnique": true,
+          "quoteOriginal": "If the policy name is not on the allowlist defined in the trusted-types CSP directive, the policy creation fails with a TypeError. Also, if unique policy names are enforced (i.e. 'allow-duplicates' is not used), and createPolicy is called more than once with any given policyName, policy creation fails with a TypeError.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "eaf720b483a46c86388f77de33f8fe380d8f11a8829b39da6ed2f8877f474168",
+      "sectionTitle": "TrustedTypePolicyFactory"
+    },
+    "get-trusted-type-compliant-string-algorithm": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "8b6297804a11a8ae1cb5da41d2d951310283f50b": {
+          "fragment": ":~:text=Let%20convertedInput%20be%20the%20result,TypeError%20and%20abort%20further%20steps.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Let convertedInput be the result of executing Process value with a default policy with the same arguments as this algorithm. If the algorithm threw an error, rethrow the error and abort the following steps. If convertedInput is null or undefined, execute the following steps: Let disposition be the result of executing should sink type mismatch violation be blocked by content security policy? algorithm, passing global, sink, sinkGroup, and stringified input as source. If disposition is “Allowed”, return stringified input and abort further steps. Throw a TypeError and abort further steps.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "98b1b0dc3181a8c67ab2862b13a38df76eacb8886ac062c7e5fc32a67d1c7bdf",
+      "sectionTitle": "Get Trusted Type compliant string"
+    },
+    "require-trusted-types-for-csp-directive": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "37ff97594e33801229f527f6e0fa5dd716cdd01e": {
+          "fragment": ":~:text=require%2Dtrusted%2Dtypes%2Dfor%20directive%20configures%20the%20Trusted,be%20enabled%20for%20such%20sinks).",
+          "fragmentUnique": true,
+          "quoteOriginal": "require-trusted-types-for directive configures the Trusted Types framework for all the injection sinks of certain groups in a current realm. Specifically, it defines what should be the behavior when a string value is passed to an injection sink of a given group (i.e. should the type-based enforcement be enabled for such sinks).",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "dbfe1b1aff9880c1246779e41f9ad8ea1366b17083b545d5776856e66c3e1e75",
+      "sectionTitle": "require-trusted-types-for directive"
+    },
+    "trused-script-url": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "cc4b87cd44f90961ed3b0c58c4432c820ce8f851": {
+          "fragment": ":~:text=The%20TrustedScriptURL%20interface%20represents%20a,via%20a%20TrustedTypePolicy%E2%80%99s%20createScriptURL%20method.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The TrustedScriptURL interface represents a string that a developer can confidently pass into an injection sink that will parse it as a URL of an external script resource. These objects are immutable wrappers around a string, constructed via a TrustedTypePolicy’s createScriptURL method.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "2d5cd61162d249dea77e858c43b3c2b35cc40ac34e6ea4ba9e4f53f34b8f674c",
+      "sectionTitle": "TrustedScriptURL"
+    },
+    "trusted-html": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "9f4bb2f491e194019e3e5726ba3be6f0b1dfb290": {
+          "fragment": ":~:text=The%20TrustedHTML%20interface%20represents%20a,via%20a%20TrustedTypePolicy%E2%80%99s%20createHTML%20method.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The TrustedHTML interface represents a string that a developer can confidently insert into an injection sink that will render it as HTML. These objects are immutable wrappers around a string, constructed via a TrustedTypePolicy’s createHTML method.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "bad3d2906ced68307fbf60e2926ce6c3b318f36efb15213eeeee46f87df70ab7",
+      "sectionTitle": "TrustedHTML"
+    },
+    "trusted-script": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "d488c93c2094c8e54d8bd957a75e3c7646e262c1": {
+          "fragment": ":~:text=The%20TrustedScript%20interface%20represents%20a,via%20a%20TrustedTypePolicy%E2%80%99s%20createScript%20method.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The TrustedScript interface represents a string with an uncompiled script body that a developer can confidently pass into an injection sink that might lead to executing that script. These objects are immutable wrappers around a string, constructed via a TrustedTypePolicy’s createScript method.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "cdd000b9b37cbef8d6eafb859757607fba5e95b338e55a508cb9e18a50e9741a",
+      "sectionTitle": "TrustedScript"
+    }
+  },
+  "specTitle": "Trusted Types",
+  "statusText": null,
+  "url": "https://w3c.github.io/trusted-types/dist/spec/"
+}

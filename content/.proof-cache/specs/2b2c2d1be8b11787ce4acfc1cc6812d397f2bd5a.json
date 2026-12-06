@@ -139,6 +139,19 @@
       "sectionSha256": "baf8c957342193a5c47b8a315ac28100a51533c1b9c62b015180f272c6d34c5a",
       "sectionTitle": null
     },
+    "dom-node-textcontent": {
+      "blockKind": "enclosing-section",
+      "quotes": {
+        "a712e8869b82e24642e28c00d12eebd0acee70e9": {
+          "fragment": ":~:text=To%20string%20replace%20all%20with,all%20with%20node%20within%20parent.",
+          "fragmentUnique": true,
+          "quoteOriginal": "To string replace all with a string string within a node parent, run these steps: Let node be null. If string is not the empty string, then set node to the result of creating a text node given parent’s node document and string. Replace all with node within parent.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "539d983498dc435a4c33174886069533b0140b13078d9b80ebe353b47764b659",
+      "sectionTitle": "Interface Node"
+    },
     "interface-shadowroot": {
       "blockKind": "heading-section",
       "quotes": {

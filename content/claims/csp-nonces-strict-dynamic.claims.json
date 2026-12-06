@@ -2,14 +2,133 @@
   "pageId": "csp-nonces-strict-dynamic",
   "claims": [
     {
-      "id": "csp-nonces-strict-dynamic/spec-content-security-policy-level-3-8-3-stri-1",
+      "id": "csp-nonces-strict-dynamic/script-src-gates-script-execution",
       "type": "normative",
-      "statement": "If a script is trusted via a cryptographic nonce or hash and 'strict-dynamic' is present, trust propagates to any parser-inserted or dynamically appended child scripts it creates, while host allowlists are ignored.",
+      "statement": "The script-src directive blocks inline script blocks unless every policy allows them implicitly or explicitly via 'unsafe-inline', a matching nonce-source, or a matching hash-source.",
       "proof": {
         "kind": "spec-quote",
         "url": "https://w3c.github.io/webappsec-csp/",
-        "anchor": "strict-dynamic-usage",
-        "quote": "If a script is trusted via a cryptographic nonce or hash and 'strict-dynamic' is present, trust propagates to any parser-inserted or dynamically appended child scripts it creates, while host allowlists are ignored."
+        "anchor": "directive-script-src",
+        "quote": "Inline script blocks MUST pass through § 4.2.3 Should element's inline type behavior be blocked by Content Security Policy?. Their behavior will be blocked unless every policy allows inline script, either implicitly by not specifying a script-src (or default-src) directive, or explicitly, by specifying \"unsafe-inline\", a nonce-source or a hash-source that matches the inline block."
+      }
+    },
+    {
+      "id": "csp-nonces-strict-dynamic/nonce-matching-requires-exact-base64",
+      "type": "normative",
+      "statement": "Does nonce match source list? returns \"Matches\" only when a non-empty cryptographic nonce is identical to the base64-value part of a nonce-source expression in the source list.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://w3c.github.io/webappsec-csp/",
+        "anchor": "match-nonce-to-source-list",
+        "quote": "If nonce is the empty string, return \"Does Not Match\". For each expression of source list: If expression matches the nonce-source grammar, and nonce is identical to expression's base64-value part, return \"Matches\". Return \"Does Not Match\"."
+      }
+    },
+    {
+      "id": "csp-nonces-strict-dynamic/strict-dynamic-allows-non-parser-requests",
+      "type": "normative",
+      "statement": "When 'strict-dynamic' is present in script-src, pre-request checks return \"Allowed\" for non-parser-inserted script requests and \"Blocked\" for parser-inserted ones.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://w3c.github.io/webappsec-csp/",
+        "anchor": "script-pre-request",
+        "quote": "If directive's value contains a source expression that is an ASCII case-insensitive match for the \"'strict-dynamic'\" keyword-source: If the request's parser metadata is \"parser-inserted\", return \"Blocked\". Otherwise, return \"Allowed\"."
+      }
+    },
+    {
+      "id": "csp-nonces-strict-dynamic/strict-dynamic-inline-and-nonceable-match",
+      "type": "normative",
+      "statement": "Inline script elements match a source list by nonce only when Is element nonceable? returns \"Nonceable\" and the element's nonce attribute value matches a nonce-source's base64-value.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://w3c.github.io/webappsec-csp/",
+        "anchor": "match-element-to-source-list",
+        "quote": "If type is \"script\" or \"style\", and § 6.7.3.1 Is element nonceable? returns \"Nonceable\" when executed upon element: For each expression of list: If expression matches the nonce-source grammar, and element has a nonce attribute whose value is expression's base64-value part, return \"Matches\"."
+      }
+    },
+    {
+      "id": "csp-nonces-strict-dynamic/unsafe-inline-ignored-with-nonce-or-strict-dynamic",
+      "type": "normative",
+      "statement": "Presence of a nonce-source, a hash-source, or 'strict-dynamic' causes Does a source list allow all inline behavior for type? to return \"Does Not Allow\", overriding 'unsafe-inline'.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://w3c.github.io/webappsec-csp/",
+        "anchor": "allow-all-inline",
+        "quote": "For each expression of list: If expression matches the nonce-source or hash-source grammar, return \"Does Not Allow\". If type is \"script\", \"script attribute\" or \"navigation\" and expression matches the keyword-source \"'strict-dynamic'\", return \"Does Not Allow\"."
+      }
+    },
+    {
+      "id": "csp-nonces-strict-dynamic/violation-fires-securitypolicyviolation-event",
+      "type": "normative",
+      "statement": "Reporting a CSP violation queues a task to fire a securitypolicyviolation event implementing SecurityPolicyViolationEvent at the target element or document.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://w3c.github.io/webappsec-csp/",
+        "anchor": "report-violation",
+        "quote": "If target implements EventTarget, fire an event named securitypolicyviolation that uses the SecurityPolicyViolationEvent interface at target with its attributes initialized as follows:"
+      }
+    },
+    {
+      "id": "csp-nonces-strict-dynamic/nonce-must-be-unique-per-policy",
+      "type": "normative",
+      "statement": "A server delivering a nonce-source expression MUST generate a unique nonce per policy transmission, SHOULD make it at least 128 bits long, and SHOULD use a cryptographically secure random number generator.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://w3c.github.io/webappsec-csp/",
+        "anchor": "security-nonces",
+        "quote": "If a server delivers a nonce-source expression as part of a policy, the server MUST generate a unique value each time it transmits a policy. The generated value SHOULD be at least 128 bits long (before encoding), and SHOULD be generated via a cryptographically secure random number generator in order to ensure that the value is difficult for an attacker to predict."
+      }
+    },
+    {
+      "id": "csp-nonces-strict-dynamic/nonce-attribute-hidden-under-csp-header",
+      "type": "observable",
+      "statement": "Across Chromium, Firefox, and WebKit, a header-delivered CSP hides script.getAttribute('nonce') as \"\" and prevents CSS [nonce=...] matching while script.nonce keeps the value; without the header, getAttribute('nonce') exposes it.",
+      "scope": {
+        "engines": [
+          "chromium",
+          "firefox",
+          "webkit"
+        ]
+      },
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "csp-script-nonce-attribute-hidden-from-dom",
+        "expectKeys": [
+          "nonce-abc123",
+          "nonce-r4nd0m99"
+        ]
+      }
+    },
+    {
+      "id": "csp-nonces-strict-dynamic/meta-csp-blocks-unnonced-inline-script",
+      "type": "observable",
+      "statement": "Across Chromium, Firefox, and WebKit, a <meta> Content-Security-Policy with script-src 'nonce-allowed1' blocks an unnonced dynamic inline script, fires one enforcing securitypolicyviolation event, and runs a script with nonce=\"allowed1\".",
+      "scope": {
+        "engines": [
+          "chromium",
+          "firefox",
+          "webkit"
+        ]
+      },
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "csp-meta-blocks-unnonced-inline-script",
+        "expectKeys": [
+          "meta-csp-blocks-unnonced"
+        ]
+      }
+    },
+    {
+      "id": "csp-nonces-strict-dynamic/strict-dynamic-blocks-parser-scripts-ignoring-unsafe-inline",
+      "type": "derived",
+      "statement": "Combining 'unsafe-inline' with a nonce-source and 'strict-dynamic' in script-src overrides 'unsafe-inline' and blocks parser-inserted scripts lacking a matching nonce while allowing non-parser-inserted script requests.",
+      "proof": {
+        "kind": "derived",
+        "from": [
+          "csp-nonces-strict-dynamic/script-src-gates-script-execution",
+          "csp-nonces-strict-dynamic/strict-dynamic-allows-non-parser-requests",
+          "csp-nonces-strict-dynamic/unsafe-inline-ignored-with-nonce-or-strict-dynamic"
+        ],
+        "reasoning": "Because script-src gates scripts through the inline and pre-request checks, allow-all-inline returns \"Does Not Allow\" whenever a nonce-source or 'strict-dynamic' is present, overriding 'unsafe-inline', while 'strict-dynamic' pre-request checks block parser-inserted scripts and allow non-parser-inserted ones."
       }
     }
   ]

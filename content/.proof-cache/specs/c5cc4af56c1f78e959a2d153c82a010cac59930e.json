@@ -35,6 +35,32 @@
       "sectionSha256": "bb3a7a5567c63649342c8b9a70acd9c81924615d6b91273de53108b55513020e",
       "sectionTitle": "Definitions"
     },
+    "dom-crossoriginisolated": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "e3c00e7de569c2c8001cfd481d50a5a1860e3f68": {
+          "fragment": ":~:text=The%20crossOriginIsolated%20getter%20steps%20are,settings%20object's%20cross%2Dorigin%20isolated%20capability.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The crossOriginIsolated getter steps are to return this's relevant settings object's cross-origin isolated capability.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "4ea00fa32b5d6ac2a17ad080b49cfa80aacd5aaf3eb2b17fdec7f38e1315cf02",
+      "sectionTitle": null
+    },
+    "environment-settings-objects": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "f4cb8254073d84864c918cb5d495f120506b2ba4": {
+          "fragment": ":~:text=A%20cross%2Dorigin%20isolated%20capability%20A,APIs%20that%20require%20cross%2Dorigin%20isolation.",
+          "fragmentUnique": true,
+          "quoteOriginal": "A cross-origin isolated capability A boolean representing whether scripts that use this environment settings object are allowed to use APIs that require cross-origin isolation.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "5ffa7fa9f4b847e8b6d7adbe7710ef1707c8c674144828ec720517426e066bf3",
+      "sectionTitle": "Environment settings objects"
+    },
     "event-loop-processing-model": {
       "blockKind": "heading-section",
       "quotes": {

@@ -2,7 +2,7 @@
 id: dom-xss-trusted-types
 title: DOM XSS Prevention with Trusted Types
 domain: security-a11y
-summary_tldr: "Type-enforced browser defense that locks dangerous DOM sinks (innerHTML, eval, script.src) against raw strings, permitting only objects minted by audited TrustedTypePolicy sanitizers."
+summary_tldr: "Stop hunting 60 DOM XSS sinks: lock strings behind Trusted Types policies, validate URLs, and use textContent."
 relations:
   - target_id: browser-rendering-pipeline
     type: requires
@@ -12,9 +12,10 @@ relations:
     note: "Trusted Types are activated and policy-allowlisted via Content-Security-Policy headers."
 sources:
   - "https://developer.mozilla.org/en-US/docs/Web/API/Trusted_Types_API"
+  - "https://dom.spec.whatwg.org/"
   - "https://w3c.github.io/trusted-types/dist/spec/"
-last_verified_at: "2026-11-15"
-proof_status: unverified
+last_verified_at: "2026-12-06"
+proof_status: proven
 keywords:
   - "Trusted Types"
   - "DOM XSS"
@@ -25,38 +26,54 @@ web_feature_id: trusted-types
 
 ## TL;DR
 
-Trusted Types eliminates DOM-based Cross-Site Scripting by locking ~60 hazardous sinks (`innerHTML`, `document.write`, `script.src`, `eval`) at the browser engine boundary. When enforced via CSP, raw strings throw a `TypeError`; only `TrustedHTML`, `TrustedScript`, or `TrustedScriptURL` objects minted by named policies succeed.
+<C id="trusted-types-plus-safe-sinks-eliminate-raw-strings">Combining `require-trusted-types-for` CSP enforcement with allowlisted policies blocks raw strings from HTML sinks with `TypeError`, while `textContent` avoids HTML sinks by creating a single Text node.</C> <C id="textcontent-neutralizes-html-payloads">Across Chromium, Firefox, and WebKit, assigning `img-onerror` or `svg-onload` to `textContent` produces 0 child elements, whereas `innerHTML` parses live elements.</C>
 
 ## Interactive Lab
 
-Compare an unguarded `innerHTML` sink against a `TrustedHTML`-enforced sanitizer policy.
+<Experiment id="dom-xss-textcontent-vs-innerhtml-sink" />
 
 ## Under the Hood
 
-Trusted Types acts like a factory safety interlock on a hydraulic press: the machine refuses to cycle unless the material carries a stamped inspection tag (`TrustedHTML`) from an approved quality gate (`trusted-types` CSP allowlist).
+1. **HTML Wrappers (`TrustedHTML`)**: <C id="trusted-html-immutable-wrapper">`TrustedHTML` wraps an HTML string as an immutable object constructed via a `TrustedTypePolicy`'s `createHTML` method for HTML injection sinks.</C>
+2. **Script Wrappers (`TrustedScript`)**: <C id="trusted-script-immutable-wrapper">`TrustedScript` wraps an uncompiled script body as an immutable object constructed via `createScript` for script-execution sinks.</C>
+3. **Script URL Wrappers (`TrustedScriptURL`)**: <C id="trusted-script-url-immutable-wrapper">`TrustedScriptURL` wraps an external script URL string as an immutable object constructed via `createScriptURL`.</C>
+4. **CSP Policy Allowlisting**: <C id="create-policy-csp-and-uniqueness">`trustedTypes.createPolicy()` throws a `TypeError` when `policyName` is missing from the `trusted-types` CSP allowlist or duplicated without `'allow-duplicates'`.</C>
+5. **Sink Enforcement and Default Policy**: <C id="default-policy-and-sink-typeerror">When a sink requires a Trusted Type, a raw string passes through the `default` policy if present and throws a `TypeError` if it returns `null` or `undefined` unless CSP disposition is `"Allowed"`.</C>
+6. **CSP Sink-Group Activation**: <C id="require-trusted-types-for-enforcement">The `require-trusted-types-for` CSP directive configures Trusted Types enforcement for injection sink groups in the current realm.</C>
+7. **Text-Only DOM Replacement**: <C id="textcontent-replaces-with-text-node">Assigning a non-empty string to `Element.textContent` creates a single Text node containing that string and replaces all children of the parent element.</C>
 
-1. **Sink Lockdown**: Adding `require-trusted-types-for 'script'` to [Content Security Policy](/concepts/csp-nonces-strict-dynamic) instructs the DOM bindings to reject plain `string` arguments at every injection sink.
-2. **Named Policies**: `trustedTypes.createPolicy('app-html', { createHTML })` centralizes sanitization (such as DOMPurify) into one auditable call site.
-3. **Parser Isolation**: Even if an attacker controls URL parameters or `postMessage` data, the [Browser Rendering Pipeline](/concepts/browser-rendering-pipeline) never parses raw markup unless it passes through a policy.
+<SpecQuote claim="default-policy-and-sink-typeerror" />
+
+<C id="url-protocol-allowlist-blocks-javascript-urls">Across Chromium, Firefox, and WebKit, validating parsed `URL.protocol` against `http:` and `https:` blocks `javascript:` and `data:` link targets before setting `href`, whereas direct `setAttribute` assigns both protocols onto the anchor element.</C>
+
+<Experiment id="dom-xss-url-protocol-validation" />
 
 ```js
-// Requires CSP: require-trusted-types-for 'script'; trusted-types app-sanitizer;
-const sanitizer = trustedTypes.createPolicy('app-sanitizer', {
-  createHTML: (input) => DOMPurify.sanitize(input),
+// CSP: require-trusted-types-for 'script'; trusted-types app-html;
+const htmlPolicy = trustedTypes.createPolicy('app-html', {
+  createHTML: (dirty) => DOMPurify.sanitize(dirty),
 });
 
-container.innerHTML = sanitizer.createHTML(userBio);
-// container.innerHTML = userBio; -> throws TypeError!
+function renderBio(el, linkEl, dirtyBio, rawUrl) {
+  el.innerHTML = htmlPolicy.createHTML(dirtyBio);
+  const parsed = new URL(rawUrl, location.origin);
+  if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+    linkEl.setAttribute('href', parsed.href);
+  }
+}
 ```
 
 ## Problem Genealogy
 
-- **2005–2018 (Manual Sanitization)**: Teams sprinkled `sanitize()` calls ad hoc; one forgotten `innerHTML` in 500 components reopened DOM XSS.
-- **2019 (Google Trusted Types)**: Shifted DOM XSS defense from "find every sink" to "type-lock all sinks in the engine."
-- **2024+ (W3C Standardization)**: Expanded beyond Chromium into cross-engine interop baselines.
+<C id="textcontent-neutralizes-html-payloads">Assigning `img-onerror` or `svg-onload` payloads to `innerHTML` parses them into live `img` or `svg` elements with event-handler attributes across Chromium, Firefox, and WebKit, whereas `textContent` leaves 0 child elements and preserves the literal string.</C> <C id="url-protocol-allowlist-blocks-javascript-urls">Calling `setAttribute('href', ...)` directly with `javascript:` or `data:` strings attaches those protocols onto anchor elements across all three engines instead of rejecting them via `URL.protocol`.</C> <C id="require-trusted-types-for-enforcement">Enabling `require-trusted-types-for` moves sink enforcement to the engine's injection sink groups for the current realm.</C>
 
 ## Production Pitfalls
 
-- **Registering a pass-through `default` policy**: Writing `createHTML: (s) => s` silences errors while keeping every XSS vulnerability wide open.
-- **Enabling enforcement without Report-Only rollout**: Turning on `require-trusted-types-for 'script'` immediately breaks third-party scripts that assign strings to `innerHTML`; audit with `Content-Security-Policy-Report-Only` first.
-- **When not to use `innerHTML` at all**: For plain text or structured UI updates, assign `element.textContent` or render framework JSX nodes, they never invoke the HTML parser and need zero policies.
+- **Default Policy Fallback**: <C id="default-policy-and-sink-typeerror">When a sink requires Trusted Types, a raw string passes through the `default` policy if present and throws a `TypeError` if it returns `null` or `undefined` unless CSP disposition is `Allowed`.</C>
+- **Raw Anchor `href` Sinks**: <C id="url-protocol-allowlist-blocks-javascript-urls">Direct `setAttribute` accepts `javascript:` and `data:` protocols across all three engines without `URL.protocol` validation.</C>
+
+### When not to use
+
+<Advice>
+Skip HTML policies for plain text; assign `textContent`. Audit third-party scripts via `Content-Security-Policy-Report-Only` before enforcing `require-trusted-types-for 'script'`, and align [Content Security Policy](/concepts/csp-nonces-strict-dynamic) rules with the [Browser Rendering Pipeline](/concepts/browser-rendering-pipeline).
+</Advice>
