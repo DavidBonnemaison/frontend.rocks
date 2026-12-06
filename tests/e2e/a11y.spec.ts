@@ -16,7 +16,28 @@ const PAGES = [
   '/404.html',
 ];
 
+async function waitForSettledAnimations(page: import('@playwright/test').Page) {
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    // Wait two frames so CSS transitions/animations triggered by recent DOM changes have started.
+    await new Promise<void>((resolve) =>
+      requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
+    );
+    const finiteAnimations = document.getAnimations().filter((a) => {
+      const timing = a.effect?.getComputedTiming();
+      return (
+        a.timeline === document.timeline &&
+        a.playState === 'running' &&
+        timing != null &&
+        timing.iterations !== Infinity
+      );
+    });
+    await Promise.allSettled(finiteAnimations.map((a) => a.finished));
+  });
+}
+
 async function expectNoAxeViolations(page: import('@playwright/test').Page, label: string) {
+  await waitForSettledAnimations(page);
   const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
   const formatted = results.violations.map(
     (v) =>
