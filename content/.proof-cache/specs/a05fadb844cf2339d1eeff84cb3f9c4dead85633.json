@@ -1,0 +1,81 @@
+{
+  "family": "whatwg",
+  "maturity": "living-standard",
+  "schemaVersion": 2,
+  "sections": {
+    "link-type-dns-prefetch": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "2a61853d520cfee24839d143896ed6850ec52669": {
+          "fragment": ":~:text=The%20dns%2Dprefetch%20keyword%20indicates%20that,costs%20associated%20with%20DNS%20resolution.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The dns-prefetch keyword indicates that preemptively performing DNS resolution for the origin of the specified resource is likely to be beneficial, as it is highly likely that the user will require resources located at that origin, and the user experience would be improved by preempting the latency costs associated with DNS resolution.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "88ca36cf4a860a63e8fc5baad67939c0a7a1fe739ddae193c84413e3fdcb4bf6",
+      "sectionTitle": "Link type \"dns-prefetch\""
+    },
+    "link-type-modulepreload": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "1a3389dd6b04289e075698cab29aba9119fc86a2": {
+          "fragment": ":~:text=The%20modulepreload%20keyword%20is%20a,affecting%20the%20document's%20module%20map.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The modulepreload keyword is a specialized alternative to the preload keyword, with a processing model geared toward preloading module scripts. In particular, it uses the specific fetch behavior for module scripts (including, e.g., a different interpretation of the crossorigin attribute), and places the result into the appropriate module map for later evaluation. In contrast, a similar external resource link using the preload keyword would place the result in the preload cache, without affecting the document's module map.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "188aaaf2f752fc55b2d5c9029a4133792d3b8f7b01366412d8843e60b26e392f",
+      "sectionTitle": "Link type \"modulepreload\""
+    },
+    "link-type-preconnect": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "e9ce0996b931dba3a3a950aa8a4e4d2ea11387f0": {
+          "fragment": ":~:text=The%20user%20agent%20should%20attempt,resource%20constraints%20or%20other%20reasons.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The user agent should attempt to initiate a preconnect and perform the full connection handshake (DNS+TCP for HTTP, and DNS+TCP+TLS for HTTPS origins) whenever possible, but is allowed to elect to perform a partial handshake (DNS only for HTTP, and DNS or DNS+TCP for HTTPS origins), or skip it entirely, due to resource constraints or other reasons.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "50811489fe4e29686827a3be33c32ebdfeff02f3e8d0386fb036aebef7753493",
+      "sectionTitle": "Link type \"preconnect\""
+    },
+    "link-type-prefetch": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "04aeb22dcb9269c85dc811ea863daac389288d32": {
+          "fragment": ":~:text=The%20prefetch%20keyword%20indicates%20that,this%20resource%20for%20future%20navigations.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The prefetch keyword indicates that preemptively fetching and caching the specified resource or same-site document is likely to be beneficial, as it is highly likely that the user will require this resource for future navigations.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "870ac0a734f9a8fe850bf8b1e717ac88d48a09051ed6813a0a86dfb39ca7286a",
+      "sectionTitle": "Link type \"prefetch\""
+    },
+    "link-type-preload": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "2ecd23c43d6bafee1a0966bbe0fd3e617bec58d8": {
+          "fragment": ":~:text=The%20preload%20keyword%20indicates%20that,resource%20for%20the%20current%20navigation.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The preload keyword indicates that the user agent will preemptively fetch and cache the specified resource according to the preload destination given by the as attribute, and the priority given by the fetchpriority attribute, as it is highly likely that the user will require this resource for the current navigation.",
+          "recordedOn": "2026-12-06"
+        },
+        "3725cbf2e546d184849678f962c0c3613d41e9e4": {
+          "fragment": ":~:text=A%20preload%20destination%20is%20%22fetch%22%2C,%22image%22%2C%20%22script%22%2C%20%22style%22%2C%20or%20%22track%22.",
+          "fragmentUnique": true,
+          "quoteOriginal": "A preload destination is \"fetch\", \"font\", \"image\", \"script\", \"style\", or \"track\".",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "1086d99cc3558974e20657d2e9713919b903ba240a29c45ebd48375a61a284d4",
+      "sectionTitle": "Link type \"preload\""
+    }
+  },
+  "specTitle": "HTML",
+  "statusText": null,
+  "url": "https://html.spec.whatwg.org/multipage/links.html"
+}

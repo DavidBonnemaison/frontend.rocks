@@ -2,7 +2,7 @@
 id: native-dialog-element
 title: <dialog> Element and Native Top Layer
 domain: dom-events
-summary_tldr: "HTML primitive placing modals in the browser Top Layer above any z-index, with built-in focus management and Escape key handling."
+summary_tldr: "dialog.showModal() promotes modals to the top layer and blocks background DOM, escaping stacking contexts without portals."
 relations:
   - target_id: css-stacking-context
     type: contrasts_with
@@ -11,10 +11,9 @@ relations:
     type: replaces
     note: "Native showModal() replaces React createPortal and z-index hacks with engine-managed Top Layer and inert."
 sources:
-  - "https://html.spec.whatwg.org/multipage/interactive-elements.html#the-dialog-element"
-  - "https://developer.mozilla.org/en-US/docs/Web/HTML/Element/dialog"
-last_verified_at: "2026-11-15"
-proof_status: unverified
+  - "https://html.spec.whatwg.org/multipage/interactive-elements.html"
+last_verified_at: "2026-12-06"
+proof_status: proven
 keywords:
   - "modal"
   - "top layer"
@@ -25,17 +24,27 @@ web_feature_id: dialog
 
 ## TL;DR
 
-Opening a `<dialog>` via `.showModal()` promotes the element into the engine's Top Layer, outside every `stacking context` and `overflow: hidden`. The rest of the document automatically becomes `inert`.
+<C id="showmodal-escapes-stacking-context">Across Chromium, Firefox, and WebKit, `dialog.showModal()` paints above a `z-index: 9999` header and escapes a `z-index: 1`, `overflow: hidden` parent, whereas `dialog.show()` stays trapped and clipped.</C> <C id="showmodal-eliminates-portal-reparenting">`showModal()` promotes the dialog into the document top layer and blocks the node document without reparenting the DOM node.</C>
 
 ## Interactive Lab
 
-Compare a React modal using portals and a focus-trap against `<dialog>.showModal()` in `PatternComparatorLab`.
+<Experiment id="native-dialog-showmodal-escapes-stacking-context" />
+
+<Experiment id="native-dialog-close-returnvalue" />
 
 ## Under the Hood
 
-1. `dialog.showModal()` appends the element to the `Document` internal `top layer` list, painted after the root [CSS Stacking Context](/concepts/css-stacking-context).
-2. The engine generates a `::backdrop` pseudo-element immediately beneath the dialog inside the same Top Layer.
-3. Every node outside the dialog is marked `inert`: pointer clicks, text selection, and keyboard tabbing are blocked natively without global listeners.
+1. **Transitory Dialog Box**: <C id="dialog-element-purpose">The `<dialog>` element represents a transitory dialog box window for performing a task or gathering information that the application or user can close.</C>
+2. **Modal Document Blocking**: <C id="show-modal-blocks-document">Showing a modal dialog adds an empty-string `open` attribute, sets `is modal` to `true`, and marks the dialog's node document as blocked by the modal dialog.</C>
+3. **Top-Layer Promotion**: <C id="show-modal-adds-to-top-layer">Showing a modal dialog adds the element to its node document's top layer if absent and stores the currently focused element as the previously focused element.</C>
+4. **Non-Modal Opening**: <C id="show-non-modal-sets-open">`dialog.show()` adds an empty-string `open` attribute and stores the currently focused element as the previously focused element.</C>
+5. **Return Value Storage**: <C id="returnvalue-idl-attribute">`dialog.returnValue` initializes to the empty string on element creation and returns or updates the last value set.</C>
+6. **Close Cleanup and State**: <C id="close-updates-state-and-returnvalue">Closing a dialog removes `open`, requests top-layer removal when modal, clears `is modal`, and sets `returnValue` when a non-null result is provided.</C>
+7. **Queued `close` Event**: <C id="close-queues-close-event">Closing a dialog queues an element task on the user interaction task source to fire a `close` event at the dialog element.</C>
+
+<SpecQuote claim="show-modal-adds-to-top-layer" />
+
+<C id="close-sets-returnvalue-and-fires-event">Across Chromium, Firefox, and WebKit, `dialog.close(val)` removes `open`, sets `dialog.returnValue` to `val`, and fires a `close` event, whereas removing `open` directly leaves `returnValue` empty without firing `close`.</C>
 
 ```html
 <dialog id="confirm-modal">
@@ -46,18 +55,22 @@ Compare a React modal using portals and a focus-trap against `<dialog>.showModal
   </form>
 </dialog>
 <script>
-  document.getElementById('confirm-modal').showModal();
+  const dialog = document.getElementById('confirm-modal');
+  dialog.addEventListener('close', () => console.log(dialog.returnValue));
+  dialog.showModal();
 </script>
 ```
 
 ## Problem Genealogy
 
-- **2012 ([React Portals + `z-index: 9999`](/concepts/react-portal-zindex-legacy))**: Moving modals manually to `document.body` to escape `overflow: hidden`, a ceremony that only existed because CSS lacked a real Top Layer.
-- **2018 (`focus-trap` + manual `aria-hidden`)**: Fragile JS boilerplate to trap Tab navigation and hide background nodes from screen readers.
-- **2022+ (`<dialog>` Baseline)**: Top Layer, `::backdrop`, `inert`, and `Escape` dismissal built directly into the engine.
+<C id="dialog-element-purpose">The `<dialog>` element standardizes transitory dialog boxes that the application or user can close.</C> <C id="showmodal-eliminates-portal-reparenting">`showModal()` promotes the dialog into the document top layer and blocks the node document while escaping ancestor [CSS Stacking Context](/concepts/css-stacking-context) boundaries and `overflow: hidden` clipping without DOM reparenting.</C> <C id="close-sets-returnvalue-and-fires-event">Removing `open` directly leaves `dialog.returnValue` empty and skips the `close` event, whereas `dialog.close(val)` sets `returnValue` and fires `close`.</C>
 
 ## Production Pitfalls
 
-- **Calling `.show()` instead of `.showModal()`**: `.show()` activates neither the Top Layer, nor `::backdrop`, nor background inertness, leaving your modal trapped in the same `z-index` swamp you were trying to escape.
-- **Exit animations**: `dialog.close()` switches immediately to `display: none`; combine `@starting-style` with `transition-behavior: allow-discrete` to animate exits.
-- **When not to use `<dialog>`**: For non-modal tooltips or dropdown menus that do not block the background, use the [Popover API](/concepts/popover-api-light-dismiss) instead.
+- **Non-Modal `show()` Traps Overlays**: <C id="showmodal-escapes-stacking-context">Unlike `showModal()`, `dialog.show()` stays trapped behind a `z-index: 9999` header and clipped inside a `z-index: 1`, `overflow: hidden` parent.</C>
+
+### When not to use
+
+<Advice>
+Use `<dialog>.showModal()` instead of [React Portals and z-index Layering](/concepts/react-portal-zindex-legacy) for blocking modals. Do not use `dialog.showModal()` for non-blocking tooltips or dropdown menus; use the [Popover API](/concepts/popover-api-light-dismiss) instead.
+</Advice>

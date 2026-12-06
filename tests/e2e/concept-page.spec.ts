@@ -3,9 +3,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import matter from 'gray-matter';
 
+import { getEffectivePageStatus } from '../../src/lib/proof/page-status';
+import type { PageProofStatus } from '../../src/lib/proof/claim-schema';
+
 function proofStatus(id: string): string {
   const raw = fs.readFileSync(path.join(process.cwd(), 'content', 'concepts', `${id}.mdx`), 'utf-8');
-  return String(matter(raw).data.proof_status);
+  const declared = String(matter(raw).data.proof_status) as PageProofStatus;
+  return getEffectivePageStatus(id, declared).status;
 }
 
 test.describe('Concept page', () => {
@@ -38,13 +42,13 @@ test.describe('Concept page', () => {
 
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);
     await page.setViewportSize({ width: 1280, height: 800 });
-    const proven = proofStatus('css-stacking-context') === 'proven';
-    await page.goto('/concepts/css-stacking-context/', { waitUntil: 'networkidle' });
+    const proven = proofStatus('dom-cssom-construction') === 'proven';
+    await page.goto('/concepts/dom-cssom-construction/', { waitUntil: 'networkidle' });
 
     const canonical = page.locator('link[rel="canonical"]');
     await expect(canonical).toHaveAttribute(
       'href',
-      'https://frontend.rocks/concepts/css-stacking-context/'
+      'https://frontend.rocks/concepts/dom-cssom-construction/'
     );
 
     // Markdown twin and robots: only a proven page is advertised and indexable.
@@ -60,7 +64,7 @@ test.describe('Concept page', () => {
     const ogImage = page.locator('meta[property="og:image"]');
     await expect(ogImage).toHaveAttribute(
       'content',
-      'https://frontend.rocks/og/concepts/css-stacking-context.png'
+      'https://frontend.rocks/og/concepts/dom-cssom-construction.png'
     );
 
     // Structured data: only on a proven page.
@@ -78,7 +82,7 @@ test.describe('Concept page', () => {
 
     const clipboardText = await page.evaluate(() => navigator.clipboard.readText());
     expect(clipboardText).toBe(
-      '<iframe src="https://frontend.rocks/embed/lab/css-stacking-context/" width="100%" height="520" loading="lazy" style="border:1px solid #1e293b;border-radius:8px;"></iframe>'
+      '<iframe src="https://frontend.rocks/embed/lab/dom-cssom-construction/" width="100%" height="520" loading="lazy" style="border:1px solid #1e293b;border-radius:8px;"></iframe>'
     );
 
     expect(errors).toEqual([]);

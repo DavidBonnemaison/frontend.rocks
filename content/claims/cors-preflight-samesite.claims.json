@@ -2,14 +2,135 @@
   "pageId": "cors-preflight-samesite",
   "claims": [
     {
-      "id": "cors-preflight-samesite/spec-fetch-living-standard-4-5-cors-preflight-1",
+      "id": "cors-preflight-samesite/cors-safelisted-method-list",
       "type": "normative",
-      "statement": "Before sending a non-simple cross-origin request, the user agent issues an OPTIONS preflight carrying Access-Control-Request-Method and Access-Control-Request-Headers.",
+      "statement": "Fetch defines a CORS-safelisted method as GET, HEAD, or POST.",
       "proof": {
         "kind": "spec-quote",
         "url": "https://fetch.spec.whatwg.org/",
-        "anchor": "cors-preflight-fetch-0",
-        "quote": "Before sending a non-simple cross-origin request, the user agent issues an OPTIONS preflight carrying Access-Control-Request-Method and Access-Control-Request-Headers."
+        "anchor": "cors-safelisted-method",
+        "quote": "A CORS-safelisted method is a method that is `GET`, `HEAD`, or `POST`."
+      }
+    },
+    {
+      "id": "cors-preflight-samesite/no-cors-safelisted-header-names",
+      "type": "normative",
+      "statement": "Fetch restricts no-CORS-safelisted request-header names to Accept, Accept-Language, Content-Language, and Content-Type.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://fetch.spec.whatwg.org/",
+        "anchor": "no-cors-safelisted-request-header-name",
+        "quote": "A no-CORS-safelisted request-header name is a header name that is a byte-case-insensitive match for one of `Accept` `Accept-Language` `Content-Language` `Content-Type`"
+      }
+    },
+    {
+      "id": "cors-preflight-samesite/cors-safelisted-content-type-essence",
+      "type": "normative",
+      "statement": "Fetch marks Content-Type as a CORS-safelisted request-header only when free of unsafe bytes and parsed to application/x-www-form-urlencoded, multipart/form-data, or text/plain.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://fetch.spec.whatwg.org/",
+        "anchor": "cors-safelisted-request-header",
+        "quote": "`content-type` If value contains a CORS-unsafe request-header byte, then return false. Let mimeType be the result of parsing the result of isomorphic decoding value. If mimeType is failure, then return false. If mimeType's essence is not \"application/x-www-form-urlencoded\", \"multipart/form-data\", or \"text/plain\", then return false."
+      }
+    },
+    {
+      "id": "cors-preflight-samesite/cors-preflight-options-request",
+      "type": "normative",
+      "statement": "A CORS-preflight request checks CORS protocol support using the OPTIONS method and the Access-Control-Request-Method header.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://fetch.spec.whatwg.org/",
+        "anchor": "cors-preflight-request",
+        "quote": "A CORS-preflight request is a CORS request that checks to see if the CORS protocol is understood. It uses `OPTIONS` as method and includes the following header: `Access-Control-Request-Method` Indicates which method a future CORS request to the same resource might use."
+      }
+    },
+    {
+      "id": "cors-preflight-samesite/cors-check-wildcard-credentials",
+      "type": "normative",
+      "statement": "During the CORS check, Access-Control-Allow-Origin * succeeds only when credentials mode is not include; with include, the header must match the serialized origin and Access-Control-Allow-Credentials must be true.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://fetch.spec.whatwg.org/",
+        "anchor": "concept-cors-check",
+        "quote": "If request's credentials mode is not \"include\" and origin is `*`, then return success. If the result of byte-serializing a request origin with request is not origin, then return failure. If request's credentials mode is not \"include\", then return success. Let credentials be the result of getting `Access-Control-Allow-Credentials` from response's header list. If credentials is `true`, then return success. Return failure."
+      }
+    },
+    {
+      "id": "cors-preflight-samesite/cors-max-age-preflight-cache",
+      "type": "normative",
+      "statement": "Access-Control-Max-Age sets how many seconds (5 by default) Access-Control-Allow-Methods and Access-Control-Allow-Headers from a preflight response can be cached.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://fetch.spec.whatwg.org/",
+        "anchor": "http-access-control-max-age",
+        "quote": "`Access-Control-Max-Age` Indicates the number of seconds (5 by default) the information provided by the `Access-Control-Allow-Methods` and `Access-Control-Allow-Headers` headers can be cached."
+      }
+    },
+    {
+      "id": "cors-preflight-samesite/no-cors-opaque-filtered-response",
+      "type": "normative",
+      "statement": "An opaque filtered response has type opaque, an empty URL list, status 0, an empty status message, an empty header list, and a null body.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://fetch.spec.whatwg.org/",
+        "anchor": "concept-filtered-response-opaque",
+        "quote": "An opaque filtered response is a filtered response whose type is \"opaque\", URL list is « », status is 0, status message is the empty byte sequence, header list is « », body is null, and body info is a new response body info."
+      }
+    },
+    {
+      "id": "cors-preflight-samesite/no-cors-strips-custom-headers",
+      "type": "observable",
+      "statement": "Across Chromium, Firefox, and WebKit, constructing Request with mode no-cors strips non-safelisted custom headers such as Authorization and X-Custom-Token while preserving Content-Type text/plain, whereas mode cors keeps the custom header.",
+      "scope": {
+        "engines": [
+          "chromium",
+          "firefox",
+          "webkit"
+        ]
+      },
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "cors-no-cors-strips-custom-headers",
+        "expectKeys": [
+          "strip-authorization",
+          "strip-x-custom-token"
+        ]
+      }
+    },
+    {
+      "id": "cors-preflight-samesite/request-mode-and-credentials-defaults",
+      "type": "observable",
+      "statement": "Across Chromium, Firefox, and WebKit, new Request(url) defaults to mode cors and credentials same-origin, explicit credentials include sets req.credentials to include, and mode no-cors with PUT or DELETE throws TypeError.",
+      "scope": {
+        "engines": [
+          "chromium",
+          "firefox",
+          "webkit"
+        ]
+      },
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "cors-request-mode-and-credentials-defaults",
+        "expectKeys": [
+          "include-and-put",
+          "include-and-delete"
+        ]
+      }
+    },
+    {
+      "id": "cors-preflight-samesite/no-cors-hides-response-and-strips-auth",
+      "type": "derived",
+      "statement": "Setting mode no-cors to bypass CORS failures prevents sending custom headers like Authorization and leaves JavaScript with an opaque response of status 0, empty headers, and null body.",
+      "proof": {
+        "kind": "derived",
+        "from": [
+          "cors-preflight-samesite/no-cors-safelisted-header-names",
+          "cors-preflight-samesite/cors-safelisted-content-type-essence",
+          "cors-preflight-samesite/no-cors-opaque-filtered-response",
+          "cors-preflight-samesite/no-cors-strips-custom-headers"
+        ],
+        "reasoning": "Fetch restricts no-cors headers to Accept, Accept-Language, Content-Language, and form/text Content-Type, and the Request constructor strips custom headers like Authorization in no-cors mode. Because a successful no-cors fetch yields an opaque filtered response with status 0, empty header list, and null body, JS can neither transmit auth headers nor read response data."
       }
     }
   ]

@@ -2,25 +2,133 @@
   "pageId": "runtime-boundary-validation",
   "claims": [
     {
-      "id": "runtime-boundary-validation/spec-parse-don-t-validate-1",
+      "id": "runtime-boundary-validation/json-parse-realizes-untyped-values",
       "type": "normative",
-      "statement": "A parser is a function that consumes less-structured input and produces more-structured output, preserving type invariants in the return value.",
+      "statement": "JSON.parse realizes JSON values as ordinary ECMAScript objects, Array instances, Strings, Numbers, Booleans, and null.",
       "proof": {
         "kind": "spec-quote",
-        "url": "https://lexi-lambda.github.io/blog/2019/11/05/parse-don-t-validate/",
-        "anchor": "__unanchored__",
-        "quote": "A parser is a function that consumes less-structured input and produces more-structured output, preserving type invariants in the return value."
+        "url": "https://tc39.es/ecma262/multipage/structured-data.html",
+        "anchor": "sec-json.parse",
+        "quote": "After parsing, JSON objects are realized as ECMAScript objects. JSON arrays are realized as ECMAScript Array instances. JSON strings, numbers, booleans, and null are realized as ECMAScript Strings, Numbers, Booleans, and null."
       }
     },
     {
-      "id": "runtime-boundary-validation/spec-ecmascript-json-parse-2",
+      "id": "runtime-boundary-validation/parse-json-throws-syntax-error",
       "type": "normative",
-      "statement": "JSON.parse() parses a JSON string and constructs the JavaScript value or object described by the string without runtime type guarantees.",
+      "statement": "ParseJSON throws a SyntaxError exception whenever the input string is not valid JSON text under ECMA-404.",
       "proof": {
         "kind": "spec-quote",
-        "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/parse",
-        "anchor": "__unanchored__",
-        "quote": "JSON.parse() parses a JSON string and constructs the JavaScript value or object described by the string without runtime type guarantees."
+        "url": "https://tc39.es/ecma262/multipage/structured-data.html",
+        "anchor": "sec-ParseJSON",
+        "quote": "If StringToCodePoints(text) is not a valid JSON text as specified in ECMA-404, throw a SyntaxError exception."
+      }
+    },
+    {
+      "id": "runtime-boundary-validation/json-parse-reviver-transforms-or-deletes",
+      "type": "normative",
+      "statement": "JSON.parse accepts an optional reviver function that receives each parsed key, value, and context object to filter or transform results.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://tc39.es/ecma262/multipage/structured-data.html",
+        "anchor": "sec-json.parse",
+        "quote": "The optional reviver parameter is a function that can filter and transform the results. For each value produced by the parse, reviver is called with three arguments (the associated property key, the value, and a context object)."
+      }
+    },
+    {
+      "id": "runtime-boundary-validation/internalize-json-uses-create-data-property",
+      "type": "normative",
+      "statement": "InternalizeJSONProperty deletes an object property when the reviver returns undefined and otherwise defines an own data property via CreateDataProperty.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://tc39.es/ecma262/multipage/structured-data.html",
+        "anchor": "sec-internalizejsonproperty",
+        "quote": "Let newElement be ? InternalizeJSONProperty(value, propertyKey, reviver, entryRecord). If newElement is undefined, then Perform ? value.[[Delete]](propertyKey). Else, Perform ? CreateDataProperty(value, propertyKey, newElement)."
+      }
+    },
+    {
+      "id": "runtime-boundary-validation/json-stringify-omits-undefined-properties",
+      "type": "normative",
+      "statement": "SerializeJSONObject omits any object property whose SerializeJSONProperty result is undefined.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://tc39.es/ecma262/multipage/structured-data.html",
+        "anchor": "sec-serializejsonobject",
+        "quote": "For each element propertyKey of keys, do Let stringP be ? SerializeJSONProperty(state, propertyKey, value). If stringP is not undefined, then Let member be QuoteJSONString(propertyKey)."
+      }
+    },
+    {
+      "id": "runtime-boundary-validation/body-json-parses-bytes-as-json",
+      "type": "normative",
+      "statement": "Fetch Body.json() consumes the body byte stream and converts it with parse JSON from bytes.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://fetch.spec.whatwg.org/",
+        "anchor": "dom-body-json",
+        "quote": "The json() method steps are to return the result of running consume body with this and parse JSON from bytes."
+      }
+    },
+    {
+      "id": "runtime-boundary-validation/consume-body-rejects-on-parse-exception",
+      "type": "normative",
+      "statement": "Fetch's consume body algorithm resolves with the converted JavaScript value or rejects the returned promise if conversion throws an exception.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://fetch.spec.whatwg.org/",
+        "anchor": "concept-body-consume-body",
+        "quote": "Let successSteps given a byte sequence data be to resolve promise with the result of running convertBytesToJSValue with data. If that threw an exception, then run errorSteps with that exception."
+      }
+    },
+    {
+      "id": "runtime-boundary-validation/boundary-parser-rejects-json-type-drift",
+      "type": "observable",
+      "statement": "Across Chromium, Firefox, and WebKit, a runtime boundary parser rejects string or missing price fields with ValidationError, whereas unchecked JSON.parse propagates \"1005\" or NaN.",
+      "scope": {
+        "engines": [
+          "chromium",
+          "firefox",
+          "webkit"
+        ]
+      },
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "runtime-validation-catches-json-type-drift",
+        "expectKeys": [
+          "string-price-drift",
+          "missing-price-drift"
+        ]
+      }
+    },
+    {
+      "id": "runtime-boundary-validation/boundary-filter-blocks-proto-pollution",
+      "type": "observable",
+      "statement": "Across Chromium, Firefox, and WebKit, JSON.parse('{\"__proto__\":{\"admin\":true}}') creates an own __proto__ property that a naive recursive merge copies onto Object.prototype unless boundary validation rejects the key.",
+      "scope": {
+        "engines": [
+          "chromium",
+          "firefox",
+          "webkit"
+        ]
+      },
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "runtime-validation-proto-own-property",
+        "expectKeys": [
+          "proto-own-key-blocked"
+        ]
+      }
+    },
+    {
+      "id": "runtime-boundary-validation/syntactic-json-parse-requires-schema-guard",
+      "type": "derived",
+      "statement": "Because Response.json() and JSON.parse enforce only JSON syntax and produce untyped ECMAScript values, catching shape or type drift requires explicit runtime boundary parsing.",
+      "proof": {
+        "kind": "derived",
+        "from": [
+          "runtime-boundary-validation/json-parse-realizes-untyped-values",
+          "runtime-boundary-validation/body-json-parses-bytes-as-json",
+          "runtime-boundary-validation/boundary-parser-rejects-json-type-drift"
+        ],
+        "reasoning": "Because Body.json() only runs parse JSON from bytes and JSON.parse realizes any valid JSON syntax as untyped ECMAScript objects and primitives, catching type drift like string or missing fields requires an explicit runtime boundary guard."
       }
     }
   ]

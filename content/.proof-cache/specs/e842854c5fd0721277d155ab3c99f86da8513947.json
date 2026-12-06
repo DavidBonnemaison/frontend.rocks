@@ -1,0 +1,61 @@
+{
+  "family": "rfc",
+  "maturity": "rfc",
+  "schemaVersion": 2,
+  "sections": {
+    "section-9.2.1": {
+      "blockKind": "section",
+      "quotes": {
+        "18be5c351106a753fc80aa17769674d492724f3c": {
+          "fragment": ":~:text=an%20advertising%20account.-,Of%20the%20request%20methods%20defined,are%20defined%20to%20be%20safe.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Of the request methods defined by this specification, the GET, HEAD, OPTIONS, and TRACE methods are defined to be safe.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "10e619fb0f7162e3c2b1075ca7964e6a9a420ca5f18e1a8cb5a4532bd06f8a6e",
+      "sectionTitle": "Safe Methods"
+    },
+    "section-9.2.2": {
+      "blockKind": "section",
+      "quotes": {
+        "1af2554f13fc537794b3ee9dd17a25a20e66750d": {
+          "fragment": ":~:text=response%20might%20differ.-,A%20client%20SHOULD%20NOT%20automatically,original%20request%20was%20never%20applied.",
+          "fragmentUnique": true,
+          "quoteOriginal": "A client SHOULD NOT automatically retry a request with a non-idempotent method unless it has some means to know that the request semantics are actually idempotent, regardless of the method, or some means to detect that the original request was never applied.",
+          "recordedOn": "2026-12-06"
+        },
+        "c452f60d77352fc0039a2a35e9ebc96bb918f097": {
+          "fragment": ":~:text=A%20request%20method%20is%20considered,safe%20request%20methods%20are%20idempotent.",
+          "fragmentUnique": true,
+          "quoteOriginal": "A request method is considered \"idempotent\" if the intended effect on the server of multiple identical requests with that method is the same as the effect for a single such request. Of the request methods defined by this specification, PUT, DELETE, and safe request methods are idempotent.",
+          "recordedOn": "2026-12-06"
+        },
+        "ea16a9c38653709e09a8b78c2ef800beb782218b": {
+          "fragment": ":~:text=Idempotent%20methods%20are%20distinguished%20because,to%20read%20the%20server's%20response.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Idempotent methods are distinguished because the request can be repeated automatically if a communication failure occurs before the client is able to read the server's response.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "5bb397180b2d9f67d82089ccce8fec34ae260e4fb31cd2bba1e64de198156133",
+      "sectionTitle": "Idempotent Methods"
+    },
+    "section-9.3.3": {
+      "blockKind": "section",
+      "quotes": {
+        "6ad3478cc7b8da1e54056ff5e39943529a71e56d": {
+          "fragment": ":~:text=The%20POST%20method%20requests%20that,the%20resource's%20own%20specific%20semantics.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The POST method requests that the target resource process the representation enclosed in the request according to the resource's own specific semantics.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "10c62458736ecc018b1a2f1494c552df0456c279a03e99417f128baa70b0a0da",
+      "sectionTitle": "POST"
+    }
+  },
+  "specTitle": "RFC 9110",
+  "statusText": null,
+  "url": "https://www.rfc-editor.org/rfc/rfc9110.html"
+}

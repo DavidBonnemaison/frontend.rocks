@@ -2,7 +2,7 @@
 id: popover-api-light-dismiss
 title: Popover API (HTML popover Attribute)
 domain: dom-events
-summary_tldr: "Declarative HTML attribute rendering menus, tooltips, or toasts in the Top Layer with automatic light-dismiss and zero JavaScript."
+summary_tldr: "Z-index dropdowns break under stopPropagation and clipping. HTML popover promotes menus to the top layer with native light dismiss."
 relations:
   - target_id: native-dialog-element
     type: requires
@@ -12,9 +12,8 @@ relations:
     note: "Popover handles Top Layer light-dismiss, while roving tabindex manages arrow-key focus inside menus."
 sources:
   - "https://html.spec.whatwg.org/multipage/popover.html"
-  - "https://developer.mozilla.org/en-US/docs/Web/API/Popover_API"
-last_verified_at: "2026-11-15"
-proof_status: unverified
+last_verified_at: "2026-12-06"
+proof_status: proven
 keywords:
   - "popover"
   - "light-dismiss"
@@ -25,17 +24,27 @@ web_feature_id: popover
 
 ## TL;DR
 
-The `popover` attribute promotes a non-modal element into the Top Layer via `popovertarget`. The browser handles outside clicks (*light-dismiss*), the `Escape` key, and mutual exclusivity between `auto` popovers natively.
+<C id="auto-dismisses-sibling-vs-manual">Across Chromium, Firefox, and WebKit, `showPopover()` across sibling `popover="auto"` elements keeps only the last opened popover matching `:popover-open`, whereas `popover="manual"` keeps all opened siblings open.</C> <C id="auto-popover-combines-top-layer-and-exclusive-dismiss">A `popover="auto"` element promotes to the top layer while enforcing single-sibling exclusivity and `pointerdown`/`pointerup` light dismiss without global click listeners.</C>
 
 ## Interactive Lab
 
-Compare a dropdown menu with global click listeners against declarative `popover` in `PatternComparatorLab`.
+<Experiment id="popover-auto-dismisses-sibling-vs-manual" />
 
 ## Under the Hood
 
-1. An element with `popover="auto"` enters the Top Layer (shared with the [Native `<dialog>` Element](/concepts/native-dialog-element)) when its `popovertarget` button is clicked, without blocking background interaction.
-2. The engine maintains an internal stack of open `auto` popovers: opening a second popover closes the previous one automatically (unless it is a direct ancestor).
-3. Any `pointerdown` outside the popover or pressing `Escape` triggers native *light-dismiss* without fragile [DOM Event Propagation](/concepts/dom-event-propagation) hacks.
+1. **Hidden Until Shown**: <C id="popover-rendered-on-top-when-shown">Setting the `popover` attribute hides an HTML element until it becomes shown, when it renders on top of other page content.</C>
+2. **Auto vs. Manual Modes**: <C id="auto-vs-manual-popover-modes">`popover="auto"` closes other popovers when opened and responds to light dismiss and close requests, whereas `popover="manual"` does not.</C>
+3. **Cancelable `beforetoggle`**: <C id="show-popover-fires-cancelable-beforetoggle">Showing a popover fires a cancelable `ToggleEvent` named `beforetoggle` with `oldState` `"closed"` and `newState` `"open"`, and canceling it aborts showing.</C>
+4. **Top Layer Promotion**: <C id="show-popover-promotes-to-top-layer">The `show popover` algorithm adds the element to the document's top layer and sets its popover visibility state to `showing`.</C>
+5. **Async `toggle` Task**: <C id="queue-toggle-event-task">After a popover transitions visibility state, the engine queues an element task on the DOM manipulation task source to fire a `ToggleEvent` named `toggle`.</C>
+6. **Programmatic Toggle**: <C id="toggle-popover-dispatches-show-or-hide">`togglePopover(options)` runs the hide popover algorithm when showing with `force` null or `false`, and runs `show popover` when hidden with `force` null or `true`.</C>
+7. **Pointerdown/Pointerup Light Dismiss**: <C id="light-dismiss-matches-pointerdown-pointerup">Light dismiss records the topmost clicked popover on `pointerdown` and hides open `auto` or `hint` popovers down to that ancestor on `pointerup` only if both targets match.</C>
+
+<SpecQuote claim="auto-vs-manual-popover-modes" />
+
+<C id="beforetoggle-prevent-default-cancels-open">Across Chromium, Firefox, and WebKit, calling `event.preventDefault()` inside a `beforetoggle` listener cancels `showPopover()` so `:popover-open` never matches and `toggle` does not fire.</C>
+
+<Experiment id="popover-beforetoggle-cancelable" />
 
 ```html
 <button popovertarget="actions-menu">Actions</button>
@@ -48,12 +57,15 @@ Compare a dropdown menu with global click listeners against declarative `popover
 
 ## Problem Genealogy
 
-- **2014 (`document.addEventListener('click')`)**: Shipping 40 KB of JavaScript just to close a dropdown when the user clicks outside, and watching it break whenever a third-party widget calls `stopPropagation()`.
-- **2020 (Popper / Floating UI wrappers)**: Manual portal mounting and outside-click dismissal hooks.
-- **2024+ (Popover API Baseline)**: Top Layer lifecycle and declarative dismissal directly in HTML.
+<C id="popover-rendered-on-top-when-shown">Setting the `popover` attribute hides an element until it becomes shown on top of other page content.</C> <C id="auto-popover-combines-top-layer-and-exclusive-dismiss">With `popover="auto"`, the engine handles top-layer promotion, sibling exclusivity, and `pointerdown`/`pointerup` light dismiss natively without global click listeners.</C>
 
 ## Production Pitfalls
 
-- **Confusing `auto` and `manual`**: A notification toast using `popover="auto"` vanishes as soon as the user clicks anywhere; use `popover="manual"` for persistent toasts.
-- **Anchor positioning**: `popover` does not automatically position the surface next to its trigger; pair it with CSS Anchor Positioning or lightweight coordinate math.
-- **When not to use `popover`**: For a critical page-blocking modal (such as a destructive confirmation), use `<dialog>.showModal()`. For arrow-key navigation across menu items inside a popover, pair it with [Roving Tabindex](/concepts/roving-tabindex-focus-order).
+- **Sibling Auto Dismissal**: <C id="auto-vs-manual-popover-modes">`popover="auto"` closes other popovers when opened and responds to light dismiss and close requests, whereas `popover="manual"` does not.</C>
+- **Canceled `beforetoggle` Blocks Opening**: <C id="show-popover-fires-cancelable-beforetoggle">Showing a popover fires a cancelable `ToggleEvent` named `beforetoggle` with `oldState` `"closed"` and `newState` `"open"`, and canceling it aborts showing.</C>
+
+### When not to use
+
+<Advice>
+Use `popover="manual"` for persistent toasts instead of `popover="auto"`. Use [Native `<dialog>`](/concepts/native-dialog-element) for blocking modals, and pair popovers with [Roving Tabindex](/concepts/roving-tabindex-focus-order) for arrow-key menu navigation.
+</Advice>

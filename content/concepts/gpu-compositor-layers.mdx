@@ -2,19 +2,21 @@
 id: gpu-compositor-layers
 title: GPU Compositor Layers and will-change
 domain: rendering-pipeline
-summary_tldr: "Promotion of a DOM subtree to a dedicated GPU texture allowing the Compositor Thread to animate transform and opacity without Layout or Paint."
+summary_tldr: "Leaving will-change declared across static elements locks costly optimization resources after changes stop and risks page slowdowns or crashes. Apply it ahead of expected mutations and remove it afterward to avoid setup lag and layout traps."
 relations:
   - target_id: browser-rendering-pipeline
     type: requires
-    note: "Promotion happens after Paint during the Layerize phase prior to GPU upload."
+    note: "Rendering hints prepare element optimizations before pipeline mutations begin."
+  - target_id: css-stacking-context
+    type: under_the_hood
+    note: "Declaring will-change creates a stacking context when the hinted property would."
   - target_id: device-pixel-ratio-subpixel
     type: requires
-    note: "Compositor layer textures rasterize at devicePixelRatio scale and snap subpixel transforms to physical pixels."
+    note: "Hinted properties can alter text anti-aliasing strategies before changes occur."
 sources:
-  - "https://developer.mozilla.org/en-US/docs/Web/CSS/will-change"
-  - "https://web.dev/articles/animations-guide"
-last_verified_at: "2026-11-15"
-proof_status: unverified
+  - "https://drafts.csswg.org/css-will-change-1/"
+last_verified_at: "2026-12-06"
+proof_status: proven
 keywords:
   - "will-change"
   - "GPU"
@@ -24,40 +26,54 @@ keywords:
 
 ## TL;DR
 
-Promoting an element to a compositor layer isolates its pixels in a separate GPU texture. The Compositor Thread transforms or fades that texture at 60/120 FPS even while the main thread runs JavaScript.
+<C id="static-will-change-locks-resources">Leaving `will-change` permanently declared across static elements locks costly optimization resources after changes stop and risks page slowdowns or crashes.</C> <C id="will-change-ahead-of-time-hint">Declaring `will-change` ahead of an expected mutation lets the user agent prepare rendering optimizations before frames begin changing.</C>
 
 ## Interactive Lab
 
-Simulate GPU VRAM allocation based on the number of layers promoted via `will-change` in `ConstraintSimulatorLab`.
+<Experiment id="will-change-transform-fixed-containing-block" />
 
 ## Under the Hood
 
-Like pre-printing actors onto transparent acetate cels before filming, layer promotion caches a subtree's rasterized bitmap in VRAM so the GPU only shifts or fades the cel instead of redrawing the entire scene.
+1. **Ahead-of-Time Hinting**: <C id="will-change-ahead-of-time-hint">As a hint for the [rendering pipeline](/concepts/browser-rendering-pipeline), `will-change` declares expected element changes ahead of time so the user agent can set up optimizations before mutations begin.</C>
+2. **Stacking Context Isolation**: <C id="will-change-creates-stacking-context">Specifying a property in `will-change` creates a [stacking context](/concepts/css-stacking-context) on the element whenever any non-initial value of that property would create one.</C>
+3. **Containing Block Promotion**: <C id="will-change-creates-fixed-containing-block">Specifying a property in `will-change` causes the element to generate a containing block for `position: fixed` elements whenever any non-initial value of that property would do so.</C>
+4. **Alternate Rasterization Strategy**: <C id="will-change-alternate-text-rendering">When a property listed in `will-change` would alter rendering strategy such as text anti-aliasing upon change, the user agent should apply that alternate rendering upfront.</C> See [Device Pixel Ratio & Subpixel Rendering](/concepts/device-pixel-ratio-subpixel).
+5. **Persistent Resource Retention**: <C id="will-change-overrides-teardown">Declaring `will-change` overrides normal browser teardown of expensive optimizations, keeping those resources allocated longer after changes stop.</C>
 
-1. During the `Layerize` phase of the [Browser Rendering Pipeline](/concepts/browser-rendering-pipeline), Blink decides which `PaintLayer` objects receive their own `CompositedLayer` (`transform: translate3d`, `will-change: transform`, `<video>`, `<canvas>`).
-2. The engine rasterizes each layer's tiles and uploads them to GPU memory (VRAM).
-3. Subsequent frames only update the layer's transformation matrix on the GPU without recalculating Style, Layout, or Paint.
+<SpecQuote claim="will-change-creates-fixed-containing-block" />
+
+<C id="will-change-transform-traps-fixed-descendants">In Chromium, Firefox, and WebKit, declaring `will-change: transform` on an ancestor causes a `position: fixed` descendant to position relative to that ancestor rather than the viewport.</C> <C id="will-change-opacity-traps-z-index">In Chromium, Firefox, and WebKit, declaring `will-change: opacity` on an element with `opacity: 1` creates a stacking context that traps high-`z-index` descendants behind an external header.</C>
+
+<Experiment id="will-change-opacity-creates-stacking-context" />
 
 ```css
-/* Promote only on intent, not permanently across 500 cards */
-.card:hover {
+/* Prepare the hint on an earlier interaction, never across every card */
+.panel:hover .drawer {
   will-change: transform;
 }
 
-.card.is-animating {
-  transform: translate3d(0, -4px, 0);
-  transition: transform 180ms cubic-bezier(0.2, 0, 0, 1);
+.drawer.is-open {
+  transform: translateX(0);
 }
 ```
 
 ## Problem Genealogy
 
-- **2011 (`translateZ(0)` hack)**: Developers discovered that a zeroed 3D transform tricked WebKit into GPU promotion, soon copy-pasted onto `* { transform: translateZ(0); }` with predictable VRAM consequences.
-- **2015 (`will-change`)**: Standardized hint warning the engine before an animation starts.
-- **2022+ (Blink Auto-compositing)**: Automatic promotion strictly for the active duration of CSS/WAAPI animations.
+<C id="will-change-ahead-of-time-hint">Declaring `will-change` gives authors an explicit ahead-of-time hint so the user agent can prepare optimizations before mutations begin.</C> <C id="will-change-requires-lead-time">Applying the hint ahead of the mutation gives the engine lead time to set up optimizations before frames change.</C>
 
 ## Production Pitfalls
 
-- **Layer Explosion**: Elements overlapping an animated layer inside the same [CSS Stacking Context](/concepts/css-stacking-context) are often promoted as well, silently multiplying VRAM consumption on mobile GPUs.
-- **Blurry text or lost subpixel antialiasing**: On some operating systems, a promoted layer switches from LCD subpixel rendering to grayscale antialiasing, and fractional transforms misalign [Device Pixel Ratio & Subpixel](/concepts/device-pixel-ratio-subpixel) boundaries.
-- **When not to use `will-change`**: Never place `will-change: transform` on generic selectors (`.card`) in static CSS; apply it only on `:hover` or via JS right before animation.
+- **Fixed Overlays Anchor to a Card Instead of the Viewport**: <C id="will-change-transform-traps-fixed-descendants">In Chromium, Firefox, and WebKit, declaring `will-change: transform` on an ancestor causes a `position: fixed` descendant to position relative to that ancestor instead of the viewport.</C>
+- **High `z-index` Tooltips Paint Behind Sibling Headers**: <C id="will-change-opacity-traps-z-index">In Chromium, Firefox, and WebKit, declaring `will-change: opacity` on an element with `opacity: 1` creates a stacking context that traps high-`z-index` descendants behind an external header.</C>
+- **Page Slowdowns and Crashes from Global Hints**: <C id="will-change-overuse-resource-exhaustion">Overusing `will-change` across many elements or properties ties up substantial machine resources and can slow down or crash the page.</C>
+- **Upfront Anti-Aliasing Shifts and Zero-Lead-Time Hints**: <C id="will-change-alternate-text-rendering">When a property listed in `will-change` alters text anti-aliasing on change, the user agent should apply that alternate rendering upfront.</C> <C id="will-change-requires-lead-time">Applying `will-change` immediately before starting an animation or property change leaves insufficient setup time, yielding little or no optimization effect.</C>
+
+### When not to use
+
+<Advice>
+Do not declare `will-change` across wildcard or high-volume selectors in static stylesheets. <C id="static-will-change-locks-resources">Leaving `will-change` permanently declared across static elements locks costly optimization resources after changes stop and risks page slowdowns or crashes.</C> Toggle the hint only on targeted elements before an expected interaction and remove it once the change settles.
+</Advice>
+
+<Advice>
+Do not apply `will-change` in the same frame that starts an animation. <C id="will-change-requires-lead-time">Applying `will-change` immediately before starting an animation or property change leaves insufficient setup time, yielding little or no optimization effect.</C> Set the hint on an earlier trigger such as pointer hover or focus ahead of the mutation.
+</Advice>

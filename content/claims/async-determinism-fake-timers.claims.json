@@ -2,25 +2,135 @@
   "pageId": "async-determinism-fake-timers",
   "claims": [
     {
-      "id": "async-determinism-fake-timers/spec-8-6-timers-timer-initialization-steps-1",
+      "id": "async-determinism-fake-timers/settimeout-setinterval-init-steps",
       "type": "normative",
-      "statement": "Each task in the task queue runs to completion, followed immediately by performing a microtask checkpoint before the next timer task executes.",
+      "statement": "Both setTimeout and setInterval delegate to the timer initialization steps, differing only in whether the repeat flag is false or true.",
       "proof": {
         "kind": "spec-quote",
         "url": "https://html.spec.whatwg.org/multipage/timers-and-user-prompts.html",
-        "anchor": "__unanchored__",
-        "quote": "Each task in the task queue runs to completion, followed immediately by performing a microtask checkpoint before the next timer task executes."
+        "anchor": "timers",
+        "quote": "The setTimeout(handler, timeout, ...arguments) method steps are to return the result of running the timer initialization steps given this, handler, timeout, arguments, and false. The setInterval(handler, timeout, ...arguments) method steps are to return the result of running the timer initialization steps given this, handler, timeout, arguments, and true."
       }
     },
     {
-      "id": "async-determinism-fake-timers/spec-vitest-fake-timers-advancetimersbytimeas-2",
+      "id": "async-determinism-fake-timers/timer-negative-and-nesting-clamp",
       "type": "normative",
-      "statement": "Works like advanceTimersByTime, but will await queued microtasks after each timer callback runs.",
+      "statement": "Timer initialization clamps negative timeouts to 0 ms and clamps timeouts below 4 ms to 4 ms when the timer nesting level exceeds 5.",
       "proof": {
         "kind": "spec-quote",
-        "url": "https://vitest.dev/api/vi.html",
-        "anchor": "vi-usefaketimers",
-        "quote": "Works like advanceTimersByTime, but will await queued microtasks after each timer callback runs."
+        "url": "https://html.spec.whatwg.org/multipage/timers-and-user-prompts.html",
+        "anchor": "timer-initialisation-steps",
+        "quote": "If the surrounding agent's event loop's currently running task is a task that was created by this algorithm, then let nestingLevel be the task's timer nesting level. Otherwise, let nestingLevel be 0. If timeout is less than 0, then set timeout to 0. If nestingLevel is greater than 5, and timeout is less than 4, then set timeout to 4."
+      }
+    },
+    {
+      "id": "async-determinism-fake-timers/timer-queues-task-on-timer-source",
+      "type": "normative",
+      "statement": "After the timeout elapses, timer initialization runs a completion step that queues a global task on the timer task source with an incremented timer nesting level.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/timers-and-user-prompts.html",
+        "anchor": "timer-initialisation-steps",
+        "quote": "Increment nestingLevel by one. Set task's timer nesting level to nestingLevel. Let completionStep be an algorithm step which queues a global task on the timer task source given global to run task. Set uniqueHandle to the result of running steps after a timeout given global, \"setTimeout/setInterval\", timeout, and completionStep."
+      }
+    },
+    {
+      "id": "async-determinism-fake-timers/cleartimeout-removes-id",
+      "type": "normative",
+      "statement": "Calling clearTimeout(id) or clearInterval(id) removes the entry for id from the global's map of setTimeout and setInterval IDs.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/timers-and-user-prompts.html",
+        "anchor": "dom-cleartimeout",
+        "quote": "The clearTimeout(id) and clearInterval(id) method steps are to remove this's map of setTimeout and setInterval IDs[id]."
+      }
+    },
+    {
+      "id": "async-determinism-fake-timers/cancelled-timer-aborts-task",
+      "type": "normative",
+      "statement": "When a timer task executes, it aborts immediately if its id is absent from the map of setTimeout and setInterval IDs or no longer maps to its unique handle.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/timers-and-user-prompts.html",
+        "anchor": "timer-initialisation-steps",
+        "quote": "If id does not exist in global's map of setTimeout and setInterval IDs, then abort these steps. If global's map of setTimeout and setInterval IDs[id] does not equal uniqueHandle, then abort these steps."
+      }
+    },
+    {
+      "id": "async-determinism-fake-timers/event-loop-runs-task-then-microtask-checkpoint",
+      "type": "normative",
+      "statement": "In each turn, the event loop removes and runs one runnable task from a task queue, clears the currently running task, and performs a microtask checkpoint.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/webappapis.html",
+        "anchor": "event-loop-processing-model",
+        "quote": "Set taskStartTime to the unsafe shared current time. Set oldestTask to the first runnable task in taskQueue, and remove it from taskQueue. If oldestTask's document is not null, then record task start time given taskStartTime and oldestTask's document. Set the event loop's currently running task to oldestTask. Perform oldestTask's steps. Set the event loop's currently running task back to null. Perform a microtask checkpoint."
+      }
+    },
+    {
+      "id": "async-determinism-fake-timers/microtask-checkpoint-drains-queue",
+      "type": "normative",
+      "statement": "A microtask checkpoint guards against reentrancy and loops while the microtask queue is non-empty, dequeuing and running every microtask in order.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/webappapis.html",
+        "anchor": "perform-a-microtask-checkpoint",
+        "quote": "If the event loop's performing a microtask checkpoint is true, then return. Set the event loop's performing a microtask checkpoint to true. While the event loop's microtask queue is not empty: Let oldestMicrotask be the result of dequeuing from the event loop's microtask queue. Set the event loop's currently running task to oldestMicrotask. Run oldestMicrotask."
+      }
+    },
+    {
+      "id": "async-determinism-fake-timers/clear-timeout-cancels-pending-task",
+      "type": "observable",
+      "statement": "Across Chromium, Firefox, and WebKit, calling clearTimeout(idA) synchronously before expiry prevents idA's callback from running while a second scheduled timer still executes.",
+      "scope": {
+        "engines": [
+          "chromium",
+          "firefox",
+          "webkit"
+        ]
+      },
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "async-timer-clear-cancels-pending-callback",
+        "expectKeys": [
+          "clear-timeout-0ms",
+          "clear-timeout-30ms"
+        ]
+      }
+    },
+    {
+      "id": "async-determinism-fake-timers/timer-microtask-drains-before-next-timer",
+      "type": "observable",
+      "statement": "Across Chromium, Firefox, and WebKit, Promise.resolve().then microtasks queued inside a 0 ms setTimeout callback execute before a second 0 ms setTimeout queued ahead of them.",
+      "scope": {
+        "engines": [
+          "chromium",
+          "firefox",
+          "webkit"
+        ]
+      },
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "async-timer-microtask-interleaving",
+        "expectKeys": [
+          "interleave-depth-1",
+          "interleave-depth-2"
+        ]
+      }
+    },
+    {
+      "id": "async-determinism-fake-timers/timer-advancement-requires-microtask-flush",
+      "type": "derived",
+      "statement": "Because each timer runs as a task followed by a full microtask checkpoint before the next timer task executes, advancing fake timers requires flushing microtasks between timer callbacks to preserve Promise ordering.",
+      "proof": {
+        "kind": "derived",
+        "from": [
+          "async-determinism-fake-timers/timer-queues-task-on-timer-source",
+          "async-determinism-fake-timers/event-loop-runs-task-then-microtask-checkpoint",
+          "async-determinism-fake-timers/microtask-checkpoint-drains-queue",
+          "async-determinism-fake-timers/timer-microtask-drains-before-next-timer"
+        ],
+        "reasoning": "Because each timer fires as a task on the timer task source and the event loop drains the microtask queue at the microtask checkpoint after every task, advancing virtual timers must flush microtasks between timer callbacks to preserve Promise-before-next-timer ordering."
       }
     }
   ]

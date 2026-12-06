@@ -1,0 +1,29 @@
+{
+  "family": "w3c-ed",
+  "maturity": "editors-draft",
+  "schemaVersion": 2,
+  "sections": {
+    "computation-steps": {
+      "blockKind": "section",
+      "quotes": {
+        "8ae3613091155c71fc94df6ec37d1e5c8e8ab422": {
+          "fragment": "",
+          "fragmentUnique": false,
+          "quoteOriginal": "Name From Content: Otherwise, if the current node's role allows name from content, or if the current node is referenced by aria-labelledby, aria-describedby, or is a native host language text alternative element (e.g. label in HTML), or is a descendant of a native host language text alternative element:",
+          "recordedOn": "2026-12-06"
+        },
+        "de4a70b7469b8ce2a81ad4bade5e73de110691e1": {
+          "fragment": ":~:text=Host%20Language%20Label%3A%20Otherwise%2C%20if,presentational%20(role%3D%22presentation%22%20or%20role%3D%22none%22%2C%20alt%3D%22%22).",
+          "fragmentUnique": true,
+          "quoteOriginal": "Host Language Label: Otherwise, if the current node's native markup provides an attribute (e.g. alt) or element (e.g. HTML label or SVG title) that defines a text alternative, return that alternative in the form of a flat string as defined by the host language (e.g., HTML-AAM), unless the current node is exposed as presentational (role=\"presentation\" or role=\"none\", alt=\"\").",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "ab730bd24f00c38c97ff7e0c701a23831a583c3a6e1ead468e276a3b9880e34a",
+      "sectionTitle": "Computation steps"
+    }
+  },
+  "specTitle": "Accessible Name and Description Computation 1.2",
+  "statusText": null,
+  "url": "https://w3c.github.io/accname/"
+}

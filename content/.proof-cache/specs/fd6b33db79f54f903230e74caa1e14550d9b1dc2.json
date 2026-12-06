@@ -1,0 +1,140 @@
+{
+  "family": "csswg",
+  "maturity": "editors-draft",
+  "schemaVersion": 2,
+  "sections": {
+    "determine-the-device-pixel-ratio": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "4318c94937e35b25d1da068676ed98b751b2cb09": {
+          "fragment": ":~:text=To%20determine%20the%20device%20pixel,size%20by%20device%20pixel%20size.",
+          "fragmentUnique": true,
+          "quoteOriginal": "To determine the device pixel ratio for a Document document, run the following steps: If there is no output device, return 1 and abort these steps. Let CSS pixel size be the size of a CSS pixel at document’s current page zoom and using a scale factor of 1.0. Let device pixel size be the vertical size of a device pixel of the output device. Return the result of dividing CSS pixel size by device pixel size.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "45aeca5a2ac679e88f5e299dc0b921de454ad84fca0038b71886dd1b324a6183",
+      "sectionTitle": null
+    },
+    "dom-document-elementfrompoint": {
+      "blockKind": "enclosing-section",
+      "quotes": {
+        "28dd945781330da859a385c73788e432c0045355": {
+          "fragment": ":~:text=follow%20these%20steps%3A-,If%20either%20argument%20is%20negative%2C,element%20and%20terminate%20these%20steps.",
+          "fragmentUnique": true,
+          "quoteOriginal": "If either argument is negative, x is greater than the viewport width excluding the size of a rendered scroll bar (if any), or y is greater than the viewport height excluding the size of a rendered scroll bar (if any), or there is no viewport associated with the document, return null and terminate these steps. If there is a box in the viewport that would be a target for hit testing at coordinates x,y, when applying the transforms that apply to the descendants of the viewport, return the associated element and terminate these steps.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "1e0dd6a85daf34cedc682d75da4c7b0ab4d374634e319605a425ba4be9710a53",
+      "sectionTitle": "Extensions to the Document Interface"
+    },
+    "dom-element-clientwidth": {
+      "blockKind": "enclosing-section",
+      "quotes": {
+        "7a518dda66f61eb1bf670e714517ea2f9ed21e9d": {
+          "fragment": "",
+          "fragmentUnique": false,
+          "quoteOriginal": "If the element has no associated box or if the box is inline, return zero. If the element is the root element and the element’s node document is not in quirks mode, or if the element is the body element and the element’s node document is in quirks mode, return the viewport width excluding the size of a rendered scroll bar (if any). Return the unscaled width of the padding edge excluding the width of any rendered scrollbar between the padding edge and the border edge, ignoring any transforms or that apply to the element and its ancestors.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "06d20f97c0429f60964dc3b9c485ec80c22fd3c92c6fbc7e121532db0c68bf05",
+      "sectionTitle": "Extensions to the Element Interface"
+    },
+    "dom-element-getboundingclientrect": {
+      "blockKind": "enclosing-section",
+      "quotes": {
+        "f6622649800664f8e20b7ecf9694a19c6ab9180e": {
+          "fragment": "",
+          "fragmentUnique": false,
+          "quoteOriginal": "The getBoundingClientRect() method, when invoked on an element element, must return the result of getting the bounding box for element. To get the bounding box for element, run the following steps: Let list be the result of invoking getClientRects() on element. If the list is empty return a DOMRect object whose x, y, width and height members are zero.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "06d20f97c0429f60964dc3b9c485ec80c22fd3c92c6fbc7e121532db0c68bf05",
+      "sectionTitle": "Extensions to the Element Interface"
+    },
+    "dom-element-getclientrects": {
+      "blockKind": "enclosing-section",
+      "quotes": {
+        "58962ae8289cc95619c7966f29c77b377af462d9": {
+          "fragment": ":~:text=Return%20a%20DOMRectList%20object%20containing,the%20element%20and%20its%20ancestors.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Return a DOMRectList object containing DOMRect objects in content order, one for each box fragment, describing its border area (including those with a height or width of zero) with the following constraints: Apply the transforms that apply to the element and its ancestors.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "06d20f97c0429f60964dc3b9c485ec80c22fd3c92c6fbc7e121532db0c68bf05",
+      "sectionTitle": "Extensions to the Element Interface"
+    },
+    "dom-element-scrollwidth": {
+      "blockKind": "enclosing-section",
+      "quotes": {
+        "0a3b7422d9b18f2f104ee18cb5f754cdcdcc7bd5": {
+          "fragment": ":~:text=width%2C%20viewport%20width).-,If%20the%20element%20does%20not,of%20the%20element%E2%80%99s%20scrolling%20area.",
+          "fragmentUnique": true,
+          "quoteOriginal": "If the element does not have any associated box return zero and terminate these steps. Return the width of the element’s scrolling area.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "06d20f97c0429f60964dc3b9c485ec80c22fd3c92c6fbc7e121532db0c68bf05",
+      "sectionTitle": "Extensions to the Element Interface"
+    },
+    "dom-htmlelement-offsetheight": {
+      "blockKind": "enclosing-section",
+      "quotes": {
+        "344fcfe185cca03fcbb599c0942ce1786023b2bf": {
+          "fragment": ":~:text=The%20offsetHeight%20attribute%20must%20return,the%20element%20and%20its%20ancestors.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The offsetHeight attribute must return the result of running these steps: If the element does not have any associated box return zero and terminate this algorithm. Return the unscaled height of the axis-aligned bounding box of the border boxes of all fragments generated by the element’s principal box, ignoring any transforms that apply to the element and its ancestors.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "9ec5d1282f2bbc03912104fdb3c0b817a36acc4bf7ac28aa729f1397dc280418",
+      "sectionTitle": "Extensions to the HTMLElement Interface"
+    },
+    "dom-htmlelement-offsetwidth": {
+      "blockKind": "enclosing-section",
+      "quotes": {
+        "a2ee2b5060c989d887754d7bcebf975484c37be3": {
+          "fragment": "",
+          "fragmentUnique": false,
+          "quoteOriginal": "readonly attribute long offsetLeft; readonly attribute long offsetWidth;",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "9ec5d1282f2bbc03912104fdb3c0b817a36acc4bf7ac28aa729f1397dc280418",
+      "sectionTitle": "Extensions to the HTMLElement Interface"
+    },
+    "element-get-the-bounding-box": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "6acb079473525d1e484a44c44d8c3abe8a78fefd": {
+          "fragment": ":~:text=the%20following%20steps%3A-,Let%20list%20be%20the%20result,or%20width%20is%20not%20zero.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Let list be the result of invoking getClientRects() on element. If the list is empty return a DOMRect object whose x, y, width and height members are zero. If all rectangles in list have zero width or height, return the first rectangle in list. Otherwise, return a DOMRect object describing the smallest rectangle that includes all of the rectangles in list of which the height or width is not zero.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "1fa647337f078c275bc37d2fe14d41ae54e5d8db1517c5178d6186ed110c081d",
+      "sectionTitle": null
+    },
+    "the-mediaquerylist-interface": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "c2935b98ded61f8f2ba5d15bec3c5da09a1541db": {
+          "fragment": ":~:text=media%20query%20list.-,A%20MediaQueryList%20object%20has%20an,the%20document%2C%20and%20false%20otherwise.",
+          "fragmentUnique": true,
+          "quoteOriginal": "A MediaQueryList object has an associated matches state which is true if the associated media query list matches the state of the document, and false otherwise.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "e78a29b7b02b5699faf4552421e535299dbeea2f7d0054d283a35f187bb68583",
+      "sectionTitle": "The MediaQueryList Interface"
+    }
+  },
+  "specTitle": "CSSOM View Module Level 1",
+  "statusText": null,
+  "url": "https://drafts.csswg.org/cssom-view-1/"
+}

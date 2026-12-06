@@ -2,25 +2,136 @@
   "pageId": "network-interception-har-replay",
   "claims": [
     {
-      "id": "network-interception-har-replay/spec-4-4-handle-fetch-1",
+      "id": "network-interception-har-replay/headers-case-insensitive-lookup",
       "type": "normative",
-      "statement": "A service worker intercepts fetch events for requests within its scope and may respond with a synthesized Response object via respondWith().",
+      "statement": "Looking up a header name in a Fetch header list performs a byte-case-insensitive match and joins all matching values with a comma and space in order.",
       "proof": {
         "kind": "spec-quote",
-        "url": "https://w3c.github.io/ServiceWorker/",
-        "anchor": "__unanchored__",
-        "quote": "A service worker intercepts fetch events for requests within its scope and may respond with a synthesized Response object via respondWith()."
+        "url": "https://fetch.spec.whatwg.org/",
+        "anchor": "concept-header-list-get",
+        "quote": "Return the values of all headers in list whose name is a byte-case-insensitive match for name, separated from each other by 0x2C 0x20, in order."
       }
     },
     {
-      "id": "network-interception-har-replay/spec-playwright-har-replay-2",
+      "id": "network-interception-har-replay/body-used-reflects-disturbed-stream",
       "type": "normative",
-      "statement": "page.routeFromHAR() matches outgoing browser requests against recorded HAR entries and fulfills them with the archived status, headers, and body.",
+      "statement": "On a Body object, bodyUsed returns true when its body is non-null and its stream is disturbed, and false otherwise.",
       "proof": {
         "kind": "spec-quote",
-        "url": "https://playwright.dev/docs/mock",
-        "anchor": "mocking-with-har-files",
-        "quote": "page.routeFromHAR() matches outgoing browser requests against recorded HAR entries and fulfills them with the archived status, headers, and body."
+        "url": "https://fetch.spec.whatwg.org/",
+        "anchor": "dom-body-bodyused",
+        "quote": "The bodyUsed getter steps are to return true if this's body is non-null and this's body's stream is disturbed; otherwise false."
+      }
+    },
+    {
+      "id": "network-interception-har-replay/consume-unusable-body-rejects",
+      "type": "normative",
+      "statement": "Consuming a Body object that is unusable returns a promise rejected with a TypeError.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://fetch.spec.whatwg.org/",
+        "anchor": "concept-body-consume-body",
+        "quote": "If object is unusable, then return a promise rejected with a TypeError."
+      }
+    },
+    {
+      "id": "network-interception-har-replay/body-clone-tees-stream",
+      "type": "normative",
+      "statement": "Cloning a Fetch body tees its ReadableStream into two branches, assigning one to the original body and one to the cloned body.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://fetch.spec.whatwg.org/",
+        "anchor": "concept-body-clone",
+        "quote": "To clone a body body, run these steps: Let « out1, out2 » be the result of teeing body's stream. Set body's stream to out1. Return a body whose stream is out2 and other members are copied from body."
+      }
+    },
+    {
+      "id": "network-interception-har-replay/response-clone-requires-usable-body",
+      "type": "normative",
+      "statement": "Calling Response.clone() throws a TypeError if the response is unusable, and otherwise clones its underlying response.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://fetch.spec.whatwg.org/",
+        "anchor": "dom-response-clone",
+        "quote": "The clone() method steps are: If this is unusable, then throw a TypeError. Let clonedResponse be the result of cloning this's response."
+      }
+    },
+    {
+      "id": "network-interception-har-replay/request-clone-requires-usable-body",
+      "type": "normative",
+      "statement": "Calling Request.clone() throws a TypeError if the request is unusable, and otherwise clones its underlying request.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://fetch.spec.whatwg.org/",
+        "anchor": "dom-request-clone",
+        "quote": "The clone() method steps are: If this is unusable, then throw a TypeError. Let clonedRequest be the result of cloning this's request."
+      }
+    },
+    {
+      "id": "network-interception-har-replay/fetch-rejects-only-on-network-error",
+      "type": "normative",
+      "statement": "In fetch() response handling, a network error rejects the promise with a TypeError, whereas any non-error response creates an immutable Response object and resolves the promise.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://fetch.spec.whatwg.org/",
+        "anchor": "dom-global-fetch",
+        "quote": "If response is a network error, then reject p with a TypeError and abort these steps. Set responseObject to the result of creating a Response object, given response, \"immutable\", and relevantRealm. Resolve p with responseObject."
+      }
+    },
+    {
+      "id": "network-interception-har-replay/response-clone-enables-double-json-read",
+      "type": "observable",
+      "statement": "Across Chromium, Firefox, and WebKit, cloning a JSON Response with response.clone() lets both the original and cloned responses parse the payload at status 200 and 404, whereas a second read on an uncloned Response throws TypeError once bodyUsed becomes true.",
+      "scope": {
+        "engines": [
+          "chromium",
+          "firefox",
+          "webkit"
+        ]
+      },
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "fetch-response-clone-replay-body",
+        "expectKeys": [
+          "clone-replays-200",
+          "clone-replays-404"
+        ]
+      }
+    },
+    {
+      "id": "network-interception-har-replay/headers-normalizes-case-and-response-preserves-status",
+      "type": "observable",
+      "statement": "Across Chromium, Firefox, and WebKit, Headers.get() and Headers.has() match mixed-case header names case-insensitively while Response preserves status codes 200, 404, and 500 with ok equal to false for 404 and 500.",
+      "scope": {
+        "engines": [
+          "chromium",
+          "firefox",
+          "webkit"
+        ]
+      },
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "fetch-headers-case-insensitive-lookup",
+        "expectKeys": [
+          "status-404-headers-normalized",
+          "status-500-headers-normalized",
+          "status-200-headers-normalized"
+        ]
+      }
+    },
+    {
+      "id": "network-interception-har-replay/synthetic-response-replay-mechanics",
+      "type": "derived",
+      "statement": "Constructing Fetch Response and Headers objects and cloning before consumption preserves case-insensitive header lookup, non-2xx HTTP status resolution without promise rejection, and multi-consumer body reads without TypeError.",
+      "proof": {
+        "kind": "derived",
+        "from": [
+          "network-interception-har-replay/headers-case-insensitive-lookup",
+          "network-interception-har-replay/body-clone-tees-stream",
+          "network-interception-har-replay/response-clone-enables-double-json-read",
+          "network-interception-har-replay/fetch-rejects-only-on-network-error"
+        ],
+        "reasoning": "Because fetch() resolves non-network-error responses into Response objects, Headers matches names byte-case-insensitively, and cloning a Response tees its ReadableStream before bodyUsed turns true, synthetic responses preserve HTTP status and header semantics while permitting repeated reads."
       }
     }
   ]

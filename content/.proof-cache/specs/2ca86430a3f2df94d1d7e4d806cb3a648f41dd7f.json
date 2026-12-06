@@ -1,0 +1,23 @@
+{
+  "family": "whatwg",
+  "maturity": "living-standard",
+  "schemaVersion": 2,
+  "sections": {
+    "the-history-interface": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "70a31cf3a97083fe8b9bd6650765faffdac635b5": {
+          "fragment": ":~:text=url%2C%20and%20%22replace%22.-,The%20shared%20history%20push%2Freplace%20state,be%20StructuredSerializeForStorage(data).%20Rethrow%20any%20exceptions.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The shared history push/replace state steps, given a History history, a value data, a scalar value string-or-null url, and a history handling behavior historyHandling, are: Let document be history's relevant global object's associated Document. If document is not fully active, then throw a \"SecurityError\" DOMException. Let serializedData be StructuredSerializeForStorage(data). Rethrow any exceptions.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "5106be07255b231ab31181ab9099d1c8b6e0f9eea8990f2ad9d71a775184916d",
+      "sectionTitle": "The History interface"
+    }
+  },
+  "specTitle": "HTML",
+  "statusText": null,
+  "url": "https://html.spec.whatwg.org/multipage/nav-history-apis.html"
+}

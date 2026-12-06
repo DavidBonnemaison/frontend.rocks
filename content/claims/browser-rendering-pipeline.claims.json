@@ -2,14 +2,199 @@
   "pageId": "browser-rendering-pipeline",
   "claims": [
     {
-      "id": "browser-rendering-pipeline/spec-8-1-7-3-update-the-rendering-1",
+      "id": "browser-rendering-pipeline/rendering-step-runs-as-event-loop-task",
       "type": "normative",
-      "statement": "Run animation frame callbacks, recalculate styles, update layout, paint and composite.",
+      "statement": "The HTML event loop queues a global task on the rendering task source to update the rendering whenever a navigable has a rendering opportunity.",
       "proof": {
         "kind": "spec-quote",
         "url": "https://html.spec.whatwg.org/multipage/webappapis.html",
         "anchor": "update-the-rendering",
-        "quote": "Run animation frame callbacks, recalculate styles, update layout, paint and composite."
+        "quote": "For each navigable that has a rendering opportunity, queue a global task on the rendering task source given navigable's active window to update the rendering:"
+      }
+    },
+    {
+      "id": "browser-rendering-pipeline/hidden-or-render-blocked-documents-skipped",
+      "type": "normative",
+      "statement": "During update the rendering, the browser filters out documents that are render-blocked, have a visibility state of hidden, are suppressed for view transitions, or lack a rendering opportunity.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/webappapis.html",
+        "anchor": "update-the-rendering",
+        "quote": "Filter non-renderable documents: Remove from docs any Document object doc for which any of the following are true: doc is render-blocked; doc's visibility state is \"hidden\"; doc's rendering is suppressed for view transitions; or doc's node navigable doesn't currently have a rendering opportunity."
+      }
+    },
+    {
+      "id": "browser-rendering-pipeline/unnecessary-rendering-skipped-without-raf",
+      "type": "normative",
+      "statement": "A user agent removes a document from the rendering update when updating it would have no visible effect and its animation frame callback map is empty.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/webappapis.html",
+        "anchor": "update-the-rendering",
+        "quote": "Unnecessary rendering: Remove from docs any Document object doc for which all of the following are true: the user agent believes that updating the rendering of doc's node navigable would have no visible effect; and doc's map of animation frame callbacks is empty."
+      }
+    },
+    {
+      "id": "browser-rendering-pipeline/document-order-parent-before-child",
+      "type": "normative",
+      "statement": "Update the rendering processes documents so that every container document precedes its child documents and sibling documents follow shadow-including tree order.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/webappapis.html",
+        "anchor": "update-the-rendering",
+        "quote": "Any Document B whose container document is A must be listed after A in the list. If there are two documents A and B that both have the same non-null container document C, then the order of A and B in the list must match the shadow-including tree order of their respective navigable containers in C's node tree."
+      }
+    },
+    {
+      "id": "browser-rendering-pipeline/rendering-pipeline-callback-order",
+      "type": "normative",
+      "statement": "Within each rendering update, resize steps, scroll steps, media query evaluation, Web Animations updates, and fullscreen steps execute in that exact order.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/webappapis.html",
+        "anchor": "update-the-rendering",
+        "quote": "For each doc of docs, run the resize steps for doc. [CSSOMVIEW] For each doc of docs, run the scroll steps for doc. [CSSOMVIEW] For each doc of docs, evaluate media queries and report changes for doc. [CSSOMVIEW] For each doc of docs, update animations and send events for doc, passing in relative high resolution time given frameTimestamp and doc's relevant global object as the timestamp. [WEBANIMATIONS] For each doc of docs, run the fullscreen steps for doc. [FULLSCREEN]"
+      }
+    },
+    {
+      "id": "browser-rendering-pipeline/raf-runs-before-style-layout-and-resize-observer",
+      "type": "normative",
+      "statement": "Animation frame callbacks execute before the style recalculation, layout update, and ResizeObserver notification loop in the same rendering update.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/webappapis.html",
+        "anchor": "update-the-rendering",
+        "quote": "For each doc of docs, run the animation frame callbacks for doc, passing in the relative high resolution time given frameTimestamp and doc's relevant global object as the timestamp. Let unsafeStyleAndLayoutStartTime be the unsafe shared current time. For each doc of docs: Let resizeObserverDepth be 0. While true: Recalculate styles and update layout for doc."
+      }
+    },
+    {
+      "id": "browser-rendering-pipeline/resize-observer-loop-repeats-style-and-layout",
+      "type": "normative",
+      "statement": "Broadcasting active ResizeObserver notifications loops back to recalculate styles and update layout within the same frame, and skipped deeper observations trigger a resize loop error.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/webappapis.html",
+        "anchor": "update-the-rendering",
+        "quote": "Gather active resize observations at depth resizeObserverDepth for doc. If doc has active resize observations: Set resizeObserverDepth to the result of broadcasting active resize observations given doc. Continue. Otherwise, break. If doc has skipped resize observations, then deliver resize loop error given doc."
+      }
+    },
+    {
+      "id": "browser-rendering-pipeline/content-visibility-auto-triggers-extra-layout-pass",
+      "type": "normative",
+      "statement": "When an element with used content-visibility auto first becomes relevant to the user during proximity determination, the rendering loop repeats style recalculation and layout.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/webappapis.html",
+        "anchor": "update-the-rendering",
+        "quote": "If checkForInitialDetermination is true and element is now relevant to the user, then set hadInitialVisibleContentVisibilityDetermination to true. If hadInitialVisibleContentVisibilityDetermination is true, then continue."
+      }
+    },
+    {
+      "id": "browser-rendering-pipeline/intersection-observer-and-paint-follow-layout",
+      "type": "normative",
+      "statement": "After the style, layout, and ResizeObserver loop settles, the browser updates IntersectionObserver observations, records rendering and paint timing, and updates the rendered UI.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/webappapis.html",
+        "anchor": "update-the-rendering",
+        "quote": "For each doc of docs, run the update intersection observations steps for doc, passing in the relative high resolution time given now and doc's relevant global object as the timestamp. [INTERSECTIONOBSERVER] For each doc of docs, record rendering time for doc given unsafeStyleAndLayoutStartTime. For each doc of docs, mark paint timing for doc. For each doc of docs, update the rendering or user interface of doc and its node navigable to reflect the current state."
+      }
+    },
+    {
+      "id": "browser-rendering-pipeline/css-box-tree-generated-from-element-tree",
+      "type": "normative",
+      "statement": "The CSS Display specification models rendering by generating a formatting box tree from the document element tree, controlled by the display property.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-display-3/",
+        "anchor": "abstract",
+        "quote": "This module describes how the CSS formatting box tree is generated from the document element tree and defines the display property that controls it."
+      }
+    },
+    {
+      "id": "browser-rendering-pipeline/containing-block-drives-box-sizing-and-positioning",
+      "type": "normative",
+      "statement": "The root element's initial containing block establishes a block formatting context and in continuous media has the dimensions of the small viewport anchored at the canvas origin.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-display-3/",
+        "anchor": "atomic-inline",
+        "quote": "initial containing block The containing block of the root element. The initial containing block establishes a block formatting context, and takes the principal writing mode of the document (see CSS Writing Modes 4 § 8.1 Propagation to the Initial Containing Block). In continuous media, it has the dimensions of the small viewport size and is anchored at the canvas origin."
+      }
+    },
+    {
+      "id": "browser-rendering-pipeline/raf-executes-before-resize-observer-in-frame",
+      "type": "observable",
+      "statement": "When an element's dimensions change inside a frame, a scheduled requestAnimationFrame callback runs before the ResizeObserver callback that reports the new size.",
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "raf-before-resize-observer",
+        "expectKeys": [
+          "raf-before-resize-observer-60",
+          "raf-before-resize-observer-100"
+        ]
+      },
+      "scope": {
+        "engines": [
+          "chromium",
+          "firefox"
+        ]
+      }
+    },
+    {
+      "id": "browser-rendering-pipeline/interleaved-dom-writes-and-reads-force-layout-thrashing",
+      "type": "measured",
+      "statement": "Interleaving geometric style writes with layout-dependent reads such as offsetHeight inside a loop takes significantly longer than batching all writes before all reads.",
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "interleaved-writes-reads-layout-thrashing",
+        "expectKeys": [
+          "forced-reflow-costs-more"
+        ]
+      }
+    },
+    {
+      "id": "browser-rendering-pipeline/resize-observer-mutation-loop-triggers-error-event",
+      "type": "observable",
+      "statement": "Mutating an observed ancestor's size inside a ResizeObserver callback in a way that creates an unresolved size dependency causes the browser to dispatch a ResizeObserver loop error on window.",
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "resize-observer-loop-error",
+        "expectKeys": [
+          "resize-observer-loop-error"
+        ]
+      },
+      "scope": {
+        "engines": [
+          "chromium",
+          "firefox"
+        ]
+      }
+    },
+    {
+      "id": "browser-rendering-pipeline/empty-raf-keeps-rendering-step-active",
+      "type": "derived",
+      "statement": "Maintaining a continuously re-scheduled requestAnimationFrame loop prevents the browser from skipping unnecessary rendering updates on idle visible documents, wasting frame scheduling work.",
+      "proof": {
+        "kind": "derived",
+        "from": [
+          "browser-rendering-pipeline/unnecessary-rendering-skipped-without-raf",
+          "browser-rendering-pipeline/rendering-step-runs-as-event-loop-task"
+        ],
+        "reasoning": "Because the event loop queues rendering tasks and only skips a document as unnecessary when both no visible effect is expected and the animation frame callback map is empty, an active rAF loop disables that skip optimization."
+      }
+    },
+    {
+      "id": "browser-rendering-pipeline/raf-is-safe-batch-window-before-layout",
+      "type": "derived",
+      "statement": "Batching DOM style writes inside a single requestAnimationFrame callback lets the browser resolve them in the immediately following style and layout pass instead of triggering extra passes.",
+      "proof": {
+        "kind": "derived",
+        "from": [
+          "browser-rendering-pipeline/raf-runs-before-style-layout-and-resize-observer",
+          "browser-rendering-pipeline/intersection-observer-and-paint-follow-layout"
+        ],
+        "reasoning": "Since requestAnimationFrame callbacks run right before the rendering step's style recalculation, layout update, and paint phases, DOM writes grouped inside rAF feed directly into that single frame's layout and paint pass."
       }
     }
   ]

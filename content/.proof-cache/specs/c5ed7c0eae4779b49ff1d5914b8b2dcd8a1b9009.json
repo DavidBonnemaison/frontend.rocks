@@ -1,0 +1,29 @@
+{
+  "family": "whatwg",
+  "maturity": "living-standard",
+  "schemaVersion": 2,
+  "sections": {
+    "interface-urlsearchparams": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "216e16269a5c54dfddeaae2041d8bb324e1cc09a": {
+          "fragment": ":~:text=To%20update%20a%20URLSearchParams%20object,object%E2%80%99s%20URL%E2%80%99s%20query%20to%20serializedQuery.",
+          "fragmentUnique": true,
+          "quoteOriginal": "To update a URLSearchParams object query: If query’s URL object is null, then return. Let serializedQuery be the serialization of query’s list. If serializedQuery is the empty string, then set serializedQuery to null. Set query’s URL object’s URL’s query to serializedQuery.",
+          "recordedOn": "2026-12-06"
+        },
+        "6b004dfe01a6132906055187aa5d59a50b3788a2": {
+          "fragment": ":~:text=URLSearchParams%20class-,%5BExposed%3D*%5D%20interface%20URLSearchParams%20%7B%20constructor(optional,sort()%3B%20iterable%3CUSVString%2C%20USVString%3E%3B%20stringifier%3B%20%7D%3B",
+          "fragmentUnique": true,
+          "quoteOriginal": "[Exposed=*] interface URLSearchParams { constructor(optional (sequence<sequence<USVString>> or record<USVString, USVString> or USVString) init = \"\"); readonly attribute unsigned long size; undefined append(USVString name, USVString value); undefined delete(USVString name, optional USVString value); USVString? get(USVString name); sequence<USVString> getAll(USVString name); boolean has(USVString name, optional USVString value); undefined set(USVString name, USVString value); undefined sort(); iterable<USVString, USVString>; stringifier; };",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "b29d4ed911c9ad9d36f9aba5cb0a02eba921c6001c931393092ef2c8d6d70d2e",
+      "sectionTitle": "URLSearchParams class"
+    }
+  },
+  "specTitle": "URL",
+  "statusText": null,
+  "url": "https://url.spec.whatwg.org/"
+}

@@ -2,25 +2,134 @@
   "pageId": "visual-regression-subpixel-rendering",
   "claims": [
     {
-      "id": "visual-regression-subpixel-rendering/spec-4-2-fontfaceset-ready-1",
+      "id": "visual-regression-subpixel-rendering/reference-pixel-angular-unit",
       "type": "normative",
-      "statement": "The ready promise resolves once all currently loading FontFace objects have finished loading and layout has settled.",
+      "statement": "A CSS px represents the reference pixel, defined as the visual angle of one pixel on a 96dpi device at an arm's length, corresponding to about 0.26 mm (1/96 inch) at 28 inches.",
       "proof": {
         "kind": "spec-quote",
-        "url": "https://drafts.csswg.org/css-font-loading/",
-        "anchor": "__unanchored__",
-        "quote": "The ready promise resolves once all currently loading FontFace objects have finished loading and layout has settled."
+        "url": "https://drafts.csswg.org/css-values-4/",
+        "anchor": "reference-pixel",
+        "quote": "The reference pixel is the visual angle of one pixel on a device with a device pixel density of 96dpi and a distance from the reader of an arm's length. For a nominal arm's length of 28 inches, the visual angle is therefore about 0.0213 degrees. For reading at arm's length, 1px thus corresponds to about 0.26 mm (1/96 inch)."
       }
     },
     {
-      "id": "visual-regression-subpixel-rendering/spec-playwright-visual-comparisons-2",
+      "id": "visual-regression-subpixel-rendering/device-pixel-hardware-unit",
       "type": "normative",
-      "statement": "Screenshots depend on browser version, OS font rendering, and GPU drivers; generate and verify baselines inside the same Docker image.",
+      "statement": "A device pixel is the smallest output area capable of displaying its full color range, typically a square or rectangular region containing red, green, and blue subpixels.",
       "proof": {
         "kind": "spec-quote",
-        "url": "https://playwright.dev/docs/test-snapshots",
-        "anchor": "__unanchored__",
-        "quote": "Screenshots depend on browser version, OS font rendering, and GPU drivers; generate and verify baselines inside the same Docker image."
+        "url": "https://drafts.csswg.org/css-values-4/",
+        "anchor": "device-pixel",
+        "quote": "A device pixel is the smallest unit of area on the device output capable of displaying its full range of colors. For typical color screens, it's a square or somewhat rectangular region containing a red, green, and blue subpixel."
+      }
+    },
+    {
+      "id": "visual-regression-subpixel-rendering/css-numeric-precision-implementation-defined",
+      "type": "normative",
+      "statement": "CSS specifications assume infinite numeric precision, whereas implementations define their own supported precision and how unsupported fractional values convert to the closest supported value.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-values-4/",
+        "anchor": "numeric-types",
+        "quote": "The precision and supported range of numeric values in CSS is implementation-defined, and can vary based on the property or other context a value is used in. However, within the CSS specifications, infinite precision and range is assumed. When a value cannot be explicitly supported due to range/precision limitations, it must be converted to the closest value supported by the implementation, but how the implementation defines \"closest\" is implementation-defined as well."
+      }
+    },
+    {
+      "id": "visual-regression-subpixel-rendering/snap-length-as-a-line-width",
+      "type": "normative",
+      "statement": "Line-width snapping keeps integer device-pixel lengths unchanged, rounds non-zero values under 1 device pixel away from zero to 1 or -1 device pixel, and rounds larger values toward zero to an integer number of device pixels.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-values-4/",
+        "anchor": "snap-as-a-line-width",
+        "quote": "To snap a length as a line width given a <length> len: If len is an integer number of device pixels, do nothing. If the absolute value of len is greater than zero, but less than 1 device pixel, round it away from zero to 1 or -1 device pixel. If the absolute value of len is greater than 1 device pixel, round it towards zero to the nearest integer number of device pixels."
+      }
+    },
+    {
+      "id": "visual-regression-subpixel-rendering/device-pixel-ratio-definition",
+      "type": "normative",
+      "statement": "Window.devicePixelRatio divides the size of a CSS pixel at the document's current page zoom and 1.0 scale factor by the vertical size of a device pixel, returning 1 when there is no output device.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/cssom-view-1/",
+        "anchor": "determine-the-device-pixel-ratio",
+        "quote": "To determine the device pixel ratio for a Document document, run the following steps: If there is no output device, return 1 and abort these steps. Let CSS pixel size be the size of a CSS pixel at document's current page zoom and using a scale factor of 1.0. Let device pixel size be the vertical size of a device pixel of the output device. Return the result of dividing CSS pixel size by device pixel size."
+      }
+    },
+    {
+      "id": "visual-regression-subpixel-rendering/offset-properties-webidl-long",
+      "type": "normative",
+      "statement": "HTMLElement.offsetLeft and HTMLElement.offsetWidth are declared in CSSOM View as WebIDL long integer attributes.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/cssom-view-1/",
+        "anchor": "dom-htmlelement-offsetwidth",
+        "quote": "readonly attribute long offsetLeft; readonly attribute long offsetWidth;"
+      }
+    },
+    {
+      "id": "visual-regression-subpixel-rendering/getclientrects-applies-transforms",
+      "type": "normative",
+      "statement": "Element.getClientRects() returns DOMRect objects describing each box fragment's border area while applying CSS transforms from the element and its ancestors.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/cssom-view-1/",
+        "anchor": "dom-element-getclientrects",
+        "quote": "Return a DOMRectList object containing DOMRect objects in content order, one for each box fragment, describing its border area (including those with a height or width of zero) with the following constraints: Apply the transforms that apply to the element and its ancestors."
+      }
+    },
+    {
+      "id": "visual-regression-subpixel-rendering/subpixel-rect-vs-offsetwidth-columns",
+      "type": "observable",
+      "statement": "Across Chromium, Firefox, and WebKit, dividing a 100px flex row into 3 or 6 equal columns yields fractional getBoundingClientRect().width (33.3 and 16.7) while offsetWidth returns integers (33 and 17), whereas a 120px row yields matching integer values (40 and 20).",
+      "scope": {
+        "engines": [
+          "chromium",
+          "firefox",
+          "webkit"
+        ]
+      },
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "subpixel-rect-precision-vs-offsetwidth",
+        "expectKeys": [
+          "three-columns-100px",
+          "six-columns-100px"
+        ]
+      }
+    },
+    {
+      "id": "visual-regression-subpixel-rendering/subpixel-transform-shifts-rect-only",
+      "type": "observable",
+      "statement": "Across Chromium, Firefox, and WebKit, transform: translateX(0.5px) shifts getBoundingClientRect().left to 0.5 while offsetLeft stays at 0, whereas transform: none leaves both at 0.",
+      "scope": {
+        "engines": [
+          "chromium",
+          "firefox",
+          "webkit"
+        ]
+      },
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "subpixel-fractional-transform-rect",
+        "expectKeys": [
+          "half-pixel-translate"
+        ]
+      }
+    },
+    {
+      "id": "visual-regression-subpixel-rendering/subpixel-rounding-and-layout-api-split",
+      "type": "derived",
+      "statement": "Subpixel CSS layouts and fractional transforms expose floating-point geometry through DOMRect while WebIDL long layout properties round to integers and implementations snap fractional lengths onto discrete device pixels.",
+      "proof": {
+        "kind": "derived",
+        "from": [
+          "visual-regression-subpixel-rendering/css-numeric-precision-implementation-defined",
+          "visual-regression-subpixel-rendering/offset-properties-webidl-long",
+          "visual-regression-subpixel-rendering/subpixel-rect-vs-offsetwidth-columns",
+          "visual-regression-subpixel-rendering/subpixel-transform-shifts-rect-only"
+        ],
+        "reasoning": "Because CSS numeric precision is implementation-defined, fractional flex widths and subpixel transforms are retained in DOMRect coordinates while WebIDL long attributes (offsetWidth, offsetLeft) truncate or round to integers and ignore transforms."
       }
     }
   ]

@@ -2,14 +2,146 @@
   "pageId": "dom-xss-trusted-types",
   "claims": [
     {
-      "id": "dom-xss-trusted-types/spec-trusted-types-4-2-require-trusted-types-1",
+      "id": "dom-xss-trusted-types/trusted-html-immutable-wrapper",
       "type": "normative",
-      "statement": "When require-trusted-types-for 'script' is active, DOM injection sinks such as Element.innerHTML and script.src reject raw strings and require a TrustedHTML, TrustedScript, or TrustedScriptURL instance.",
+      "statement": "TrustedHTML wraps an HTML string as an immutable object constructed via a TrustedTypePolicy's createHTML method.",
       "proof": {
         "kind": "spec-quote",
         "url": "https://w3c.github.io/trusted-types/dist/spec/",
-        "anchor": "trusted-types-csp-directive",
-        "quote": "When require-trusted-types-for 'script' is active, DOM injection sinks such as Element.innerHTML and script.src reject raw strings and require a TrustedHTML, TrustedScript, or TrustedScriptURL instance."
+        "anchor": "trusted-html",
+        "quote": "The TrustedHTML interface represents a string that a developer can confidently insert into an injection sink that will render it as HTML. These objects are immutable wrappers around a string, constructed via a TrustedTypePolicy's createHTML method."
+      }
+    },
+    {
+      "id": "dom-xss-trusted-types/trusted-script-immutable-wrapper",
+      "type": "normative",
+      "statement": "TrustedScript wraps an uncompiled script body as an immutable object constructed via a TrustedTypePolicy's createScript method.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://w3c.github.io/trusted-types/dist/spec/",
+        "anchor": "trusted-script",
+        "quote": "The TrustedScript interface represents a string with an uncompiled script body that a developer can confidently pass into an injection sink that might lead to executing that script. These objects are immutable wrappers around a string, constructed via a TrustedTypePolicy's createScript method."
+      }
+    },
+    {
+      "id": "dom-xss-trusted-types/trusted-script-url-immutable-wrapper",
+      "type": "normative",
+      "statement": "TrustedScriptURL wraps an external script URL as an immutable object constructed via a TrustedTypePolicy's createScriptURL method.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://w3c.github.io/trusted-types/dist/spec/",
+        "anchor": "trused-script-url",
+        "quote": "The TrustedScriptURL interface represents a string that a developer can confidently pass into an injection sink that will parse it as a URL of an external script resource. These objects are immutable wrappers around a string, constructed via a TrustedTypePolicy's createScriptURL method."
+      }
+    },
+    {
+      "id": "dom-xss-trusted-types/create-policy-csp-and-uniqueness",
+      "type": "normative",
+      "statement": "trustedTypes.createPolicy fails with a TypeError if policyName is omitted from the trusted-types CSP allowlist or duplicated without 'allow-duplicates'.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://w3c.github.io/trusted-types/dist/spec/",
+        "anchor": "dom-trustedtypepolicyfactory-createpolicy",
+        "quote": "If the policy name is not on the allowlist defined in the trusted-types CSP directive, the policy creation fails with a TypeError. Also, if unique policy names are enforced (i.e. 'allow-duplicates' is not used), and createPolicy is called more than once with any given policyName, policy creation fails with a TypeError."
+      }
+    },
+    {
+      "id": "dom-xss-trusted-types/default-policy-and-sink-typeerror",
+      "type": "normative",
+      "statement": "When a sink requires Trusted Types, a raw string passes through the default policy if present and throws a TypeError if it returns null or undefined unless CSP disposition is Allowed.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://w3c.github.io/trusted-types/dist/spec/",
+        "anchor": "get-trusted-type-compliant-string-algorithm",
+        "quote": "Let convertedInput be the result of executing Process value with a default policy with the same arguments as this algorithm. If the algorithm threw an error, rethrow the error and abort the following steps. If convertedInput is null or undefined, execute the following steps: Let disposition be the result of executing should sink type mismatch violation be blocked by content security policy? algorithm, passing global, sink, sinkGroup, and stringified input as source. If disposition is \"Allowed\", return stringified input and abort further steps. Throw a TypeError and abort further steps."
+      }
+    },
+    {
+      "id": "dom-xss-trusted-types/require-trusted-types-for-enforcement",
+      "type": "normative",
+      "statement": "The require-trusted-types-for CSP directive configures the Trusted Types framework for injection sink groups in the current realm, controlling whether type-based enforcement applies to raw strings.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://w3c.github.io/trusted-types/dist/spec/",
+        "anchor": "require-trusted-types-for-csp-directive",
+        "quote": "require-trusted-types-for directive configures the Trusted Types framework for all the injection sinks of certain groups in a current realm. Specifically, it defines what should be the behavior when a string value is passed to an injection sink of a given group (i.e. should the type-based enforcement be enabled for such sinks)."
+      }
+    },
+    {
+      "id": "dom-xss-trusted-types/textcontent-replaces-with-text-node",
+      "type": "normative",
+      "statement": "Assigning a non-empty string to Element.textContent creates a Text node with that string and replaces all children within the parent element.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://dom.spec.whatwg.org/",
+        "anchor": "dom-node-textcontent",
+        "quote": "To string replace all with a string string within a node parent, run these steps: Let node be null. If string is not the empty string, then set node to the result of creating a text node given parent's node document and string. Replace all with node within parent."
+      }
+    },
+    {
+      "id": "dom-xss-trusted-types/textcontent-neutralizes-html-payloads",
+      "type": "observable",
+      "statement": "Across Chromium, Firefox, and WebKit, assigning img-onerror or svg-onload payloads to textContent produces 0 child elements and preserves the literal string, whereas innerHTML parses them into live img or svg elements with event-handler attributes.",
+      "scope": {
+        "engines": [
+          "chromium",
+          "firefox",
+          "webkit"
+        ]
+      },
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "dom-xss-textcontent-vs-innerhtml-sink",
+        "expectKeys": [
+          "img-onerror",
+          "svg-onload"
+        ]
+      }
+    },
+    {
+      "id": "dom-xss-trusted-types/url-protocol-allowlist-blocks-javascript-urls",
+      "type": "observable",
+      "statement": "Across Chromium, Firefox, and WebKit, validating parsed URL.protocol against http: and https: blocks javascript: and data: link targets before setting href, whereas direct setAttribute assigns javascript: and data: protocols onto the anchor element.",
+      "scope": {
+        "engines": [
+          "chromium",
+          "firefox",
+          "webkit"
+        ]
+      },
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "dom-xss-url-protocol-validation",
+        "expectKeys": [
+          "javascript-url",
+          "data-url"
+        ]
+      }
+    },
+    {
+      "id": "dom-xss-trusted-types/trusted-types-plus-safe-sinks-eliminate-raw-strings",
+      "type": "derived",
+      "statement": "Combining require-trusted-types-for CSP enforcement with allowlisted policies blocks raw strings from HTML sinks with TypeError, while textContent avoids HTML sinks by inserting a single Text node.",
+      "proof": {
+        "kind": "derived",
+        "from": [
+          "dom-xss-trusted-types/trusted-html-immutable-wrapper",
+          "dom-xss-trusted-types/create-policy-csp-and-uniqueness",
+          "dom-xss-trusted-types/default-policy-and-sink-typeerror",
+          "dom-xss-trusted-types/require-trusted-types-for-enforcement",
+          "dom-xss-trusted-types/textcontent-replaces-with-text-node"
+        ],
+        "reasoning": "require-trusted-types-for enables sink enforcement so raw strings fail with TypeError unless converted by a default policy or an allowlisted TrustedTypePolicy producing TrustedHTML, while textContent replaces children with a Text node and never uses an HTML sink."
+      }
+    },
+    {
+      "id": "dom-xss-trusted-types/support-trusted-types",
+      "type": "support",
+      "statement": "Trusted types is Baseline Newly available (since 2026-02-24).",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "api.TrustedTypePolicyFactory",
+        "webFeatureId": "trusted-types"
       }
     }
   ]

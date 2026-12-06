@@ -2,7 +2,7 @@
 id: preload-scanner-hints
 title: Preload Scanner and fetchpriority Attribute
 domain: network-perf
-summary_tldr: "Speculative HTML scanner discovering critical resources before JS execution, paired with fetchpriority to reorder the HTTP/2-HTTP/3 queue."
+summary_tldr: "Resource hints (preload, preconnect, dns-prefetch, modulepreload, prefetch) declare destinations and fetchpriority upfront."
 relations:
   - target_id: browser-rendering-pipeline
     type: under_the_hood
@@ -11,10 +11,9 @@ relations:
     type: contrasts_with
     note: "Preload scanner prioritizes current-page subresources, while Speculation Rules prerender next-page navigations."
 sources:
-  - "https://web.dev/articles/fetch-priority"
-  - "https://developer.mozilla.org/en-US/docs/Web/API/HTMLImageElement/fetchPriority"
-last_verified_at: "2026-11-15"
-proof_status: unverified
+  - "https://html.spec.whatwg.org/multipage/links.html"
+last_verified_at: "2026-12-06"
+proof_status: proven
 keywords:
   - "LCP"
   - "fetchpriority"
@@ -25,40 +24,51 @@ web_feature_id: fetch-priority
 
 ## TL;DR
 
-The *Preload Scanner* scans raw HTML bytes in parallel with the main parser to start network fetches early. `fetchpriority="high"` elevates an LCP image above non-blocking scripts in the transfer queue.
+<C id="preload-fetches-for-current-navigation">A `preload` link instructs the user agent to preemptively fetch and cache a current-navigation resource using its `as` destination and `fetchpriority`.</C> <C id="preconnect-initiates-origin-handshake">A `preconnect` link requests preemptive DNS, TCP, and TLS handshakes for an origin, or partial handshakes under resource constraints.</C>
 
 ## Interactive Lab
 
-Compare loading order of an LCP image with and without `fetchpriority="high"` in `PatternComparatorLab`.
+<Experiment id="preload-link-as-attribute-support" />
+
+<Experiment id="preload-link-fetchpriority-reflection" />
 
 ## Under the Hood
 
-Treat the Preload Scanner as an airport baggage advance scout: while the main HTML parser is stuck at security behind a blocking `<script>`, the scanner sprints ahead through the raw byte stream and puts critical luggage on the conveyor belt early.
+1. **Current-Navigation Preload**: <C id="preload-fetches-for-current-navigation">A `preload` link instructs the user agent to preemptively fetch and cache a resource for the current navigation using the destination from `as` and priority from `fetchpriority`.</C>
+2. **Preload Destinations (`as`)**: <C id="preload-valid-as-destinations">Valid preload destinations for the `as` attribute are `"fetch"`, `"font"`, `"image"`, `"script"`, `"style"`, or `"track"`.</C>
+3. **Origin Preconnection**: <C id="preconnect-initiates-origin-handshake">A `preconnect` link requests preemptive DNS, TCP, and TLS handshakes for an origin, though user agents may fall back to partial handshakes or skip them under resource constraints.</C>
+4. **DNS-Only Prefetch**: <C id="dns-prefetch-resolves-origin-dns">A `dns-prefetch` link signals that preemptively resolving DNS for the target resource's origin is likely to reduce DNS resolution latency.</C>
+5. **Module Map Preloading**: <C id="modulepreload-populates-module-map">A `modulepreload` link fetches module scripts with module semantics and stores the result in the document's module map, whereas `preload` only populates the preload cache.</C>
+6. **Future-Navigation Prefetch**: <C id="prefetch-caches-for-future-navigations">A `prefetch` link requests preemptive fetching and caching of a resource or same-site document likely required for future navigations.</C>
 
-1. As soon as the first HTML packets arrive, a dedicated thread (Preload Scanner) extracts `<link>`, `<script>`, and `<img>` tags before DOM construction completes for the [Browser Rendering Pipeline](/concepts/browser-rendering-pipeline).
-2. By default, Blink queues images at `Low` priority and only promotes in-viewport images to `High` after the first Layout pass.
-3. `fetchpriority="high"` assigns `High` priority in the HTTP/2 or HTTP/3 queue immediately upon HTML discovery, while `fetchpriority="low"` demotes carousel slides out of the way.
+<SpecQuote claim="preload-fetches-for-current-navigation" />
+
+<C id="preload-as-attribute-reflected-and-supported">Across Chromium, Firefox, and WebKit, `link.relList.supports('preload')` returns `true` while unsupported `rel` tokens return `false`, and setting the `as` attribute to `'image'` or `'script'` reflects directly on `link.as`.</C>
+
+<C id="fetchpriority-reflects-known-keywords-and-defaults-auto">Across Chromium, Firefox, and WebKit, setting `fetchpriority` to `'high'` or `'low'` reflects on `img.fetchPriority` and `link.fetchPriority`, whereas an invalid keyword falls back to `'auto'`, and `relList.supports('preconnect')` returns `true`.</C>
 
 ```html
-<!-- Discovered in the first TCP window; queued ahead of deferred scripts -->
-<img
-  src="/hero-banner.avif"
-  width="1200"
-  height="640"
-  fetchpriority="high"
-  decoding="async"
-  alt="Dashboard overview"
-/>
+<!-- Current-navigation hints: origin handshake, hero image, and ES module -->
+<link rel="preconnect" href="https://cdn.example.com" crossorigin />
+<link rel="preload" as="image" href="/hero.avif" fetchpriority="high" />
+<link rel="modulepreload" href="/app.mjs" />
+<img src="/hero.avif" width="1200" height="640" fetchpriority="high" alt="Hero" />
 ```
 
 ## Problem Genealogy
 
-- **2008 (Preload Scanner)**: Workaround for synchronous `<script>` tags stalling downstream resource discovery.
-- **2016 (`<link rel="preload">`)**: Early discovery for resources hidden inside CSS/JS, frequently abused by pasting 12 preload tags in `<head>` and saturating the connection.
-- **2023+ (`fetchpriority` Baseline)**: Fine-grained relative priority control without duplicating preload tags.
+- **Origin DNS Warm-Up**: <C id="dns-prefetch-resolves-origin-dns">A `dns-prefetch` link signals that preemptively resolving DNS for the target resource's origin is likely to reduce DNS resolution latency.</C>
+- **Full Connection Handshakes**: <C id="preconnect-initiates-origin-handshake">A `preconnect` link extends origin warm-up by requesting preemptive DNS, TCP, and TLS handshakes, though user agents may fall back to partial handshakes or skip them under resource constraints.</C>
+- **Dedicated Module Preloading**: <C id="modulepreload-avoids-double-fetch-over-preload">Preloading ES modules with `modulepreload` rather than generic `preload` ensures module fetch semantics and populates the document's module map directly.</C>
 
 ## Production Pitfalls
 
-- **Client-injected LCP images**: The Preload Scanner cannot see images mounted dynamically by React/SPA bundles until an [Event Loop](/concepts/event-loop-tasks-microtasks) task executes JS, by which time your LCP budget is already half-spent.
-- **Overusing `fetchpriority="high"`**: Marking 10 images as `high` cancels prioritization benefits and delays critical stylesheets.
-- **When not to use `fetchpriority="high"`**: Never apply it to below-the-fold images or secondary web fonts; for cross-page navigation speedups, use [Speculation Rules](/concepts/speculation-rules-prerender) instead.
+- **Invalid `fetchpriority`**: <C id="fetchpriority-reflects-known-keywords-and-defaults-auto">Invalid `fetchpriority` values fall back to `'auto'` on `img` and `link`.</C>
+- **Wrong Module Hint**: <C id="modulepreload-populates-module-map">`modulepreload` populates the module map, unlike generic `preload`.</C>
+- **Navigation Scope**: <C id="prefetch-caches-for-future-navigations">`prefetch` targets future navigations.</C> <C id="preload-valid-as-destinations">`preload` requires a valid `as` destination.</C>
+
+### When not to use
+
+<Advice>
+Use `rel="modulepreload"` for ES modules, `rel="prefetch"` or [Speculation Rules](/concepts/speculation-rules-prerender) for next navigations, and `rel="preload"` for the [browser rendering pipeline](/concepts/browser-rendering-pipeline).
+</Advice>

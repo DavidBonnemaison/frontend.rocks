@@ -1,0 +1,61 @@
+{
+  "family": "whatwg",
+  "maturity": "living-standard",
+  "schemaVersion": 2,
+  "sections": {
+    "dom-cleartimeout": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "3bc85dec42caaa995141475dbebb0fbaa41cac7c": {
+          "fragment": ":~:text=The%20clearTimeout(id)%20and%20clearInterval(id)%20method,of%20setTimeout%20and%20setInterval%20IDs%5Bid%5D.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The clearTimeout(id) and clearInterval(id) method steps are to remove this's map of setTimeout and setInterval IDs[id].",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "8e04e705bf28d0c1de176ef82ba2fbef77528c6b89f561966c3acf684b915d3a",
+      "sectionTitle": null
+    },
+    "timer-initialisation-steps": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "200632405cb6bad45276b42c6e7a4a100d36d1d3": {
+          "fragment": ":~:text=value%2C%20not%20null.-,If%20id%20does%20not%20exist,uniqueHandle%2C%20then%20abort%20these%20steps.",
+          "fragmentUnique": true,
+          "quoteOriginal": "If id does not exist in global's map of setTimeout and setInterval IDs, then abort these steps. If global's map of setTimeout and setInterval IDs[id] does not equal uniqueHandle, then abort these steps.",
+          "recordedOn": "2026-12-06"
+        },
+        "c03928da5931accfabb2b46b650222ba4cd0e67e": {
+          "fragment": ":~:text=Increment%20nestingLevel%20by%20one.%20Set,global%2C%20%22setTimeout%2FsetInterval%22%2C%20timeout%2C%20and%20completionStep.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Increment nestingLevel by one. Set task's timer nesting level to nestingLevel. Let completionStep be an algorithm step which queues a global task on the timer task source given global to run task. Set uniqueHandle to the result of running steps after a timeout given global, \"setTimeout/setInterval\", timeout, and completionStep.",
+          "recordedOn": "2026-12-06"
+        },
+        "f6b623704b18bbf79d3479d7246bdb19ad34b645": {
+          "fragment": ":~:text=If%20the%20surrounding%20agent's%20event,then%20set%20timeout%20to%204.",
+          "fragmentUnique": true,
+          "quoteOriginal": "If the surrounding agent's event loop's currently running task is a task that was created by this algorithm, then let nestingLevel be the task's timer nesting level. Otherwise, let nestingLevel be 0. If timeout is less than 0, then set timeout to 0. If nestingLevel is greater than 5, and timeout is less than 4, then set timeout to 4.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "14276081ef4a77ab3e24ab944411a82cc29e555a2f48493d1eb8c172e78e8452",
+      "sectionTitle": null
+    },
+    "timers": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "002c2cd9528d69092edb29cd86a58eca8a3fe5c9": {
+          "fragment": ":~:text=The%20setTimeout(handler%2C%20timeout%2C%20...arguments)%20method,handler%2C%20timeout%2C%20arguments%2C%20and%20true.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The setTimeout(handler, timeout, ...arguments) method steps are to return the result of running the timer initialization steps given this, handler, timeout, arguments, and false. The setInterval(handler, timeout, ...arguments) method steps are to return the result of running the timer initialization steps given this, handler, timeout, arguments, and true.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "9f444f3a8f81bc76f7b0221cd6e9e291419ebe7462d566e7bca7a6a1286f9ca7",
+      "sectionTitle": "Timers"
+    }
+  },
+  "specTitle": "HTML",
+  "statusText": null,
+  "url": "https://html.spec.whatwg.org/multipage/timers-and-user-prompts.html"
+}

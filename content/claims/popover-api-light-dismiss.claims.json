@@ -2,14 +2,144 @@
   "pageId": "popover-api-light-dismiss",
   "claims": [
     {
-      "id": "popover-api-light-dismiss/spec-6-11-the-popover-attribute-1",
+      "id": "popover-api-light-dismiss/popover-rendered-on-top-when-shown",
       "type": "normative",
-      "statement": "Auto popovers participate in light dismiss and close other unrelated auto popovers when shown.",
+      "statement": "Setting the popover content attribute hides an HTML element until it becomes shown, when it renders on top of other page content.",
       "proof": {
         "kind": "spec-quote",
         "url": "https://html.spec.whatwg.org/multipage/popover.html",
         "anchor": "the-popover-attribute",
-        "quote": "Auto popovers participate in light dismiss and close other unrelated auto popovers when shown."
+        "quote": "All HTML elements may have the popover content attribute set. When specified, the element won't be rendered until it becomes shown, at which point it will be rendered on top of other page content."
+      }
+    },
+    {
+      "id": "popover-api-light-dismiss/auto-vs-manual-popover-modes",
+      "type": "normative",
+      "statement": "popover=\"auto\" closes other popovers when opened and responds to light dismiss and close requests, whereas popover=\"manual\" does not.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/popover.html",
+        "anchor": "the-popover-attribute",
+        "quote": "auto Auto Closes other popovers when opened; has light dismiss and responds to close requests. manual Manual Does not close other popovers; does not light dismiss or respond to close requests."
+      }
+    },
+    {
+      "id": "popover-api-light-dismiss/show-popover-fires-cancelable-beforetoggle",
+      "type": "normative",
+      "statement": "Showing a popover fires a cancelable ToggleEvent named beforetoggle with oldState \"closed\" and newState \"open\"; canceling it aborts showing.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/popover.html",
+        "anchor": "show-popover",
+        "quote": "If the result of firing an event named beforetoggle, using ToggleEvent, with the cancelable attribute initialized to true, the oldState attribute initialized to \"closed\", the newState attribute initialized to \"open\", and the source attribute initialized to source at element is false, then run cleanupShowingSteps and return."
+      }
+    },
+    {
+      "id": "popover-api-light-dismiss/show-popover-promotes-to-top-layer",
+      "type": "normative",
+      "statement": "The show popover algorithm adds the popover element to the document's top layer and sets its popover visibility state to showing.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/popover.html",
+        "anchor": "show-popover",
+        "quote": "Add an element to the top layer given element. If effectiveType is Hint and ancestor's opened in popover mode is \"auto\", then set document's hint stack parent to ancestor. Set element's popover visibility state to showing."
+      }
+    },
+    {
+      "id": "popover-api-light-dismiss/queue-toggle-event-task",
+      "type": "normative",
+      "statement": "After a popover transitions visibility state, the engine queues an element task on the DOM manipulation task source to fire a ToggleEvent named toggle.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/popover.html",
+        "anchor": "queue-a-popover-toggle-event-task",
+        "quote": "Queue an element task given the DOM manipulation task source and element to run the following steps: Fire an event named toggle at element, using ToggleEvent, with the oldState attribute initialized to oldState, the newState attribute initialized to newState, and the source attribute initialized to source."
+      }
+    },
+    {
+      "id": "popover-api-light-dismiss/toggle-popover-dispatches-show-or-hide",
+      "type": "normative",
+      "statement": "togglePopover(options) runs the hide popover algorithm when the popover is showing and force is null or false, and runs show popover when hidden and force is null or true.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/popover.html",
+        "anchor": "dom-togglepopover",
+        "quote": "If this's popover visibility state is showing, and force is null or false, then run the hide popover algorithm given this, true, true, true, and null. Otherwise, if force is null or true, then run show popover given this, true, and source."
+      }
+    },
+    {
+      "id": "popover-api-light-dismiss/light-dismiss-matches-pointerdown-pointerup",
+      "type": "normative",
+      "statement": "Light dismiss records the topmost clicked popover on pointerdown and hides open auto or hint popovers down to that ancestor on pointerup only if both targets match.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/popover.html",
+        "anchor": "light-dismiss-open-popovers",
+        "quote": "If event's type is \"pointerdown\": set document's popover pointerdown target to the result of running topmost clicked popover given target. If event's type is \"pointerup\": Let ancestor be the result of running topmost clicked popover given target. Let sameTarget be true if ancestor is document's popover pointerdown target. Set document's popover pointerdown target to null. If sameTarget is false, then return. Run hide popovers until given document, ancestor, false, and true."
+      }
+    },
+    {
+      "id": "popover-api-light-dismiss/auto-dismisses-sibling-vs-manual",
+      "type": "observable",
+      "statement": "Across Chromium, Firefox, and WebKit, calling showPopover() across 2 or 3 sibling popover=\"auto\" elements keeps only the last opened popover matching :popover-open, whereas popover=\"manual\" keeps all 2 or 3 open.",
+      "scope": {
+        "engines": [
+          "chromium",
+          "firefox",
+          "webkit"
+        ]
+      },
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "popover-auto-dismisses-sibling-vs-manual",
+        "expectKeys": [
+          "two-auto-vs-manual",
+          "three-auto-vs-manual"
+        ]
+      }
+    },
+    {
+      "id": "popover-api-light-dismiss/beforetoggle-prevent-default-cancels-open",
+      "type": "observable",
+      "statement": "Across Chromium, Firefox, and WebKit, calling event.preventDefault() inside a beforetoggle listener cancels showPopover() so the element never matches :popover-open and toggle does not fire.",
+      "scope": {
+        "engines": [
+          "chromium",
+          "firefox",
+          "webkit"
+        ]
+      },
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "popover-beforetoggle-cancelable",
+        "expectKeys": [
+          "beforetoggle-cancels-open"
+        ]
+      }
+    },
+    {
+      "id": "popover-api-light-dismiss/auto-popover-combines-top-layer-and-exclusive-dismiss",
+      "type": "derived",
+      "statement": "A popover=\"auto\" element isolates layer promotion in the top layer while enforcing single-sibling exclusivity and pointerdown/pointerup light dismiss without global click listeners.",
+      "proof": {
+        "kind": "derived",
+        "from": [
+          "popover-api-light-dismiss/auto-vs-manual-popover-modes",
+          "popover-api-light-dismiss/show-popover-promotes-to-top-layer",
+          "popover-api-light-dismiss/light-dismiss-matches-pointerdown-pointerup",
+          "popover-api-light-dismiss/auto-dismisses-sibling-vs-manual"
+        ],
+        "reasoning": "Because show popover promotes the element to the top layer, auto mode enforces light dismiss via matching pointerdown/pointerup targets, and opening a sibling auto popover dismisses prior open siblings, popover=\"auto\" handles stacking and outside-click dismissal natively."
+      }
+    },
+    {
+      "id": "popover-api-light-dismiss/support-popover",
+      "type": "support",
+      "statement": "Popover is Baseline Newly available (since 2025-01-27).",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "html.global_attributes.popover",
+        "webFeatureId": "popover"
       }
     }
   ]

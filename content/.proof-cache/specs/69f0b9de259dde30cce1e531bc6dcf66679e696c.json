@@ -1,0 +1,101 @@
+{
+  "family": "w3c-ed",
+  "maturity": "editors-draft",
+  "schemaVersion": 2,
+  "sections": {
+    "Crypto-method-getRandomValues": {
+      "blockKind": "section",
+      "quotes": {
+        "607d0cbf9a4bd552bef2f11e9f63d14555927a61": {
+          "fragment": ":~:text=Let%20byteLength%20be%20the%20byte,QuotaExceededError%20and%20terminate%20the%20algorithm.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Let byteLength be the byte length of array. If byteLength is greater than 65536, throw a QuotaExceededError and terminate the algorithm.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "e3fa9c9eb32fe7eb9d8150ce6eeeab1b10c6cd69f1b5957ada89dbbc55a6c8e8",
+      "sectionTitle": "The getRandomValues method"
+    },
+    "SubtleCrypto-method-digest": {
+      "blockKind": "section",
+      "quotes": {
+        "c2217de427ce7a8fe215486734b7532ff36169e1": {
+          "fragment": ":~:text=Let%20digest%20be%20the%20result,to%20perform%20the%20remaining%20steps.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Let digest be the result of performing the digest operation specified by normalizedAlgorithm using algorithm, with data as message. Queue a global task on the crypto task source, given realm's global object, to perform the remaining steps.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "db4039f306ebc5862ddb0c5de107a2761c1689e2c5a0679a9247687f8cf125d5",
+      "sectionTitle": "The digest method"
+    },
+    "SubtleCrypto-method-exportKey": {
+      "blockKind": "section",
+      "quotes": {
+        "bd815865557109d31ca8233ef6e676c458b6977d": {
+          "fragment": "",
+          "fragmentUnique": false,
+          "quoteOriginal": "If the [[extractable]] internal slot of key is false, then throw an InvalidAccessError.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "cd647ee281bfd6dd7b8e3ca76a70cff8f189852dedc9e95b16107f0c9a40140e",
+      "sectionTitle": "The exportKey method"
+    },
+    "SubtleCrypto-method-generateKey": {
+      "blockKind": "section",
+      "quotes": {
+        "1ad2d60ad655e12941e30c1523fea40829a0917d": {
+          "fragment": ":~:text=terminate%20the%20algorithm.-,Let%20result%20be%20the%20result,empty%2C%20then%20throw%20a%20SyntaxError.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Let result be the result of performing the generate key operation specified by normalizedAlgorithm using algorithm, extractable and usages. If result is a CryptoKey object: If the [[type]] internal slot of result is \"secret\" or \"private\" and usages is empty, then throw a SyntaxError.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "c46ae2ecb88ca52573352d13e6517f74fad2c5f01d79bbe2c6823b690a9720ef",
+      "sectionTitle": "The generateKey method"
+    },
+    "aes-gcm-operations-encrypt": {
+      "blockKind": "section",
+      "quotes": {
+        "dd224f8159e26d9b1fb67f21e67000cdd79387e4": {
+          "fragment": ":~:text=Let%20C%20and%20T%20be,T%2C%20where%20'%7C'%20denotes%20concatenation.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Let C and T be the outputs that result from performing the Authenticated Encryption Function described in Section 7.1 of [NIST-SP800-38D] using AES as the block cipher, the iv member of normalizedAlgorithm as the IV input parameter, additionalData as the A input parameter, tagLength as the t pre-requisite and plaintext as the input plaintext. Let ciphertext be equal to C | T, where '|' denotes concatenation.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "898d2c36d005bf92f6d087dee95e7f09ac51a4b6a75e5892270c8182c2a369e2",
+      "sectionTitle": "Encrypt"
+    },
+    "crypto-interface": {
+      "blockKind": "section",
+      "quotes": {
+        "616f1c69d89cec0767b9199b14a247358c178cb5": {
+          "fragment": ":~:text=%5BExposed%3D(Window%2CWorker)%5D%20interface%20Crypto%20%7B%20%5BSecureContext%5D,array)%3B%20%5BSecureContext%5D%20DOMString%20randomUUID()%3B%20%7D%3B",
+          "fragmentUnique": true,
+          "quoteOriginal": "[Exposed=(Window,Worker)] interface Crypto { [SecureContext] readonly attribute SubtleCrypto subtle; ArrayBufferView getRandomValues(ArrayBufferView array); [SecureContext] DOMString randomUUID(); };",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "ed47347ca12084975b7dbd9e92d089d0773f817b8e6c211fc44c6ebe5363b781",
+      "sectionTitle": "Crypto interface"
+    },
+    "cryptokey-interface-members": {
+      "blockKind": "section",
+      "quotes": {
+        "d6e1dce4dead38248f5cd1376cfd2f26824bb636": {
+          "fragment": ":~:text=extractable%20Reflects%20the%20%5B%5Bextractable%5D%5D%20internal,be%20exported%20by%20the%20application.",
+          "fragmentUnique": true,
+          "quoteOriginal": "extractable Reflects the [[extractable]] internal slot, which indicates whether or not the raw keying material may be exported by the application.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "09a9e73dc125f6fab19ec07b0abec3aa2c15cce7642161e499b2785228f189c5",
+      "sectionTitle": "CryptoKey interface members"
+    }
+  },
+  "specTitle": "Web Cryptography API Level 2",
+  "statusText": null,
+  "url": "https://w3c.github.io/webcrypto/"
+}

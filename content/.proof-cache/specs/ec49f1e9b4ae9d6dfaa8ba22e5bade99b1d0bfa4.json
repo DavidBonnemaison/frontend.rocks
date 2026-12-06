@@ -1,0 +1,87 @@
+{
+  "family": "whatwg",
+  "maturity": "living-standard",
+  "schemaVersion": 2,
+  "sections": {
+    "dom-togglepopover": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "e094795ea5326e77fe7ecacdab2a5944f31b660f": {
+          "fragment": ":~:text=exists%3B%20otherwise%2C%20null.-,If%20this's%20popover%20visibility%20state,given%20this%2C%20true%2C%20and%20source.",
+          "fragmentUnique": true,
+          "quoteOriginal": "If this's popover visibility state is showing, and force is null or false, then run the hide popover algorithm given this, true, true, true, and null. Otherwise, if force is null or true, then run show popover given this, true, and source.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "23e0fe40ddb32ddaf683e20b1d904d7d5f114dcf23223b7e96c83ac40a8eb73f",
+      "sectionTitle": null
+    },
+    "light-dismiss-open-popovers": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "65dd943444fe1072485899a2aafaf9aec55d8e7e": {
+          "fragment": ":~:text=If%20event's%20type%20is%20%22pointerdown%22%3A,document%2C%20ancestor%2C%20false%2C%20and%20true.",
+          "fragmentUnique": true,
+          "quoteOriginal": "If event's type is \"pointerdown\": set document's popover pointerdown target to the result of running topmost clicked popover given target. If event's type is \"pointerup\": Let ancestor be the result of running topmost clicked popover given target. Let sameTarget be true if ancestor is document's popover pointerdown target. Set document's popover pointerdown target to null. If sameTarget is false, then return. Run hide popovers until given document, ancestor, false, and true.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "0367246d271445fe2468208537ce0125f4817d4b765d8a0c921fae15afdcab41",
+      "sectionTitle": null
+    },
+    "queue-a-popover-toggle-event-task": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "b9f4061d5e8f1cf902bd3b819f841094238c4d67": {
+          "fragment": ":~:text=Queue%20an%20element%20task%20given,source%20attribute%20initialized%20to%20source.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Queue an element task given the DOM manipulation task source and element to run the following steps: Fire an event named toggle at element, using ToggleEvent, with the oldState attribute initialized to oldState, the newState attribute initialized to newState, and the source attribute initialized to source.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "84b3efd703f047c193c9c984f8c10e0edd7252de140968a232de937ef7cd1518",
+      "sectionTitle": null
+    },
+    "show-popover": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "2b0229a6cc75e2d0ab4ee30d76b143e5298d0006": {
+          "fragment": ":~:text=If%20the%20result%20of%20firing,then%20run%20cleanupShowingSteps%20and%20return.",
+          "fragmentUnique": true,
+          "quoteOriginal": "If the result of firing an event named beforetoggle, using ToggleEvent, with the cancelable attribute initialized to true, the oldState attribute initialized to \"closed\", the newState attribute initialized to \"open\", and the source attribute initialized to source at element is false, then run cleanupShowingSteps and return.",
+          "recordedOn": "2026-12-06"
+        },
+        "d2cb8210cceb038005fb5d7bf9d9de7a89530350": {
+          "fragment": ":~:text=Add%20an%20element%20to%20the,popover%20visibility%20state%20to%20showing.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Add an element to the top layer given element. If effectiveType is Hint and ancestor's opened in popover mode is \"auto\", then set document's hint stack parent to ancestor. Set element's popover visibility state to showing.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "c78738a6d7f87572622cbeeffde1163e82e0e713fa9b3314b8203ecb5df27b0c",
+      "sectionTitle": null
+    },
+    "the-popover-attribute": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "65ddd6672aa0b7dce53acb9b33ba5c3fa250fc4c": {
+          "fragment": ":~:text=auto%20Auto%20Closes%20other%20popovers,or%20respond%20to%20close%20requests.",
+          "fragmentUnique": true,
+          "quoteOriginal": "auto Auto Closes other popovers when opened; has light dismiss and responds to close requests. manual Manual Does not close other popovers; does not light dismiss or respond to close requests.",
+          "recordedOn": "2026-12-06"
+        },
+        "7b5036a6319c699088459cbcd0c517b5cce2e6cf": {
+          "fragment": ":~:text=All%20HTML%20elements%20may%20have,top%20of%20other%20page%20content.",
+          "fragmentUnique": true,
+          "quoteOriginal": "All HTML elements may have the popover content attribute set. When specified, the element won't be rendered until it becomes shown, at which point it will be rendered on top of other page content.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "7f49a8a3685df26b9e4f78fa4a2ba87da83acaec0529a82fcf4dd750d4b91650",
+      "sectionTitle": "The popover attribute"
+    }
+  },
+  "specTitle": "HTML",
+  "statusText": null,
+  "url": "https://html.spec.whatwg.org/multipage/popover.html"
+}

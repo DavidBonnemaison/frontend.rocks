@@ -2,14 +2,132 @@
   "pageId": "gpu-compositor-layers",
   "claims": [
     {
-      "id": "gpu-compositor-layers/spec-css-will-change-module-level-1-1",
+      "id": "gpu-compositor-layers/will-change-ahead-of-time-hint",
       "type": "normative",
-      "statement": "Using will-change excessively can cause excessive memory consumption and degrade rendering performance.",
+      "statement": "The will-change property declares expected element changes ahead of time so the user agent can set up rendering optimizations before mutations begin.",
       "proof": {
         "kind": "spec-quote",
         "url": "https://drafts.csswg.org/css-will-change-1/",
-        "anchor": "__unanchored__",
-        "quote": "Using will-change excessively can cause excessive memory consumption and degrade rendering performance."
+        "anchor": "will-change",
+        "quote": "The will-change property provides a rendering hint to the user agent, stating what kinds of changes the author expects to perform on the element. This allows the user agent to perform ahead-of-time any optimizations necessary for rendering those changes smoothly, avoiding “jank” when the author does begin changing or animating that feature."
+      }
+    },
+    {
+      "id": "gpu-compositor-layers/will-change-creates-stacking-context",
+      "type": "normative",
+      "statement": "Specifying a property in will-change creates a stacking context on the element whenever any non-initial value of that property would create one.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-will-change-1/",
+        "anchor": "will-change",
+        "quote": "If any non-initial value of a property would create a stacking context on the element, specifying that property in will-change must create a stacking context on the element."
+      }
+    },
+    {
+      "id": "gpu-compositor-layers/will-change-creates-fixed-containing-block",
+      "type": "normative",
+      "statement": "Specifying a property in will-change causes the element to generate a containing block for fixed-positioned elements whenever any non-initial value of that property would do so.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-will-change-1/",
+        "anchor": "will-change",
+        "quote": "If any non-initial value of a property would cause the element to generate a containing block for fixed positioned elements, specifying that property in will-change must cause the element to generate a containing block for fixed positioned elements."
+      }
+    },
+    {
+      "id": "gpu-compositor-layers/will-change-alternate-text-rendering",
+      "type": "normative",
+      "statement": "When a property listed in will-change would alter rendering strategy such as text anti-aliasing upon change, the user agent should apply that alternate rendering upfront.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-will-change-1/",
+        "anchor": "will-change",
+        "quote": "If any non-initial value of a property would cause rendering differences on the element (such as using a different anti-aliasing strategy for text), the user agent should use that alternate rendering when the property is specified in will-change, to avoid sudden rendering differences when the property is eventually changed."
+      }
+    },
+    {
+      "id": "gpu-compositor-layers/will-change-overuse-resource-exhaustion",
+      "type": "normative",
+      "statement": "Overusing will-change across many elements or properties ties up substantial machine resources and can slow down or crash the page.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-will-change-1/",
+        "anchor": "dont-global",
+        "quote": "Telling it to do so explicitly doesn’t help anything, and in fact has the capacity to do a lot of harm; some of the stronger optimizations that are likely to be tied to will-change end up using a lot of a machine’s resources, and when overused like this can cause the page to slow down or even crash."
+      }
+    },
+    {
+      "id": "gpu-compositor-layers/will-change-overrides-teardown",
+      "type": "normative",
+      "statement": "Declaring will-change overrides normal browser teardown of expensive optimizations, keeping those resources allocated longer after changes stop.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-will-change-1/",
+        "anchor": "dont-waste",
+        "quote": "Because the optimizations browsers use for changing some properties are expensive, browsers remove them and revert to normal behavior as soon as they can in normal circumstances. However, will-change will generally override this behavior, maintaining the optimizations for much longer than the browser would otherwise do."
+      }
+    },
+    {
+      "id": "gpu-compositor-layers/will-change-requires-lead-time",
+      "type": "normative",
+      "statement": "Applying will-change immediately before starting an animation or property change leaves insufficient setup time, yielding little or no optimization effect.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-will-change-1/",
+        "anchor": "give-time",
+        "quote": "Another common bad pattern is to apply will-change to an element immediately before starting the animation or property change that it’s meant to help with. Unfortunately, most of those optimizations need time to be applied, and so they don’t have enough time to set-up when this is done, and the will-change has little to no effect."
+      }
+    },
+    {
+      "id": "gpu-compositor-layers/will-change-transform-traps-fixed-descendants",
+      "type": "observable",
+      "statement": "In Chromium, Firefox, and WebKit, declaring will-change: transform on an ancestor causes a position: fixed descendant to position relative to that ancestor rather than the viewport.",
+      "scope": {
+        "engines": [
+          "chromium",
+          "firefox",
+          "webkit"
+        ]
+      },
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "will-change-transform-fixed-containing-block",
+        "expectKeys": [
+          "traps-fixed-at-80",
+          "traps-fixed-at-120"
+        ]
+      }
+    },
+    {
+      "id": "gpu-compositor-layers/will-change-opacity-traps-z-index",
+      "type": "observable",
+      "statement": "In Chromium, Firefox, and WebKit, declaring will-change: opacity on an element with opacity: 1 creates a stacking context that traps high-z-index descendants behind an external header.",
+      "scope": {
+        "engines": [
+          "chromium",
+          "firefox",
+          "webkit"
+        ]
+      },
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "will-change-opacity-creates-stacking-context",
+        "expectKeys": [
+          "opacity-hint-traps-z-index"
+        ]
+      }
+    },
+    {
+      "id": "gpu-compositor-layers/static-will-change-locks-resources",
+      "type": "derived",
+      "statement": "Leaving will-change permanently declared across static elements locks costly optimization resources after changes stop and risks page slowdowns or crashes.",
+      "proof": {
+        "kind": "derived",
+        "from": [
+          "gpu-compositor-layers/will-change-overuse-resource-exhaustion",
+          "gpu-compositor-layers/will-change-overrides-teardown"
+        ],
+        "reasoning": "Because will-change ties up substantial machine resources when applied broadly and overrides automatic teardown after changes finish, leaving it permanently declared across static elements locks resources needlessly and risks page slowdowns or crashes."
       }
     }
   ]

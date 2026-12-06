@@ -1,0 +1,36 @@
+{
+  "family": "tc39",
+  "maturity": "ecmascript",
+  "schemaVersion": 2,
+  "sections": {
+    "sec-reflect.get": {
+      "blockKind": "section",
+      "quotes": {
+        "359ad88cf7684d3b45d1c4f2df4b0528963d7b82": {
+          "fragment": "",
+          "fragmentUnique": false,
+          "quoteOriginal": "If target is not an Object, throw a TypeError exception. Let propertyKey be ? ToPropertyKey(key). If receiver is not present, then Set receiver to target. Return ? target.[[Get]](propertyKey, receiver).",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "a17c5f26b1dea04ab38b80a4b999140d0fddd2884c391518c2b9a774aad4fff4",
+      "sectionTitle": "Reflect.get ( target, key [ , receiver ] )"
+    },
+    "sec-reflect.set": {
+      "blockKind": "section",
+      "quotes": {
+        "ed7d15c4028637f6edfdb3caedac3bc92ac397bc": {
+          "fragment": "",
+          "fragmentUnique": false,
+          "quoteOriginal": "If target is not an Object, throw a TypeError exception. Let propertyKey be ? ToPropertyKey(key). If receiver is not present, then Set receiver to target. Return ? target.[[Set]](propertyKey, value, receiver).",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "5fd21cad3f11848b08a452d0d5b51cd4403df484c2b03bb6dc8dd012ff6599d0",
+      "sectionTitle": "Reflect.set ( target, key, value [ , receiver ] )"
+    }
+  },
+  "specTitle": "Reflection",
+  "statusText": null,
+  "url": "https://tc39.es/ecma262/multipage/reflection.html"
+}

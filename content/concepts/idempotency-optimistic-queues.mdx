@@ -2,7 +2,7 @@
 id: idempotency-optimistic-queues
 title: "Outbox Queues, Idempotency Keys & Causal Ordering"
 domain: state-architecture
-summary_tldr: "Prevents duplicate charges and out-of-order server overwrites on flaky networks by persisting mutations in an IndexedDB FIFO outbox with UUID idempotency keys."
+summary_tldr: "Stop duplicate POST charges and out-of-order writes with enqueue-time Idempotency-Key headers and a FIFO queue."
 relations:
   - target_id: optimistic-ui-rollback
     type: requires
@@ -11,11 +11,10 @@ relations:
     type: requires
     note: "Persisting the outbox inside IndexedDB readwrite transactions survives tab closes and offline periods."
 sources:
-  - "https://datatracker.ietf.org/doc/html/draft-ietf-httpapi-idempotency-key-header"
-  - "https://developer.mozilla.org/en-US/docs/Web/API/Crypto/randomUUID"
-  - "https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API"
-last_verified_at: "2026-11-16"
-proof_status: unverified
+  - "https://fetch.spec.whatwg.org/"
+  - "https://www.rfc-editor.org/rfc/rfc9110.html"
+last_verified_at: "2026-12-06"
+proof_status: proven
 keywords:
   - "outbox-queue"
   - "idempotency-key"
@@ -26,44 +25,51 @@ keywords:
 
 ## TL;DR
 
-Firing independent `fetch()` calls for rapid edits lets slow earlier requests overwrite newer ones and turns retries into duplicate server records. A persistent FIFO outbox in IndexedDB serializes mutations in causal order, attaching one `Idempotency-Key` UUID per intent so retries remain safe.
+<C id="idempotency-key-deduplicates-retries">Across Chromium, Firefox, and WebKit, reusing an enqueue-time `Idempotency-Key` across 2 or 4 retries executes the mutation once, whereas rotating keys executes duplicates.</C> <C id="idempotency-serial-queue-preserves-order">A FIFO serial queue resolves earlier slow writes before later fast writes so final state matches the last action.</C>
 
 ## Interactive Lab
 
-Trace enqueueing, offline retry with a stable `Idempotency-Key`, and FIFO acknowledgment in `StepMachineLab`.
+<Experiment id="idempotency-key-deduplicates-retries" />
 
 ## Under the Hood
 
-An outbox separates intent capture from network delivery. When a user triggers a mutation, the client writes an immutable command record into [IndexedDB](/concepts/indexeddb-transactions-quotas) and applies an [Optimistic UI](/concepts/optimistic-ui-rollback) patch synchronously.
+1. **Safe Methods (`GET`, `HEAD`, `OPTIONS`, `TRACE`)**: <C id="http-safe-methods-read-only">RFC 9110 defines `GET`, `HEAD`, `OPTIONS`, and `TRACE` as safe request methods.</C>
+2. **Idempotent Methods (`PUT`, `DELETE`, and safe methods)**: <C id="http-idempotent-methods-defined">A request method is idempotent when multiple identical requests have the same intended server effect as one, including `PUT`, `DELETE`, and safe methods.</C> <C id="http-idempotent-automatic-retry">Clients can repeat idempotent requests automatically if a communication failure occurs before reading the server's response.</C>
+3. **`POST` & Non-Idempotent Retry Rules**: <C id="http-post-resource-semantics">RFC 9110 defines `POST` as requesting that the target resource process the enclosed representation according to the resource's own specific semantics.</C> <C id="http-non-idempotent-retry-rule">A client should not automatically retry a non-idempotent request unless it knows the semantics are idempotent or detects the original request was never applied.</C>
+4. **Fetch Header Guards & Network Errors**: <C id="fetch-headers-set-guards">`Headers.set(name, value)` validates and sets `(name, value)` in the header list, returning early when the guard is `request-no-cors` and the header is not no-CORS-safelisted.</C> <C id="fetch-network-error-rejects">`fetch()` rejects its promise with a `TypeError` on a network error and otherwise resolves with a `Response` object.</C>
 
-1. **Deterministic key**: Generate `crypto.randomUUID()` once at enqueue time and store it on the outbox record so every retry sends the identical `Idempotency-Key` header.
-2. **Causal FIFO drain**: Dispatch head-of-line mutations sequentially (or partitioned per entity ID) so `UPDATE` never overtakes `CREATE` on the wire.
-3. **Terminal vs transient errors**: Retry `5xx` or network timeouts with exponential backoff; dequeue and roll back on `4xx` validation rejections.
+<SpecQuote claim="http-non-idempotent-retry-rule" />
+
+<C id="post-retries-require-idempotency-key">Because `POST` is not an idempotent method in RFC 9110 and `fetch()` rejects network errors with `TypeError` without revealing server state, safely retrying failed `POST` calls requires attaching a stable `Idempotency-Key` header via `Headers.set`.</C> <C id="idempotency-serial-queue-preserves-order">Across Chromium, Firefox, and WebKit, draining writes sequentially in a FIFO queue resolves an earlier slow write before a later fast write, whereas concurrent writes let the slow write overwrite newer state.</C>
+
+<Experiment id="idempotency-serial-queue-preserves-order" />
 
 ```ts
-interface OutboxItem { id: string; key: string; payload: unknown }
+let queueTail = Promise.resolve();
 
-async function drainOutbox(queue: OutboxItem[]) {
-  for (const item of queue) {
-    const res = await fetch('/api/orders', {
-      method: 'POST',
-      headers: { 'Idempotency-Key': item.key, 'Content-Type': 'application/json' },
-      body: JSON.stringify(item.payload),
-    });
-    if (res.status >= 500) break; // Keep head-of-line order; retry later
-    await removeFromIdbOutbox(item.id);
-  }
+function enqueueMutation(url: string, body: string, key = crypto.randomUUID()) {
+  const headers = new Headers({ 'Content-Type': 'application/json' });
+  headers.set('Idempotency-Key', key);
+  queueTail = queueTail.then(async () => {
+    const res = await fetch(url, { method: 'POST', headers, body });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return res;
+  });
+  return queueTail;
 }
 ```
 
 ## Problem Genealogy
 
-- **2014–2018 (Fire-and-Forget Retries)**: Naive `fetch` retry wrappers regenerated request payloads on retry without keys, creating duplicate invoices when ACKs dropped on 3G networks.
-- **2019+ (Stripe & IETF `Idempotency-Key`)**: Standardized client-generated UUID keys cached server-side for 24 hours to replay original responses safely.
-- **2022+ (Local-First Outboxes)**: Combined IndexedDB persistence with causal queues so mutations survive full browser restarts.
+<C id="idempotency-key-deduplicates-retries">Generating a fresh `Idempotency-Key` per attempt executes 2 or 4 duplicate mutations across Chromium, Firefox, and WebKit, whereas reusing the enqueue-time key executes the mutation once.</C> <C id="idempotency-serial-queue-preserves-order">Dispatching concurrent writes instead of draining a FIFO serial queue lets an earlier slow write overwrite a later fast write across all three engines.</C>
 
 ## Production Pitfalls
 
-- **Duplicate records after mobile tunnel drop**: Generating `crypto.randomUUID()` inside the retry loop instead of at enqueue time gives each attempt a fresh key, defeating server deduplication.
-- **Head-of-line blocking across unrelated entities**: Sending all mutations through one global FIFO queue stalls a user's profile edit behind a failing 10 MB attachment upload.
-- **When not to use a durable outbox**: For read-only telemetry, ephemeral typing indicators, or idempotent `PUT` autosaves where only the latest snapshot matters, overwrite a single debounced slot instead of maintaining a replay queue.
+- **Fresh Key Per Retry**: <C id="idempotency-key-deduplicates-retries">Rotating `Idempotency-Key` per attempt executes 2 or 4 duplicate mutations across Chromium, Firefox, and WebKit.</C>
+- **Concurrent Writes**: <C id="idempotency-serial-queue-preserves-order">Concurrent dispatch lets an earlier slow write overwrite a later fast write across all three engines.</C>
+
+### When not to use
+
+<Advice>
+Skip replay queues on `PUT` snapshot autosaves or telemetry. Combine speculative state with [Optimistic UI](/concepts/optimistic-ui-rollback) and [IndexedDB](/concepts/indexeddb-transactions-quotas).
+</Advice>

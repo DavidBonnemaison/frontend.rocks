@@ -2,7 +2,7 @@
 id: finite-state-machines-ui
 title: "Finite State Machines for UI"
 domain: state-architecture
-summary_tldr: "Replaces overlapping boolean flags (isLoading, isError, isRetrying) with a discriminated union and explicit (state, event) transition table that makes invalid states unrepresentable."
+summary_tldr: "Boolean flags allow impossible loading-and-error states and double submits. Explicit state transitions block both."
 relations:
   - target_id: optimistic-ui-rollback
     type: under_the_hood
@@ -11,11 +11,10 @@ relations:
     type: contrasts_with
     note: "Pure (state, event) => nextState reducers evaluate transitions cleanly without closing over stale flags."
 sources:
-  - "https://www.w3.org/TR/scxml/"
-  - "https://stately.ai/docs/state-machines-and-statecharts"
-  - "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/switch"
-last_verified_at: "2026-11-15"
-proof_status: unverified
+  - "https://dom.spec.whatwg.org/"
+  - "https://tc39.es/ecma262/multipage/control-abstraction-objects.html"
+last_verified_at: "2026-12-06"
+proof_status: proven
 keywords:
   - "state-machine"
   - "fsm"
@@ -26,40 +25,53 @@ keywords:
 
 ## TL;DR
 
-Four boolean flags (`isLoading`, `isError`, `isSuccess`, `isEmpty`) create $2^4 = 16$ possible combinations, 12 of which are bugs. A Finite State Machine collapses them into one explicit `status` enum and a `(state, event) -> nextState` table so impossible UI states cannot exist.
+<C id="transition-table-blocks-double-submit">Across Chromium, Firefox, and WebKit, a transition table dispatches 1 request across 2 or 4 rapid `SUBMIT` clicks and avoids `loading && error`, whereas unguarded booleans dispatch all clicks and allow `isLoading && isError`.</C> <C id="explicit-states-prevent-reentry-and-invalid-combinations">Mutually exclusive states and guarded transitions block duplicate dispatches and overlapping invalid modes.</C>
 
 ## Interactive Lab
 
-Compare 16-combination boolean soup against a 4-state transition table using `PatternComparatorLab`.
+<Experiment id="fsm-transition-table-blocks-double-submit" />
 
 ## Under the Hood
 
-Boolean flags act like four light switches wired to one bulb: nothing stops code from flipping `isLoading` and `isError` on together. A Finite State Machine works like a rotary dial, only one position is active, blocking [Optimistic UI](/concepts/optimistic-ui-rollback) races and [Stale Closures](/concepts/stale-closures-hooks).
+1. **Promise Finite States**: <C id="promise-mutually-exclusive-states">Every ECMAScript `Promise` occupies one of three mutually exclusive states: `fulfilled`, `rejected`, or `pending`.</C>
+2. **Settled-State Guard**: <C id="promise-settled-once-cannot-transition">A settled promise is either `fulfilled` or `rejected`, and attempting to resolve or reject an already resolved promise has no effect.</C>
+3. **One-Way Transitions**: <C id="fulfill-promise-requires-pending">`FulfillPromise` asserts that `[[PromiseState]]` is `pending`, clears both reaction lists, and transitions `[[PromiseState]]` to `fulfilled`.</C> <C id="reject-promise-requires-pending">`RejectPromise` asserts that `[[PromiseState]]` is `pending`, clears both reaction lists, and transitions `[[PromiseState]]` to `rejected`.</C>
+4. **AbortController State Toggle**: <C id="abortcontroller-toggles-signal-state">`AbortController` provides `abort()` to toggle the state of its corresponding `AbortSignal` so APIs can inspect that state to determine how to proceed.</C>
+5. **Signal Aborted Getter**: <C id="abortsignal-aborted-getter">The `AbortSignal` `aborted` getter returns `true` when the signal is aborted and `false` otherwise.</C>
+6. **Idempotent Abort Guard**: <C id="abortsignal-signal-abort-idempotent">In `signal abort`, if the `AbortSignal` is already aborted the algorithm returns immediately; otherwise it sets the abort reason to the given reason or a new `AbortError` `DOMException`.</C>
 
-1. **Finite states**: Enumerate every legal mode (`idle | loading | success | error`) as a tagged union.
-2. **Events**: Represent triggers as explicit objects (`{ type: 'SUBMIT' }`) rather than ad-hoc setter calls.
-3. **Transition function**: A pure `transition(state, event)` checks the current state first, ignoring any event not valid for that state.
+<SpecQuote claim="promise-settled-once-cannot-transition" />
+
+<C id="abort-signal-one-way-transition">Across Chromium, Firefox, and WebKit, calling `AbortController.abort()` flips `signal.aborted` from `false` to `true` once, locks `signal.reason` to the first reason, and dispatches 1 `abort` event across repeated `abort()` calls.</C>
+
+<Experiment id="fsm-abort-signal-one-way-transition" />
 
 ```ts
-type State = { status: 'idle' } | { status: 'loading' } | { status: 'error'; message: string };
-type Event = { type: 'FETCH' } | { type: 'FAIL'; message: string } | { type: 'RESET' };
+type State =
+  | { status: 'idle' }
+  | { status: 'submitting' }
+  | { status: 'success' }
+  | { status: 'error'; message: string };
+type Event = { type: 'SUBMIT' } | { type: 'RESOLVE' } | { type: 'REJECT'; message: string };
 
 function transition(state: State, event: Event): State {
-  if (state.status === 'idle' && event.type === 'FETCH') return { status: 'loading' };
-  if (state.status === 'loading' && event.type === 'FAIL') return { status: 'error', message: event.message };
-  if (state.status === 'error' && event.type === 'RESET') return { status: 'idle' };
-  return state; // Invalid event for current state is safely ignored
+  if (state.status === 'idle' && event.type === 'SUBMIT') return { status: 'submitting' };
+  if (state.status === 'submitting' && event.type === 'RESOLVE') return { status: 'success' };
+  if (state.status === 'submitting' && event.type === 'REJECT') return { status: 'error', message: event.message };
+  return state;
 }
 ```
 
 ## Problem Genealogy
 
-- **1987 (David Harel Statecharts)**: Formalized hierarchical and parallel state machines for avionics and embedded UIs.
-- **2015 (Redux Reducers)**: Popularized `(state, action) => nextState`, though teams still stored `isLoading`/`isError` booleans inside the state object.
-- **2018+ (XState & Tagged Unions)**: Brought strict TypeScript discriminated unions and W3C SCXML statecharts to frontend workflows.
+<C id="transition-table-blocks-double-submit">Unguarded boolean flags dispatch 2 or 4 requests across rapid `SUBMIT` clicks and permit `isLoading && isError`, whereas a deterministic transition table dispatches 1 request and avoids `loading && error`.</C> <C id="explicit-states-prevent-reentry-and-invalid-combinations">Modeling async UI flows with mutually exclusive states and early-return transition guards prevents duplicate dispatches and impossible state overlaps.</C>
 
 ## Production Pitfalls
 
-- **Event explosion on simple toggles**: Writing a 60-line statechart configuration for an open/closed disclosure panel adds ceremony with zero safety gain.
-- **Forgetting cleanup on state exit**: Cancelling an in-flight `AbortController` when leaving `loading` -> `idle` must happen deterministically on transition, or stale responses still land.
-- **When not to use an FSM**: For continuous numeric values (scroll offset, canvas coordinates) or simple independent form fields, plain state or reactive signals are far lighter.
+- **Duplicate Requests and Overlapping Flags**: <C id="transition-table-blocks-double-submit">Unguarded boolean flags dispatch 2 or 4 requests across rapid clicks and allow `isLoading && isError`.</C>
+
+### When not to use
+
+<Advice>
+Skip transition tables for isolated toggles or continuous numbers. Reserve explicit states for [optimistic UI rollbacks](/concepts/optimistic-ui-rollback) and pair pure reducers with [stale-closure-safe hooks](/concepts/stale-closures-hooks).
+</Advice>

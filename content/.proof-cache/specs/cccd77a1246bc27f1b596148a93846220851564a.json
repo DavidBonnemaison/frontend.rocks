@@ -1,0 +1,62 @@
+{
+  "family": "csswg",
+  "maturity": "editors-draft",
+  "schemaVersion": 2,
+  "sections": {
+    "abstract": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "fd7be6a398bde1f565bddbf8239f6eb88cebdb7e": {
+          "fragment": ":~:text=This%20module%20describes%20how%20the,display%20property%20that%20controls%20it.",
+          "fragmentUnique": true,
+          "quoteOriginal": "This module describes how the CSS formatting box tree is generated from the document element tree and defines the display property that controls it.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "d281de11edeb77fd165229ac44cf8890d5700f4bf308e2251cc912973c953f1c",
+      "sectionTitle": "Abstract"
+    },
+    "atomic-inline": {
+      "blockKind": "enclosing-section",
+      "quotes": {
+        "2f84f8b6520db3a2c17e1b1c13cd0bd5982960ef": {
+          "fragment": ":~:text=initial%20containing%20block%20The%20containing,anchored%20at%20the%20canvas%20origin.",
+          "fragmentUnique": true,
+          "quoteOriginal": "initial containing block The containing block of the root element. The initial containing block establishes a block formatting context, and takes the principal writing mode of the document (see CSS Writing Modes 4 § 8.1 Propagation to the Initial Containing Block). In continuous media, it has the dimensions of the small viewport size and is anchored at the canvas origin.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "849b012d9d0963f5dfc15609090875210b563542c51c064a0992667b6c1ce145",
+      "sectionTitle": "Appendix A: Glossary"
+    },
+    "box-generation": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "eb9f28c833d8db60e9314df137e1d8273c1bc36f": {
+          "fragment": ":~:text=The%20element%20and%20its%20descendants,no%20boxes%20or%20text%20sequences.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The element and its descendants generate no boxes or text sequences.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "756bd2482781d73750afed94dc0a504418d814c8232deb6691b68c7a2ef5c1b2",
+      "sectionTitle": "Box Generation: the none and contents keywords"
+    },
+    "intro": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "9d3e2a72c0684957fb5d671b9daf65f3dfa39cdf": {
+          "fragment": ":~:text=To%20create%20the%20box%20tree%2C,node%20in%20the%20source%20tree.",
+          "fragmentUnique": true,
+          "quoteOriginal": "To create the box tree, CSS first uses cascading and inheritance, to assign a computed value for each CSS property to each element and text node in the source tree.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "be62fbb0393a989d84ec58fdf39b2382fdec9877d2be93e1cf520b1de42cd88c",
+      "sectionTitle": "Introduction"
+    }
+  },
+  "specTitle": "CSS Display Module Level 3",
+  "statusText": null,
+  "url": "https://drafts.csswg.org/css-display-3/"
+}

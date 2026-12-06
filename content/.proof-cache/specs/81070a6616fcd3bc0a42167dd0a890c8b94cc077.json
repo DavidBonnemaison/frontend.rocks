@@ -1,0 +1,81 @@
+{
+  "family": "w3c-ed",
+  "maturity": "editors-draft",
+  "schemaVersion": 2,
+  "sections": {
+    "actions": {
+      "blockKind": "section",
+      "quotes": {
+        "27b5317a57de6676453c615f954598d07b6c9df5": {
+          "fragment": ":~:text=The%20Actions%20API%20provides%20a,into%20a%20series%20of%20ticks.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The Actions API provides a low-level interface for providing virtualized device input to the web browser. Conceptually, the Actions commands divide time into a series of ticks.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "c8922d6c5fb4030bffebe4b33ff279d9b93ea43085e84424d659adfc12b052a2",
+      "sectionTitle": "Actions"
+    },
+    "element-click": {
+      "blockKind": "section",
+      "quotes": {
+        "a0a66c206af9a1e2c4673839617930268fd7c6b2": {
+          "fragment": ":~:text=Scroll%20into%20view%20the%20element's,error%20code%20element%20click%20intercepted.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Scroll into view the element's container. If element's container is still not in view, return error with error code element not interactable. If element's container is obscured by another element, return error with error code element click intercepted.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "f0e71a1bd80e378073994193574c447a67adab93344e88d664005b19bd372ac9",
+      "sectionTitle": "Element Click"
+    },
+    "get-element-rect": {
+      "blockKind": "section",
+      "quotes": {
+        "57fca9d861ac0039b1a3ee967cba05ef5e04a8df": {
+          "fragment": ":~:text=Let%20coordinates%20be%20calculate%20the,Value%20of%20rect's%20height%20dimension.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Let coordinates be calculate the absolute position with session and element. Let rect be element's bounding rectangle. Let body be a new JSON Object initialized with: \"x\" The first value of coordinates. \"y\" The second value of coordinates. \"width\" Value of rect's width dimension. \"height\" Value of rect's height dimension.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "2a902bf7eb21d199bbba268b7a0c4de3f94fecef2e7488ca572137983e9d39c7",
+      "sectionTitle": "Get Element Rect"
+    },
+    "interactability": {
+      "blockKind": "section",
+      "quotes": {
+        "36ebdc4370348b347c9f82ea58876e52741f98e2": {
+          "fragment": ":~:text=In%20order%20to%20determine%20if,is%20either%20pointer%2Dinteractable%20or%20keyboard%2Dinteractable.",
+          "fragmentUnique": true,
+          "quoteOriginal": "In order to determine if an element can be interacted with using pointer actions, WebDriver performs hit-testing to find if the interaction will be able to reach the requested element. An interactable element is an element which is either pointer-interactable or keyboard-interactable.",
+          "recordedOn": "2026-12-06"
+        },
+        "51b9f19534d9266dd0f87bf7bfddb6cea1a424c4": {
+          "fragment": ":~:text=An%20element%20is%20obscured%20if,an%20inclusive%20descendant%20of%20itself.",
+          "fragmentUnique": true,
+          "quoteOriginal": "An element is obscured if the pointer-interactable paint tree at its center point is empty, or the first element in this tree is not an inclusive descendant of itself.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "8f426bfe37abf654e0c7a2db5916f75169ca17ea16c74d4a3585e88efcfbd416",
+      "sectionTitle": "Interactability"
+    },
+    "nodes": {
+      "blockKind": "section",
+      "quotes": {
+        "45565cda9a5820535be731ed4b48ce66741277e5": {
+          "fragment": ":~:text=The%20endpoint%20node%20is%20implemented,terms%20of%20the%20wire%20protocol.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The endpoint node is implemented by a user agent or a similar program. All remote end node types must be black-box indistinguishable from a remote end, from the point of view of local end, and so are bound by the requirements on a remote end in terms of the wire protocol.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "43d98591ab286fb1e7849fed6094e2b76dc49e52a83446a189bfd5e0336bef5a",
+      "sectionTitle": "Nodes"
+    }
+  },
+  "specTitle": "WebDriver",
+  "statusText": null,
+  "url": "https://w3c.github.io/webdriver/"
+}

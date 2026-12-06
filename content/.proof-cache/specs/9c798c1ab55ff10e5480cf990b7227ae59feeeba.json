@@ -1,0 +1,68 @@
+{
+  "family": "tc39",
+  "maturity": "ecmascript",
+  "schemaVersion": 2,
+  "sections": {
+    "sec-ParseJSON": {
+      "blockKind": "section",
+      "quotes": {
+        "b3810b0c016aa98668bfa51c2ecce1f9449603e5": {
+          "fragment": ":~:text=If%20StringToCodePoints(text)%20is%20not%20a,ECMA%2D404%2C%20throw%20a%20SyntaxError%20exception.",
+          "fragmentUnique": true,
+          "quoteOriginal": "If StringToCodePoints(text) is not a valid JSON text as specified in ECMA-404, throw a SyntaxError exception.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "2d046adece4c754f56db7741bd39b2550cd3c88415e3ad916009695e0272ffea",
+      "sectionTitle": "ParseJSON ( text )"
+    },
+    "sec-internalizejsonproperty": {
+      "blockKind": "section",
+      "quotes": {
+        "722798807860aee5badf9842a5058ef49af14743": {
+          "fragment": ":~:text=entryRecord%20be%20empty.-,Let%20newElement%20be%20%3F%20InternalizeJSONProperty(value%2C,Perform%20%3F%20CreateDataProperty(value%2C%20propertyKey%2C%20newElement).",
+          "fragmentUnique": true,
+          "quoteOriginal": "Let newElement be ? InternalizeJSONProperty(value, propertyKey, reviver, entryRecord). If newElement is undefined, then Perform ? value.[[Delete]](propertyKey). Else, Perform ? CreateDataProperty(value, propertyKey, newElement).",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "85fe9625d5515b22eb2a11abe1c858fd88f6c742d4f29e39899074ae155a879c",
+      "sectionTitle": "InternalizeJSONProperty ( holder, name, reviver, parseRecord )"
+    },
+    "sec-json.parse": {
+      "blockKind": "section",
+      "quotes": {
+        "679167188c3f5f5965701f8f2d30354c0a6ee93b": {
+          "fragment": ":~:text=After%20parsing%2C%20JSON%20objects%20are,Strings%2C%20Numbers%2C%20Booleans%2C%20and%20null.",
+          "fragmentUnique": true,
+          "quoteOriginal": "After parsing, JSON objects are realized as ECMAScript objects. JSON arrays are realized as ECMAScript Array instances. JSON strings, numbers, booleans, and null are realized as ECMAScript Strings, Numbers, Booleans, and null.",
+          "recordedOn": "2026-12-06"
+        },
+        "b4d3709f9f31da469502b6a33a1b31f248eabfe4": {
+          "fragment": ":~:text=The%20optional%20reviver%20parameter%20is,value%2C%20and%20a%20context%20object).",
+          "fragmentUnique": true,
+          "quoteOriginal": "The optional reviver parameter is a function that can filter and transform the results. For each value produced by the parse, reviver is called with three arguments (the associated property key, the value, and a context object).",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "a61b088ec9179d11cac1b1210fdbbd363d5ad802fea356d30a6d2208d1aef252",
+      "sectionTitle": "JSON.parse ( text [ , reviver ] )"
+    },
+    "sec-serializejsonobject": {
+      "blockKind": "section",
+      "quotes": {
+        "7ef832473f3ab5c88e86133457fa6f7b99b3de3d": {
+          "fragment": ":~:text=For%20each%20element%20propertyKey%20of,then%20Let%20member%20be%20QuoteJSONString(propertyKey).",
+          "fragmentUnique": true,
+          "quoteOriginal": "For each element propertyKey of keys, do Let stringP be ? SerializeJSONProperty(state, propertyKey, value). If stringP is not undefined, then Let member be QuoteJSONString(propertyKey).",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "691ccdcb5745f5c1e99254ede75dfb4b7eb1d61f2567c0598df8772f003b88d9",
+      "sectionTitle": "SerializeJSONObject ( state, value )"
+    }
+  },
+  "specTitle": "Structured Data",
+  "statusText": null,
+  "url": "https://tc39.es/ecma262/multipage/structured-data.html"
+}

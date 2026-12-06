@@ -2,14 +2,122 @@
   "pageId": "bfcache-navigation",
   "claims": [
     {
-      "id": "bfcache-navigation/spec-7-4-session-history-and-navigation-1",
+      "id": "bfcache-navigation/reactivate-fires-pageshow-persisted",
       "type": "normative",
-      "statement": "Persisted documents are thawed and pageshow is fired with persisted set to true.",
+      "statement": "When reactivating a completed hidden document, the engine updates its visibility state to \"visible\" and fires pageshow with persisted set to true.",
       "proof": {
         "kind": "spec-quote",
         "url": "https://html.spec.whatwg.org/multipage/browsing-the-web.html",
-        "anchor": "history-traversal",
-        "quote": "Persisted documents are thawed and pageshow is fired with persisted set to true."
+        "anchor": "reactivate-a-document",
+        "quote": "If document's current document readiness is \"complete\", and document's page showing is false: Set document's page showing to true. Set document's has been revealed to false. Update the visibility state of document to \"visible\". Fire a page transition event named pageshow at document's relevant global object with true."
+      }
+    },
+    {
+      "id": "bfcache-navigation/reactivate-shifts-suspended-timers",
+      "type": "normative",
+      "statement": "During reactivation, suspended timers in the document's active timer map are shifted forward by the elapsed suspension duration.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/browsing-the-web.html",
+        "anchor": "reactivate-a-document",
+        "quote": "If document's suspended timer handles is not empty: Assert: document's suspension time is not zero. Let suspendDuration be the current high resolution time minus document's suspension time. Let activeTimers be document's relevant global object's map of active timers. For each handle in document's suspended timer handles, if activeTimers[handle] exists, then increase activeTimers[handle] by suspendDuration."
+      }
+    },
+    {
+      "id": "bfcache-navigation/reactivate-resets-autocomplete-off",
+      "type": "normative",
+      "statement": "Reactivating a cached document resets every form control whose autofill field name is \"off\".",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/browsing-the-web.html",
+        "anchor": "reactivate-a-document",
+        "quote": "For each formControl of form controls in document with an autofill field name of \"off\", invoke the reset algorithm for formControl."
+      }
+    },
+    {
+      "id": "bfcache-navigation/unsalvageable-records-blocking-reason",
+      "type": "normative",
+      "statement": "Marking a document unsalvageable appends the blocking reason to its bfcache blocking details and sets its salvageable state to false.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/browsing-the-web.html",
+        "anchor": "make-document-unsalvageable",
+        "quote": "To make document unsalvageable, given a Document document and a string reason: Let details be a new not restored reason details whose reason is reason. Append details to document's bfcache blocking details. Set document's salvageable state to false."
+      }
+    },
+    {
+      "id": "bfcache-navigation/cross-origin-iframe-masks-blocking-reason",
+      "type": "normative",
+      "statement": "When a cross-origin descendant iframe holds non-empty not-restored reasons, its URL, reasons, and children are nulled out and the top-level document becomes unsalvageable with reason \"masked\".",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/browsing-the-web.html",
+        "anchor": "build-not-restored-reasons-for-a-top-level-traversable-and-its-descendants",
+        "quote": "If reasonsForCrossOriginChild's reasons is not empty, set crossOriginDescendantsPreventsBfcache to true. Set reasonsForCrossOriginChild's URL to null. Set reasonsForCrossOriginChild's reasons to null. Set reasonsForCrossOriginChild's children to null. If crossOriginDescendantsPreventsBfcache is true, make document unsalvageable given topLevelTraversable's active document and \"masked\"."
+      }
+    },
+    {
+      "id": "bfcache-navigation/history-step-reactivates-unchanged-entry",
+      "type": "normative",
+      "statement": "Applying a history step whose target entry still holds the same document and allows reactivation invokes document reactivation instead of loading a new document.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/browsing-the-web.html",
+        "anchor": "update-document-for-history-step-application",
+        "quote": "Otherwise, if documentsEntryChanged is false and doNotReactivate is false: Assert: entriesForNavigationAPI is given. Reactivate document given entry and entriesForNavigationAPI."
+      }
+    },
+    {
+      "id": "bfcache-navigation/pagetransition-exposes-boolean-persisted",
+      "type": "observable",
+      "statement": "Across Chromium, Firefox, and WebKit, dispatching PageTransitionEvent('pageshow', { persisted }) on window exposes a boolean event.persisted flag, whereas a plain Event leaves persisted undefined.",
+      "scope": {
+        "engines": [
+          "chromium",
+          "firefox",
+          "webkit"
+        ]
+      },
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "bfcache-pagetransition-event-persisted",
+        "expectKeys": [
+          "persisted-false",
+          "persisted-true"
+        ]
+      }
+    },
+    {
+      "id": "bfcache-navigation/pagehide-visibilitychange-preserve-persisted",
+      "type": "observable",
+      "statement": "Across Chromium, Firefox, and WebKit, window pagehide and document visibilitychange listeners fire synchronously via dispatchEvent while keeping boolean event.persisted intact on PageTransitionEvent.",
+      "scope": {
+        "engines": [
+          "chromium",
+          "firefox",
+          "webkit"
+        ]
+      },
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "bfcache-pagehide-visibilitychange-lifecycle",
+        "expectKeys": [
+          "pagehide-persisted-lifecycle"
+        ]
+      }
+    },
+    {
+      "id": "bfcache-navigation/pageshow-persisted-distinguishes-bfcache-restore",
+      "type": "derived",
+      "statement": "Checking event.persisted inside a window pageshow listener distinguishes a reactivated bfcache restoration from a non-persisted event and aligns with visibilityState returning to \"visible\".",
+      "proof": {
+        "kind": "derived",
+        "from": [
+          "bfcache-navigation/reactivate-fires-pageshow-persisted",
+          "bfcache-navigation/pagetransition-exposes-boolean-persisted",
+          "bfcache-navigation/pagehide-visibilitychange-preserve-persisted"
+        ],
+        "reasoning": "Reactivating a document updates visibilityState to \"visible\" and fires pageshow with persisted true, while PageTransitionEvent exposes boolean persisted across Chromium, Firefox, and WebKit unlike a plain Event, so checking event.persisted isolates cached restores."
       }
     }
   ]

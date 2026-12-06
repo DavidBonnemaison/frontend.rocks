@@ -2,14 +2,146 @@
   "pageId": "web-crypto-subtle",
   "claims": [
     {
-      "id": "web-crypto-subtle/spec-web-cryptography-api-14-subtlecrypto-int-1",
+      "id": "web-crypto-subtle/subtlecrypto-secure-context",
       "type": "normative",
-      "statement": "The SubtleCrypto interface provides a set of cryptographic primitives executed in native code over secure contexts, returning Promises so heavy key derivation and signing never block the main thread.",
+      "statement": "Crypto exposes subtle and randomUUID() only in [SecureContext] Window or Worker globals, whereas getRandomValues() has no [SecureContext] restriction.",
       "proof": {
         "kind": "spec-quote",
         "url": "https://w3c.github.io/webcrypto/",
-        "anchor": "subtlecrypto-interface",
-        "quote": "The SubtleCrypto interface provides a set of cryptographic primitives executed in native code over secure contexts, returning Promises so heavy key derivation and signing never block the main thread."
+        "anchor": "crypto-interface",
+        "quote": "[Exposed=(Window,Worker)] interface Crypto { [SecureContext] readonly attribute SubtleCrypto subtle; ArrayBufferView getRandomValues(ArrayBufferView array); [SecureContext] DOMString randomUUID(); };"
+      }
+    },
+    {
+      "id": "web-crypto-subtle/cryptokey-extractable-slot",
+      "type": "normative",
+      "statement": "CryptoKey.extractable reflects the [[extractable]] internal slot, indicating whether raw keying material may be exported by the application.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://w3c.github.io/webcrypto/",
+        "anchor": "cryptokey-interface-members",
+        "quote": "extractable Reflects the [[extractable]] internal slot, which indicates whether or not the raw keying material may be exported by the application."
+      }
+    },
+    {
+      "id": "web-crypto-subtle/exportkey-rejects-non-extractable",
+      "type": "normative",
+      "statement": "SubtleCrypto.exportKey() rejects with an InvalidAccessError when the key's [[extractable]] internal slot is false.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://w3c.github.io/webcrypto/",
+        "anchor": "SubtleCrypto-method-exportKey",
+        "quote": "If the [[extractable]] internal slot of key is false, then throw an InvalidAccessError."
+      }
+    },
+    {
+      "id": "web-crypto-subtle/getrandomvalues-65536-byte-quota",
+      "type": "normative",
+      "statement": "Crypto.getRandomValues() throws a QuotaExceededError and aborts if the typed array's byte length exceeds 65536 bytes.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://w3c.github.io/webcrypto/",
+        "anchor": "Crypto-method-getRandomValues",
+        "quote": "Let byteLength be the byte length of array. If byteLength is greater than 65536, throw a QuotaExceededError and terminate the algorithm."
+      }
+    },
+    {
+      "id": "web-crypto-subtle/subtlecrypto-digest-parallel-task",
+      "type": "normative",
+      "statement": "SubtleCrypto.digest() runs the digest operation in parallel and queues a global task on the crypto task source to resolve its Promise.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://w3c.github.io/webcrypto/",
+        "anchor": "SubtleCrypto-method-digest",
+        "quote": "Let digest be the result of performing the digest operation specified by normalizedAlgorithm using algorithm, with data as message. Queue a global task on the crypto task source, given realm's global object, to perform the remaining steps."
+      }
+    },
+    {
+      "id": "web-crypto-subtle/aes-gcm-auth-tag-concatenation",
+      "type": "normative",
+      "statement": "AES-GCM encryption runs NIST SP 800-38D Authenticated Encryption using the iv, optional additionalData, and tagLength inputs and returns C | T (ciphertext concatenated with authentication tag).",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://w3c.github.io/webcrypto/",
+        "anchor": "aes-gcm-operations-encrypt",
+        "quote": "Let C and T be the outputs that result from performing the Authenticated Encryption Function described in Section 7.1 of [NIST-SP800-38D] using AES as the block cipher, the iv member of normalizedAlgorithm as the IV input parameter, additionalData as the A input parameter, tagLength as the t pre-requisite and plaintext as the input plaintext. Let ciphertext be equal to C | T, where '|' denotes concatenation."
+      }
+    },
+    {
+      "id": "web-crypto-subtle/subtlecrypto-generatekey-usages",
+      "type": "normative",
+      "statement": "SubtleCrypto.generateKey() passes extractable and usages to the algorithm's key generator and throws a SyntaxError if a secret or private key has an empty usages sequence.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://w3c.github.io/webcrypto/",
+        "anchor": "SubtleCrypto-method-generateKey",
+        "quote": "Let result be the result of performing the generate key operation specified by normalizedAlgorithm using algorithm, extractable and usages. If result is a CryptoKey object: If the [[type]] internal slot of result is \"secret\" or \"private\" and usages is empty, then throw a SyntaxError."
+      }
+    },
+    {
+      "id": "web-crypto-subtle/getrandomvalues-enforces-65536-byte-limit",
+      "type": "observable",
+      "statement": "Across Chromium, Firefox, and WebKit, crypto.getRandomValues() fills 32-byte and 65536-byte Uint8Array buffers while a 65537-byte call throws QuotaExceededError.",
+      "scope": {
+        "engines": [
+          "chromium",
+          "firefox",
+          "webkit"
+        ]
+      },
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "webcrypto-getrandomvalues-quota-limit",
+        "expectKeys": [
+          "quota-limit-32-vs-65537",
+          "quota-limit-65536-vs-65537"
+        ]
+      }
+    },
+    {
+      "id": "web-crypto-subtle/non-extractable-key-blocks-export",
+      "type": "observable",
+      "statement": "Across Chromium, Firefox, and WebKit, generating an AES-GCM CryptoKey with extractable set to false permits AES-GCM encryption while exportKey('raw', key) rejects with InvalidAccessError, whereas extractable set to true exports 16 or 32 bytes.",
+      "scope": {
+        "engines": [
+          "chromium",
+          "firefox",
+          "webkit"
+        ]
+      },
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "webcrypto-non-extractable-key-blocks-export",
+        "expectKeys": [
+          "non-extractable-aes-128",
+          "non-extractable-aes-256"
+        ]
+      }
+    },
+    {
+      "id": "web-crypto-subtle/non-extractable-aes-gcm-key-isolation",
+      "type": "derived",
+      "statement": "Generating a SubtleCrypto key with extractable set to false in a secure context permits AES-GCM encryption while rejecting exportKey() calls with InvalidAccessError, blocking script access to raw key bytes.",
+      "proof": {
+        "kind": "derived",
+        "from": [
+          "web-crypto-subtle/subtlecrypto-secure-context",
+          "web-crypto-subtle/cryptokey-extractable-slot",
+          "web-crypto-subtle/exportkey-rejects-non-extractable",
+          "web-crypto-subtle/subtlecrypto-generatekey-usages",
+          "web-crypto-subtle/non-extractable-key-blocks-export"
+        ],
+        "reasoning": "Crypto.subtle is exposed only in [SecureContext], generateKey() passes extractable and usages to construct an opaque CryptoKey, and exportKey() rejects with InvalidAccessError when [[extractable]] is false while AES-GCM encrypt() still succeeds."
+      }
+    },
+    {
+      "id": "web-crypto-subtle/support-web-cryptography",
+      "type": "support",
+      "statement": "Web Cryptography is Baseline Widely available (since 2020-03-19).",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "api.SubtleCrypto",
+        "webFeatureId": "web-cryptography"
       }
     }
   ]

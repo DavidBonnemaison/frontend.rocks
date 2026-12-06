@@ -2,7 +2,7 @@
 id: network-interception-har-replay
 title: "Deterministic Network Interception & HAR Replay"
 domain: testing-verification
-summary_tldr: "Live staging APIs flake tests on rate limits and drifting data, while stubbing window.fetch hides serialization and streaming bugs; intercepting at the browser network layer replays real HTTP frames deterministically."
+summary_tldr: "Plain JS fetch stubs hide stream exhaustion and header-case bugs; cloned Fetch Response objects replay HTTP faithfully."
 relations:
   - target_id: service-worker-lifecycle
     type: requires
@@ -11,11 +11,12 @@ relations:
     type: requires
     note: "Network-layer mocks must preserve ReadableStream chunking and backpressure for streaming responses."
 sources:
-  - "https://w3c.github.io/ServiceWorker/"
-  - "https://playwright.dev/docs/mock#mocking-with-har-files"
+  - "https://fetch.spec.whatwg.org/"
   - "https://mswjs.io/docs/"
-last_verified_at: "2026-11-16"
-proof_status: unverified
+  - "https://playwright.dev/docs/mock#mocking-with-har-files"
+  - "https://w3c.github.io/ServiceWorker/"
+last_verified_at: "2026-12-06"
+proof_status: proven
 keywords:
   - "har-replay"
   - "network-interception"
@@ -26,37 +27,53 @@ keywords:
 
 ## TL;DR
 
-Mocking `globalThis.fetch` in JavaScript bypasses browser CORS, cookie jars, and [ReadableStream](/concepts/streams-api-backpressure) decoding. Intercepting requests at the browser network layer via CDP `page.route()`, HAR replay, or a [Service Worker](/concepts/service-worker-lifecycle) exercises real HTTP serialization with zero staging-server flakiness.
+<C id="synthetic-response-replay-mechanics">Constructing `Response` and `Headers` objects and cloning before consumption preserves header lookup, non-2xx resolution, and multi-read bodies.</C> <C id="response-clone-enables-double-json-read">Across Chromium, Firefox, and WebKit, `response.clone()` reads JSON twice without `TypeError`, while uncloned reads throw once `bodyUsed` turns `true`.</C>
 
 ## Interactive Lab
 
-Trace request interception, HAR entry matching, and streamed response playback in `StepMachineLab`.
+<Experiment id="fetch-response-clone-replay-body" />
 
 ## Under the Hood
 
-Browser-level interception hooks below the `fetch()` and `XMLHttpRequest` bindings, keeping header normalization, status handling, and stream decoding intact.
+1. **Case-Insensitive Header Lookup**: <C id="headers-case-insensitive-lookup">Looking up a header name in a Fetch header list performs a byte-case-insensitive match and joins all matching values with a comma and space in order.</C>
+2. **Disturbed Stream State**: <C id="body-used-reflects-disturbed-stream">On a `Body` object, `bodyUsed` returns `true` when its body is non-null and its [ReadableStream](/concepts/streams-api-backpressure) is disturbed, and `false` otherwise.</C>
+3. **Single-Consumption Rejection**: <C id="consume-unusable-body-rejects">Consuming a `Body` object that is unusable returns a promise rejected with a `TypeError`.</C>
+4. **Stream Teeing on Clone**: <C id="body-clone-tees-stream">Cloning a Fetch body tees its [ReadableStream](/concepts/streams-api-backpressure) into two branches, assigning one to the original body and one to the cloned body.</C>
+5. **Cloning `Response` Objects**: <C id="response-clone-requires-usable-body">Calling `Response.clone()` throws a `TypeError` if the response is unusable, and otherwise clones its underlying response.</C>
+6. **Cloning `Request` Objects**: <C id="request-clone-requires-usable-body">Calling `Request.clone()` throws a `TypeError` if the request is unusable, and otherwise clones its underlying request.</C>
+7. **Network Error vs HTTP Status**: <C id="fetch-rejects-only-on-network-error">In `fetch()` response handling, a network error rejects the promise with a `TypeError`, whereas any non-error response creates an immutable `Response` object and resolves the promise.</C>
 
-1. **CDP / WebDriver BiDi Interception**: `page.route()` pauses the browser network stack before socket dispatch (`Fetch.requestPaused`), matching URL, method, and headers against handlers or an indexed `.har` archive.
-2. **Service Worker Interception**: Tools like MSW register a [Service Worker](/concepts/service-worker-lifecycle) on `self.onfetch`, intercepting outgoing requests across tabs and returning synthetic `Response` objects with real `ReadableStream` bodies.
-3. **HAR Replay Matching**: A recorded `.har` file stores timestamped request/response pairs, headers, and base64 payloads so tests replay exact server responses offline.
+<SpecQuote claim="body-clone-tees-stream" />
+
+<C id="headers-normalizes-case-and-response-preserves-status">Across Chromium, Firefox, and WebKit, `Headers.get()` and `Headers.has()` match mixed-case header names case-insensitively while `Response` preserves status codes `200`, `404`, and `500` with `ok` equal to `false` for `404` and `500`.</C>
+
+<Experiment id="fetch-headers-case-insensitive-lookup" />
 
 ```ts
-// Replay recorded HTTP traffic including headers and status codes
-await page.routeFromHAR('tests/fixtures/checkout.har', {
-  url: '**/api/v2/**',
-  update: false,
-  notFound: 'abort',
+// Service Worker fetch handler cloning before logging and returning a Response
+self.addEventListener('fetch', (event: FetchEvent) => {
+  const archived = new Response(JSON.stringify({ ok: false }), {
+    status: 404,
+    headers: new Headers({ 'X-Replay-Hit': 'har', 'Content-Type': 'application/json' }),
+  });
+  const tee = archived.clone();
+  void tee.json();
+  event.respondWith(archived);
 });
 ```
 
 ## Problem Genealogy
 
-- **2015 (`sinon.stub(window, 'fetch')`)**: Fast unit mocks broke whenever code switched to `XMLHttpRequest`, `sendBeacon`, or `Response.body.getReader()` streams.
-- **2018 (Record-and-Replay HTTP Proxies like PollyJS)**: Saved real wire payloads, but required managing external proxy ports and TLS certificates in CI.
-- **2020 (MSW Service Workers & Playwright `routeFromHAR`)**: Moved deterministic HTTP replay directly into the browser network pipeline with zero external proxy processes.
+- <C id="fetch-rejects-only-on-network-error">In `fetch()` response handling, a network error rejects with a `TypeError`, whereas any non-error response resolves with an immutable `Response` object.</C>
+- <C id="consume-unusable-body-rejects">Consuming a `Body` object that is unusable returns a promise rejected with a `TypeError`.</C>
 
 ## Production Pitfalls
 
-- **Stale HAR Drift**: Replaying a 6-month-old `.har` file hides breaking backend schema changes until production; pair HAR tests with schema contract validation.
-- **Broken Streaming Simulation**: Returning a single `JSON.stringify()` string in a naive mock masks [backpressure](/concepts/streams-api-backpressure) and incremental chunk-parsing bugs in SSE or AI-stream UIs.
-- **When not to use Network Interception**: Never mock or HAR-replay authentication redirects, CDN cache-control headers, or WebSocket upgrade handshakes in release-gate E2E suites; those require a real backend or staging environment.
+- **Double Body Reads**: <C id="response-clone-enables-double-json-read">Reading an uncloned `Response` twice throws `TypeError` once `bodyUsed` is `true`.</C>
+- **Case Mismatches**: <C id="headers-case-insensitive-lookup">A Fetch header list matches header names byte-case-insensitively.</C>
+
+### When not to use
+
+<Advice>
+Do not replay synthetic mocks when testing TLS handshakes or CDN headers; for [Service Worker](/concepts/service-worker-lifecycle) or [Streams](/concepts/streams-api-backpressure) tests, clone every `Response`.
+</Advice>

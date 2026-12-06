@@ -2,25 +2,136 @@
   "pageId": "state-topology-boundaries",
   "claims": [
     {
-      "id": "state-topology-boundaries/spec-7-4-2-the-history-interface-1",
+      "id": "state-topology-boundaries/storage-interface-domstring-pairs",
       "type": "normative",
-      "statement": "history.replaceState(data, unused, url) updates the current session history entry URL without triggering a document reload.",
+      "statement": "The Web Storage Storage interface maps DOMString keys to DOMString values via getItem(key), setItem(key, value), removeItem(key), and clear().",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/webstorage.html",
+        "anchor": "the-storage-interface",
+        "quote": "[Exposed=Window] interface Storage { readonly attribute unsigned long length; DOMString? key(unsigned long index); getter DOMString? getItem(DOMString key); setter undefined setItem(DOMString key, DOMString value); deleter undefined removeItem(DOMString key); undefined clear(); };"
+      }
+    },
+    {
+      "id": "state-topology-boundaries/storage-broadcast-session-vs-local-scope",
+      "type": "normative",
+      "statement": "Web Storage change broadcasts target same-origin Storage objects of the same type, and for \"session\" restrict targets to the same traversable navigable.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/webstorage.html",
+        "anchor": "the-storage-interface",
+        "quote": "Let remoteStorages be all Storage objects excluding storage whose: type is storage's type relevant settings object's origin is same origin with storage's relevant settings object's origin and, if type is \"session\", whose relevant settings object's associated Document's node navigable's traversable navigable is thisDocument's node navigable's traversable navigable."
+      }
+    },
+    {
+      "id": "state-topology-boundaries/session-storage-bottle-map",
+      "type": "normative",
+      "statement": "window.sessionStorage caches a Storage object backed by a session storage bottle map and throws a SecurityError DOMException when obtaining that map fails.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/webstorage.html",
+        "anchor": "the-sessionstorage-attribute",
+        "quote": "The sessionStorage getter steps are: If this's associated Document's session storage holder is non-null, then return this's associated Document's session storage holder. Let map be the result of running obtain a session storage bottle map with this's relevant settings object and \"sessionStorage\". If map is failure, then throw a \"SecurityError\" DOMException."
+      }
+    },
+    {
+      "id": "state-topology-boundaries/local-storage-bottle-map",
+      "type": "normative",
+      "statement": "window.localStorage caches a Storage object backed by a local storage bottle map and throws a SecurityError DOMException when obtaining that map fails.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/webstorage.html",
+        "anchor": "the-localstorage-attribute",
+        "quote": "The localStorage getter steps are: If this's associated Document's local storage holder is non-null, then return this's associated Document's local storage holder. Let map be the result of running obtain a local storage bottle map with this's relevant settings object and \"localStorage\". If map is failure, then throw a \"SecurityError\" DOMException."
+      }
+    },
+    {
+      "id": "state-topology-boundaries/urlsearchparams-usvstring-interface",
+      "type": "normative",
+      "statement": "URLSearchParams stores USVString name-value pairs and exposes string-based get(), getAll(), set(), append(), delete(), has(), and sort() methods.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://url.spec.whatwg.org/",
+        "anchor": "interface-urlsearchparams",
+        "quote": "[Exposed=*] interface URLSearchParams { constructor(optional (sequence<sequence<USVString>> or record<USVString, USVString> or USVString) init = \"\"); readonly attribute unsigned long size; undefined append(USVString name, USVString value); undefined delete(USVString name, optional USVString value); USVString? get(USVString name); sequence<USVString> getAll(USVString name); boolean has(USVString name, optional USVString value); undefined set(USVString name, USVString value); undefined sort(); iterable<USVString, USVString>; stringifier; };"
+      }
+    },
+    {
+      "id": "state-topology-boundaries/urlsearchparams-updates-url-query",
+      "type": "normative",
+      "statement": "Mutating a URLSearchParams object attached to a URL serializes its tuple list into that URL's query, or null when the serialized query is empty.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://url.spec.whatwg.org/",
+        "anchor": "interface-urlsearchparams",
+        "quote": "To update a URLSearchParams object query: If query's URL object is null, then return. Let serializedQuery be the serialization of query's list. If serializedQuery is the empty string, then set serializedQuery to null. Set query's URL object's URL's query to serializedQuery."
+      }
+    },
+    {
+      "id": "state-topology-boundaries/history-push-replace-structured-serialize",
+      "type": "normative",
+      "statement": "The shared history push/replace state steps serialize state via StructuredSerializeForStorage(data) and throw a SecurityError DOMException when the Document is not fully active.",
       "proof": {
         "kind": "spec-quote",
         "url": "https://html.spec.whatwg.org/multipage/nav-history-apis.html",
         "anchor": "the-history-interface",
-        "quote": "history.replaceState(data, unused, url) updates the current session history entry URL without triggering a document reload."
+        "quote": "The shared history push/replace state steps, given a History history, a value data, a scalar value string-or-null url, and a history handling behavior historyHandling, are: Let document be history's relevant global object's associated Document. If document is not fully active, then throw a \"SecurityError\" DOMException. Let serializedData be StructuredSerializeForStorage(data). Rethrow any exceptions."
       }
     },
     {
-      "id": "state-topology-boundaries/spec-urlsearchparams-web-api-2",
-      "type": "normative",
-      "statement": "The URLSearchParams interface defines utility methods to work with the query string of a URL.",
+      "id": "state-topology-boundaries/structuredclone-isolates-nested-mutations",
+      "type": "observable",
+      "statement": "Across Chromium, Firefox, and WebKit, cloning a nested state object with structuredClone() leaves the source object's nested item state and array length untouched when the clone mutates, whereas sharing the direct reference mutates the source.",
+      "scope": {
+        "engines": [
+          "chromium",
+          "firefox",
+          "webkit"
+        ]
+      },
       "proof": {
-        "kind": "spec-quote",
-        "url": "https://developer.mozilla.org/en-US/docs/Web/API/URLSearchParams",
-        "anchor": "__unanchored__",
-        "quote": "The URLSearchParams interface defines utility methods to work with the query string of a URL."
+        "kind": "experiment",
+        "experimentId": "state-topology-structuredclone-isolation",
+        "expectKeys": [
+          "nested-items-2",
+          "nested-items-4"
+        ]
+      }
+    },
+    {
+      "id": "state-topology-boundaries/urlsearchparams-coerces-values-to-strings",
+      "type": "observable",
+      "statement": "Across Chromium, Firefox, and WebKit, roundtripping numeric and boolean values through URLSearchParams returns string values that fail strict numeric and boolean equality, whereas an in-memory object preserves number and boolean types.",
+      "scope": {
+        "engines": [
+          "chromium",
+          "firefox",
+          "webkit"
+        ]
+      },
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "state-topology-urlsearchparams-roundtrip",
+        "expectKeys": [
+          "urlsearchparams-string-coercion"
+        ]
+      }
+    },
+    {
+      "id": "state-topology-boundaries/state-boundaries-enforce-serialization-and-scope",
+      "type": "derived",
+      "statement": "Browser state owners enforce distinct serialization and isolation boundaries: Storage and URLSearchParams store string key-value pairs with origin or traversable-navigable scoping, while history state serialization and structuredClone() isolate copies from source mutations.",
+      "proof": {
+        "kind": "derived",
+        "from": [
+          "state-topology-boundaries/storage-interface-domstring-pairs",
+          "state-topology-boundaries/storage-broadcast-session-vs-local-scope",
+          "state-topology-boundaries/urlsearchparams-usvstring-interface",
+          "state-topology-boundaries/history-push-replace-structured-serialize",
+          "state-topology-boundaries/structuredclone-isolates-nested-mutations",
+          "state-topology-boundaries/urlsearchparams-coerces-values-to-strings"
+        ],
+        "reasoning": "Storage stores DOMString pairs scoped by origin or traversable navigable, URLSearchParams serializes USVString pairs and coerces non-strings, and history state serialization plus structuredClone() isolate copied state from source references."
       }
     }
   ]

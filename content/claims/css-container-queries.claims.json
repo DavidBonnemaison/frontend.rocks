@@ -2,14 +2,143 @@
   "pageId": "css-container-queries",
   "claims": [
     {
-      "id": "css-container-queries/spec-css-containment-module-level-3-1",
+      "id": "css-container-queries/container-queries-test-element-aspects",
       "type": "normative",
-      "statement": "Size containment on the inline axis breaks the parent-child sizing cycle required for container queries.",
+      "statement": "By default all elements are style query containers, whereas size and scroll-state query containers require container-type or container, conditioning flat tree descendants via @container.",
       "proof": {
         "kind": "spec-quote",
-        "url": "https://drafts.csswg.org/css-contain-3/",
+        "url": "https://drafts.csswg.org/css-conditional-5/",
         "anchor": "container-queries",
-        "quote": "Size containment on the inline axis breaks the parent-child sizing cycle required for container queries."
+        "quote": "By default, all elements are query containers for the purpose of container style queries, and can be established as query containers for container size queries and container scroll-state queries by specifying the additional query types using the container-type property (or the container shorthand). Style rules applying to a query container's flat tree descendants can be conditioned by querying against it, using the @container conditional group rule."
+      }
+    },
+    {
+      "id": "css-container-queries/container-type-inline-size-containment",
+      "type": "normative",
+      "statement": "container-type: inline-size establishes an inline-axis size query container, applies style and inline-size containment to the principal box, and establishes an independent formatting context.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-conditional-5/",
+        "anchor": "container-type",
+        "quote": "Establishes a query container for container size queries on the container's own inline axis. Applies style containment and inline-size containment to the principal box, and establishes an independent formatting context."
+      }
+    },
+    {
+      "id": "css-container-queries/container-type-size-containment",
+      "type": "normative",
+      "statement": "container-type: size establishes a query container for both inline and block size queries, applies style and size containment to the principal box, and establishes an independent formatting context.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-conditional-5/",
+        "anchor": "container-type",
+        "quote": "Establishes a query container for container size queries on both the inline and block axis. Applies style containment and size containment to the principal box, and establishes an independent formatting context."
+      }
+    },
+    {
+      "id": "css-container-queries/container-rule-selects-matching-ancestor",
+      "type": "normative",
+      "statement": "@container selects a valid ancestor query container for all features in its query, filters candidates by optional container-name, and selects none if any feature is unknown or unsupported.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-conditional-5/",
+        "anchor": "container-rule",
+        "quote": "For each element, the query container to be queried is selected from among the element's ancestor query containers that are established as a valid query container for all the container features in the <container-query>. If the <container-query> contains unknown or unsupported container features, no query container will be selected for that <container-condition>. The <container-name> filters the set of query containers considered to just those with a matching query container name."
+      }
+    },
+    {
+      "id": "css-container-queries/size-feature-unknown-without-containment",
+      "type": "normative",
+      "statement": "Evaluating a size feature produces unknown if the query container lacks a principal box, lacks layout containment, or does not support size queries on the queried axes.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-conditional-5/",
+        "anchor": "size-container",
+        "quote": "If the query container does not have a principal box, or the principal box is not a layout containment box, or the query container does not support container size queries on the relevant axes, then the result of evaluating the size feature is unknown."
+      }
+    },
+    {
+      "id": "css-container-queries/size-containment-ignores-content-sizes",
+      "type": "normative",
+      "statement": "Size containment determines a principal box's intrinsic sizes in both axes as if the element had no content.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-contain-2/",
+        "anchor": "containment-size",
+        "quote": "The intrinsic sizes of the size containment box are determined as if the element had no content, following the same logic as when sizing as if empty."
+      }
+    },
+    {
+      "id": "css-container-queries/inline-size-containment-preserves-block-sizing",
+      "type": "normative",
+      "statement": "Inline-size containment sizes a principal box's inline axis as if empty while allowing content to determine its block-axis intrinsic size and fragmentation.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-contain-2/",
+        "anchor": "containment-inline-size",
+        "quote": "Giving an element inline-size containment applies size containment to the inline-axis sizing of its principal box. This means the inline-axis intrinsic sizes of the principal box are determined as if the element had no content. However, content continues to impact the box's block-axis intrinsic sizes as usual, and the box is allowed to fragment normally in the block axis."
+      }
+    },
+    {
+      "id": "css-container-queries/inline-size-query-responds-to-slot-width",
+      "type": "observable",
+      "statement": "Across Chromium, Firefox, and WebKit, with container-type: inline-size at a fixed 1280px viewport, @container (min-width: 420px) switches a grid card to two columns at a 480px container width and keeps one column at 320px.",
+      "scope": {
+        "engines": [
+          "chromium",
+          "firefox",
+          "webkit"
+        ]
+      },
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "css-container-query-inline-size-response",
+        "expectKeys": [
+          "wide-slot-480",
+          "narrow-slot-320"
+        ]
+      }
+    },
+    {
+      "id": "css-container-queries/size-containment-collapses-unsized-block-height",
+      "type": "observable",
+      "statement": "Across Chromium, Firefox, and WebKit, an unsized block container with an 80px child collapses to 0px height under container-type: size, while container-type: inline-size preserves the 80px container height.",
+      "scope": {
+        "engines": [
+          "chromium",
+          "firefox",
+          "webkit"
+        ]
+      },
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "css-container-query-size-collapse",
+        "expectKeys": [
+          "size-collapses-unsized-height"
+        ]
+      }
+    },
+    {
+      "id": "css-container-queries/inline-size-breaks-circular-dependency-without-block-collapse",
+      "type": "derived",
+      "statement": "Declaring container-type: inline-size breaks the inline-axis circular sizing dependency for @container width queries without collapsing content-driven block height to 0px.",
+      "proof": {
+        "kind": "derived",
+        "from": [
+          "css-container-queries/container-type-inline-size-containment",
+          "css-container-queries/inline-size-containment-preserves-block-sizing",
+          "css-container-queries/size-containment-collapses-unsized-block-height"
+        ],
+        "reasoning": "Because container-type: inline-size applies inline-size containment rather than two-axis size containment, it breaks the inline sizing dependency so @container width queries resolve while child content still determines the container's block height instead of collapsing to 0px."
+      }
+    },
+    {
+      "id": "css-container-queries/support-container-queries",
+      "type": "support",
+      "statement": "Container queries (size) is Baseline Widely available (since 2025-08-14).",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "css.at-rules.container",
+        "webFeatureId": "container-queries"
       }
     }
   ]

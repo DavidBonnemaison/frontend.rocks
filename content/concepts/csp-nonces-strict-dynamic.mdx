@@ -2,7 +2,7 @@
 id: csp-nonces-strict-dynamic
 title: Content Security Policy Nonces and strict-dynamic
 domain: security-a11y
-summary_tldr: "HTTP-header script execution allowlist using per-response cryptographic nonces and 'strict-dynamic' trust propagation to block injected scripts without brittle domain allowlists."
+summary_tldr: "Block injected scripts without brittle host allowlists: gate execution on per-response nonces and strict-dynamic."
 relations:
   - target_id: preload-scanner-hints
     type: requires
@@ -13,8 +13,8 @@ relations:
 sources:
   - "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CSP"
   - "https://w3c.github.io/webappsec-csp/"
-last_verified_at: "2026-11-15"
-proof_status: unverified
+last_verified_at: "2026-12-06"
+proof_status: proven
 keywords:
   - "CSP"
   - "strict-dynamic"
@@ -24,19 +24,26 @@ keywords:
 
 ## TL;DR
 
-A nonce-based Content Security Policy (`script-src 'nonce-<random>' 'strict-dynamic'`) replaces porous domain allowlists with a per-response cryptographic token. Only scripts carrying the matching `nonce` (and child scripts they dynamically load) execute, neutralizing injected `<script>` tags and inline event handlers.
+<C id="strict-dynamic-blocks-parser-scripts-ignoring-unsafe-inline">Combining a `nonce-source` and `'strict-dynamic'` in `script-src` overrides `'unsafe-inline'`, blocking unnonced parser-inserted scripts while allowing non-parser-inserted script requests.</C> <C id="nonce-attribute-hidden-under-csp-header">Across Chromium, Firefox, and WebKit, a header-delivered CSP hides `script.getAttribute('nonce')` as `""` and blocks CSS `[nonce=...]` matching while `script.nonce` keeps the value.</C>
 
 ## Interactive Lab
 
-Step through per-request nonce validation, `'strict-dynamic'` chunk inheritance, and blocked script injection.
+<Experiment id="csp-meta-blocks-unnonced-inline-script" />
+
+<Experiment id="csp-script-nonce-attribute-hidden-from-dom" />
 
 ## Under the Hood
 
-Domain-allowlist CSPs are like checking guest IDs only by hometown ("anyone from `*.googleapis.com` may enter"); `'nonce-...' 'strict-dynamic'` issues a single-use wristband at the door and lets badged guests escort their own sub-bundles inside.
+1. **`script-src` Inline Gate**: <C id="script-src-gates-script-execution">The `script-src` directive blocks inline script blocks unless every policy permits them implicitly or explicitly via `'unsafe-inline'`, a matching `nonce-source`, or a matching `hash-source`.</C>
+2. **Exact Nonce Matching**: <C id="nonce-matching-requires-exact-base64">Checking a cryptographic nonce against a source list returns `"Matches"` only when a non-empty nonce equals the `base64-value` part of a `nonce-source` expression.</C>
+3. **Nonceable Elements**: <C id="strict-dynamic-inline-and-nonceable-match">Inline `<script>` elements match by nonce only when `Is element nonceable?` returns `"Nonceable"` and the element's `nonce` attribute matches a `nonce-source` `base64-value`.</C>
+4. **`'strict-dynamic'` Request Propagation**: <C id="strict-dynamic-allows-non-parser-requests">When `'strict-dynamic'` is in `script-src`, script pre-request checks return `"Allowed"` for non-parser-inserted requests and `"Blocked"` for parser-inserted ones.</C>
+5. **`'unsafe-inline'` Override**: <C id="unsafe-inline-ignored-with-nonce-or-strict-dynamic">Adding a `nonce-source`, `hash-source`, or `'strict-dynamic'` causes `Does a source list allow all inline behavior for type?` to return `"Does Not Allow"`, overriding `'unsafe-inline'`.</C>
+6. **Violation Events**: <C id="violation-fires-securitypolicyviolation-event">Reporting a CSP violation queues a task to fire a `securitypolicyviolation` event implementing `SecurityPolicyViolationEvent` at the target element or document.</C>
 
-1. **Header vs Parser**: Before the [Preload Scanner](/concepts/preload-scanner-hints) or JS engine runs a `<script>`, it verifies that the element's `nonce` attribute matches the HTTP response header token.
-2. **Trust Propagation**: `'strict-dynamic'` lets a nonce-verified root bundle append dynamic `<script>` chunks (such as Vite/Next.js code-split bundles) without stamping every chunk URL, pairing cleanly with [Trusted Types](/concepts/dom-xss-trusted-types).
-3. **Allowlist Bypass Closure**: When `'strict-dynamic'` is active, legacy host allowlists and `'unsafe-inline'` are ignored, closing JSONP and Angular-template bypasses on whitelisted CDNs.
+<SpecQuote claim="script-src-gates-script-execution" />
+
+<C id="meta-csp-blocks-unnonced-inline-script">Across Chromium, Firefox, and WebKit, a `<meta>` policy with `script-src 'nonce-allowed1'` blocks an unnonced dynamic inline script, fires one enforcing `securitypolicyviolation` event, and runs a script with `nonce="allowed1"`.</C> <C id="nonce-attribute-hidden-under-csp-header">Under a header-delivered CSP, `script.getAttribute('nonce')` returns `""` and CSS `[nonce=...]` selectors fail to match while `script.nonce` retains the token across Chromium, Firefox, and WebKit.</C>
 
 ```http
 Content-Security-Policy:
@@ -48,12 +55,15 @@ Content-Security-Policy:
 
 ## Problem Genealogy
 
-- **2012 (CSP Level 1 Host Allowlists)**: Teams whitelisted CDN domains, only to discover hosted JSONP endpoints and `unsafe-inline` broke the policy.
-- **2016 (CSP Level 3 `'strict-dynamic'`)**: Introduced cryptographic nonces + transitive trust for dynamic module loaders.
-- **2022+ (Edge Middleware Nonces)**: Per-request nonces became standard in Next.js, Cloudflare Workers, and SSR frameworks.
+<C id="strict-dynamic-blocks-parser-scripts-ignoring-unsafe-inline">Policies carrying `'unsafe-inline'` alongside a `nonce-source` and `'strict-dynamic'` drop `'unsafe-inline'` in CSP3 browsers and block parser-inserted scripts lacking a valid nonce while still allowing non-parser-inserted script requests.</C> <C id="nonce-must-be-unique-per-policy">Servers delivering a `nonce-source` expression MUST generate a unique value per policy transmission, SHOULD use at least 128 bits, and SHOULD generate it with a cryptographically secure random number generator.</C>
 
 ## Production Pitfalls
 
-- **Caching HTML with a baked-in nonce**: If a CDN serves the same `nonce` to multiple users, attackers can read it and craft matching `<script nonce="...">` payloads; mint nonces dynamically per response.
-- **Omitting `base-uri 'none'` and `object-src 'none'`**: Without `base-uri 'none'`, an injected `<base href="https://evil.test">` hijacks relative script URLs even under a strict nonce policy.
-- **When not to use CSP nonces**: Static SPAs served from an immutable CDN without edge compute should use SHA-256 script hashes (`'sha256-...'`) instead of nonces.
+- **Reused Nonce**: <C id="nonce-must-be-unique-per-policy">Servers MUST generate a unique `nonce-source` value per policy transmission with a cryptographically secure RNG.</C>
+- **Reading `getAttribute('nonce')`**: <C id="nonce-attribute-hidden-under-csp-header">Under a header-delivered CSP, `script.getAttribute('nonce')` returns `""` while `script.nonce` retains the value across Chromium, Firefox, and WebKit.</C>
+
+### When not to use
+
+<Advice>
+Skip nonces on static HTML without per-response generation; use hashes instead. Pair nonces with [Preload Scanner hints](/concepts/preload-scanner-hints) and [Trusted Types](/concepts/dom-xss-trusted-types).
+</Advice>

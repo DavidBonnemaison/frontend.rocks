@@ -1,0 +1,29 @@
+{
+  "family": "whatwg",
+  "maturity": "living-standard",
+  "schemaVersion": 2,
+  "sections": {
+    "coep": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "82350a517774a4c4681f75070aaf98b1383b5a52": {
+          "fragment": ":~:text=%22require%2Dcorp%22%20When%20this%20value%20is,protocol%20or%20the%20%60Cross%2DOrigin%2DResource%2DPolicy%60%20header.",
+          "fragmentUnique": true,
+          "quoteOriginal": "\"require-corp\" When this value is used, fetching cross-origin resources requires the server's explicit permission through the CORS protocol or the `Cross-Origin-Resource-Policy` header.",
+          "recordedOn": "2026-12-06"
+        },
+        "9ee0420ca75ccc7e6747e0d613bdad7068a34c12": {
+          "fragment": ":~:text=%22credentialless%22%20When%20this%20value%20is,it%20is%20%22credentialless%22%20or%20%22require%2Dcorp%22.",
+          "fragmentUnique": true,
+          "quoteOriginal": "\"credentialless\" When this value is used, fetching cross-origin no-CORS resources omits credentials. In exchange, an explicit `Cross-Origin-Resource-Policy` header is not required. Other requests sent with credentials require the server's explicit permission through the CORS protocol or the `Cross-Origin-Resource-Policy` header. An embedder policy value is compatible with cross-origin isolation if it is \"credentialless\" or \"require-corp\".",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "762ef29b0f69390d3d41f490f1eeaa7020b7d7468f774d70791719f9cbc666a0",
+      "sectionTitle": "Cross-origin embedder policies"
+    }
+  },
+  "specTitle": "HTML",
+  "statusText": null,
+  "url": "https://html.spec.whatwg.org/multipage/origin.html"
+}

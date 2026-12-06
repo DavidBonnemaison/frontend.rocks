@@ -2,7 +2,7 @@
 id: css-stacking-context
 title: CSS Stacking Context
 domain: rendering-pipeline
-summary_tldr: "Hierarchical tree isolating Z-axis paint order. A high z-index remains trapped inside its parent stacking context."
+summary_tldr: "Stacking contexts isolate descendant z-index values behind external siblings."
 relations:
   - target_id: browser-rendering-pipeline
     type: under_the_hood
@@ -11,10 +11,10 @@ relations:
     type: contrasts_with
     note: "Stacking contexts trap z-index inside ancestors, whereas the Top Layer renders above every stacking context."
 sources:
-  - "https://drafts.csswg.org/css2/#elaborate-stacking-contexts"
-  - "https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_positioned_layout/Understanding_z-index/Stacking_context"
-last_verified_at: "2026-11-15"
-proof_status: unverified
+  - "https://drafts.csswg.org/css-contain-2/"
+  - "https://drafts.csswg.org/css2/"
+last_verified_at: "2026-12-06"
+proof_status: proven
 keywords:
   - "z-index ignored"
   - "modal behind header"
@@ -24,37 +24,51 @@ keywords:
 
 ## TL;DR
 
-A stacking context is an atomic boundary on the Z-axis. Descendants are painted relative to their parent context and can never interleave in front of an external element stacked above that parent.
+<C id="parent-zindex-traps-high-child-zindex">A `z-index: 1` parent traps a `z-index: 9999` child.</C> <C id="stacking-context-atomic-boundary">Each stacking context is atomic.</C>
 
 ## Interactive Lab
 
-Test how `opacity < 1` or `transform` traps a child `z-index: 9999` inside `ConstraintSimulatorLab`.
+<Experiment id="css-stacking-context-zindex-isolation" />
 
 ## Under the Hood
 
-1. During the Paint phase of the [Browser Rendering Pipeline](/concepts/browser-rendering-pipeline), the engine sorts boxes across 7 stacking levels (context background, `z-index < 0`, in-flow blocks, floats, inline, `z-index: 0`, `z-index > 0`).
-2. Many non-positioning properties create a stacking context: `opacity < 1`, `transform !== none`, `filter !== none`, `isolation: isolate`, `contain: layout|paint`.
-3. A child stacking context is painted as a single atomic unit inside its parent before subsequent sibling contexts are drawn.
+1. **Atomic Paint Boundary**: <C id="stacking-context-atomic-boundary">Within the [rendering pipeline](/concepts/browser-rendering-pipeline), a stacking context is atomic from the point of view of its parent stacking context, so boxes in other stacking contexts cannot come between any of its boxes.</C>
+2. **Positioned `z-index` Promotion**: <C id="positioned-z-index-creates-context">The root element forms the root stacking context, while any positioned element with a computed `z-index` other than `auto` generates a new stacking context.</C>
+3. **`z-index: auto` Non-Isolation**: <C id="z-index-auto-no-stacking-context">A positioned box with `z-index: auto` receives stack level `0` in its current stacking context and does not establish a new stacking context unless it is the root element.</C>
+4. **Stack Levels and Tree-Order Ties**: <C id="stack-level-and-tree-order">Within a stacking context, greater stack levels format in front of lower ones, negative stack levels are allowed, and equal stack levels stack back-to-front in document tree order.</C>
+5. **Seven-Layer Paint Order**: <C id="seven-layer-painting-order">Each stacking context paints seven layers back-to-front: context background and borders, negative child contexts, in-flow blocks, floats, in-flow inlines, stack level `0` positioned descendants and contexts, and positive child contexts.</C>
+6. **Containment Isolation**: <C id="layout-containment-creates-context">Under [CSS Containment](/concepts/css-containment), a layout containment box creates a stacking context.</C> <C id="paint-containment-creates-context">A paint containment box also creates a stacking context.</C>
+
+<SpecQuote claim="stacking-context-atomic-boundary" />
+
+<C id="isolation-isolate-creates-context">Across Chromium, Firefox, and WebKit, declaring `isolation: isolate` on an unpositioned parent with `z-index: auto` traps a `z-index: 50` child behind a `z-index: 1` sibling during `elementFromPoint()` hit-testing.</C>
+
+<Experiment id="css-stacking-context-isolation-isolate" />
 
 ```css
-/* Header sits at root stacking order z-index: 10 */
-.site-header { position: sticky; z-index: 10; }
+/* Parent creates a stacking context at level 1 */
+.card-shell { position: relative; z-index: 1; }
 
-/* Parent opacity < 1 creates a stacking context at z-index: 1 */
-.card-wrapper { position: relative; z-index: 1; opacity: 0.99; }
+/* Trapped inside .card-shell: still paints behind .site-header */
+.card-tooltip { position: absolute; z-index: 9999; }
 
-/* Trapped inside .card-wrapper: still paints BEHIND .site-header */
-.card-tooltip { position: absolute; z-index: 999999; }
+/* Explicit stacking context without position or z-index */
+.isolated-badge-group { isolation: isolate; }
+
+/* Sibling in the parent context paints in front of .card-shell */
+.site-header { position: relative; z-index: 2; }
 ```
 
 ## Problem Genealogy
 
-- **1998 (CSS 2.0)**: `z-index` only applies to positioned elements (`relative`, `absolute`, `fixed`).
-- **2011 (CSS3 Transforms/Opacity)**: Effects requiring an offscreen buffer (`opacity < 1`, `transform`) implicitly create a stacking context.
-- **2015+ (`isolation: isolate`)**: Dedicated property added to create a stacking context without visual side effects or forced GPU promotion.
+<C id="z-index-auto-no-stacking-context">Positioned containers with `z-index: auto` leave their children in the parent stacking context at stack level `0` rather than creating a local boundary.</C> <C id="raising-child-zindex-cannot-escape-parent-context">Once an ancestor creates a stacking context, raising a descendant's `z-index` cannot move it in front of a sibling stacked above that ancestor.</C>
 
 ## Production Pitfalls
 
-- **Modal stuck under a header**: An intermediate ancestor receives `transform: translateY(0)` for an animation, trapping the modal's `z-index: 9999` under the sticky header.
-- **`z-index: 999999` escalation**: Adding extra nines to `z-index` is the CSS equivalent of shouting louder in a soundproof room, it never crosses a parent stacking context boundary.
-- **When not to use `z-index`**: Use the [Native `<dialog>` Element](/concepts/native-dialog-element) or [Popover API](/concepts/popover-api-light-dismiss) in the [Browser Top Layer](/concepts/browser-top-layer) for modals and tooltips instead of managing global `z-index` scales.
+- **Trapped `z-index`**: <C id="parent-zindex-traps-high-child-zindex">A `z-index: 1` parent traps a `z-index: 9999` child behind a `z-index: 2` sibling.</C>
+
+### When not to use
+
+<Advice>
+Use [Browser Top Layer](/concepts/browser-top-layer), [Native `<dialog>`](/concepts/native-dialog-element), or [Popover API](/concepts/popover-api-light-dismiss).
+</Advice>

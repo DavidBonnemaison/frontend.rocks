@@ -2,14 +2,143 @@
   "pageId": "css-cascade-layers",
   "claims": [
     {
-      "id": "css-cascade-layers/spec-6-4-cascade-layers-1",
+      "id": "css-cascade-layers/layer-precedence-over-specificity",
       "type": "normative",
-      "statement": "Cascade layers are sorted by order of appearance, with unlayered author styles having higher priority than any named layer.",
+      "statement": "Cascade layers let authors explicitly re-order cascade precedence across layers without altering selector specificity or relying on source order.",
       "proof": {
         "kind": "spec-quote",
         "url": "https://drafts.csswg.org/css-cascade-5/",
         "anchor": "layering",
-        "quote": "Cascade layers are sorted by order of appearance, with unlayered author styles having higher priority than any named layer."
+        "quote": "Authors can create layers to represent element defaults, third-party libraries, themes, components, overrides, and other styling concerns-and are able to re-order the cascade of layers in an explicit way, without altering selectors or specificity within each layer, or relying on order of appearance to resolve conflicts across layers."
+      }
+    },
+    {
+      "id": "css-cascade-layers/layer-rules-precedence-normal-vs-important",
+      "type": "normative",
+      "statement": "When comparing declarations in different cascade layers, the latest layer in layer order wins for normal rules while the earliest layer wins for !important rules.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-cascade-5/",
+        "anchor": "cascade-sort",
+        "quote": "When comparing declarations that belong to different layers, then for normal rules the declaration whose cascade layer is latest in the layer order wins, and for important rules the declaration whose cascade layer is earliest wins."
+      }
+    },
+    {
+      "id": "css-cascade-layers/unlayered-added-to-implicit-final-layer",
+      "type": "normative",
+      "statement": "Any declaration not assigned to an explicit cascade layer is added to an implicit final layer during cascade sorting.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-cascade-5/",
+        "anchor": "cascade-sort",
+        "quote": "Declarations within each origin and context can be explicitly assigned to a cascade layer. For the purpose of this step, any declaration not assigned to an explicit layer is added to an implicit final layer."
+      }
+    },
+    {
+      "id": "css-cascade-layers/layer-ordering-by-first-declaration",
+      "type": "normative",
+      "statement": "Cascade layers are sorted by order of first declaration, with nested layers grouped within their parent layer and unlayered rules sorted later than layered rules.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-cascade-5/",
+        "anchor": "layer-ordering",
+        "quote": "Cascade layers are sorted by the order in which they first are declared, with nested layers grouped within their parent layer. Unlayered rules are sorted later than any layered rules within the same parent layer (if any)."
+      }
+    },
+    {
+      "id": "css-cascade-layers/layer-statement-predeclares-order",
+      "type": "normative",
+      "statement": "Empty @layer statement rules are allowed before @import and @namespace rules and can declare multiple comma-separated layer names in order.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-cascade-5/",
+        "anchor": "layer-empty",
+        "quote": "Such empty @layer rules are allowed before @import and @namespace rules (after the @charset rule, if any) as well as everywhere @layer block at-rules are allowed. Unlike the block syntax, multiple comma-separated layer names can be provided in this syntax, declaring each of the layers in the order specified."
+      }
+    },
+    {
+      "id": "css-cascade-layers/anonymous-layer-cannot-be-referenced",
+      "type": "normative",
+      "statement": "An @layer block without a layer name or an @import rule using the layer keyword gains a unique anonymous layer segment and cannot be referenced from outside.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-cascade-5/",
+        "anchor": "unnamed-layers",
+        "quote": "When a @layer rule omits its <layer-name>, or an @import rule uses the layer keyword (which does not provide a <layer-name>), its layer name gains a unique anonymous segment; it therefore cannot be referenced from the outside."
+      }
+    },
+    {
+      "id": "css-cascade-layers/revert-layer-rolls-back-current-layer",
+      "type": "normative",
+      "statement": "The revert-layer CSS-wide keyword rolls back a property's cascaded value to an earlier cascade layer as if no rules were specified in the current layer.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-cascade-5/",
+        "anchor": "revert-layer",
+        "quote": "The revert-layer CSS-wide keyword rolls back the cascade similar to revert, except it works by cascade layer rather than by cascade origin. If the cascaded value of a property is the revert-layer keyword, the cascaded value is rolled back to the earlier layer, so that the specified value is calculated as if no rules were specified in the current cascade layer-or between its normal and important levels in the cascade-for this property on this element."
+      }
+    },
+    {
+      "id": "css-cascade-layers/later-layer-beats-id-and-unlayered-beats-layers",
+      "type": "observable",
+      "statement": "Across Chromium, Firefox, and WebKit, a lower-specificity .btn selector in a later @layer overrides an #id selector in an earlier @layer, while an unlayered rule overrides both.",
+      "scope": {
+        "engines": [
+          "chromium",
+          "firefox",
+          "webkit"
+        ]
+      },
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "cascade-layer-order-beats-specificity",
+        "expectKeys": [
+          "layer-beats-id-at-240",
+          "layer-beats-id-at-300"
+        ]
+      }
+    },
+    {
+      "id": "css-cascade-layers/earlier-layer-important-beats-later-and-unlayered",
+      "type": "observable",
+      "statement": "Across Chromium, Firefox, and WebKit, an !important declaration in an earlier @layer overrides both a higher-specificity !important rule in a later @layer and an unlayered !important rule.",
+      "scope": {
+        "engines": [
+          "chromium",
+          "firefox",
+          "webkit"
+        ]
+      },
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "cascade-layer-important-reverses-order",
+        "expectKeys": [
+          "important-reverses-layer-order"
+        ]
+      }
+    },
+    {
+      "id": "css-cascade-layers/unlayered-styles-override-named-layers-for-normal-rules",
+      "type": "derived",
+      "statement": "Normal unlayered rules override every named @layer regardless of selector specificity because unlayered declarations enter an implicit final layer after all named layers.",
+      "proof": {
+        "kind": "derived",
+        "from": [
+          "css-cascade-layers/unlayered-added-to-implicit-final-layer",
+          "css-cascade-layers/layer-rules-precedence-normal-vs-important",
+          "css-cascade-layers/later-layer-beats-id-and-unlayered-beats-layers"
+        ],
+        "reasoning": "Because declarations outside explicit layers enter an implicit final layer ordered after every named layer, and normal rules select the latest layer before specificity is compared, unlayered normal styles override all named layers."
+      }
+    },
+    {
+      "id": "css-cascade-layers/support-cascade-layers",
+      "type": "support",
+      "statement": "Cascade layers is Baseline Widely available (since 2024-09-14).",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "css.at-rules.layer",
+        "webFeatureId": "cascade-layers"
       }
     }
   ]

@@ -2,14 +2,136 @@
   "pageId": "cross-origin-isolation-coop-coep",
   "claims": [
     {
-      "id": "cross-origin-isolation-coop-coep/spec-html-living-standard-7-2-4-cross-origin-1",
+      "id": "cross-origin-isolation-coop-coep/coop-same-origin-auxiliary-restriction",
       "type": "normative",
-      "statement": "A document becomes cross-origin isolated when served with Cross-Origin-Opener-Policy: same-origin and a Cross-Origin-Embedder-Policy of require-corp or credentialless, isolating its browsing context group.",
+      "statement": "Cross-Origin-Opener-Policy: same-origin requires any created auxiliary browsing context to contain same-origin documents with the same opener policy or it appears closed to the opener.",
       "proof": {
         "kind": "spec-quote",
         "url": "https://html.spec.whatwg.org/multipage/browsers.html",
         "anchor": "cross-origin-opener-policies",
-        "quote": "A document becomes cross-origin isolated when served with Cross-Origin-Opener-Policy: same-origin and a Cross-Origin-Embedder-Policy of require-corp or credentialless, isolating its browsing context group."
+        "quote": "\"same-origin\" This behaves the same as \"same-origin-allow-popups\", with the addition that any auxiliary browsing context created needs to contain same origin documents that also have the same opener policy or it will appear closed to the opener."
+      }
+    },
+    {
+      "id": "cross-origin-isolation-coop-coep/coop-same-origin-plus-coep-upgrade",
+      "type": "normative",
+      "statement": "When Cross-Origin-Opener-Policy is same-origin and the response's COEP value is compatible with cross-origin isolation, the specification sets the opener policy value to same-origin-plus-COEP.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/browsers.html",
+        "anchor": "the-coop-headers",
+        "quote": "If parsedItem[0] is \"same-origin\": Let coep be the result of obtaining a cross-origin embedder policy from response and reservedEnvironment. If coep's value is compatible with cross-origin isolation, then set policy's value to \"same-origin-plus-COEP\". Otherwise, set policy's value to \"same-origin\"."
+      }
+    },
+    {
+      "id": "cross-origin-isolation-coop-coep/coop-browsing-context-group-isolation-mode",
+      "type": "normative",
+      "statement": "When navigating with a same-origin-plus-COEP opener policy creates a new top-level browsing context, the user agent sets that browsing context group's cross-origin isolation mode to logical or concrete.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/browsers.html",
+        "anchor": "browsing-context-group-switches-due-to-cross-origin-opener-policy",
+        "quote": "Let newBrowsingContext be the first return value of creating a new top-level browsing context and document. Let navigationCOOP be navigationParams's cross-origin opener policy. If navigationCOOP's value is \"same-origin-plus-COEP\", then set newBrowsingContext's group's cross-origin isolation mode to either \"logical\" or \"concrete\"."
+      }
+    },
+    {
+      "id": "cross-origin-isolation-coop-coep/coep-require-corp-permission",
+      "type": "normative",
+      "statement": "Under COEP require-corp, fetching cross-origin resources requires the server's explicit permission via the CORS protocol or the Cross-Origin-Resource-Policy header.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/origin.html",
+        "anchor": "coep",
+        "quote": "\"require-corp\" When this value is used, fetching cross-origin resources requires the server's explicit permission through the CORS protocol or the `Cross-Origin-Resource-Policy` header."
+      }
+    },
+    {
+      "id": "cross-origin-isolation-coop-coep/coep-credentialless-and-compatibility",
+      "type": "normative",
+      "statement": "COEP credentialless omits credentials on cross-origin no-CORS fetches instead of requiring CORP while still requiring CORS or CORP for credentialed requests, and only credentialless or require-corp is compatible with cross-origin isolation.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/origin.html",
+        "anchor": "coep",
+        "quote": "\"credentialless\" When this value is used, fetching cross-origin no-CORS resources omits credentials. In exchange, an explicit `Cross-Origin-Resource-Policy` header is not required. Other requests sent with credentials require the server's explicit permission through the CORS protocol or the `Cross-Origin-Resource-Policy` header. An embedder policy value is compatible with cross-origin isolation if it is \"credentialless\" or \"require-corp\"."
+      }
+    },
+    {
+      "id": "cross-origin-isolation-coop-coep/self-cross-origin-isolated-getter",
+      "type": "normative",
+      "statement": "self.crossOriginIsolated returns the current global object's relevant settings object's cross-origin isolated capability.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/webappapis.html",
+        "anchor": "dom-crossoriginisolated",
+        "quote": "The crossOriginIsolated getter steps are to return this's relevant settings object's cross-origin isolated capability."
+      }
+    },
+    {
+      "id": "cross-origin-isolation-coop-coep/settings-object-cross-origin-isolated-capability",
+      "type": "normative",
+      "statement": "An environment settings object's cross-origin isolated capability is a boolean representing whether scripts using that settings object are allowed to use APIs requiring cross-origin isolation.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/webappapis.html",
+        "anchor": "environment-settings-objects",
+        "quote": "A cross-origin isolated capability A boolean representing whether scripts that use this environment settings object are allowed to use APIs that require cross-origin isolation."
+      }
+    },
+    {
+      "id": "cross-origin-isolation-coop-coep/non-isolated-flag-false-fallback",
+      "type": "observable",
+      "statement": "Across Chromium, Firefox, and WebKit, a standard document without COOP and COEP headers reports window.crossOriginIsolated === false, allowing a feature-gated allocator to fall back cleanly to ArrayBuffer.",
+      "scope": {
+        "engines": [
+          "chromium",
+          "firefox",
+          "webkit"
+        ]
+      },
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "coop-coep-non-isolated-flag-false",
+        "expectKeys": [
+          "non-isolated-fallback-1024",
+          "non-isolated-fallback-4096"
+        ]
+      }
+    },
+    {
+      "id": "cross-origin-isolation-coop-coep/response-headers-expose-coop-coep-corp",
+      "type": "observable",
+      "statement": "Across Chromium, Firefox, and WebKit, Fetch Response headers preserve normalized Cross-Origin-Opener-Policy, Cross-Origin-Embedder-Policy (require-corp or credentialless), and Cross-Origin-Resource-Policy values, while omitting COEP leaves the pair incomplete.",
+      "scope": {
+        "engines": [
+          "chromium",
+          "firefox",
+          "webkit"
+        ]
+      },
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "coop-coep-corp-header-check",
+        "expectKeys": [
+          "coop-coep-require-corp",
+          "coop-coep-credentialless"
+        ]
+      }
+    },
+    {
+      "id": "cross-origin-isolation-coop-coep/isolation-requires-both-coop-and-coep",
+      "type": "derived",
+      "statement": "Enabling cross-origin isolation requires both Cross-Origin-Opener-Policy: same-origin and a compatible Cross-Origin-Embedder-Policy (require-corp or credentialless) to upgrade the policy, set the browsing context group isolation mode, and enable self.crossOriginIsolated.",
+      "proof": {
+        "kind": "derived",
+        "from": [
+          "cross-origin-isolation-coop-coep/coop-same-origin-plus-coep-upgrade",
+          "cross-origin-isolation-coop-coep/coop-browsing-context-group-isolation-mode",
+          "cross-origin-isolation-coop-coep/coep-credentialless-and-compatibility",
+          "cross-origin-isolation-coop-coep/self-cross-origin-isolated-getter",
+          "cross-origin-isolation-coop-coep/settings-object-cross-origin-isolated-capability"
+        ],
+        "reasoning": "COOP same-origin upgrades to same-origin-plus-COEP only when COEP is require-corp or credentialless, which sets the new browsing context group's cross-origin isolation mode and enables the settings object's cross-origin isolated capability exposed by self.crossOriginIsolated."
       }
     }
   ]

@@ -2,19 +2,29 @@
 id: layout-thrashing
 title: Layout Thrashing (Forced Synchronous Layout)
 domain: rendering-pipeline
-summary_tldr: "Interleaving DOM writes and geometric reads inside JavaScript forces the engine to recompute Layout synchronously on every iteration."
+summary_tldr: "Interleaving style.width writes with getBoundingClientRect().width reads in a loop costs far more than batching writes before reads. Grouping writes inside requestAnimationFrame without mid-loop reads lets one layout pass resolve every mutation."
 relations:
   - target_id: browser-rendering-pipeline
     type: requires
-    note: "Thrashing stems from repeated invalidation of the Layout phase."
+    note: "Forced synchronous layout interrupts normal frame rendering by flushing style and layout mid-task."
+  - target_id: requestanimationframe-vsync
+    type: under_the_hood
+    note: "Animation frame callbacks run directly before style recalculation and layout in each update."
   - target_id: debounce-throttle-raf-coalescing
     type: contrasts_with
     note: "Interleaved reads and writes force synchronous reflows, whereas rAF coalescing batches DOM writes at frame boundaries."
+  - target_id: js-resize-observer-pattern
+    type: under_the_hood
+    note: "ResizeObserver delivers box dimensions after layout settles without triggering synchronous reflows."
+  - target_id: css-container-queries
+    type: under_the_hood
+    note: "Container queries adapt element styles in CSS without JavaScript geometry reads or layout thrashing."
 sources:
-  - "https://web.dev/articles/avoid-large-complex-layouts-and-layout-thrashing"
-  - "https://gist.github.com/paulirish/5d52fb081b3570c81e3a"
-last_verified_at: "2026-11-15"
-proof_status: unverified
+  - "https://drafts.csswg.org/css-display-3/"
+  - "https://drafts.csswg.org/cssom-view-1/"
+  - "https://html.spec.whatwg.org/multipage/webappapis.html"
+last_verified_at: "2026-12-06"
+proof_status: proven
 keywords:
   - "offsetHeight"
   - "getBoundingClientRect"
@@ -24,40 +34,59 @@ keywords:
 
 ## TL;DR
 
-Reading a geometric property (`offsetHeight`, `getBoundingClientRect()`) after invalidating styles forces the engine to run Layout synchronously mid-script instead of deferring it to the end of the frame.
+<C id="interleaved-writes-reads-slower-than-batched">Interleaving `style.width` writes with `getBoundingClientRect().width` reads in a loop takes significantly longer than batching all writes before all reads.</C> <C id="raf-batch-window-avoids-extra-sync-layouts">Grouping geometric writes inside [`requestAnimationFrame`](/concepts/requestanimationframe-vsync) without mid-loop geometry reads lets the rendering update resolve all mutations in one layout pass.</C>
 
 ## Interactive Lab
 
-Compare the impact of batching reads before writes on per-frame reflows in `ConstraintSimulatorLab`.
+<Experiment id="layout-thrashing-interleaved-vs-batched" />
 
 ## Under the Hood
 
-1. A DOM write (`el.style.width = '100px'`) sets a `NeedsLayout` dirty flag on the `LayoutObject` and its ancestors in the [Browser Rendering Pipeline](/concepts/browser-rendering-pipeline).
-2. Normally, geometry computation is deferred until `Update the Rendering` at the end of the [Event Loop](/concepts/event-loop-tasks-microtasks) frame.
-3. Any box metric read (`offsetTop`, `clientWidth`, `getComputedStyle(el).width`) forces a synchronous `Document::UpdateStyleAndLayoutTree()` to return an up-to-date value.
+1. **Deferred Rendering Task**: <C id="rendering-updates-queued-on-rendering-task-source">The HTML [event loop](/concepts/event-loop-tasks-microtasks) queues rendering updates on the rendering task source when a navigable has a rendering opportunity.</C>
+2. **Frame Callback Order**: <C id="raf-runs-before-style-and-layout-in-frame">Within the [rendering pipeline](/concepts/browser-rendering-pipeline), animation frame callbacks execute before style recalculation and layout updates.</C>
+3. **Style Resolution and Box Tree**: <C id="css-box-tree-requires-style-and-display">To build the [box tree](/concepts/render-tree-layout), CSS resolves cascading and inheritance to assign computed property values to elements and text nodes before generating boxes.</C>
+4. **Unscaled Principal Box Reads**: <C id="offset-height-reads-principal-box-border-bounds">Reading `offsetHeight` returns zero if an element has no associated box, or the unscaled border-box height of its principal box fragments ignoring transforms.</C>
+5. **Bounding Box Reads**: <C id="get-bounding-client-rect-reads-box-fragments">Calling `getBoundingClientRect()` resolves the bounding box from `getClientRects()` fragments, returning a zero `DOMRect` when no box fragments exist.</C>
+
+<SpecQuote claim="offset-height-reads-principal-box-border-bounds" />
+
+<C id="sync-geometry-read-flushes-layout-before-raf">Across Chromium, Firefox, and WebKit, mutating `style.height` and immediately reading `offsetHeight` or `getBoundingClientRect().height` returns the updated layout height synchronously before the next animation frame.</C>
 
 ```js
-// Bad: N forced synchronous layouts in one loop
-for (const card of cards) {
-  const w = card.offsetWidth; // Read -> forces Layout
-  card.style.width = `${w + 10}px`; // Write -> dirties Layout
+// Thrashing: each read after a style write flushes layout
+for (let i = 0; i < items.length; i++) {
+  items[i].style.width = `${80 + (i % 40)}px`;
+  total += items[i].getBoundingClientRect().width;
 }
 
-// Good: batch all geometric reads before any DOM write
-const widths = cards.map((card) => card.offsetWidth);
-cards.forEach((card, i) => {
-  card.style.width = `${widths[i] + 10}px`;
-});
+// Batched: resolve all reads or writes in separate passes
+for (let i = 0; i < items.length; i++) {
+  items[i].style.width = `${80 + (i % 40)}px`;
+}
+for (let i = 0; i < items.length; i++) {
+  total += items[i].getBoundingClientRect().width;
+}
 ```
 
 ## Problem Genealogy
 
-- **2005 (jQuery Animations)**: `.each()` loops reading `.height()` then writing `.css('height', ...)` across entire lists, guaranteeing 10 FPS on a 200-row table.
-- **2013 (FastDOM)**: Libraries separating read and write queues around `requestAnimationFrame` using [rAF Coalescing](/concepts/debounce-throttle-raf-coalescing).
-- **2020+ (`ResizeObserver` & `content-visibility`)**: Asynchronous dimension observation without forced synchronous reads.
+<C id="sync-geometry-read-flushes-layout-before-raf">Mutating `style.height` and immediately reading `offsetHeight` or `getBoundingClientRect().height` returns the updated layout height synchronously before the next animation frame.</C> <C id="raf-batch-window-avoids-extra-sync-layouts">Grouping geometric writes inside `requestAnimationFrame` without mid-loop geometry reads lets the rendering update resolve all mutations in one layout pass.</C>
 
 ## Production Pitfalls
 
-- **Virtualized Lists & Grids**: Measuring each row after insertion causes O(N) layouts and drops frame rates below 15 FPS.
-- **Third-Party Analytics**: A tracker calling `getBoundingClientRect()` right after a framework commit triggers a full-page reflow on someone else's dime.
-- **When not to use manual read/write batching**: For resize observation, replace manual metric reads with [CSS Container Queries](/concepts/css-container-queries) or `ResizeObserver` instead of maintaining custom read queues.
+- **Read-After-Write Loops**: <C id="interleaved-writes-reads-slower-than-batched">Interleaving `style.width` writes with `getBoundingClientRect().width` reads in a loop takes significantly longer than batching all writes before all reads.</C>
+- **Mid-Task Style Invalidations**: <C id="sync-geometry-read-flushes-layout-before-raf">Mutating `style.height` and immediately reading `offsetHeight` or `getBoundingClientRect().height` returns the updated layout height synchronously before the next animation frame.</C>
+- **Unboxed Elements Returning Zero**: <C id="display-none-generates-no-boxes">Elements with `display: none` and their descendants generate no formatting boxes or text sequences.</C> <C id="offset-height-reads-principal-box-border-bounds">Reading `offsetHeight` when an element has no associated box returns zero.</C>
+
+### When not to use
+
+<Advice>
+Do not read `offsetHeight` or `getBoundingClientRect()` inside loops that mutate element styles.
+<C id="interleaved-writes-reads-slower-than-batched">Interleaving `style.width` writes with `getBoundingClientRect().width` reads in a loop takes significantly longer than batching all writes before all reads.</C>
+Batch all reads before writes or schedule writes via [rAF Coalescing](/concepts/debounce-throttle-raf-coalescing).
+</Advice>
+
+<Advice>
+Do not poll `offsetHeight` or `getBoundingClientRect()` in resize or scroll handlers.
+Use [ResizeObserver](/concepts/js-resize-observer-pattern) for post-layout sizing or [CSS Container Queries](/concepts/css-container-queries) for CSS-only adaptation.
+</Advice>

@@ -2,14 +2,134 @@
   "pageId": "fine-grained-signals",
   "claims": [
     {
-      "id": "fine-grained-signals/spec-tc39-signals-proposal-stage-1-1",
+      "id": "fine-grained-signals/set-add-deduplicates-subscribers",
       "type": "normative",
-      "statement": "Signals model a reactive dependency graph with glitch-free push-pull propagation.",
+      "statement": "Set.prototype.add deduplicates values via SameValue after canonicalizing -0 and appends each distinct entry to [[SetData]] only once.",
       "proof": {
         "kind": "spec-quote",
-        "url": "https://github.com/tc39/proposal-signals",
-        "anchor": "__unanchored__",
-        "quote": "Signals model a reactive dependency graph with glitch-free push-pull propagation."
+        "url": "https://tc39.es/ecma262/multipage/keyed-collections.html",
+        "anchor": "sec-set.prototype.add",
+        "quote": "Set value to CanonicalizeKeyedCollectionKey(value). For each element entry of set.[[SetData]], do If entry is not empty and SameValue(entry, value) is true, then Return set. Append value to set.[[SetData]]. Return set."
+      }
+    },
+    {
+      "id": "fine-grained-signals/set-clear-empties-dependency-slots",
+      "type": "normative",
+      "statement": "Set.prototype.clear replaces every element in [[SetData]] with empty and returns undefined.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://tc39.es/ecma262/multipage/keyed-collections.html",
+        "anchor": "sec-set.prototype.clear",
+        "quote": "For each element entry of set.[[SetData]], do Replace the element of set.[[SetData]] whose value is entry with an element whose value is empty. Return undefined."
+      }
+    },
+    {
+      "id": "fine-grained-signals/weakmap-requires-weakly-held-keys",
+      "type": "normative",
+      "statement": "WeakMap.prototype.set throws a TypeError if CanBeHeldWeakly(key) is false and updates or appends key-value records in [[WeakMapData]].",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://tc39.es/ecma262/multipage/keyed-collections.html",
+        "anchor": "sec-weakmap.prototype.set",
+        "quote": "If CanBeHeldWeakly(key) is false, throw a TypeError exception. For each Record { [[Key]], [[Value]] } entry of weakMap.[[WeakMapData]], do If entry.[[Key]] is not empty and SameValue(entry.[[Key]], key) is true, then Set entry.[[Value]] to value. Return weakMap."
+      }
+    },
+    {
+      "id": "fine-grained-signals/reflect-get-forwards-receiver",
+      "type": "normative",
+      "statement": "Reflect.get converts the key via ToPropertyKey, defaults receiver to target when omitted, and returns target.[[Get]](propertyKey, receiver).",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://tc39.es/ecma262/multipage/reflection.html",
+        "anchor": "sec-reflect.get",
+        "quote": "If target is not an Object, throw a TypeError exception. Let propertyKey be ? ToPropertyKey(key). If receiver is not present, then Set receiver to target. Return ? target.[[Get]](propertyKey, receiver)."
+      }
+    },
+    {
+      "id": "fine-grained-signals/reflect-set-forwards-receiver",
+      "type": "normative",
+      "statement": "Reflect.set converts the key via ToPropertyKey, defaults receiver to target when omitted, and returns target.[[Set]](propertyKey, value, receiver).",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://tc39.es/ecma262/multipage/reflection.html",
+        "anchor": "sec-reflect.set",
+        "quote": "If target is not an Object, throw a TypeError exception. Let propertyKey be ? ToPropertyKey(key). If receiver is not present, then Set receiver to target. Return ? target.[[Set]](propertyKey, value, receiver)."
+      }
+    },
+    {
+      "id": "fine-grained-signals/characterdata-data-replaces-text-in-place",
+      "type": "normative",
+      "statement": "Setting CharacterData.data replaces the node's data from offset 0 across this's length with the given value.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://dom.spec.whatwg.org/",
+        "anchor": "dom-characterdata-data",
+        "quote": "The data getter steps are to return this's data. Its setter steps are to replace data of this with 0, this's length, and the given value."
+      }
+    },
+    {
+      "id": "fine-grained-signals/replace-data-queues-characterdata-mutation",
+      "type": "normative",
+      "statement": "DOM replace data queues a characterData mutation record with empty added and removed node lists and inserts the replacement data into the node.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://dom.spec.whatwg.org/",
+        "anchor": "concept-cd-replace",
+        "quote": "Queue a mutation record of \"characterData\" for node with null, null, node's data, « », « », null, and null. Insert data into node's data after offset code units."
+      }
+    },
+    {
+      "id": "fine-grained-signals/selective-text-node-update",
+      "type": "observable",
+      "statement": "Updating a signal-bound Text node via CharacterData.data queues one characterData mutation while preserving the bound Text node and sibling elements, whereas innerHTML triggers childList replacement.",
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "fine-grained-signal-selective-dom-update",
+        "expectKeys": [
+          "selective-text-update-8",
+          "selective-text-update-12"
+        ]
+      },
+      "scope": {
+        "engines": [
+          "chromium",
+          "firefox",
+          "webkit"
+        ]
+      }
+    },
+    {
+      "id": "fine-grained-signals/dynamic-dependency-cleanup",
+      "type": "observable",
+      "statement": "Deleting stale subscriptions from dependency sets before re-running a conditional effect yields 0 re-runs on writes to the inactive branch signal, whereas retaining stale edges still re-runs the effect.",
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "fine-grained-signal-dynamic-dependency-cleanup",
+        "expectKeys": [
+          "inactive-writes-3",
+          "inactive-writes-5"
+        ]
+      },
+      "scope": {
+        "engines": [
+          "chromium",
+          "firefox",
+          "webkit"
+        ]
+      }
+    },
+    {
+      "id": "fine-grained-signals/targeted-signal-dom-updates-preserve-siblings",
+      "type": "derived",
+      "statement": "Deduplicating effect subscriptions in a Set and mutating bound Text.data directly updates only the subscribed Text node and preserves sibling DOM nodes.",
+      "proof": {
+        "kind": "derived",
+        "from": [
+          "fine-grained-signals/set-add-deduplicates-subscribers",
+          "fine-grained-signals/characterdata-data-replaces-text-in-place",
+          "fine-grained-signals/selective-text-node-update"
+        ],
+        "reasoning": "Because Set.prototype.add deduplicates each effect subscription and setting CharacterData.data replaces only the bound Text node's string, signal writes update the subscribed Text node in place without replacing sibling DOM elements."
       }
     }
   ]

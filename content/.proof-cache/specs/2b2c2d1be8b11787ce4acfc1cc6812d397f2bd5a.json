@@ -1,0 +1,185 @@
+{
+  "family": "whatwg",
+  "maturity": "living-standard",
+  "schemaVersion": 2,
+  "sections": {
+    "aborting-ongoing-activities": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "34f2c7ea3c4efeb61ddfc8c19190f9641b9d76ba": {
+          "fragment": ":~:text=AbortController%20is%20meant%20to%20support,to%20determine%20how%20to%20proceed.",
+          "fragmentUnique": true,
+          "quoteOriginal": "AbortController is meant to support these requirements by providing an abort() method that toggles the state of a corresponding AbortSignal object. The API which wishes to support aborting can accept an AbortSignal object, and use its state to determine how to proceed.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "9ee990dcf6b84e2ef6688d20786b47da74e2e6622ab3644df4c66110e1499b98",
+      "sectionTitle": "Aborting ongoing activities"
+    },
+    "abortsignal-signal-abort": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "ea1fc926bbaac8b2f268bb5af97f0c478182153a": {
+          "fragment": ":~:text=an%20optional%20reason%3A-,If%20signal%20is%20aborted%2C%20then,to%20a%20new%20%22AbortError%22%20DOMException.",
+          "fragmentUnique": true,
+          "quoteOriginal": "If signal is aborted, then return. Set signal’s abort reason to reason if it is given; otherwise to a new \"AbortError\" DOMException.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "ec312fe23298b30eb85356e2cbc97e66e6d0530b066ba856132b9b0d681b8409",
+      "sectionTitle": null
+    },
+    "concept-cd-replace": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "eff95b2b1d2aaf51bb3cd9894c970ec3b24d555e": {
+          "fragment": ":~:text=length%20%E2%88%92%20offset.-,Queue%20a%20mutation%20record%20of,data%20after%20offset%20code%20units.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Queue a mutation record of \"characterData\" for node with null, null, node’s data, « », « », null, and null. Insert data into node’s data after offset code units.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "fb400991a5c42503ae3b206c0ef48269cf565bc99889064d8c071d4d7d241665",
+      "sectionTitle": null
+    },
+    "concept-event-dispatch": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "4cfea3282ab8592ff58c0cef913a2e9d0a6f3485": {
+          "fragment": ":~:text=activationTarget%E2%80%99s%20legacy%2Dpre%2Dactivation%20behavior.-,For%20each%20item%20of%20event%E2%80%99s,%22capturing%22%2C%20and%20legacyOutputDidListenersThrowFlag%20if%20given.",
+          "fragmentUnique": true,
+          "quoteOriginal": "For each item of event’s path, in reverse order: If item’s shadow-adjusted target is non-null, then set event’s eventPhase attribute to AT_TARGET. Otherwise, set event’s eventPhase attribute to CAPTURING_PHASE. Invoke with item, event, \"capturing\", and legacyOutputDidListenersThrowFlag if given.",
+          "recordedOn": "2026-12-06"
+        },
+        "e08f1cf3c6560b5af0ef2867fc5a7b1b6d4d510d": {
+          "fragment": ":~:text=legacyOutputDidListenersThrowFlag%20if%20given.-,For%20each%20item%20of%20event%E2%80%99s,%22bubbling%22%2C%20and%20legacyOutputDidListenersThrowFlag%20if%20given.",
+          "fragmentUnique": true,
+          "quoteOriginal": "For each item of event’s path: If item’s shadow-adjusted target is non-null, then set event’s eventPhase attribute to AT_TARGET. Otherwise: If event’s bubbles attribute is false, then continue. Set event’s eventPhase attribute to BUBBLING_PHASE. Invoke with item, event, \"bubbling\", and legacyOutputDidListenersThrowFlag if given.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "d07c41dc659d17d28915ab33b877c806f51562347de628da2c55d5d9c5aa2ca0",
+      "sectionTitle": null
+    },
+    "concept-event-listener-inner-invoke": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "f1254134ce482511520d681dd4e4300bc6d1f8c9": {
+          "fragment": ":~:text=If%20event%E2%80%99s%20stop%20immediate%20propagation%20flag%20is%20set%2C%20then%20break.",
+          "fragmentUnique": true,
+          "quoteOriginal": "If event’s stop immediate propagation flag is set, then break.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "fd7041a0d414929974625949d7f68c7d6deb1008544a959bb13a8f0769976d1b",
+      "sectionTitle": null
+    },
+    "concept-event-listener-invoke": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "023dfe9d2e222fa3cc26066a50ed0b8399cb4f55": {
+          "fragment": ":~:text=If%20event%E2%80%99s%20stop%20propagation%20flag%20is%20set%2C%20then%20return.",
+          "fragmentUnique": true,
+          "quoteOriginal": "If event’s stop propagation flag is set, then return.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "7aa95d66f425d34dee8ba28453e0811b3cfa882964b9181301bee72e6284aaac",
+      "sectionTitle": null
+    },
+    "default-passive-value": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "30187c6fd8801d708d68771fb510b393a28cf87d": {
+          "fragment": ":~:text=Return%20true%20if%20all%20of,is%20eventTarget.%20%5BHTML%5D%20Return%20false.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Return true if all of the following are true: type is one of \"touchstart\", \"touchmove\", \"wheel\", or \"mousewheel\". [TOUCH-EVENTS] [UIEVENTS] eventTarget is a Window object, or is a node whose node document is eventTarget, or is a node whose node document’s document element is eventTarget, or is a node whose node document’s body element is eventTarget. [HTML] Return false.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "acbe05c662f6262f9e7a778d980b72d8134dd85fa1e429238c155712cd938d9e",
+      "sectionTitle": null
+    },
+    "dom-abortsignal-aborted": {
+      "blockKind": "enclosing-section",
+      "quotes": {
+        "3ac54066526c47ece3977f103d41807dddfb3856": {
+          "fragment": ":~:text=The%20aborted%20getter%20steps%20are,this%20is%20aborted%3B%20otherwise%20false.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The aborted getter steps are to return true if this is aborted; otherwise false.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "6d09c83f543bd9779d701e224b8132b74ecac6008d9103f9b539a09b92d8a9d7",
+      "sectionTitle": "Interface AbortSignal"
+    },
+    "dom-characterdata-data": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "cb92581cd33a5dee7d538c8e5601415a1c9791af": {
+          "fragment": ":~:text=The%20data%20getter%20steps%20are,length%2C%20and%20the%20given%20value.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The data getter steps are to return this’s data. Its setter steps are to replace data of this with 0, this’s length, and the given value.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "ade0b3d3420120d90fc8be61bb20ff2fda0869225c29908c83cb65722d3ed5c4",
+      "sectionTitle": null
+    },
+    "dom-eventtarget-dispatchevent": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "5a380f2033a9a45e8f9086bf87f2b9b09a198418": {
+          "fragment": ":~:text=The%20dispatchEvent(event)%20method%20steps%20are%3A,of%20dispatching%20event%20to%20this.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The dispatchEvent(event) method steps are: If event’s dispatch flag is set, or if its initialized flag is not set, then throw an \"InvalidStateError\" DOMException. Initialize event’s isTrusted attribute to false. Return the result of dispatching event to this.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "baf8c957342193a5c47b8a315ac28100a51533c1b9c62b015180f272c6d34c5a",
+      "sectionTitle": null
+    },
+    "dom-node-textcontent": {
+      "blockKind": "enclosing-section",
+      "quotes": {
+        "a712e8869b82e24642e28c00d12eebd0acee70e9": {
+          "fragment": ":~:text=To%20string%20replace%20all%20with,all%20with%20node%20within%20parent.",
+          "fragmentUnique": true,
+          "quoteOriginal": "To string replace all with a string string within a node parent, run these steps: Let node be null. If string is not the empty string, then set node to the result of creating a text node given parent’s node document and string. Replace all with node within parent.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "539d983498dc435a4c33174886069533b0140b13078d9b80ebe353b47764b659",
+      "sectionTitle": "Interface Node"
+    },
+    "interface-shadowroot": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "514217e2cd8cc902bd5b1efcf5da4d1bfebb6f61": {
+          "fragment": ":~:text=A%20shadow%20root%E2%80%99s%20get%20the,target%3B%20otherwise%20shadow%20root%E2%80%99s%20host.",
+          "fragmentUnique": true,
+          "quoteOriginal": "A shadow root’s get the parent algorithm, given an event, returns null if event’s composed flag is unset and shadow root is the root of event’s path’s first event path item’s invocation target; otherwise shadow root’s host.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "633e9890d177cc3a111d83a0653d0061d9ce1090f165647180c472b960084ae8",
+      "sectionTitle": "Interface ShadowRoot"
+    },
+    "set-the-canceled-flag": {
+      "blockKind": "enclosing-section",
+      "quotes": {
+        "f9e8a37d9401951b87ea5f07cb857889aec9d610": {
+          "fragment": ":~:text=To%20set%20the%20canceled%20flag%2C,flag%2C%20and%20do%20nothing%20otherwise.",
+          "fragmentUnique": true,
+          "quoteOriginal": "To set the canceled flag, given an event event, if event’s cancelable attribute value is true and event’s in passive listener flag is unset, then set event’s canceled flag, and do nothing otherwise.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "9ac13253ac66fbc49e9058a9243c28a257eb6a35b87b029697d5d2d5fc554bc3",
+      "sectionTitle": "Interface Event"
+    }
+  },
+  "specTitle": "DOM",
+  "statusText": null,
+  "url": "https://dom.spec.whatwg.org/"
+}

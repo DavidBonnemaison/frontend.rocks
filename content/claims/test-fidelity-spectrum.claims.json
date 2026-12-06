@@ -2,25 +2,134 @@
   "pageId": "test-fidelity-spectrum",
   "claims": [
     {
-      "id": "test-fidelity-spectrum/spec-vitest-browser-mode-architecture-1",
+      "id": "test-fidelity-spectrum/webdriver-remote-end-protocol",
       "type": "normative",
-      "statement": "Browser mode executes component tests inside a real browser page, providing native layout, CSS, and event dispatch without booting a full backend.",
+      "statement": "A WebDriver endpoint node is implemented by a user agent or similar program, and all remote end node types must be black-box indistinguishable over the wire protocol.",
       "proof": {
         "kind": "spec-quote",
-        "url": "https://vitest.dev/guide/browser/",
-        "anchor": "__unanchored__",
-        "quote": "Browser mode executes component tests inside a real browser page, providing native layout, CSS, and event dispatch without booting a full backend."
+        "url": "https://w3c.github.io/webdriver/",
+        "anchor": "nodes",
+        "quote": "The endpoint node is implemented by a user agent or a similar program. All remote end node types must be black-box indistinguishable from a remote end, from the point of view of local end, and so are bound by the requirements on a remote end in terms of the wire protocol."
       }
     },
     {
-      "id": "test-fidelity-spectrum/spec-testing-philosophy-isolate-test-user-vis-2",
+      "id": "test-fidelity-spectrum/webdriver-hit-testing-interactability",
       "type": "normative",
-      "statement": "Each E2E test should run in an isolated browser context and focus on critical user journeys rather than unit-level permutations.",
+      "statement": "WebDriver performs hit-testing to check whether pointer actions can reach an element, defining an interactable element as either pointer-interactable or keyboard-interactable.",
       "proof": {
         "kind": "spec-quote",
-        "url": "https://playwright.dev/docs/best-practices",
-        "anchor": "__unanchored__",
-        "quote": "Each E2E test should run in an isolated browser context and focus on critical user journeys rather than unit-level permutations."
+        "url": "https://w3c.github.io/webdriver/",
+        "anchor": "interactability",
+        "quote": "In order to determine if an element can be interacted with using pointer actions, WebDriver performs hit-testing to find if the interaction will be able to reach the requested element. An interactable element is an element which is either pointer-interactable or keyboard-interactable."
+      }
+    },
+    {
+      "id": "test-fidelity-spectrum/webdriver-obscured-paint-tree",
+      "type": "normative",
+      "statement": "An element is obscured under WebDriver when the pointer-interactable paint tree at its center point is empty or its first element is not an inclusive descendant of itself.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://w3c.github.io/webdriver/",
+        "anchor": "interactability",
+        "quote": "An element is obscured if the pointer-interactable paint tree at its center point is empty, or the first element in this tree is not an inclusive descendant of itself."
+      }
+    },
+    {
+      "id": "test-fidelity-spectrum/webdriver-element-click-intercepted",
+      "type": "normative",
+      "statement": "WebDriver Element Click scrolls the element's container into view and returns element not interactable if out of view or element click intercepted if obscured by another element.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://w3c.github.io/webdriver/",
+        "anchor": "element-click",
+        "quote": "Scroll into view the element's container. If element's container is still not in view, return error with error code element not interactable. If element's container is obscured by another element, return error with error code element click intercepted."
+      }
+    },
+    {
+      "id": "test-fidelity-spectrum/webdriver-get-element-rect",
+      "type": "normative",
+      "statement": "WebDriver Get Element Rect computes an element's absolute coordinates and bounding rectangle to return x, y, width, and height.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://w3c.github.io/webdriver/",
+        "anchor": "get-element-rect",
+        "quote": "Let coordinates be calculate the absolute position with session and element. Let rect be element's bounding rectangle. Let body be a new JSON Object initialized with: \"x\" The first value of coordinates. \"y\" The second value of coordinates. \"width\" Value of rect's width dimension. \"height\" Value of rect's height dimension."
+      }
+    },
+    {
+      "id": "test-fidelity-spectrum/webdriver-actions-virtual-input",
+      "type": "normative",
+      "statement": "The WebDriver Actions API provides a low-level interface for dispatching virtualized device input to the browser across discrete ticks.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://w3c.github.io/webdriver/",
+        "anchor": "actions",
+        "quote": "The Actions API provides a low-level interface for providing virtualized device input to the web browser. Conceptually, the Actions commands divide time into a series of ticks."
+      }
+    },
+    {
+      "id": "test-fidelity-spectrum/dom-dispatch-event-untrusted",
+      "type": "normative",
+      "statement": "Calling EventTarget.dispatchEvent(event) initializes the event's isTrusted attribute to false before dispatching it to the target.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://dom.spec.whatwg.org/",
+        "anchor": "dom-eventtarget-dispatchevent",
+        "quote": "The dispatchEvent(event) method steps are: If event's dispatch flag is set, or if its initialized flag is not set, then throw an \"InvalidStateError\" DOMException. Initialize event's isTrusted attribute to false. Return the result of dispatching event to this."
+      }
+    },
+    {
+      "id": "test-fidelity-spectrum/synthetic-dispatch-bypasses-occlusion",
+      "type": "observable",
+      "statement": "Across Chromium, Firefox, and WebKit, calling target.dispatchEvent() for click or keydown on an obscured button fires the listener with isTrusted equal to false, whereas an elementFromPoint() hit-test guard detects the covering overlay and skips dispatch.",
+      "scope": {
+        "engines": [
+          "chromium",
+          "firefox",
+          "webkit"
+        ]
+      },
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "test-fidelity-synthetic-event-untrusted",
+        "expectKeys": [
+          "click-obscured",
+          "keydown-obscured"
+        ]
+      }
+    },
+    {
+      "id": "test-fidelity-spectrum/element-from-point-detects-backdrop-occlusion",
+      "type": "observable",
+      "statement": "Across Chromium, Firefox, and WebKit, document.elementFromPoint() hits #backdrop under pointer-events: auto and reaches #submit under pointer-events: none, while synthetic dispatchEvent() fires with isTrusted false in both states.",
+      "scope": {
+        "engines": [
+          "chromium",
+          "firefox",
+          "webkit"
+        ]
+      },
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "test-fidelity-obscured-button-hit-test",
+        "expectKeys": [
+          "backdrop-pointer-events"
+        ]
+      }
+    },
+    {
+      "id": "test-fidelity-spectrum/synthetic-dom-misses-hit-test-occlusion",
+      "type": "derived",
+      "statement": "Synthetic dispatchEvent() executes DOM listeners with isTrusted false without running layout hit-testing, whereas real browser automation checks the paint tree via hit-testing and rejects clicks when an overlapping element obscures the target.",
+      "proof": {
+        "kind": "derived",
+        "from": [
+          "test-fidelity-spectrum/dom-dispatch-event-untrusted",
+          "test-fidelity-spectrum/webdriver-hit-testing-interactability",
+          "test-fidelity-spectrum/webdriver-element-click-intercepted",
+          "test-fidelity-spectrum/element-from-point-detects-backdrop-occlusion"
+        ],
+        "reasoning": "DOM dispatchEvent() initializes isTrusted to false and dispatches directly to the target even when an overlapping pointer-events: auto element covers it, whereas WebDriver Element Click runs paint-tree hit-testing and aborts with element click intercepted when another element obscures the target."
       }
     }
   ]

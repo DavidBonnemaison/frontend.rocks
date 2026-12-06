@@ -1,0 +1,263 @@
+{
+  "family": "whatwg",
+  "maturity": "living-standard",
+  "schemaVersion": 2,
+  "sections": {
+    "abort-fetch": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "f81e55c04098249f8489330ac32a9f33e28e4ff7": {
+          "fragment": ":~:text=To%20abort%20a%20fetch()%20call,error%3A%20Reject%20promise%20with%20error.",
+          "fragmentUnique": true,
+          "quoteOriginal": "To abort a fetch() call with a promise, request, responseObject, and an error: Reject promise with error.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "16867b45fe722eef039390e3e03e19de2f4848d4d0cc2cc662b7a9663ffa843a",
+      "sectionTitle": null
+    },
+    "concept-body-clone": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "5e4f94fbaac3e3490672abe769fde47cf53d64da": {
+          "fragment": ":~:text=To%20clone%20a%20body%20body%2C,members%20are%20copied%20from%20body.",
+          "fragmentUnique": true,
+          "quoteOriginal": "To clone a body body, run these steps: Let « out1, out2 » be the result of teeing body’s stream. Set body’s stream to out1. Return a body whose stream is out2 and other members are copied from body.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "b5150719e61055f6d8a62d08f4cc4fe133f54bb24135755f614aa72629ba98fa",
+      "sectionTitle": null
+    },
+    "concept-body-consume-body": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "3438164b369500da65cb583d8ec12d6cd94d38d5": {
+          "fragment": ":~:text=If%20object%20is%20unusable%2C%20then,promise%20rejected%20with%20a%20TypeError.",
+          "fragmentUnique": true,
+          "quoteOriginal": "If object is unusable, then return a promise rejected with a TypeError.",
+          "recordedOn": "2026-12-06"
+        },
+        "909826cb0972365f9f99544654d1bd3c4a563436": {
+          "fragment": ":~:text=promise%20with%20error.-,Let%20successSteps%20given%20a%20byte,run%20errorSteps%20with%20that%20exception.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Let successSteps given a byte sequence data be to resolve promise with the result of running convertBytesToJSValue with data. If that threw an exception, then run errorSteps with that exception.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "4d19652ea00934d67aae4e19b95c3592b2593c621a432cfb4b521259f0f8a295",
+      "sectionTitle": null
+    },
+    "concept-cors-check": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "f6e660ef550cbac441a61383502e549fcd9fd289": {
+          "fragment": ":~:text=then%20return%20failure.-,If%20request%E2%80%99s%20credentials%20mode%20is,then%20return%20success.%20Return%20failure.",
+          "fragmentUnique": true,
+          "quoteOriginal": "If request’s credentials mode is not \"include\" and origin is `*`, then return success. If the result of byte-serializing a request origin with request is not origin, then return failure. If request’s credentials mode is not \"include\", then return success. Let credentials be the result of getting `Access-Control-Allow-Credentials` from response’s header list. If credentials is `true`, then return success. Return failure.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "810d39387121b9a5b8c3da1fcaac414d14628ecf879d8cecc382a315caa22c3a",
+      "sectionTitle": null
+    },
+    "concept-filtered-response-opaque": {
+      "blockKind": "enclosing-section",
+      "quotes": {
+        "7daea00acaa1bdacb6912e93d8b7dabe35a156d0": {
+          "fragment": ":~:text=An%20opaque%20filtered%20response%20is,a%20new%20response%20body%20info.",
+          "fragmentUnique": true,
+          "quoteOriginal": "An opaque filtered response is a filtered response whose type is \"opaque\", URL list is « », status is 0, status message is the empty byte sequence, header list is « », body is null, and body info is a new response body info.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "fc91ea066643ad05cf2a6e5e575899141b53e6594930fbe934226932529573b3",
+      "sectionTitle": "Responses"
+    },
+    "concept-header-list-get": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "a7d2d3f4275dac2186f2224b06efd6f5a1fa5c45": {
+          "fragment": ":~:text=then%20return%20null.-,Return%20the%20values%20of%20all,by%200x2C%200x20%2C%20in%20order.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Return the values of all headers in list whose name is a byte-case-insensitive match for name, separated from each other by 0x2C 0x20, in order.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "1175d72b1b9c8d98a8e5fdc346404ec465b5b23480ea0eafaf002310525c081a",
+      "sectionTitle": null
+    },
+    "cors-preflight-request": {
+      "blockKind": "enclosing-section",
+      "quotes": {
+        "d59c10b43c6cd1c4ac8f454b93ece4a0731ba912": {
+          "fragment": ":~:text=A%20CORS%2Dpreflight%20request%20is%20a,the%20same%20resource%20might%20use.",
+          "fragmentUnique": true,
+          "quoteOriginal": "A CORS-preflight request is a CORS request that checks to see if the CORS protocol is understood. It uses `OPTIONS` as method and includes the following header: `Access-Control-Request-Method` Indicates which method a future CORS request to the same resource might use.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "27454b579ad70fd9d4f819a6f322fa18a89feb5fae0abce8c2b4999fe7a71643",
+      "sectionTitle": "HTTP requests"
+    },
+    "cors-safelisted-method": {
+      "blockKind": "enclosing-section",
+      "quotes": {
+        "293d59197c4e1202ff4e7450a5aa94ed0fc3b1ce": {
+          "fragment": ":~:text=A%20CORS%2Dsafelisted%20method%20is%20a,is%20%60GET%60%2C%20%60HEAD%60%2C%20or%20%60POST%60.",
+          "fragmentUnique": true,
+          "quoteOriginal": "A CORS-safelisted method is a method that is `GET`, `HEAD`, or `POST`.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "0379870474352058bad6e9585d3f4fef786f215bd3f0180d9b5429b30c3a153b",
+      "sectionTitle": "Methods"
+    },
+    "cors-safelisted-request-header": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "6263c7ff191d64f53cf80fdd91bb2d9e7475dc2a": {
+          "fragment": ":~:text=%60content%2Dtype%60%20If%20value%20contains%20a,or%20%22text%2Fplain%22%2C%20then%20return%20false.",
+          "fragmentUnique": true,
+          "quoteOriginal": "`content-type` If value contains a CORS-unsafe request-header byte, then return false. Let mimeType be the result of parsing the result of isomorphic decoding value. If mimeType is failure, then return false. If mimeType’s essence is not \"application/x-www-form-urlencoded\", \"multipart/form-data\", or \"text/plain\", then return false.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "88c06455dd1a7e2f50be8fd54b8344361efc21fcbf36b46eed7f2e603a0ac271",
+      "sectionTitle": null
+    },
+    "dom-body-bodyused": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "a87407bdb759452d2a41872bddcd84da375f4fc5": {
+          "fragment": ":~:text=The%20bodyUsed%20getter%20steps%20are,stream%20is%20disturbed%3B%20otherwise%20false.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The bodyUsed getter steps are to return true if this’s body is non-null and this’s body’s stream is disturbed; otherwise false.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "7abf69688a9541ee7cd43aa2db29021635fd034c964fe50a3e0f1e9010571454",
+      "sectionTitle": null
+    },
+    "dom-body-json": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "bc1040d6db4ca2eeeedc3ce42b46bbae355e9155": {
+          "fragment": ":~:text=The%20json()%20method%20steps%20are,and%20parse%20JSON%20from%20bytes.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The json() method steps are to return the result of running consume body with this and parse JSON from bytes.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "60b1812f39e1dfb75fdaeeb0d3cefc242b98a5519ed9599d8ef117c016e39607",
+      "sectionTitle": null
+    },
+    "dom-global-fetch": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "839d6fd53797b3df18aadc8c889e9f68e1243a7a": {
+          "fragment": ":~:text=Abort%20these%20steps.-,If%20response%20is%20a%20network,relevantRealm.%20Resolve%20p%20with%20responseObject.",
+          "fragmentUnique": true,
+          "quoteOriginal": "If response is a network error, then reject p with a TypeError and abort these steps. Set responseObject to the result of creating a Response object, given response, \"immutable\", and relevantRealm. Resolve p with responseObject.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "f9f12b9c24e8f535578476c733afbf45c231f03ae414427b25cc207ef5850158",
+      "sectionTitle": null
+    },
+    "dom-headers-set": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "45109cbb1fbdb6a917ae631103259ce877720926": {
+          "fragment": ":~:text=The%20set(name%2C%20value)%20method%20steps,value)%20in%20this%E2%80%99s%20header%20list.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The set(name, value) method steps are: Normalize value. If validating (name, value) for this returns false, then return. If this’s guard is \"request-no-cors\" and (name, value) is not a no-CORS-safelisted request-header, then return. Set (name, value) in this’s header list.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "f131ff39f06c42b1673ef15369bfa3d3358eb90966fdb85720701e1b994def3e",
+      "sectionTitle": null
+    },
+    "dom-request-clone": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "163f419564530837532190fdb21e2623769b3deb": {
+          "fragment": "",
+          "fragmentUnique": false,
+          "quoteOriginal": "The clone() method steps are: If this is unusable, then throw a TypeError. Let clonedRequest be the result of cloning this’s request.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "d6189c714fb3cdcef199da6e69f8ea8947b7ed956e20be23b759d851a2c00851",
+      "sectionTitle": null
+    },
+    "dom-response-clone": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "e9765f68524731dcd0ef1c0ff0c81b802c6d16ea": {
+          "fragment": "",
+          "fragmentUnique": false,
+          "quoteOriginal": "The clone() method steps are: If this is unusable, then throw a TypeError. Let clonedResponse be the result of cloning this’s response.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "8ac673b0a8ae5d199709d4d366eae36015e2ba611508da878db3783b9bbc1db8",
+      "sectionTitle": null
+    },
+    "dom-response-ok": {
+      "blockKind": "enclosing-section",
+      "quotes": {
+        "3cc7a1a5203c2e65819951f003b57239ca0c96f9": {
+          "fragment": ":~:text=The%20ok%20getter%20steps%20are,an%20ok%20status%3B%20otherwise%20false.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The ok getter steps are to return true if this’s response’s status is an ok status; otherwise false.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "807b2ff8b3fcf3891a9ecfa8506ed5e44c72f95592db51939434ea0b9ef2676b",
+      "sectionTitle": "Response class"
+    },
+    "http-access-control-max-age": {
+      "blockKind": "enclosing-section",
+      "quotes": {
+        "1213eec01fe9aeb1324002b564116cb7152a0b23": {
+          "fragment": ":~:text=%60Access%2DControl%2DMax%2DAge%60%20Indicates%20the%20number%20of,%60Access%2DControl%2DAllow%2DHeaders%60%20headers%20can%20be%20cached.",
+          "fragmentUnique": true,
+          "quoteOriginal": "`Access-Control-Max-Age` Indicates the number of seconds (5 by default) the information provided by the `Access-Control-Allow-Methods` and `Access-Control-Allow-Headers` headers can be cached.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "51754d1ec04cc456224840fcbb596452b91f1dcd9195c4771ba7b47e6b76707d",
+      "sectionTitle": "HTTP responses"
+    },
+    "no-cors-safelisted-request-header-name": {
+      "blockKind": "enclosing-section",
+      "quotes": {
+        "2eca3f30319b6a65319375e1df778866f5cea8c2": {
+          "fragment": ":~:text=A%20no%2DCORS%2Dsafelisted%20request%2Dheader%20name%20is,of%20%60Accept%60%20%60Accept%2DLanguage%60%20%60Content%2DLanguage%60%20%60Content%2DType%60",
+          "fragmentUnique": true,
+          "quoteOriginal": "A no-CORS-safelisted request-header name is a header name that is a byte-case-insensitive match for one of `Accept` `Accept-Language` `Content-Language` `Content-Type`",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "d702c11fe18cdac245714bf6905822d3c08942eb56275306dcb633bbcafbc5fe",
+      "sectionTitle": "Headers"
+    },
+    "ok-status": {
+      "blockKind": "enclosing-section",
+      "quotes": {
+        "f1bad474239fb40d868ca41b1b38f8c233a96132": {
+          "fragment": ":~:text=An%20ok%20status%20is%20a,range%20200%20to%20299%2C%20inclusive.",
+          "fragmentUnique": true,
+          "quoteOriginal": "An ok status is a status in the range 200 to 299, inclusive.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "017ad5c542914939d9709dcd1ec9839430751e9076f1849f2d80ee854e9b1ea3",
+      "sectionTitle": "Statuses"
+    }
+  },
+  "specTitle": "Fetch",
+  "statusText": null,
+  "url": "https://fetch.spec.whatwg.org/"
+}

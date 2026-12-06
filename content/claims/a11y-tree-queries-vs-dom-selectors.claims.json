@@ -2,25 +2,137 @@
   "pageId": "a11y-tree-queries-vs-dom-selectors",
   "claims": [
     {
-      "id": "a11y-tree-queries-vs-dom-selectors/spec-4-3-accessible-name-and-description-comp-1",
+      "id": "a11y-tree-queries-vs-dom-selectors/role-first-valid-token",
       "type": "normative",
-      "statement": "The accessible name is computed by traversing aria-labelledby, aria-label, native host language labeling elements, and descendant text content in priority order.",
+      "statement": "The first non-abstract WAI-ARIA role token (ASCII case-insensitive) in a role attribute defines the role exposed by the user agent.",
       "proof": {
         "kind": "spec-quote",
-        "url": "https://www.w3.org/TR/accname-1.2/",
-        "anchor": "__unanchored__",
-        "quote": "The accessible name is computed by traversing aria-labelledby, aria-label, native host language labeling elements, and descendant text content in priority order."
+        "url": "https://w3c.github.io/aria/",
+        "anchor": "host_general_role",
+        "quote": "The first token in the sequence of tokens in the role attribute value that is an ASCII case-insensitive match for the name of a non-abstract WAI-ARIA role defines the role according to which the user agent MUST process the element."
       }
     },
     {
-      "id": "a11y-tree-queries-vs-dom-selectors/spec-5-1-1-exclusion-from-the-accessibility-t-2",
+      "id": "a11y-tree-queries-vs-dom-selectors/aria-label-without-dom-text",
       "type": "normative",
-      "statement": "Elements with aria-hidden='true' or CSS display: none are not exposed in the accessibility tree.",
+      "statement": "Authors may name an element via aria-label when DOM text or tooltips are undesirable, but should use aria-labelledby when visible label text exists in the DOM.",
       "proof": {
         "kind": "spec-quote",
-        "url": "https://www.w3.org/TR/wai-aria-1.2/",
-        "anchor": "__unanchored__",
-        "quote": "Elements with aria-hidden='true' or CSS display: none are not exposed in the accessibility tree."
+        "url": "https://w3c.github.io/aria/",
+        "anchor": "aria-label",
+        "quote": "In the cases where DOM content or a tooltip is undesirable, authors MAY set the accessible name of the element using aria-label, if the element does not prohibit use of the attribute. If the label text is available in the DOM (i.e., typically visible text content), authors SHOULD use aria-labelledby and SHOULD NOT use aria-label."
+      }
+    },
+    {
+      "id": "a11y-tree-queries-vs-dom-selectors/aria-labelledby-beats-aria-label",
+      "type": "normative",
+      "statement": "When computing an element's accessible name property, user agents give precedence to aria-labelledby over aria-label.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://w3c.github.io/aria/",
+        "anchor": "aria-labelledby",
+        "quote": "As required by the Accessible Name and Description Computation [ACCNAME-1.2], user agents give precedence to aria-labelledby over aria-label when computing the accessible name property."
+      }
+    },
+    {
+      "id": "a11y-tree-queries-vs-dom-selectors/aria-hidden-excludes-subtree",
+      "type": "normative",
+      "statement": "An element is excluded from the accessibility tree if it or any accessibility ancestor is not rendered (such as display: none) or has aria-hidden=\"true\".",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://w3c.github.io/aria/",
+        "anchor": "aria-hidden",
+        "quote": "User agents determine an element's hidden status based on whether it is rendered, and the rendering is usually controlled by CSS. For example, an element whose display property is set to none is not rendered. An element will be excluded from the accessibility tree if it or any of its accessibility ancestors are hidden or have their aria-hidden attribute value set to true."
+      }
+    },
+    {
+      "id": "a11y-tree-queries-vs-dom-selectors/none-presentation-hides-element-role",
+      "type": "normative",
+      "statement": "On non-focusable elements, role=\"none\" or role=\"presentation\" suppresses the element's native semantics from accessibility APIs while still exposing non-presentational descendants.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://w3c.github.io/aria/",
+        "anchor": "none",
+        "quote": "For any element with a role of none/presentation and which is not focusable, the user agent MUST NOT expose the implicit native semantics of the element (the role and its states and properties) to accessibility APIs. However, the user agent MUST expose content and descendant elements that do not have an explicit or inherited role of none/presentation."
+      }
+    },
+    {
+      "id": "a11y-tree-queries-vs-dom-selectors/accname-host-label-precedence",
+      "type": "normative",
+      "statement": "In AccName computation, Host Language Label runs as an Otherwise fallback that reads native attributes (like alt) or elements (like HTML <label> or SVG <title>) unless the node is presentational.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://w3c.github.io/accname/",
+        "anchor": "computation-steps",
+        "quote": "Host Language Label: Otherwise, if the current node's native markup provides an attribute (e.g. alt) or element (e.g. HTML label or SVG title) that defines a text alternative, return that alternative in the form of a flat string as defined by the host language (e.g., HTML-AAM), unless the current node is exposed as presentational (role=\"presentation\" or role=\"none\", alt=\"\")."
+      }
+    },
+    {
+      "id": "a11y-tree-queries-vs-dom-selectors/accname-content-fallback",
+      "type": "normative",
+      "statement": "In AccName computation, Name From Content runs as the next Otherwise fallback when the node's role allows name from content or it is referenced by aria-labelledby, aria-describedby, or a host language label.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://w3c.github.io/accname/",
+        "anchor": "computation-steps",
+        "quote": "Name From Content: Otherwise, if the current node's role allows name from content, or if the current node is referenced by aria-labelledby, aria-describedby, or is a native host language text alternative element (e.g. label in HTML), or is a descendant of a native host language text alternative element:"
+      }
+    },
+    {
+      "id": "a11y-tree-queries-vs-dom-selectors/label-for-binds-control-and-focus",
+      "type": "observable",
+      "statement": "Across Chromium, Firefox, and WebKit, <label for=\"email\"> binds label.control, sets input.labels.length to 1, and forwards click activation to the input, whereas a <div> or a <label> without for leaves the input unbound.",
+      "scope": {
+        "engines": [
+          "chromium",
+          "firefox",
+          "webkit"
+        ]
+      },
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "a11y-label-association-control-binding",
+        "expectKeys": [
+          "explicit-for-binding",
+          "missing-for-attribute"
+        ]
+      }
+    },
+    {
+      "id": "a11y-tree-queries-vs-dom-selectors/native-button-focusable-and-disableable",
+      "type": "observable",
+      "statement": "Across Chromium, Firefox, and WebKit, a native <button> has tabIndex 0 and suppresses click events when disabled, whereas a <div class=\"btn\"> has tabIndex -1 and ignores disabled.",
+      "scope": {
+        "engines": [
+          "chromium",
+          "firefox",
+          "webkit"
+        ]
+      },
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "a11y-button-vs-div-keyboard-activation",
+        "expectKeys": [
+          "enabled-control",
+          "disabled-control"
+        ]
+      }
+    },
+    {
+      "id": "a11y-tree-queries-vs-dom-selectors/a11y-tree-contract-verifies-semantics-and-visibility",
+      "type": "derived",
+      "statement": "Computing ARIA roles, AccName precedence, and aria-hidden pruning separates accessible native controls (<button>, <label for>) from non-focusable <div> markup and hidden subtrees.",
+      "proof": {
+        "kind": "derived",
+        "from": [
+          "a11y-tree-queries-vs-dom-selectors/role-first-valid-token",
+          "a11y-tree-queries-vs-dom-selectors/aria-labelledby-beats-aria-label",
+          "a11y-tree-queries-vs-dom-selectors/aria-hidden-excludes-subtree",
+          "a11y-tree-queries-vs-dom-selectors/accname-host-label-precedence",
+          "a11y-tree-queries-vs-dom-selectors/label-for-binds-control-and-focus",
+          "a11y-tree-queries-vs-dom-selectors/native-button-focusable-and-disableable"
+        ],
+        "reasoning": "Role mapping selects non-abstract WAI-ARIA roles, aria-hidden prunes hidden subtrees, AccName resolves aria-labelledby over aria-label and native labels, and browser experiments show <label for> and <button> provide focus and disabled semantics that <div> lacks."
       }
     }
   ]

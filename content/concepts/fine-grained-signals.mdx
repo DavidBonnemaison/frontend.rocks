@@ -2,7 +2,7 @@
 id: fine-grained-signals
 title: Signals and Fine-Grained Reactivity (Reactive Graph)
 domain: state-architecture
-summary_tldr: "Reactive model built on a directed acyclic dependency graph (Signal, Computed, Effect) updating only subscribed DOM nodes without virtual tree diffing."
+summary_tldr: "Avoid subtree diffing on state writes: signals track Set dependencies, mutate bound Text nodes, and drop stale edges."
 relations:
   - target_id: event-loop-tasks-microtasks
     type: requires
@@ -11,9 +11,11 @@ relations:
     type: contrasts_with
     note: "Signals propagate arbitrary reactive value changes, whereas finite state machines enforce explicit transition guards."
 sources:
-  - "https://github.com/tc39/proposal-signals"
-last_verified_at: "2026-11-15"
-proof_status: unverified
+  - "https://dom.spec.whatwg.org/"
+  - "https://tc39.es/ecma262/multipage/keyed-collections.html"
+  - "https://tc39.es/ecma262/multipage/reflection.html"
+last_verified_at: "2026-12-06"
+proof_status: proven
 keywords:
   - "signals"
   - "TC39"
@@ -23,36 +25,55 @@ keywords:
 
 ## TL;DR
 
-A *Signal* wraps an observable value that automatically tracks reads inside a `computed` or `effect`. Writes propagate updates only to the exact nodes reading that value, in O(1) relative to DOM size.
+<C id="targeted-signal-dom-updates-preserve-siblings">Deduplicating effect subscriptions in a `Set` and mutating bound `Text.data` directly updates only the subscribed `Text` node while preserving sibling DOM nodes.</C> <C id="dynamic-dependency-cleanup">Across Chromium, Firefox, and WebKit, clearing stale subscriptions before re-evaluating a conditional effect prevents writes to the inactive branch signal from re-running it.</C>
 
 ## Interactive Lab
 
-Compare state update propagation between Virtual DOM (subtree re-render) and Signals in `PatternComparatorLab`.
+<Experiment id="fine-grained-signal-selective-dom-update" />
 
 ## Under the Hood
 
-1. **Automatic Tracking**: When a `computed` or `effect` runs, it pushes its context onto a global tracking stack; each `signal.get()` adds a `signal -> observer` edge.
-2. **Push-Pull Propagation**: Calling `signal.set(v)` marks descendants `Dirty` (Push) without eagerly recomputing lazy derived values, avoiding wasted [V8 Hidden Classes](/concepts/v8-hidden-classes-ic) allocations on unused branches.
-3. **Lazy Evaluation (Pull)**: A `computed` only recomputes when read, and short-circuits downstream effects (often flushed on the [Event Loop](/concepts/event-loop-tasks-microtasks) microtask checkpoint) if its new value equals the previous one.
+1. **Deduplicated Subscriber Sets**: <C id="set-add-deduplicates-subscribers">`Set.prototype.add` canonicalizes `-0`, deduplicates entries via `SameValue`, and appends each distinct value to `[[SetData]]` only once.</C>
+2. **Dependency Cleanup on Re-Run**: <C id="set-clear-empties-dependency-slots">`Set.prototype.clear` replaces every element in `[[SetData]]` with `empty` and returns `undefined`.</C>
+3. **Object-Keyed Dependency Maps**: <C id="weakmap-requires-weakly-held-keys">`WeakMap.prototype.set` throws a `TypeError` when `CanBeHeldWeakly(key)` is `false` and updates or appends `{ [[Key]], [[Value]] }` records in `[[WeakMapData]]`.</C>
+4. **Proxy Trap Forwarding**: <C id="reflect-get-forwards-receiver">`Reflect.get` converts the property key with `ToPropertyKey`, defaults `receiver` to `target` when omitted, and returns `target.[[Get]](propertyKey, receiver)`.</C> <C id="reflect-set-forwards-receiver">`Reflect.set` converts the key with `ToPropertyKey`, defaults `receiver` to `target` when omitted, and returns `target.[[Set]](propertyKey, value, receiver)`.</C>
+5. **In-Place `Text` Node Mutation**: <C id="characterdata-data-replaces-text-in-place">Setting `CharacterData.data` replaces the node's data from offset `0` across `this`'s length with the given value.</C> <C id="replace-data-queues-characterdata-mutation">DOM `replace data` queues a `characterData` mutation record with empty added and removed node sets and inserts the replacement string into the node's data.</C>
+
+<SpecQuote claim="characterdata-data-replaces-text-in-place" />
+
+<C id="selective-text-node-update">Across Chromium, Firefox, and WebKit, updating a signal-bound `Text` node via `CharacterData.data` queues one `characterData` mutation record and preserves the `Text` node and sibling elements, whereas `innerHTML` triggers `childList` replacement.</C>
+
+<Experiment id="fine-grained-signal-dynamic-dependency-cleanup" />
 
 ```js
-const count = signal(1);
-const doubled = computed(() => count.get() * 2);
-
-effect(() => {
-  // Re-runs ONLY when `doubled` actually changes
-  badgeEl.textContent = String(doubled.get());
-});
+let active = null;
+function signal(value) {
+  const subs = new Set();
+  return {
+    get() {
+      if (active) subs.add(active);
+      return value;
+    },
+    set(next) {
+      value = next;
+      for (const run of [...subs]) run();
+    },
+  };
+}
 ```
 
 ## Problem Genealogy
 
-- **2010 (KnockoutJS Observables)**: Early reactive graph with auto-tracking, but without glitch-free guarantees.
-- **2013 (React Virtual DOM)**: Full subtree re-rendering plus diff reconciliation to simplify the mental model, trading CPU cycles for a `useEffect` dependency array that everyone eventually misconfigures.
-- **2024+ (TC39 Signals Proposal)**: Standardizing a glitch-free reactive primitive shared across frameworks.
+<C id="selective-text-node-update">Replacing a parent's `innerHTML` queues `childList` replacement across the subtree, whereas updating a signal-bound `Text` node via `CharacterData.data` queues a single `characterData` mutation and preserves sibling elements.</C> <C id="dynamic-dependency-cleanup">Clearing dependency sets before re-evaluating a conditional effect prevents writes on inactive branches from re-running that effect.</C>
 
 ## Production Pitfalls
 
-- **Effects writing to tracked signals (infinite loop)**: An `effect` mutating a signal it reads re-triggers the graph indefinitely until stack overflow.
-- **Losing reactivity via destructuring**: Extracting `const v = signal.get()` outside the tracked execution scope breaks dynamic subscription.
-- **When not to use Signals**: For simple forms or mostly static pages, native DOM primitives avoid unnecessary abstraction overhead; for multi-step workflows with illegal state combinations, pair or replace raw signals with [Finite State Machines](/concepts/finite-state-machines-ui).
+- **`TypeError` on Primitive Keys**: <C id="weakmap-requires-weakly-held-keys">`WeakMap.prototype.set` throws a `TypeError` when `CanBeHeldWeakly(key)` is `false`.</C>
+- **Phantom Re-Runs on Inactive Branches**: <C id="dynamic-dependency-cleanup">Retaining stale dependency edges causes inactive signal writes to re-run conditional effects.</C>
+
+### When not to use
+
+<Advice>
+Do not pass primitive keys to `WeakMap` or omit dependency cleanup across conditional branches.
+Use [Finite State Machines](/concepts/finite-state-machines-ui) for transition guards and [Event Loop](/concepts/event-loop-tasks-microtasks) microtasks for batched flushes.
+</Advice>
