@@ -1,0 +1,23 @@
+{
+  "family": "whatwg",
+  "maturity": "living-standard",
+  "schemaVersion": 2,
+  "sections": {
+    "storage-quota": {
+      "blockKind": "enclosing-section",
+      "quotes": {
+        "56d6e290c6f2e5bd98de1abe62d707d0f9ca2bf2": {
+          "fragment": ":~:text=The%20storage%20quota%20of%20a,of%20bytes%20it%20can%20hold.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The storage quota of a storage shelf is an implementation-defined conservative estimate of the total amount of bytes it can hold.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "8bb120f97bd92d822ff02cc1fc3e10ded1b8633c7c945bba4a39a6a2af60b81b",
+      "sectionTitle": "Usage and quota"
+    }
+  },
+  "specTitle": "Storage",
+  "statusText": null,
+  "url": "https://storage.spec.whatwg.org/"
+}

@@ -1,0 +1,36 @@
+{
+  "family": "w3c-ed",
+  "maturity": "editors-draft",
+  "schemaVersion": 2,
+  "sections": {
+    "lock-manager-held-lock-set": {
+      "blockKind": "enclosing-section",
+      "quotes": {
+        "445c22455482ba0760a7e6fef94318964e73e690": {
+          "fragment": ":~:text=When%20lock%20lock%E2%80%99s%20waiting%20promise,on%20the%20lock%20task%20queue%3A",
+          "fragmentUnique": true,
+          "quoteOriginal": "When lock lock’s waiting promise settles (fulfills or rejects), enqueue the following steps on the lock task queue:",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "30f71f02c264f45afed636017c63f5bf789af970d83d85256b638fd810d360c8",
+      "sectionTitle": "Locks"
+    },
+    "request-a-lock": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "03dd33e5f4b676c4cfca673539e6dcac496860ac": {
+          "fragment": ":~:text=If%20ifAvailable%20is%20true%20and%20request%20is%20not%20grantable%3A",
+          "fragmentUnique": true,
+          "quoteOriginal": "If ifAvailable is true and request is not grantable:",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "b25aa725953627e06608c425ed392048f1cfa116025ce8e09b3c9b39934775e5",
+      "sectionTitle": null
+    }
+  },
+  "specTitle": "Web Locks API",
+  "statusText": null,
+  "url": "https://w3c.github.io/web-locks/"
+}

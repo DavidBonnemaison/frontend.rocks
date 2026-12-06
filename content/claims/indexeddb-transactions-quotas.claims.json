@@ -2,14 +2,70 @@
   "pageId": "indexeddb-transactions-quotas",
   "claims": [
     {
-      "id": "indexeddb-transactions-quotas/spec-indexeddb-api-3-0-2-4-transactions-1",
+      "id": "indexeddb-transactions-quotas/transaction-state-active-inactive",
       "type": "normative",
-      "statement": "A transaction created using transaction() is active immediately upon creation, and auto-commits as soon as the event loop finishes executing requests and no new requests are placed against it.",
+      "statement": "An IndexedDB transaction is active when created and during request event dispatch, and becomes inactive once control returns to the event loop without new requests.",
       "proof": {
         "kind": "spec-quote",
         "url": "https://w3c.github.io/IndexedDB/",
-        "anchor": "transaction-lifetime-concept",
-        "quote": "A transaction created using transaction() is active immediately upon creation, and auto-commits as soon as the event loop finishes executing requests and no new requests are placed against it."
+        "anchor": "transaction-lifecycle",
+        "quote": "A transaction is in this state when it is first created, and during dispatch of an event from a request associated with the transaction."
+      }
+    },
+    {
+      "id": "indexeddb-transactions-quotas/transaction-mode-scope-isolation",
+      "type": "normative",
+      "statement": "Transaction modes ensure that two requests placed against different transactions can execute in any order without affecting what resulting data is stored in the database.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://w3c.github.io/IndexedDB/",
+        "anchor": "transaction-lifecycle",
+        "quote": "Transaction modes ensure that two requests placed against different transactions can execute in any order without affecting what resulting data is stored in the database."
+      }
+    },
+    {
+      "id": "indexeddb-transactions-quotas/storage-quota-shelf-limit",
+      "type": "normative",
+      "statement": "The storage quota of a storage shelf is an implementation-defined conservative estimate of the total amount of bytes it can hold.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://storage.spec.whatwg.org/",
+        "anchor": "storage-quota",
+        "quote": "The storage quota of a storage shelf is an implementation-defined conservative estimate of the total amount of bytes it can hold."
+      }
+    },
+    {
+      "id": "indexeddb-transactions-quotas/exp-idb-auto-commit",
+      "type": "observable",
+      "statement": "Awaiting a macrotask inside an IndexedDB transaction causes the next store.put() to throw TransactionInactiveError, while synchronous chaining succeeds.",
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "idb-transaction-auto-commit-inactive",
+        "expectKeys": [
+          "idb-auto-commit"
+        ]
+      }
+    },
+    {
+      "id": "indexeddb-transactions-quotas/exp-idb-readwrite-serialization",
+      "type": "observable",
+      "statement": "Overlapping readwrite transactions on the same object store execute serially so tx2 observes tx1 writes and completes after tx1.",
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "idb-readwrite-store-serialization",
+        "expectKeys": [
+          "idb-readwrite-serialization"
+        ]
+      }
+    },
+    {
+      "id": "indexeddb-transactions-quotas/indexeddb-browser-support",
+      "type": "support",
+      "statement": "IndexedDB is Baseline Widely available (since 2024-03-20).",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "api.IDBFactory",
+        "webFeatureId": "indexeddb"
       }
     }
   ]

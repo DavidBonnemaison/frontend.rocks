@@ -19,8 +19,9 @@ relations:
 sources:
   - "https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API/Using_IndexedDB"
   - "https://w3c.github.io/IndexedDB/"
-last_verified_at: "2026-11-15"
-proof_status: unverified
+  - "https://storage.spec.whatwg.org/"
+last_verified_at: "2026-12-06"
+proof_status: proven
 keywords:
   - "IndexedDB"
   - "TransactionInactiveError"
@@ -31,40 +32,41 @@ web_feature_id: indexeddb
 
 ## TL;DR
 
-IndexedDB stores structured-cloned JavaScript objects in indexed B-trees on disk. Every read or write runs inside a scoped transaction that auto-commits the moment the [Event Loop](/concepts/event-loop-tasks-microtasks) drains with no pending `IDBRequest`s, while capacity is governed by dynamic origin-wide storage quotas.
+<C id="indexeddb-transactions-quotas/indexeddb-browser-support">Baseline Widely available: IndexedDB is supported across Chromium, Firefox, and Safari.</C> <C id="indexeddb-transactions-quotas/transaction-state-active-inactive">An IndexedDB transaction stays active during creation and request event dispatch on the [Event Loop](/concepts/event-loop-tasks-microtasks), and becomes inactive once control returns without new requests.</C>
 
 ## Interactive Lab
 
-Trace why `await fetch()` inside an open IndexedDB transaction triggers `TransactionInactiveError`.
+<Experiment id="idb-transaction-auto-commit-inactive" />
+
+<Experiment id="idb-readwrite-store-serialization" />
 
 ## Under the Hood
 
-An IndexedDB transaction behaves like a bank vault's dead-man switch: the door locks shut the instant you stop feeding it requests, even if you only stepped away to check the network.
+1. **Transaction Lifecycle**: <C id="indexeddb-transactions-quotas/transaction-state-active-inactive">A transaction is active when created and during dispatch of an event from an associated request, becoming inactive once control returns to the event loop without new requests.</C> <C id="indexeddb-transactions-quotas/exp-idb-auto-commit">Awaiting a macrotask inside an IndexedDB transaction causes the next `store.put()` to throw `TransactionInactiveError`, while synchronous chaining succeeds.</C>
+2. **Serialization**: <C id="indexeddb-transactions-quotas/transaction-mode-scope-isolation">Transaction modes ensure that two requests placed against different transactions can execute in any order without affecting what resulting data is stored in the database.</C> <C id="indexeddb-transactions-quotas/exp-idb-readwrite-serialization">Overlapping `readwrite` transactions on the same object store execute serially so `tx2` observes `tx1` writes and completes after `tx1`.</C>
+3. **Storage Quota**: <C id="indexeddb-transactions-quotas/storage-quota-shelf-limit">The storage quota of a storage shelf is an implementation-defined conservative estimate of the total amount of bytes it can hold.</C>
 
-1. **Scope Locking**: Multiple `readonly` transactions execute concurrently; a `readwrite` transaction blocks overlapping `readwrite` transactions on the same object store.
-2. **Microtask Auto-Commit**: After `IDBRequest.onsuccess` fires, if no new request is queued before microtasks drain, the engine commits the transaction automatically.
-3. **Quota & Eviction**: Browsers allocate a percentage of free disk per origin (`navigator.storage.estimate()`) and evict `best-effort` origins under disk pressure unless granted `navigator.storage.persist()`.
+<SpecQuote claim="indexeddb-transactions-quotas/transaction-state-active-inactive" />
 
 ```js
-// Safe pattern: resolve async I/O BEFORE opening the transaction
 const payload = await fetch('/api/doc/42').then((r) => r.json());
 const tx = db.transaction('docs', 'readwrite');
 const store = tx.objectStore('docs');
 store.put(payload);
-await new Promise((resolve, reject) => {
-  tx.oncomplete = () => resolve();
-  tx.onerror = () => reject(tx.error);
-});
 ```
 
 ## Problem Genealogy
 
-- **2010 (Web SQL Deprecated)**: SQLite-over-SQL was abandoned over dialect lock-in, leaving IndexedDB as the sole structured client database.
-- **2014 (Quota Management API)**: Unified IndexedDB, Cache API, and [OPFS](/concepts/opfs-origin-private-fs) under one origin quota pool.
-- **2023+ (SQLite-on-Wasm + OPFS)**: Large analytical apps increasingly bypass IndexedDB's structured-clone tax by storing raw SQLite pages in OPFS.
+<C id="indexeddb-transactions-quotas/transaction-mode-scope-isolation">Transaction modes ensure that two requests placed against different transactions execute without corrupting database state.</C>
 
 ## Production Pitfalls
 
-- **Awaiting non-IDB promises inside a transaction**: `await fetch()` or `await new Promise(setTimeout)` closes the transaction and throws `TransactionInactiveError` on the next write.
-- **Large `structuredClone` payloads on the main thread**: Writing 50 MB blobs in one `store.put()` stalls the UI thread; run heavy writes in a [Dedicated Web Worker](/concepts/dedicated-web-workers).
-- **When not to use IndexedDB**: For sequential binary file streaming, SQLite page files, or append-only logs, use OPFS instead of serializing chunks into B-tree records; for multi-tab mutexes or offline conflict resolution, pair it with [BroadcastChannel & Web Locks](/concepts/broadcast-channel-web-locks) and [Local-First Sync & CRDTs](/concepts/local-first-sync-crdt).
+<Advice>
+Resolve network `fetch()` calls before opening an IndexedDB transaction; pair IndexedDB with [OPFS](/concepts/opfs-origin-private-fs) for binary files or [Local-First Sync & CRDTs](/concepts/local-first-sync-crdt) for multi-device conflict resolution.
+</Advice>
+
+### When not to use
+
+<Advice>
+Use OPFS instead of IndexedDB for sequential binary file streaming; pair with [BroadcastChannel & Web Locks](/concepts/broadcast-channel-web-locks) for cross-tab mutexes.
+</Advice>

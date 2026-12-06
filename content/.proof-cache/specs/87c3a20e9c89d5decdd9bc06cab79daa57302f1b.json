@@ -74,6 +74,19 @@
       "sectionSha256": "431280399bbd0de17b65d07d2604bb09d5e53a5a9936304f7b66b05bdf94fbac",
       "sectionTitle": "Transactions"
     },
+    "transaction-lifecycle": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "ce549582aaf0953ffb6c687e1eb553c4b806592e": {
+          "fragment": ":~:text=the%20following%3A%20active-,A%20transaction%20is%20in%20this,request%20associated%20with%20the%20transaction.",
+          "fragmentUnique": true,
+          "quoteOriginal": "A transaction is in this state when it is first created, and during dispatch of an event from a request associated with the transaction.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "c5e9dd04093ed1d9bbe129390597fb75ec02abc03c26ad67e3280a5b3706a810",
+      "sectionTitle": "Transaction lifecycle"
+    },
     "upgrade-transaction-steps": {
       "blockKind": "heading-section",
       "quotes": {

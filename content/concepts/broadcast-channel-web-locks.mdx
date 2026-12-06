@@ -11,10 +11,10 @@ relations:
     type: under_the_hood
     note: "Web Locks prevent NoModificationAllowedError when multiple tabs open the same OPFS file."
 sources:
-  - "https://developer.mozilla.org/en-US/docs/Web/API/Broadcast_Channel_API"
-  - "https://developer.mozilla.org/en-US/docs/Web/API/Web_Locks_API"
-last_verified_at: "2026-11-15"
-proof_status: unverified
+  - "https://html.spec.whatwg.org/multipage/web-messaging.html"
+  - "https://w3c.github.io/web-locks/"
+last_verified_at: "2026-12-06"
+proof_status: proven
 keywords:
   - "BroadcastChannel"
   - "Web Locks"
@@ -25,26 +25,28 @@ web_feature_id: broadcast-channel
 
 ## TL;DR
 
-`BroadcastChannel` delivers structured-cloned messages to every same-origin tab, iframe, and worker subscribed to a channel name. `navigator.locks.request()` adds an async mutex managed by the browser process that automatically releases when the callback's Promise settles or the tab crashes.
+<C id="broadcast-channel-web-locks/broadcast-channel-browser-support">Baseline Widely available: BroadcastChannel is supported across Chromium, Firefox, and Safari.</C> <C id="broadcast-channel-web-locks/broadcast-channel-origin-scoping">Pages on a single origin in different browsing contexts can send notifications to each other via `BroadcastChannel`.</C> <C id="broadcast-channel-web-locks/web-locks-exclusive-shared-grant">A Web Lock is held until its callback completes and its returned promise settles.</C>
 
 ## Interactive Lab
 
-Step through cross-tab leader election using `navigator.locks.request()` and `BroadcastChannel`.
+<Experiment id="broadcast-channel-sender-exclusion" />
+
+<Experiment id="web-locks-if-available-contention" />
 
 ## Under the Hood
 
-`localStorage` `storage` events were a leaky bulletin board; `BroadcastChannel` is a dedicated intercom, and `navigator.locks` is the physical keycard that ensures only one tab writes to [OPFS](/concepts/opfs-origin-private-fs) or [IndexedDB](/concepts/indexeddb-transactions-quotas) at a time.
+1. **Sender Exclusion**: <C id="broadcast-channel-web-locks/exp-broadcast-sender-exclusion">Calling `postMessage` on a `BroadcastChannel` delivers the `message` event to other open instances on the same channel while excluding the sender.</C>
+2. **Lock Lifetime**: <C id="broadcast-channel-web-locks/web-locks-exclusive-shared-grant">A Web Lock is held until the callback function completes and its returned promise settles.</C> <Advice>Use Web Locks when coordinating writes to [OPFS](/concepts/opfs-origin-private-fs) across tabs.</Advice>
+3. **Non-Blocking Contention**: <C id="broadcast-channel-web-locks/web-locks-if-available-returns-null">If the `ifAvailable` option is `true`, the lock is only granted if it can be without additional waiting.</C> <C id="broadcast-channel-web-locks/exp-web-locks-if-available">Calling `navigator.locks.request` with `ifAvailable: true` invokes the callback with `null` immediately while a held lock queues standard requests until release.</C>
 
-1. **Origin Partitioning**: Both APIs are partitioned by `(origin, top-level site)` in modern storage-partitioned browsers, blocking cross-site tracking.
-2. **Sender Exclusion**: `channel.postMessage(msg)` dispatches `message` events to *other* contexts on the channel, never back to the sender instance.
-3. **Crash-Safe Leases**: Because the browser process owns the lock table, killing a tab's renderer process immediately releases its held locks to the next queued waiter.
+<SpecQuote claim="broadcast-channel-web-locks/web-locks-if-available-returns-null" />
 
 ```js
 const bus = new BroadcastChannel('auth-sync');
 
 async function refreshSessionOnce() {
   await navigator.locks.request('auth-refresh', { ifAvailable: true }, async (lock) => {
-    if (!lock) return; // Another tab already holds the refresh lock
+    if (!lock) return;
     const token = await fetch('/api/refresh', { method: 'POST' }).then((r) => r.text());
     bus.postMessage({ type: 'TOKEN_UPDATED', token });
   });
@@ -53,12 +55,16 @@ async function refreshSessionOnce() {
 
 ## Problem Genealogy
 
-- **2009 (`localStorage` `storage` event)**: Synchronous string-only cross-tab hack that failed inside workers and stalled the main thread.
-- **2016 (`BroadcastChannel`)**: Added structured-cloned async pub/sub across windows and workers.
-- **2022 (`Web Locks API`)**: Replaced brittle `localStorage` timestamp heartbeats with kernel-style async mutexes.
+<C id="broadcast-channel-web-locks/broadcast-channel-origin-scoping">Pages on a single origin opened by the same user in different unrelated browsing contexts can send notifications to each other via `BroadcastChannel`.</C>
 
 ## Production Pitfalls
 
-- **Holding a lock forever for leader election**: If a leader tab sleeps in [bfcache](/concepts/bfcache-navigation) while holding a lock, it can stall other tabs unless you release locks on `pagehide` or use `AbortController`.
-- **Nested lock deadlocks**: Acquiring lock `A` then `B` in one tab and `B` then `A` in another hangs both queues permanently; pass an `AbortSignal` timeout.
-- **When not to use `BroadcastChannel`**: Cross-origin iframes cannot share a `BroadcastChannel`; use `window.postMessage()` with explicit `targetOrigin` checks instead.
+<Advice>
+Avoid holding Web Locks across `bfcache` transitions or nested lock acquisitions without an `AbortController` timeout, and inspect [Event Loop](/concepts/event-loop-tasks-microtasks) task ordering during contention.
+</Advice>
+
+### When not to use
+
+<Advice>
+Release Web Locks on `pagehide` or via `AbortController`; use `window.postMessage` with explicit `targetOrigin` checks for cross-origin iframes.
+</Advice>

@@ -1,0 +1,23 @@
+{
+  "family": "whatwg",
+  "maturity": "living-standard",
+  "schemaVersion": 2,
+  "sections": {
+    "broadcasting-to-other-browsing-contexts": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "f9ca18d2192d393a8e1d936fff430817877ad876": {
+          "fragment": ":~:text=Pages%20on%20a%20single%20origin,send%20notifications%20to%20each%20other",
+          "fragmentUnique": true,
+          "quoteOriginal": "Pages on a single origin opened by the same user in the same user agent but in different unrelated browsing contexts sometimes need to send notifications to each other",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "efe42b08be4b058ecf91383e668086a7e92ad0f35dada6bb5b3adb7ba9e674af",
+      "sectionTitle": "Broadcasting to other browsing contexts"
+    }
+  },
+  "specTitle": "HTML",
+  "statusText": null,
+  "url": "https://html.spec.whatwg.org/multipage/web-messaging.html"
+}

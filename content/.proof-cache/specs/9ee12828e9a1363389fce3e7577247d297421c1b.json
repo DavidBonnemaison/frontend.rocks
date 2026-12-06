@@ -1,0 +1,62 @@
+{
+  "family": "w3c-ed",
+  "maturity": "editors-draft",
+  "schemaVersion": 2,
+  "sections": {
+    "clients-claim": {
+      "blockKind": "section",
+      "quotes": {
+        "f515921a2cf667d1970583f91000a715962917d8": {
+          "fragment": ":~:text=If%20the%20service%20worker%20is,rejected%20with%20an%20%22InvalidStateError%22%20DOMException.",
+          "fragmentUnique": true,
+          "quoteOriginal": "If the service worker is not an active worker, return a promise rejected with an \"InvalidStateError\" DOMException.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "69704248dc98f61cfdc382921bcdde78240136ffdea9aa837a7dd25f6825b718",
+      "sectionTitle": "claim()"
+    },
+    "installation-algorithm": {
+      "blockKind": "section",
+      "quotes": {
+        "7b512cad38257ba856de184c8b9b38cde15b1e4a": {
+          "fragment": ":~:text=via%20cache%20mode.-,Run%20the%20Update%20Registration%20State,and%20worker%20as%20the%20arguments.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Run the Update Registration State algorithm passing registration, \"installing\" and worker as the arguments.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "85bf0002bd1685a0c9188faf0da5366a24aaa380a7373fa02eb27435d9d7d2e2",
+      "sectionTitle": "Install"
+    },
+    "service-worker-concept": {
+      "blockKind": "section",
+      "quotes": {
+        "cd0867b402d8cedf8943d0ac383daf2e92eedfae": {
+          "fragment": ":~:text=worker%20client%E2%80%99s%20origin.-,A%20service%20worker%20has%20an,%22installed%22%2C%20%22activating%22%2C%20%22activated%22%2C%20and%20%22redundant%22.",
+          "fragmentUnique": true,
+          "quoteOriginal": "A service worker has an associated state, which is one of \"parsed\", \"installing\", \"installed\", \"activating\", \"activated\", and \"redundant\".",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "fd6d2de2d3800a13d59b2283e2098a7ac740e85f97b6ced1787b447c618326c2",
+      "sectionTitle": "Service Worker"
+    },
+    "update-registration-state-algorithm": {
+      "blockKind": "section",
+      "quotes": {
+        "857e10abe4058700123b1ade3f78c51b5b5d5a87": {
+          "fragment": ":~:text=Set%20registration%E2%80%99s%20waiting%20worker%20to%20source.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Set registration’s waiting worker to source.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "5d62a71a9449601130a3841507c6ea84c06bd0f594c08b765b88eb4530f62905",
+      "sectionTitle": "Update Registration State"
+    }
+  },
+  "specTitle": "Service Workers Nightly",
+  "statusText": null,
+  "url": "https://w3c.github.io/ServiceWorker/"
+}
