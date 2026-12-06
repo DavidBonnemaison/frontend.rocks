@@ -133,6 +133,16 @@
         ],
         "reasoning": "Crypto.subtle is exposed only in [SecureContext], generateKey() passes extractable and usages to construct an opaque CryptoKey, and exportKey() rejects with InvalidAccessError when [[extractable]] is false while AES-GCM encrypt() still succeeds."
       }
+    },
+    {
+      "id": "web-crypto-subtle/support-web-cryptography",
+      "type": "support",
+      "statement": "Web Cryptography is Baseline Widely available (since 2020-03-19).",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "api.SubtleCrypto",
+        "webFeatureId": "web-cryptography"
+      }
     }
   ]
 }

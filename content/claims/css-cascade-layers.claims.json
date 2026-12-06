@@ -130,6 +130,16 @@
         ],
         "reasoning": "Because declarations outside explicit layers enter an implicit final layer ordered after every named layer, and normal rules select the latest layer before specificity is compared, unlayered normal styles override all named layers."
       }
+    },
+    {
+      "id": "css-cascade-layers/support-cascade-layers",
+      "type": "support",
+      "statement": "Cascade layers is Baseline Widely available (since 2024-09-14).",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "css.at-rules.layer",
+        "webFeatureId": "cascade-layers"
+      }
     }
   ]
 }

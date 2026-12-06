@@ -131,6 +131,16 @@
         ],
         "reasoning": "Because show popover promotes the element to the top layer, auto mode enforces light dismiss via matching pointerdown/pointerup targets, and opening a sibling auto popover dismisses prior open siblings, popover=\"auto\" handles stacking and outside-click dismissal natively."
       }
+    },
+    {
+      "id": "popover-api-light-dismiss/support-popover",
+      "type": "support",
+      "statement": "Popover is Baseline Newly available (since 2025-01-27).",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "html.global_attributes.popover",
+        "webFeatureId": "popover"
+      }
     }
   ]
 }

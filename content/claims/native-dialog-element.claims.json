@@ -131,6 +131,16 @@
         ],
         "reasoning": "Because showModal() adds the dialog to the document's top layer and blocks the node document while bypassing ancestor z-index: 1 stacking contexts and overflow: hidden clipping, modals escape local traps in place without reparenting nodes."
       }
+    },
+    {
+      "id": "native-dialog-element/support-dialog",
+      "type": "support",
+      "statement": "<dialog> is Baseline Widely available (since 2024-09-14).",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "html.elements.dialog",
+        "webFeatureId": "dialog"
+      }
     }
   ]
 }

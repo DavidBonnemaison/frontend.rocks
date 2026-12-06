@@ -23,7 +23,7 @@ test.describe('Analytics event instrumentation', () => {
   test('tracks experiment_interact once per pageview on step-machine labs @smoke', async ({
     page,
   }) => {
-    await page.goto('/concepts/event-loop-tasks-microtasks/', { waitUntil: 'networkidle' });
+    await page.goto('/concepts/dom-cssom-construction/', { waitUntil: 'networkidle' });
 
     const nextBtn = page.getByTestId('lab-next');
     await expect(nextBtn).toBeVisible();
@@ -32,7 +32,7 @@ test.describe('Analytics event instrumentation', () => {
 
     const events = await readDebugEvents(page);
     const labEvents = events.filter(
-      (e) => e.event && e.path === 'experiment_interact/event-loop-tasks-microtasks',
+      (e) => e.event && e.path === 'experiment_interact/dom-cssom-construction',
     );
     expect(labEvents).toHaveLength(1);
   });
@@ -64,7 +64,7 @@ test.describe('Analytics event instrumentation', () => {
 
   test('tracks embed_copy when copying a lab iframe snippet', async ({ page, context }) => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-    await page.goto('/concepts/event-loop-tasks-microtasks/', { waitUntil: 'networkidle' });
+    await page.goto('/concepts/dom-cssom-construction/', { waitUntil: 'networkidle' });
 
     const embedBtn = page.getByTestId('lab-embed-button');
     await expect(embedBtn).toBeVisible();
@@ -92,7 +92,7 @@ test.describe('Analytics event instrumentation', () => {
       return route.fulfill({ status: 200, contentType: 'text/html', body: '' });
     });
 
-    await page.goto('/concepts/event-loop-tasks-microtasks/', { waitUntil: 'networkidle' });
+    await page.goto('/concepts/dom-cssom-construction/', { waitUntil: 'networkidle' });
 
     const firstSourceLink = page.locator('#sources a').first();
     await expect(firstSourceLink).toBeVisible();

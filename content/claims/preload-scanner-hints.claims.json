@@ -71,6 +71,13 @@
       "id": "preload-scanner-hints/preload-as-attribute-reflected-and-supported",
       "type": "observable",
       "statement": "Across Chromium, Firefox, and WebKit, link.relList.supports('preload') returns true while unsupported rel tokens return false, and setting the as attribute to 'image' or 'script' reflects directly on link.as.",
+      "scope": {
+        "engines": [
+          "chromium",
+          "firefox",
+          "webkit"
+        ]
+      },
       "proof": {
         "kind": "experiment",
         "experimentId": "preload-link-as-attribute-support",
@@ -78,32 +85,25 @@
           "preload-as-image",
           "preload-as-script"
         ]
-      },
-      "scope": {
-        "engines": [
-          "chromium",
-          "firefox",
-          "webkit"
-        ]
       }
     },
     {
       "id": "preload-scanner-hints/fetchpriority-reflects-known-keywords-and-defaults-auto",
       "type": "observable",
       "statement": "Across Chromium, Firefox, and WebKit, setting fetchpriority to 'high' or 'low' reflects on img.fetchPriority and link.fetchPriority, whereas an invalid keyword falls back to 'auto', and relList.supports('preconnect') returns true.",
+      "scope": {
+        "engines": [
+          "chromium",
+          "firefox",
+          "webkit"
+        ]
+      },
       "proof": {
         "kind": "experiment",
         "experimentId": "preload-link-fetchpriority-reflection",
         "expectKeys": [
           "priority-high",
           "priority-low"
-        ]
-      },
-      "scope": {
-        "engines": [
-          "chromium",
-          "firefox",
-          "webkit"
         ]
       }
     },
@@ -118,6 +118,16 @@
           "preload-scanner-hints/modulepreload-populates-module-map"
         ],
         "reasoning": "Because preload places resources only in the preload cache using destination and crossorigin rules from the link element while modulepreload uses module-script fetch semantics and commits directly into the document's module map, modulepreload prevents a mismatch or missed module-map hit when preloading ES modules."
+      }
+    },
+    {
+      "id": "preload-scanner-hints/support-fetch-priority",
+      "type": "support",
+      "statement": "Fetch priority is Baseline Newly available (since 2024-10-29).",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "html.elements.link.fetchpriority",
+        "webFeatureId": "fetch-priority"
       }
     }
   ]

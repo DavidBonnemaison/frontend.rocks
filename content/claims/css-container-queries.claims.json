@@ -130,6 +130,16 @@
         ],
         "reasoning": "Because container-type: inline-size applies inline-size containment rather than two-axis size containment, it breaks the inline sizing dependency so @container width queries resolve while child content still determines the container's block height instead of collapsing to 0px."
       }
+    },
+    {
+      "id": "css-container-queries/support-container-queries",
+      "type": "support",
+      "statement": "Container queries (size) is Baseline Widely available (since 2025-08-14).",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "css.at-rules.container",
+        "webFeatureId": "container-queries"
+      }
     }
   ]
 }

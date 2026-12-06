@@ -133,6 +133,16 @@
         ],
         "reasoning": "require-trusted-types-for enables sink enforcement so raw strings fail with TypeError unless converted by a default policy or an allowlisted TrustedTypePolicy producing TrustedHTML, while textContent replaces children with a Text node and never uses an HTML sink."
       }
+    },
+    {
+      "id": "dom-xss-trusted-types/support-trusted-types",
+      "type": "support",
+      "statement": "Trusted types is Baseline Newly available (since 2026-02-24).",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "api.TrustedTypePolicyFactory",
+        "webFeatureId": "trusted-types"
+      }
     }
   ]
 }

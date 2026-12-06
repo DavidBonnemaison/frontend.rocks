@@ -99,7 +99,7 @@ test.describe('Lab behaviours', () => {
     page,
   }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto('/concepts/event-loop-tasks-microtasks/', { waitUntil: 'networkidle' });
+    await page.goto('/concepts/dom-cssom-construction/', { waitUntil: 'networkidle' });
 
     const lab = page.getByTestId('lab-step-machine');
     await expect(lab).toBeVisible();
