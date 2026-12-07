@@ -84,7 +84,7 @@
     "@fontsource/ibm-plex-mono": "5.3.0",
     "@fontsource/inter": "^5.3.0",
     "@fontsource/newsreader": "5.3.0",
-    "@playwright/test": "^1.65.1",
+    "@playwright/test": "^1.65.2",
     "@resvg/resvg-js": "^2.6.2",
     "@types/culori": "4.0.1",
     "@types/d3-force": "3.0.10",
