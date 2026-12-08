@@ -313,3 +313,13 @@
 {"kind":"claim","at":"2026-12-07T11:30:50.487Z","claimId":"web-crypto-subtle/subtlecrypto-generatekey-usages","from":null,"to":"proven"}
 {"kind":"claim","at":"2026-12-07T11:30:50.487Z","claimId":"web-crypto-subtle/subtlecrypto-secure-context","from":null,"to":"proven"}
 {"kind":"claim","at":"2026-12-07T11:30:50.487Z","claimId":"web-crypto-subtle/support-web-cryptography","from":null,"to":"proven"}
+{"kind":"run","at":"2026-12-08T13:16:27.848Z","engines":{"chromium":"159.0.8154.6","firefox":"159.0","webkit":"27.2"},"playwright":"1.65.1","os":"linux","distro":"ubuntu-26.04","totals":{"proven":300,"diverges":0,"failed":130,"stale":9,"pending":0},"durationMs":329085,"infraErrors":0}
+{"kind":"claim","at":"2026-12-08T13:16:27.848Z","claimId":"dom-event-propagation/canceled-flag-requires-non-passive","from":"proven","to":"stale"}
+{"kind":"claim","at":"2026-12-08T13:16:27.848Z","claimId":"dom-event-propagation/shadow-root-composed-boundary","from":"proven","to":"stale"}
+{"kind":"claim","at":"2026-12-08T13:16:27.848Z","claimId":"dom-xss-trusted-types/textcontent-replaces-with-text-node","from":"proven","to":"stale"}
+{"kind":"claim","at":"2026-12-08T13:16:27.848Z","claimId":"dom-xss-trusted-types/trusted-types-plus-safe-sinks-eliminate-raw-strings","from":"proven","to":"stale"}
+{"kind":"claim","at":"2026-12-08T13:16:27.848Z","claimId":"network-interception-har-replay/body-clone-tees-stream","from":"proven","to":"stale"}
+{"kind":"claim","at":"2026-12-08T13:16:27.848Z","claimId":"network-interception-har-replay/synthetic-response-replay-mechanics","from":"proven","to":"stale"}
+{"kind":"claim","at":"2026-12-08T13:16:27.848Z","claimId":"optimistic-ui-rollback/fetch-abort-rejects-promise","from":"proven","to":"stale"}
+{"kind":"claim","at":"2026-12-08T13:16:27.848Z","claimId":"runtime-boundary-validation/consume-body-rejects-on-parse-exception","from":"proven","to":"stale"}
+{"kind":"claim","at":"2026-12-08T13:16:27.848Z","claimId":"state-topology-boundaries/urlsearchparams-updates-url-query","from":"proven","to":"stale"}
