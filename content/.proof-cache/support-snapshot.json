@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-02T03:44:36.814Z",
+  "generatedAt": "2026-12-08T19:11:13.693Z",
   "dataVersions": {
-    "bcd": "8.1.9",
+    "bcd": "8.1.10",
     "webFeatures": "3.47.0"
   },
   "features": {
@@ -668,5 +668,216 @@
       }
     }
   },
-  "bcdKeys": {}
+  "bcdKeys": {
+    "api.SubtleCrypto": {
+      "chrome": {
+        "status": "supported",
+        "since": "37"
+      },
+      "chrome_android": {
+        "status": "supported",
+        "since": "37"
+      },
+      "edge": {
+        "status": "supported",
+        "since": "12"
+      },
+      "firefox": {
+        "status": "supported",
+        "since": "34"
+      },
+      "firefox_android": {
+        "status": "supported",
+        "since": "34"
+      },
+      "safari": {
+        "status": "supported",
+        "since": "11"
+      },
+      "safari_ios": {
+        "status": "supported",
+        "since": "11"
+      }
+    },
+    "api.TrustedTypePolicyFactory": {
+      "chrome": {
+        "status": "supported",
+        "since": "83"
+      },
+      "chrome_android": {
+        "status": "supported",
+        "since": "83"
+      },
+      "edge": {
+        "status": "supported",
+        "since": "83"
+      },
+      "firefox": {
+        "status": "supported",
+        "since": "148"
+      },
+      "firefox_android": {
+        "status": "supported",
+        "since": "148"
+      },
+      "safari": {
+        "status": "supported",
+        "since": "26"
+      },
+      "safari_ios": {
+        "status": "supported",
+        "since": "26"
+      }
+    },
+    "css.at-rules.container": {
+      "chrome": {
+        "status": "supported",
+        "since": "105"
+      },
+      "chrome_android": {
+        "status": "supported",
+        "since": "105"
+      },
+      "edge": {
+        "status": "supported",
+        "since": "105"
+      },
+      "firefox": {
+        "status": "supported",
+        "since": "110"
+      },
+      "firefox_android": {
+        "status": "supported",
+        "since": "110"
+      },
+      "safari": {
+        "status": "supported",
+        "since": "16"
+      },
+      "safari_ios": {
+        "status": "supported",
+        "since": "16"
+      }
+    },
+    "css.at-rules.layer": {
+      "chrome": {
+        "status": "supported",
+        "since": "99"
+      },
+      "chrome_android": {
+        "status": "supported",
+        "since": "99"
+      },
+      "edge": {
+        "status": "supported",
+        "since": "99"
+      },
+      "firefox": {
+        "status": "supported",
+        "since": "97"
+      },
+      "firefox_android": {
+        "status": "supported",
+        "since": "97"
+      },
+      "safari": {
+        "status": "supported",
+        "since": "15.4"
+      },
+      "safari_ios": {
+        "status": "supported",
+        "since": "15.4"
+      }
+    },
+    "html.elements.dialog": {
+      "chrome": {
+        "status": "supported",
+        "since": "37"
+      },
+      "chrome_android": {
+        "status": "supported",
+        "since": "37"
+      },
+      "edge": {
+        "status": "supported",
+        "since": "79"
+      },
+      "firefox": {
+        "status": "supported",
+        "since": "98"
+      },
+      "firefox_android": {
+        "status": "supported",
+        "since": "98"
+      },
+      "safari": {
+        "status": "supported",
+        "since": "15.4"
+      },
+      "safari_ios": {
+        "status": "supported",
+        "since": "15.4"
+      }
+    },
+    "html.elements.link.fetchpriority": {
+      "chrome": {
+        "status": "supported",
+        "since": "101"
+      },
+      "chrome_android": {
+        "status": "supported",
+        "since": "101"
+      },
+      "edge": {
+        "status": "supported",
+        "since": "101"
+      },
+      "firefox": {
+        "status": "supported",
+        "since": "132"
+      },
+      "firefox_android": {
+        "status": "supported",
+        "since": "132"
+      },
+      "safari": {
+        "status": "supported",
+        "since": "17.2"
+      },
+      "safari_ios": {
+        "status": "supported",
+        "since": "17.2"
+      }
+    },
+    "html.global_attributes.popover": {
+      "chrome": {
+        "status": "supported",
+        "since": "114"
+      },
+      "chrome_android": {
+        "status": "supported",
+        "since": "114"
+      },
+      "edge": {
+        "status": "supported",
+        "since": "114"
+      },
+      "firefox": {
+        "status": "supported",
+        "since": "125"
+      },
+      "firefox_android": {
+        "status": "supported",
+        "since": "125"
+      },
+      "safari": {
+        "status": "supported",
+        "since": "17"
+      },
+      "safari_ios": {
+        "status": "supported",
+        "since": "17"
+      }
+    }
+  }
 }
