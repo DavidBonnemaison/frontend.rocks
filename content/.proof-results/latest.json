@@ -11,7 +11,7 @@
       "status": "proven"
     },
     "a11y-tree-queries-vs-dom-selectors/accname-content-fallback": {
-      "checkedAt": "2026-12-10T16:55:03.108Z",
+      "checkedAt": "2026-12-11T18:13:27.548Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -21,7 +21,7 @@
       "status": "proven"
     },
     "a11y-tree-queries-vs-dom-selectors/accname-host-label-precedence": {
-      "checkedAt": "2026-12-10T16:55:02.583Z",
+      "checkedAt": "2026-12-11T18:13:27.217Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -31,7 +31,7 @@
       "status": "proven"
     },
     "a11y-tree-queries-vs-dom-selectors/aria-hidden-excludes-subtree": {
-      "checkedAt": "2026-12-10T16:55:02.543Z",
+      "checkedAt": "2026-12-11T18:13:27.179Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -41,7 +41,7 @@
       "status": "proven"
     },
     "a11y-tree-queries-vs-dom-selectors/aria-label-without-dom-text": {
-      "checkedAt": "2026-12-10T16:55:02.507Z",
+      "checkedAt": "2026-12-11T18:13:27.141Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -51,7 +51,7 @@
       "status": "proven"
     },
     "a11y-tree-queries-vs-dom-selectors/aria-labelledby-beats-aria-label": {
-      "checkedAt": "2026-12-10T16:55:02.526Z",
+      "checkedAt": "2026-12-11T18:13:27.160Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -61,7 +61,7 @@
       "status": "proven"
     },
     "a11y-tree-queries-vs-dom-selectors/label-for-binds-control-and-focus": {
-      "checkedAt": "2026-12-10T16:55:47.149Z",
+      "checkedAt": "2026-12-11T18:14:10.439Z",
       "detail": null,
       "engines": {
         "chromium": "pass",
@@ -75,7 +75,7 @@
       "status": "proven"
     },
     "a11y-tree-queries-vs-dom-selectors/native-button-focusable-and-disableable": {
-      "checkedAt": "2026-12-10T16:55:47.149Z",
+      "checkedAt": "2026-12-11T18:14:10.439Z",
       "detail": null,
       "engines": {
         "chromium": "pass",
@@ -89,7 +89,7 @@
       "status": "proven"
     },
     "a11y-tree-queries-vs-dom-selectors/none-presentation-hides-element-role": {
-      "checkedAt": "2026-12-10T16:55:02.563Z",
+      "checkedAt": "2026-12-11T18:13:27.197Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -99,7 +99,7 @@
       "status": "proven"
     },
     "a11y-tree-queries-vs-dom-selectors/role-first-valid-token": {
-      "checkedAt": "2026-12-10T16:55:01.900Z",
+      "checkedAt": "2026-12-11T18:13:26.462Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -109,7 +109,7 @@
       "status": "proven"
     },
     "abortcontroller-cancellation/spec-3-2-interface-abortcontroller-1": {
-      "checkedAt": "2026-12-10T16:55:03.112Z",
+      "checkedAt": "2026-12-11T18:13:27.554Z",
       "detail": "Quote not found verbatim in normative text of #interface-abortcontroller.",
       "engines": null,
       "failingSince": null,
@@ -119,7 +119,7 @@
       "status": "failed"
     },
     "accessibility-tree-aria/spec-wai-aria-1-2-1-2-accessibility-tree-1": {
-      "checkedAt": "2026-12-10T16:55:04.010Z",
+      "checkedAt": "2026-12-11T18:13:28.366Z",
       "detail": "Anchor \"#intro_ria_accessibility_tree\" not found in specification.",
       "engines": null,
       "failingSince": null,
@@ -129,7 +129,7 @@
       "status": "failed"
     },
     "actor-over-worker-architecture/spec-10-1-2-processing-model-1": {
-      "checkedAt": "2026-12-10T16:55:04.037Z",
+      "checkedAt": "2026-12-11T18:13:28.394Z",
       "detail": "Claim has no spec anchor. Run: npm run proof:verify-specs -- --suggest-anchors --claim actor-over-worker-architecture/spec-10-1-2-processing-model-1",
       "engines": null,
       "failingSince": null,
@@ -139,7 +139,7 @@
       "status": "failed"
     },
     "async-clipboard-activation/spec-clipboard-api-and-events-6-2-1-writetext-1": {
-      "checkedAt": "2026-12-10T16:55:04.037Z",
+      "checkedAt": "2026-12-11T18:13:28.394Z",
       "detail": "Quote not found verbatim in normative text of #dom-clipboard-writetext.",
       "engines": null,
       "failingSince": null,
@@ -149,7 +149,7 @@
       "status": "failed"
     },
     "async-determinism-fake-timers/cancelled-timer-aborts-task": {
-      "checkedAt": "2026-12-10T16:55:04.599Z",
+      "checkedAt": "2026-12-11T18:13:29.465Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -159,7 +159,7 @@
       "status": "proven"
     },
     "async-determinism-fake-timers/clear-timeout-cancels-pending-task": {
-      "checkedAt": "2026-12-10T16:55:47.149Z",
+      "checkedAt": "2026-12-11T18:14:10.439Z",
       "detail": null,
       "engines": {
         "chromium": "pass",
@@ -173,7 +173,7 @@
       "status": "proven"
     },
     "async-determinism-fake-timers/cleartimeout-removes-id": {
-      "checkedAt": "2026-12-10T16:55:04.598Z",
+      "checkedAt": "2026-12-11T18:13:29.464Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -183,7 +183,7 @@
       "status": "proven"
     },
     "async-determinism-fake-timers/event-loop-runs-task-then-microtask-checkpoint": {
-      "checkedAt": "2026-12-10T16:55:04.601Z",
+      "checkedAt": "2026-12-11T18:13:29.469Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -193,7 +193,7 @@
       "status": "proven"
     },
     "async-determinism-fake-timers/microtask-checkpoint-drains-queue": {
-      "checkedAt": "2026-12-10T16:55:05.571Z",
+      "checkedAt": "2026-12-11T18:13:29.913Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -203,7 +203,7 @@
       "status": "proven"
     },
     "async-determinism-fake-timers/settimeout-setinterval-init-steps": {
-      "checkedAt": "2026-12-10T16:55:04.191Z",
+      "checkedAt": "2026-12-11T18:13:28.620Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -223,7 +223,7 @@
       "status": "proven"
     },
     "async-determinism-fake-timers/timer-microtask-drains-before-next-timer": {
-      "checkedAt": "2026-12-10T16:55:47.149Z",
+      "checkedAt": "2026-12-11T18:14:10.439Z",
       "detail": null,
       "engines": {
         "chromium": "pass",
@@ -237,7 +237,7 @@
       "status": "proven"
     },
     "async-determinism-fake-timers/timer-negative-and-nesting-clamp": {
-      "checkedAt": "2026-12-10T16:55:04.594Z",
+      "checkedAt": "2026-12-11T18:13:29.456Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -247,7 +247,7 @@
       "status": "proven"
     },
     "async-determinism-fake-timers/timer-queues-task-on-timer-source": {
-      "checkedAt": "2026-12-10T16:55:04.596Z",
+      "checkedAt": "2026-12-11T18:13:29.460Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -257,7 +257,7 @@
       "status": "proven"
     },
     "beacon-api-visibilitychange/spec-beacon-api-3-1-sendbeacon-method-1": {
-      "checkedAt": "2026-12-10T16:55:05.580Z",
+      "checkedAt": "2026-12-11T18:13:29.921Z",
       "detail": "Quote not found verbatim in normative text of #sendbeacon-method.",
       "engines": null,
       "failingSince": null,
@@ -267,7 +267,7 @@
       "status": "failed"
     },
     "bfcache-navigation/cross-origin-iframe-masks-blocking-reason": {
-      "checkedAt": "2026-12-10T16:55:06.436Z",
+      "checkedAt": "2026-12-11T18:13:30.816Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -277,7 +277,7 @@
       "status": "proven"
     },
     "bfcache-navigation/history-step-reactivates-unchanged-entry": {
-      "checkedAt": "2026-12-10T16:55:06.438Z",
+      "checkedAt": "2026-12-11T18:13:30.820Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -287,7 +287,7 @@
       "status": "proven"
     },
     "bfcache-navigation/pagehide-visibilitychange-preserve-persisted": {
-      "checkedAt": "2026-12-10T16:55:47.149Z",
+      "checkedAt": "2026-12-11T18:14:10.439Z",
       "detail": null,
       "engines": {
         "chromium": "pass",
@@ -311,7 +311,7 @@
       "status": "proven"
     },
     "bfcache-navigation/pagetransition-exposes-boolean-persisted": {
-      "checkedAt": "2026-12-10T16:55:47.149Z",
+      "checkedAt": "2026-12-11T18:14:10.439Z",
       "detail": null,
       "engines": {
         "chromium": "pass",
@@ -325,7 +325,7 @@
       "status": "proven"
     },
     "bfcache-navigation/reactivate-fires-pageshow-persisted": {
-      "checkedAt": "2026-12-10T16:55:05.700Z",
+      "checkedAt": "2026-12-11T18:13:30.060Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -335,7 +335,7 @@
       "status": "proven"
     },
     "bfcache-navigation/reactivate-resets-autocomplete-off": {
-      "checkedAt": "2026-12-10T16:55:06.430Z",
+      "checkedAt": "2026-12-11T18:13:30.808Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -345,7 +345,7 @@
       "status": "proven"
     },
     "bfcache-navigation/reactivate-shifts-suspended-timers": {
-      "checkedAt": "2026-12-10T16:55:06.426Z",
+      "checkedAt": "2026-12-11T18:13:30.804Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -355,7 +355,7 @@
       "status": "proven"
     },
     "bfcache-navigation/unsalvageable-records-blocking-reason": {
-      "checkedAt": "2026-12-10T16:55:06.433Z",
+      "checkedAt": "2026-12-11T18:13:30.812Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -365,7 +365,7 @@
       "status": "proven"
     },
     "block-formatting-context/spec-3-2-block-formatting-contexts-1": {
-      "checkedAt": "2026-12-10T16:55:06.442Z",
+      "checkedAt": "2026-12-11T18:13:30.825Z",
       "detail": "Quote not found verbatim in normative text of #block-formatting-context.",
       "engines": null,
       "failingSince": null,
@@ -375,7 +375,7 @@
       "status": "failed"
     },
     "broadcast-channel-web-locks/spec-html-living-standard-9-5-broadcasting-to-1": {
-      "checkedAt": "2026-12-10T16:55:06.838Z",
+      "checkedAt": "2026-12-11T18:13:31.188Z",
       "detail": "Quote not found verbatim in normative text of #broadcasting-to-other-browsing-contexts.",
       "engines": null,
       "failingSince": null,
@@ -385,7 +385,7 @@
       "status": "failed"
     },
     "broadcast-channel-web-locks/spec-web-locks-api-4-lock-managers-2": {
-      "checkedAt": "2026-12-10T16:55:07.348Z",
+      "checkedAt": "2026-12-11T18:13:31.779Z",
       "detail": "Quote not found verbatim in normative text of #api-lock-manager.",
       "engines": null,
       "failingSince": null,
@@ -395,7 +395,7 @@
       "status": "failed"
     },
     "browser-rendering-pipeline/containing-block-drives-box-sizing-and-positioning": {
-      "checkedAt": "2026-12-10T16:55:07.592Z",
+      "checkedAt": "2026-12-11T18:13:31.992Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -405,7 +405,7 @@
       "status": "proven"
     },
     "browser-rendering-pipeline/content-visibility-auto-triggers-extra-layout-pass": {
-      "checkedAt": "2026-12-10T16:55:07.571Z",
+      "checkedAt": "2026-12-11T18:13:31.971Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -415,7 +415,7 @@
       "status": "proven"
     },
     "browser-rendering-pipeline/css-box-tree-generated-from-element-tree": {
-      "checkedAt": "2026-12-10T16:55:07.588Z",
+      "checkedAt": "2026-12-11T18:13:31.988Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -425,7 +425,7 @@
       "status": "proven"
     },
     "browser-rendering-pipeline/document-order-parent-before-child": {
-      "checkedAt": "2026-12-10T16:55:07.532Z",
+      "checkedAt": "2026-12-11T18:13:31.933Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -445,7 +445,7 @@
       "status": "proven"
     },
     "browser-rendering-pipeline/hidden-or-render-blocked-documents-skipped": {
-      "checkedAt": "2026-12-10T16:55:07.512Z",
+      "checkedAt": "2026-12-11T18:13:31.909Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -455,7 +455,7 @@
       "status": "proven"
     },
     "browser-rendering-pipeline/interleaved-dom-writes-and-reads-force-layout-thrashing": {
-      "checkedAt": "2026-12-10T16:55:47.149Z",
+      "checkedAt": "2026-12-11T18:14:10.439Z",
       "detail": null,
       "engines": {
         "chromium": "pass",
@@ -469,7 +469,7 @@
       "status": "proven"
     },
     "browser-rendering-pipeline/intersection-observer-and-paint-follow-layout": {
-      "checkedAt": "2026-12-10T16:55:07.580Z",
+      "checkedAt": "2026-12-11T18:13:31.980Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -479,7 +479,7 @@
       "status": "proven"
     },
     "browser-rendering-pipeline/raf-executes-before-resize-observer-in-frame": {
-      "checkedAt": "2026-12-10T16:55:47.149Z",
+      "checkedAt": "2026-12-11T18:14:10.439Z",
       "detail": null,
       "engines": {
         "chromium": "pass",
@@ -502,7 +502,7 @@
       "status": "proven"
     },
     "browser-rendering-pipeline/raf-runs-before-style-layout-and-resize-observer": {
-      "checkedAt": "2026-12-10T16:55:07.552Z",
+      "checkedAt": "2026-12-11T18:13:31.952Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -512,7 +512,7 @@
       "status": "proven"
     },
     "browser-rendering-pipeline/rendering-pipeline-callback-order": {
-      "checkedAt": "2026-12-10T16:55:07.542Z",
+      "checkedAt": "2026-12-11T18:13:31.943Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -522,7 +522,7 @@
       "status": "proven"
     },
     "browser-rendering-pipeline/rendering-step-runs-as-event-loop-task": {
-      "checkedAt": "2026-12-10T16:55:07.502Z",
+      "checkedAt": "2026-12-11T18:13:31.897Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -532,7 +532,7 @@
       "status": "proven"
     },
     "browser-rendering-pipeline/resize-observer-loop-repeats-style-and-layout": {
-      "checkedAt": "2026-12-10T16:55:07.561Z",
+      "checkedAt": "2026-12-11T18:13:31.961Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -542,7 +542,7 @@
       "status": "proven"
     },
     "browser-rendering-pipeline/resize-observer-mutation-loop-triggers-error-event": {
-      "checkedAt": "2026-12-10T16:55:47.149Z",
+      "checkedAt": "2026-12-11T18:14:10.439Z",
       "detail": null,
       "engines": {
         "chromium": "pass",
@@ -555,7 +555,7 @@
       "status": "proven"
     },
     "browser-rendering-pipeline/unnecessary-rendering-skipped-without-raf": {
-      "checkedAt": "2026-12-10T16:55:07.522Z",
+      "checkedAt": "2026-12-11T18:13:31.922Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -565,7 +565,7 @@
       "status": "proven"
     },
     "browser-top-layer/spec-6-top-layer-1": {
-      "checkedAt": "2026-12-10T16:55:07.597Z",
+      "checkedAt": "2026-12-11T18:13:31.999Z",
       "detail": "Quote not found verbatim in normative text of #top-layer.",
       "engines": null,
       "failingSince": null,
@@ -575,7 +575,7 @@
       "status": "failed"
     },
     "cdn-edge-cache-keys/spec-rfc-9111-section-4-1-calculating-cache-k-1": {
-      "checkedAt": "2026-12-10T16:55:08.038Z",
+      "checkedAt": "2026-12-11T18:13:32.393Z",
       "detail": "www.rfc-editor.org/rfc/rfc9111 is not an allowed normative source.",
       "engines": null,
       "failingSince": null,
@@ -585,7 +585,7 @@
       "status": "failed"
     },
     "cdn-edge-cache-keys/spec-rfc-9211-the-cache-status-http-response-2": {
-      "checkedAt": "2026-12-10T16:55:08.038Z",
+      "checkedAt": "2026-12-11T18:13:32.393Z",
       "detail": "www.rfc-editor.org/rfc/rfc9211 is not an allowed normative source.",
       "engines": null,
       "failingSince": null,
@@ -595,7 +595,7 @@
       "status": "failed"
     },
     "client-side-router-internals/spec-7-2-7-the-navigation-api-1": {
-      "checkedAt": "2026-12-10T16:55:08.038Z",
+      "checkedAt": "2026-12-11T18:13:32.393Z",
       "detail": "Section #navigation-api declares itself non-normative.",
       "engines": null,
       "failingSince": null,
@@ -605,7 +605,7 @@
       "status": "failed"
     },
     "client-storage-schema-migrations/spec-idbdatabase-versionchange-event-2": {
-      "checkedAt": "2026-12-10T16:55:08.857Z",
+      "checkedAt": "2026-12-11T18:13:33.362Z",
       "detail": "developer.mozilla.org/en-US/docs/Web/API/IDBDatabase/versionchange_event is not an allowed normative source.",
       "engines": null,
       "failingSince": null,
@@ -615,7 +615,7 @@
       "status": "failed"
     },
     "client-storage-schema-migrations/spec-w3c-indexeddb-3-0-upgrade-transaction-1": {
-      "checkedAt": "2026-12-10T16:55:08.596Z",
+      "checkedAt": "2026-12-11T18:13:32.997Z",
       "detail": "Quote not found verbatim in normative text of #upgrade-transaction-steps.",
       "engines": null,
       "failingSince": null,
@@ -625,7 +625,7 @@
       "status": "failed"
     },
     "command-pattern-event-sourcing-ui/spec-event-sourcing-pattern-1": {
-      "checkedAt": "2026-12-10T16:55:08.857Z",
+      "checkedAt": "2026-12-11T18:13:33.362Z",
       "detail": "martinfowler.com/eaaDev/EventSourcing.html is not an allowed normative source.",
       "engines": null,
       "failingSince": null,
@@ -635,7 +635,7 @@
       "status": "failed"
     },
     "command-pattern-event-sourcing-ui/spec-pure-reducers-serializable-actions-2": {
-      "checkedAt": "2026-12-10T16:55:08.857Z",
+      "checkedAt": "2026-12-11T18:13:33.362Z",
       "detail": "redux.js.org/understanding/thinking-in-redux/three-principles is not an allowed normative source.",
       "engines": null,
       "failingSince": null,
@@ -645,7 +645,7 @@
       "status": "failed"
     },
     "compression-brotli-dictionaries/spec-rfc-7932-brotli-compressed-data-format-1": {
-      "checkedAt": "2026-12-10T16:55:08.857Z",
+      "checkedAt": "2026-12-11T18:13:33.362Z",
       "detail": "www.rfc-editor.org/rfc/rfc7932 is not an allowed normative source.",
       "engines": null,
       "failingSince": null,
@@ -655,7 +655,7 @@
       "status": "failed"
     },
     "compression-brotli-dictionaries/spec-rfc-9842-compression-dictionary-transpor-2": {
-      "checkedAt": "2026-12-10T16:55:08.857Z",
+      "checkedAt": "2026-12-11T18:13:33.362Z",
       "detail": "www.rfc-editor.org/rfc/rfc9842 is not an allowed normative source.",
       "engines": null,
       "failingSince": null,
@@ -665,7 +665,7 @@
       "status": "failed"
     },
     "concurrent-rendering-lanes/spec-section-4-the-prioritized-task-schedulin-1": {
-      "checkedAt": "2026-12-10T16:55:08.857Z",
+      "checkedAt": "2026-12-11T18:13:33.362Z",
       "detail": "Claim has no spec anchor. Run: npm run proof:verify-specs -- --suggest-anchors --claim concurrent-rendering-lanes/spec-section-4-the-prioritized-task-schedulin-1",
       "engines": null,
       "failingSince": null,
@@ -675,7 +675,7 @@
       "status": "failed"
     },
     "content-visibility/spec-4-suppressing-an-element-s-contents-the-1": {
-      "checkedAt": "2026-12-10T16:55:08.857Z",
+      "checkedAt": "2026-12-11T18:13:33.362Z",
       "detail": "Quote not found verbatim in normative text of #content-visibility.",
       "engines": null,
       "failingSince": null,
@@ -685,7 +685,7 @@
       "status": "failed"
     },
     "core-web-vitals-mechanics/spec-w3c-event-timing-interaction-to-next-pai-2": {
-      "checkedAt": "2026-12-10T16:55:09.188Z",
+      "checkedAt": "2026-12-11T18:13:33.593Z",
       "detail": "Anchor \"#sec-inp\" not found in specification.",
       "engines": null,
       "failingSince": null,
@@ -695,7 +695,7 @@
       "status": "failed"
     },
     "core-web-vitals-mechanics/spec-w3c-largest-contentful-paint-1": {
-      "checkedAt": "2026-12-10T16:55:09.188Z",
+      "checkedAt": "2026-12-11T18:13:33.593Z",
       "detail": "Claim has no spec anchor. Run: npm run proof:verify-specs -- --suggest-anchors --claim core-web-vitals-mechanics/spec-w3c-largest-contentful-paint-1",
       "engines": null,
       "failingSince": null,
@@ -705,7 +705,7 @@
       "status": "failed"
     },
     "cors-preflight-samesite/cors-check-wildcard-credentials": {
-      "checkedAt": "2026-12-10T16:55:10.515Z",
+      "checkedAt": "2026-12-11T18:13:34.806Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -715,7 +715,7 @@
       "status": "proven"
     },
     "cors-preflight-samesite/cors-max-age-preflight-cache": {
-      "checkedAt": "2026-12-10T16:55:10.525Z",
+      "checkedAt": "2026-12-11T18:13:34.814Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -725,7 +725,7 @@
       "status": "proven"
     },
     "cors-preflight-samesite/cors-preflight-options-request": {
-      "checkedAt": "2026-12-10T16:55:10.503Z",
+      "checkedAt": "2026-12-11T18:13:34.796Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -735,7 +735,7 @@
       "status": "proven"
     },
     "cors-preflight-samesite/cors-safelisted-content-type-essence": {
-      "checkedAt": "2026-12-10T16:55:10.491Z",
+      "checkedAt": "2026-12-11T18:13:34.784Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -745,7 +745,7 @@
       "status": "proven"
     },
     "cors-preflight-samesite/cors-safelisted-method-list": {
-      "checkedAt": "2026-12-10T16:55:09.727Z",
+      "checkedAt": "2026-12-11T18:13:34.115Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -765,7 +765,7 @@
       "status": "proven"
     },
     "cors-preflight-samesite/no-cors-opaque-filtered-response": {
-      "checkedAt": "2026-12-10T16:55:10.537Z",
+      "checkedAt": "2026-12-11T18:13:34.824Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -775,7 +775,7 @@
       "status": "proven"
     },
     "cors-preflight-samesite/no-cors-safelisted-header-names": {
-      "checkedAt": "2026-12-10T16:55:10.451Z",
+      "checkedAt": "2026-12-11T18:13:34.729Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -785,7 +785,7 @@
       "status": "proven"
     },
     "cors-preflight-samesite/no-cors-strips-custom-headers": {
-      "checkedAt": "2026-12-10T16:55:47.149Z",
+      "checkedAt": "2026-12-11T18:14:10.439Z",
       "detail": null,
       "engines": {
         "chromium": "pass",
@@ -799,7 +799,7 @@
       "status": "proven"
     },
     "cors-preflight-samesite/request-mode-and-credentials-defaults": {
-      "checkedAt": "2026-12-10T16:55:47.149Z",
+      "checkedAt": "2026-12-11T18:14:10.439Z",
       "detail": null,
       "engines": {
         "chromium": "pass",
@@ -813,7 +813,7 @@
       "status": "proven"
     },
     "cross-origin-isolation-coop-coep/coep-credentialless-and-compatibility": {
-      "checkedAt": "2026-12-10T16:55:11.970Z",
+      "checkedAt": "2026-12-11T18:13:36.125Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -823,7 +823,7 @@
       "status": "proven"
     },
     "cross-origin-isolation-coop-coep/coep-require-corp-permission": {
-      "checkedAt": "2026-12-10T16:55:10.723Z",
+      "checkedAt": "2026-12-11T18:13:34.985Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -833,7 +833,7 @@
       "status": "proven"
     },
     "cross-origin-isolation-coop-coep/coop-browsing-context-group-isolation-mode": {
-      "checkedAt": "2026-12-10T16:55:10.718Z",
+      "checkedAt": "2026-12-11T18:13:34.979Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -843,7 +843,7 @@
       "status": "proven"
     },
     "cross-origin-isolation-coop-coep/coop-same-origin-auxiliary-restriction": {
-      "checkedAt": "2026-12-10T16:55:10.555Z",
+      "checkedAt": "2026-12-11T18:13:34.845Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -853,7 +853,7 @@
       "status": "proven"
     },
     "cross-origin-isolation-coop-coep/coop-same-origin-plus-coep-upgrade": {
-      "checkedAt": "2026-12-10T16:55:10.713Z",
+      "checkedAt": "2026-12-11T18:13:34.974Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -873,7 +873,7 @@
       "status": "proven"
     },
     "cross-origin-isolation-coop-coep/non-isolated-flag-false-fallback": {
-      "checkedAt": "2026-12-10T16:55:47.149Z",
+      "checkedAt": "2026-12-11T18:14:10.439Z",
       "detail": null,
       "engines": {
         "chromium": "pass",
@@ -887,7 +887,7 @@
       "status": "proven"
     },
     "cross-origin-isolation-coop-coep/response-headers-expose-coop-coep-corp": {
-      "checkedAt": "2026-12-10T16:55:47.149Z",
+      "checkedAt": "2026-12-11T18:14:10.439Z",
       "detail": null,
       "engines": {
         "chromium": "pass",
@@ -901,7 +901,7 @@
       "status": "proven"
     },
     "cross-origin-isolation-coop-coep/self-cross-origin-isolated-getter": {
-      "checkedAt": "2026-12-10T16:55:11.975Z",
+      "checkedAt": "2026-12-11T18:13:36.134Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -911,7 +911,7 @@
       "status": "proven"
     },
     "cross-origin-isolation-coop-coep/settings-object-cross-origin-isolated-capability": {
-      "checkedAt": "2026-12-10T16:55:11.983Z",
+      "checkedAt": "2026-12-11T18:13:36.143Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -921,7 +921,7 @@
       "status": "proven"
     },
     "cross-tab-leader-election/spec-broadcastchannel-api-2": {
-      "checkedAt": "2026-12-10T16:55:11.990Z",
+      "checkedAt": "2026-12-11T18:13:36.152Z",
       "detail": "developer.mozilla.org/en-US/docs/Web/API/BroadcastChannel is not an allowed normative source.",
       "engines": null,
       "failingSince": null,
@@ -931,7 +931,7 @@
       "status": "failed"
     },
     "cross-tab-leader-election/spec-w3c-web-locks-api-lock-requests-1": {
-      "checkedAt": "2026-12-10T16:55:11.990Z",
+      "checkedAt": "2026-12-11T18:13:36.152Z",
       "detail": "Claim has no spec anchor. Run: npm run proof:verify-specs -- --suggest-anchors --claim cross-tab-leader-election/spec-w3c-web-locks-api-lock-requests-1",
       "engines": null,
       "failingSince": null,
@@ -941,7 +941,7 @@
       "status": "failed"
     },
     "csp-nonces-strict-dynamic/meta-csp-blocks-unnonced-inline-script": {
-      "checkedAt": "2026-12-10T16:55:47.149Z",
+      "checkedAt": "2026-12-11T18:14:10.439Z",
       "detail": null,
       "engines": {
         "chromium": "pass",
@@ -955,7 +955,7 @@
       "status": "proven"
     },
     "csp-nonces-strict-dynamic/nonce-attribute-hidden-under-csp-header": {
-      "checkedAt": "2026-12-10T16:55:47.149Z",
+      "checkedAt": "2026-12-11T18:14:10.439Z",
       "detail": null,
       "engines": {
         "chromium": "pass",
@@ -969,7 +969,7 @@
       "status": "proven"
     },
     "csp-nonces-strict-dynamic/nonce-matching-requires-exact-base64": {
-      "checkedAt": "2026-12-10T16:55:12.161Z",
+      "checkedAt": "2026-12-11T18:13:36.356Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -979,7 +979,7 @@
       "status": "proven"
     },
     "csp-nonces-strict-dynamic/nonce-must-be-unique-per-policy": {
-      "checkedAt": "2026-12-10T16:55:12.201Z",
+      "checkedAt": "2026-12-11T18:13:36.396Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -989,7 +989,7 @@
       "status": "proven"
     },
     "csp-nonces-strict-dynamic/script-src-gates-script-execution": {
-      "checkedAt": "2026-12-10T16:55:11.990Z",
+      "checkedAt": "2026-12-11T18:13:36.152Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -999,7 +999,7 @@
       "status": "proven"
     },
     "csp-nonces-strict-dynamic/strict-dynamic-allows-non-parser-requests": {
-      "checkedAt": "2026-12-10T16:55:12.169Z",
+      "checkedAt": "2026-12-11T18:13:36.364Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -1019,7 +1019,7 @@
       "status": "proven"
     },
     "csp-nonces-strict-dynamic/strict-dynamic-inline-and-nonceable-match": {
-      "checkedAt": "2026-12-10T16:55:12.176Z",
+      "checkedAt": "2026-12-11T18:13:36.371Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -1029,7 +1029,7 @@
       "status": "proven"
     },
     "csp-nonces-strict-dynamic/unsafe-inline-ignored-with-nonce-or-strict-dynamic": {
-      "checkedAt": "2026-12-10T16:55:12.184Z",
+      "checkedAt": "2026-12-11T18:13:36.380Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -1039,7 +1039,7 @@
       "status": "proven"
     },
     "csp-nonces-strict-dynamic/violation-fires-securitypolicyviolation-event": {
-      "checkedAt": "2026-12-10T16:55:12.192Z",
+      "checkedAt": "2026-12-11T18:13:36.388Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -1049,7 +1049,7 @@
       "status": "proven"
     },
     "css-anchor-positioning/spec-3-anchor-positioning-1": {
-      "checkedAt": "2026-12-10T16:55:12.220Z",
+      "checkedAt": "2026-12-11T18:13:36.418Z",
       "detail": "Claim has no spec anchor. Run: npm run proof:verify-specs -- --suggest-anchors --claim css-anchor-positioning/spec-3-anchor-positioning-1",
       "engines": null,
       "failingSince": null,
@@ -1059,7 +1059,7 @@
       "status": "failed"
     },
     "css-cascade-layers/anonymous-layer-cannot-be-referenced": {
-      "checkedAt": "2026-12-10T16:55:12.466Z",
+      "checkedAt": "2026-12-11T18:13:36.585Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -1069,7 +1069,7 @@
       "status": "proven"
     },
     "css-cascade-layers/earlier-layer-important-beats-later-and-unlayered": {
-      "checkedAt": "2026-12-10T16:55:47.149Z",
+      "checkedAt": "2026-12-11T18:14:10.439Z",
       "detail": null,
       "engines": {
         "chromium": "pass",
@@ -1083,7 +1083,7 @@
       "status": "proven"
     },
     "css-cascade-layers/later-layer-beats-id-and-unlayered-beats-layers": {
-      "checkedAt": "2026-12-10T16:55:47.149Z",
+      "checkedAt": "2026-12-11T18:14:10.439Z",
       "detail": null,
       "engines": {
         "chromium": "pass",
@@ -1097,7 +1097,7 @@
       "status": "proven"
     },
     "css-cascade-layers/layer-ordering-by-first-declaration": {
-      "checkedAt": "2026-12-10T16:55:12.461Z",
+      "checkedAt": "2026-12-11T18:13:36.578Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -1107,7 +1107,7 @@
       "status": "proven"
     },
     "css-cascade-layers/layer-precedence-over-specificity": {
-      "checkedAt": "2026-12-10T16:55:12.220Z",
+      "checkedAt": "2026-12-11T18:13:36.418Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -1117,7 +1117,7 @@
       "status": "proven"
     },
     "css-cascade-layers/layer-rules-precedence-normal-vs-important": {
-      "checkedAt": "2026-12-10T16:55:12.454Z",
+      "checkedAt": "2026-12-11T18:13:36.570Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -1127,7 +1127,7 @@
       "status": "proven"
     },
     "css-cascade-layers/layer-statement-predeclares-order": {
-      "checkedAt": "2026-12-10T16:55:12.464Z",
+      "checkedAt": "2026-12-11T18:13:36.581Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -1137,7 +1137,7 @@
       "status": "proven"
     },
     "css-cascade-layers/revert-layer-rolls-back-current-layer": {
-      "checkedAt": "2026-12-10T16:55:12.468Z",
+      "checkedAt": "2026-12-11T18:13:36.588Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -1147,7 +1147,7 @@
       "status": "proven"
     },
     "css-cascade-layers/support-cascade-layers": {
-      "checkedAt": "2026-12-10T16:55:44.378Z",
+      "checkedAt": "2026-12-11T18:14:06.283Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -1157,7 +1157,7 @@
       "status": "proven"
     },
     "css-cascade-layers/unlayered-added-to-implicit-final-layer": {
-      "checkedAt": "2026-12-10T16:55:12.458Z",
+      "checkedAt": "2026-12-11T18:13:36.574Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -1177,7 +1177,7 @@
       "status": "proven"
     },
     "css-container-queries/container-queries-test-element-aspects": {
-      "checkedAt": "2026-12-10T16:55:12.470Z",
+      "checkedAt": "2026-12-11T18:13:36.591Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -1187,7 +1187,7 @@
       "status": "proven"
     },
     "css-container-queries/container-rule-selects-matching-ancestor": {
-      "checkedAt": "2026-12-10T16:55:13.405Z",
+      "checkedAt": "2026-12-11T18:13:37.666Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -1197,7 +1197,7 @@
       "status": "proven"
     },
     "css-container-queries/container-type-inline-size-containment": {
-      "checkedAt": "2026-12-10T16:55:13.397Z",
+      "checkedAt": "2026-12-11T18:13:37.656Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -1207,7 +1207,7 @@
       "status": "proven"
     },
     "css-container-queries/container-type-size-containment": {
-      "checkedAt": "2026-12-10T16:55:13.401Z",
+      "checkedAt": "2026-12-11T18:13:37.661Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -1227,7 +1227,7 @@
       "status": "proven"
     },
     "css-container-queries/inline-size-containment-preserves-block-sizing": {
-      "checkedAt": "2026-12-10T16:55:13.424Z",
+      "checkedAt": "2026-12-11T18:13:37.694Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -1237,7 +1237,7 @@
       "status": "proven"
     },
     "css-container-queries/inline-size-query-responds-to-slot-width": {
-      "checkedAt": "2026-12-10T16:55:47.149Z",
+      "checkedAt": "2026-12-11T18:14:10.439Z",
       "detail": null,
       "engines": {
         "chromium": "pass",
@@ -1251,7 +1251,7 @@
       "status": "proven"
     },
     "css-container-queries/size-containment-collapses-unsized-block-height": {
-      "checkedAt": "2026-12-10T16:55:47.149Z",
+      "checkedAt": "2026-12-11T18:14:10.439Z",
       "detail": null,
       "engines": {
         "chromium": "pass",
@@ -1265,7 +1265,7 @@
       "status": "proven"
     },
     "css-container-queries/size-containment-ignores-content-sizes": {
-      "checkedAt": "2026-12-10T16:55:13.416Z",
+      "checkedAt": "2026-12-11T18:13:37.682Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -1275,7 +1275,7 @@
       "status": "proven"
     },
     "css-container-queries/size-feature-unknown-without-containment": {
-      "checkedAt": "2026-12-10T16:55:13.411Z",
+      "checkedAt": "2026-12-11T18:13:37.674Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -1285,7 +1285,7 @@
       "status": "proven"
     },
     "css-container-queries/support-container-queries": {
-      "checkedAt": "2026-12-10T16:55:44.378Z",
+      "checkedAt": "2026-12-11T18:14:06.283Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -1295,7 +1295,7 @@
       "status": "proven"
     },
     "css-containment/spec-3-types-of-containment-1": {
-      "checkedAt": "2026-12-10T16:55:13.429Z",
+      "checkedAt": "2026-12-11T18:13:37.699Z",
       "detail": "Claim has no spec anchor. Run: npm run proof:verify-specs -- --suggest-anchors --claim css-containment/spec-3-types-of-containment-1",
       "engines": null,
       "failingSince": null,
@@ -1305,7 +1305,7 @@
       "status": "failed"
     },
     "css-custom-properties-cascade/spec-3-using-cascading-variables-the-var-nota-1": {
-      "checkedAt": "2026-12-10T16:55:13.429Z",
+      "checkedAt": "2026-12-11T18:13:37.699Z",
       "detail": "Claim has no spec anchor. Run: npm run proof:verify-specs -- --suggest-anchors --claim css-custom-properties-cascade/spec-3-using-cascading-variables-the-var-nota-1",
       "engines": null,
       "failingSince": null,
@@ -1315,7 +1315,7 @@
       "status": "failed"
     },
     "css-grid-track-sizing/spec-12-3-track-sizing-algorithm-1": {
-      "checkedAt": "2026-12-10T16:55:13.429Z",
+      "checkedAt": "2026-12-11T18:13:37.699Z",
       "detail": "Quote not found verbatim in normative text of #algo-track-sizing.",
       "engines": null,
       "failingSince": null,
@@ -1325,7 +1325,7 @@
       "status": "failed"
     },
     "css-has-selector/spec-4-2-the-relational-pseudo-class-has-1": {
-      "checkedAt": "2026-12-10T16:55:15.457Z",
+      "checkedAt": "2026-12-11T18:13:38.651Z",
       "detail": "Quote not found verbatim in normative text of #relational.",
       "engines": null,
       "failingSince": null,
@@ -1335,7 +1335,7 @@
       "status": "failed"
     },
     "css-houdini-property/spec-2-registering-custom-properties-1": {
-      "checkedAt": "2026-12-10T16:55:16.127Z",
+      "checkedAt": "2026-12-11T18:13:39.886Z",
       "detail": "Claim has no spec anchor. Run: npm run proof:verify-specs -- --suggest-anchors --claim css-houdini-property/spec-2-registering-custom-properties-1",
       "engines": null,
       "failingSince": null,
@@ -1345,7 +1345,7 @@
       "status": "failed"
     },
     "css-logical-properties/spec-2-flow-relative-values-and-properties-1": {
-      "checkedAt": "2026-12-10T16:55:16.127Z",
+      "checkedAt": "2026-12-11T18:13:39.886Z",
       "detail": "Claim has no spec anchor. Run: npm run proof:verify-specs -- --suggest-anchors --claim css-logical-properties/spec-2-flow-relative-values-and-properties-1",
       "engines": null,
       "failingSince": null,
@@ -1355,7 +1355,7 @@
       "status": "failed"
     },
     "css-nesting-and-scope/spec-2-nesting-style-rules-1": {
-      "checkedAt": "2026-12-10T16:55:16.127Z",
+      "checkedAt": "2026-12-11T18:13:39.886Z",
       "detail": "Claim has no spec anchor. Run: npm run proof:verify-specs -- --suggest-anchors --claim css-nesting-and-scope/spec-2-nesting-style-rules-1",
       "engines": null,
       "failingSince": null,
@@ -1365,7 +1365,7 @@
       "status": "failed"
     },
     "css-scroll-snap/spec-4-scroll-snap-model-1": {
-      "checkedAt": "2026-12-10T16:55:16.127Z",
+      "checkedAt": "2026-12-11T18:13:39.886Z",
       "detail": "Claim has no spec anchor. Run: npm run proof:verify-specs -- --suggest-anchors --claim css-scroll-snap/spec-4-scroll-snap-model-1",
       "engines": null,
       "failingSince": null,
@@ -1375,7 +1375,7 @@
       "status": "failed"
     },
     "css-specificity-inheritance/spec-17-calculating-a-selector-s-specificity-1": {
-      "checkedAt": "2026-12-10T16:55:16.127Z",
+      "checkedAt": "2026-12-11T18:13:39.886Z",
       "detail": "Quote not found verbatim in normative text of #specificity-rules.",
       "engines": null,
       "failingSince": null,
@@ -1385,7 +1385,7 @@
       "status": "failed"
     },
     "css-stacking-context/isolation-isolate-creates-context": {
-      "checkedAt": "2026-12-10T16:55:47.149Z",
+      "checkedAt": "2026-12-11T18:14:10.439Z",
       "detail": null,
       "engines": {
         "chromium": "pass",
@@ -1399,7 +1399,7 @@
       "status": "proven"
     },
     "css-stacking-context/layout-containment-creates-context": {
-      "checkedAt": "2026-12-10T16:55:17.062Z",
+      "checkedAt": "2026-12-11T18:13:40.815Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -1409,7 +1409,7 @@
       "status": "proven"
     },
     "css-stacking-context/paint-containment-creates-context": {
-      "checkedAt": "2026-12-10T16:55:17.084Z",
+      "checkedAt": "2026-12-11T18:13:40.824Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -1419,7 +1419,7 @@
       "status": "proven"
     },
     "css-stacking-context/parent-zindex-traps-high-child-zindex": {
-      "checkedAt": "2026-12-10T16:55:47.149Z",
+      "checkedAt": "2026-12-11T18:14:10.439Z",
       "detail": null,
       "engines": {
         "chromium": "pass",
@@ -1433,7 +1433,7 @@
       "status": "proven"
     },
     "css-stacking-context/positioned-z-index-creates-context": {
-      "checkedAt": "2026-12-10T16:55:17.019Z",
+      "checkedAt": "2026-12-11T18:13:40.774Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -1453,7 +1453,7 @@
       "status": "proven"
     },
     "css-stacking-context/seven-layer-painting-order": {
-      "checkedAt": "2026-12-10T16:55:17.051Z",
+      "checkedAt": "2026-12-11T18:13:40.805Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -1463,7 +1463,7 @@
       "status": "proven"
     },
     "css-stacking-context/stack-level-and-tree-order": {
-      "checkedAt": "2026-12-10T16:55:17.041Z",
+      "checkedAt": "2026-12-11T18:13:40.795Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -1473,7 +1473,7 @@
       "status": "proven"
     },
     "css-stacking-context/stacking-context-atomic-boundary": {
-      "checkedAt": "2026-12-10T16:55:16.133Z",
+      "checkedAt": "2026-12-11T18:13:39.894Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -1483,7 +1483,7 @@
       "status": "proven"
     },
     "css-stacking-context/z-index-auto-no-stacking-context": {
-      "checkedAt": "2026-12-10T16:55:17.030Z",
+      "checkedAt": "2026-12-11T18:13:40.785Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -1493,7 +1493,7 @@
       "status": "proven"
     },
     "css-subgrid/spec-2-subgrids-1": {
-      "checkedAt": "2026-12-10T16:55:17.091Z",
+      "checkedAt": "2026-12-11T18:13:40.833Z",
       "detail": "Quote not found verbatim in normative text of #subgrids.",
       "engines": null,
       "failingSince": null,
@@ -1503,7 +1503,7 @@
       "status": "failed"
     },
     "custom-elements-lifecycle/spec-4-13-4-custom-element-reactions-1": {
-      "checkedAt": "2026-12-10T16:55:17.096Z",
+      "checkedAt": "2026-12-11T18:13:40.840Z",
       "detail": "Quote not found verbatim in normative text of #custom-element-reactions.",
       "engines": null,
       "failingSince": null,
@@ -1513,7 +1513,7 @@
       "status": "failed"
     },
     "debounce-throttle-raf-coalescing/spec-mdn-requestanimationframe-2": {
-      "checkedAt": "2026-12-10T16:55:18.669Z",
+      "checkedAt": "2026-12-11T18:13:41.932Z",
       "detail": "developer.mozilla.org/en-US/docs/Web/API/Window/requestAnimationFrame is not an allowed normative source.",
       "engines": null,
       "failingSince": null,
@@ -1523,7 +1523,7 @@
       "status": "failed"
     },
     "debounce-throttle-raf-coalescing/spec-whatwg-html-requestanimationframe-1": {
-      "checkedAt": "2026-12-10T16:55:17.541Z",
+      "checkedAt": "2026-12-11T18:13:41.136Z",
       "detail": "Quote not found verbatim in normative text of #animation-frames.",
       "engines": null,
       "failingSince": null,
@@ -1533,7 +1533,7 @@
       "status": "failed"
     },
     "dedicated-web-workers/spec-html-living-standard-10-2-3-dedicated-wo-1": {
-      "checkedAt": "2026-12-10T16:55:18.669Z",
+      "checkedAt": "2026-12-11T18:13:41.932Z",
       "detail": "Quote not found verbatim in normative text of #dedicated-workers-and-the-worker-interface.",
       "engines": null,
       "failingSince": null,
@@ -1543,7 +1543,7 @@
       "status": "failed"
     },
     "device-pixel-ratio-subpixel/spec-6-1-absolute-lengths-1": {
-      "checkedAt": "2026-12-10T16:55:19.743Z",
+      "checkedAt": "2026-12-11T18:13:42.982Z",
       "detail": "Quote not found verbatim in normative text of #reference-pixel.",
       "engines": null,
       "failingSince": null,
@@ -1553,7 +1553,7 @@
       "status": "failed"
     },
     "dom-cssom-construction/spec-13-2-parsing-html-documents-1": {
-      "checkedAt": "2026-12-10T16:55:20.188Z",
+      "checkedAt": "2026-12-11T18:13:43.199Z",
       "detail": "Claim has no spec anchor. Run: npm run proof:verify-specs -- --suggest-anchors --claim dom-cssom-construction/spec-13-2-parsing-html-documents-1",
       "engines": null,
       "failingSince": null,
@@ -1563,7 +1563,7 @@
       "status": "failed"
     },
     "dom-event-propagation/canceled-flag-requires-non-passive": {
-      "checkedAt": "2026-12-10T16:55:20.245Z",
+      "checkedAt": "2026-12-11T18:13:43.262Z",
       "detail": "Quote not found verbatim in normative text of #set-the-canceled-flag.",
       "engines": null,
       "failingSince": "2026-12-08T13:21:49.188Z",
@@ -1573,7 +1573,7 @@
       "status": "stale"
     },
     "dom-event-propagation/capture-target-bubble-and-stop-order": {
-      "checkedAt": "2026-12-10T16:55:47.149Z",
+      "checkedAt": "2026-12-11T18:14:10.439Z",
       "detail": null,
       "engines": {
         "chromium": "pass",
@@ -1587,7 +1587,7 @@
       "status": "proven"
     },
     "dom-event-propagation/default-passive-root-scroll-listeners": {
-      "checkedAt": "2026-12-10T16:55:20.262Z",
+      "checkedAt": "2026-12-11T18:13:43.287Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -1597,7 +1597,7 @@
       "status": "proven"
     },
     "dom-event-propagation/dispatch-bubbling-pass": {
-      "checkedAt": "2026-12-10T16:55:20.204Z",
+      "checkedAt": "2026-12-11T18:13:43.218Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -1607,7 +1607,7 @@
       "status": "proven"
     },
     "dom-event-propagation/dispatch-capturing-pass": {
-      "checkedAt": "2026-12-10T16:55:20.188Z",
+      "checkedAt": "2026-12-11T18:13:43.199Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -1617,7 +1617,7 @@
       "status": "proven"
     },
     "dom-event-propagation/inner-invoke-breaks-on-stop-immediate": {
-      "checkedAt": "2026-12-10T16:55:20.232Z",
+      "checkedAt": "2026-12-11T18:13:43.249Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -1627,7 +1627,7 @@
       "status": "proven"
     },
     "dom-event-propagation/invoke-returns-on-stop-propagation": {
-      "checkedAt": "2026-12-10T16:55:20.219Z",
+      "checkedAt": "2026-12-11T18:13:43.235Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -1637,7 +1637,7 @@
       "status": "proven"
     },
     "dom-event-propagation/passive-listener-ignores-prevent-default": {
-      "checkedAt": "2026-12-10T16:55:47.149Z",
+      "checkedAt": "2026-12-11T18:14:10.439Z",
       "detail": null,
       "engines": {
         "chromium": "pass",
@@ -1651,7 +1651,7 @@
       "status": "proven"
     },
     "dom-event-propagation/shadow-root-composed-boundary": {
-      "checkedAt": "2026-12-10T16:55:20.276Z",
+      "checkedAt": "2026-12-11T18:13:43.302Z",
       "detail": "Quote not found verbatim in normative text of #interface-shadowroot.",
       "engines": null,
       "failingSince": "2026-12-08T13:21:49.188Z",
@@ -1671,7 +1671,7 @@
       "status": "proven"
     },
     "dom-xss-trusted-types/create-policy-csp-and-uniqueness": {
-      "checkedAt": "2026-12-10T16:55:20.500Z",
+      "checkedAt": "2026-12-11T18:13:43.567Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -1681,7 +1681,7 @@
       "status": "proven"
     },
     "dom-xss-trusted-types/default-policy-and-sink-typeerror": {
-      "checkedAt": "2026-12-10T16:55:20.505Z",
+      "checkedAt": "2026-12-11T18:13:43.575Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -1691,7 +1691,7 @@
       "status": "proven"
     },
     "dom-xss-trusted-types/require-trusted-types-for-enforcement": {
-      "checkedAt": "2026-12-10T16:55:20.507Z",
+      "checkedAt": "2026-12-11T18:13:43.579Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -1701,7 +1701,7 @@
       "status": "proven"
     },
     "dom-xss-trusted-types/support-trusted-types": {
-      "checkedAt": "2026-12-10T16:55:44.378Z",
+      "checkedAt": "2026-12-11T18:14:06.283Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -1711,7 +1711,7 @@
       "status": "proven"
     },
     "dom-xss-trusted-types/textcontent-neutralizes-html-payloads": {
-      "checkedAt": "2026-12-10T16:55:47.149Z",
+      "checkedAt": "2026-12-11T18:14:10.439Z",
       "detail": null,
       "engines": {
         "chromium": "pass",
@@ -1725,7 +1725,7 @@
       "status": "proven"
     },
     "dom-xss-trusted-types/textcontent-replaces-with-text-node": {
-      "checkedAt": "2026-12-10T16:55:20.510Z",
+      "checkedAt": "2026-12-11T18:13:43.584Z",
       "detail": "Quote not found verbatim in normative text of #dom-node-textcontent.",
       "engines": null,
       "failingSince": "2026-12-08T13:21:49.188Z",
@@ -1735,7 +1735,7 @@
       "status": "stale"
     },
     "dom-xss-trusted-types/trusted-html-immutable-wrapper": {
-      "checkedAt": "2026-12-10T16:55:20.310Z",
+      "checkedAt": "2026-12-11T18:13:43.321Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -1745,7 +1745,7 @@
       "status": "proven"
     },
     "dom-xss-trusted-types/trusted-script-immutable-wrapper": {
-      "checkedAt": "2026-12-10T16:55:20.495Z",
+      "checkedAt": "2026-12-11T18:13:43.560Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -1755,7 +1755,7 @@
       "status": "proven"
     },
     "dom-xss-trusted-types/trusted-script-url-immutable-wrapper": {
-      "checkedAt": "2026-12-10T16:55:20.498Z",
+      "checkedAt": "2026-12-11T18:13:43.564Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -1775,7 +1775,7 @@
       "status": "stale"
     },
     "dom-xss-trusted-types/url-protocol-allowlist-blocks-javascript-urls": {
-      "checkedAt": "2026-12-10T16:55:47.149Z",
+      "checkedAt": "2026-12-11T18:14:10.439Z",
       "detail": null,
       "engines": {
         "chromium": "pass",
@@ -1789,7 +1789,7 @@
       "status": "proven"
     },
     "dynamic-viewport-units/spec-6-1-2-viewport-percentage-lengths-1": {
-      "checkedAt": "2026-12-10T16:55:20.554Z",
+      "checkedAt": "2026-12-11T18:13:43.644Z",
       "detail": "Quote not found verbatim in normative text of #viewport-relative-lengths.",
       "engines": null,
       "failingSince": null,
@@ -1799,7 +1799,7 @@
       "status": "failed"
     },
     "early-hints-103/spec-rfc-8297-section-2-http-status-code-103-1": {
-      "checkedAt": "2026-12-10T16:55:20.561Z",
+      "checkedAt": "2026-12-11T18:13:43.654Z",
       "detail": "www.rfc-editor.org/rfc/rfc8297 is not an allowed normative source.",
       "engines": null,
       "failingSince": null,
@@ -1809,7 +1809,7 @@
       "status": "failed"
     },
     "early-hints-103/spec-whatwg-html-processing-link-headers-in-1-2": {
-      "checkedAt": "2026-12-10T16:55:20.561Z",
+      "checkedAt": "2026-12-11T18:13:43.654Z",
       "detail": "Anchor \"#early-hints\" not found in specification.",
       "engines": null,
       "failingSince": null,
@@ -1819,7 +1819,7 @@
       "status": "failed"
     },
     "es-modules-live-bindings/spec-16-2-1-6-3-resolveexport-1": {
-      "checkedAt": "2026-12-10T16:55:20.790Z",
+      "checkedAt": "2026-12-11T18:13:44.011Z",
       "detail": "Use https://tc39.es/ecma262/multipage/<page>.html (the single page is 7.8 MB).",
       "engines": null,
       "failingSince": null,
@@ -1829,7 +1829,7 @@
       "status": "failed"
     },
     "event-loop-tasks-microtasks/event-loop-has-microtask-queue": {
-      "checkedAt": "2026-12-10T16:55:20.801Z",
+      "checkedAt": "2026-12-11T18:13:44.039Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -1839,7 +1839,7 @@
       "status": "proven"
     },
     "event-loop-tasks-microtasks/event-loop-runs-one-task-then-microtask-checkpoint": {
-      "checkedAt": "2026-12-10T16:55:20.819Z",
+      "checkedAt": "2026-12-11T18:13:44.059Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -1849,7 +1849,7 @@
       "status": "proven"
     },
     "event-loop-tasks-microtasks/microtask-checkpoint-drains-until-empty": {
-      "checkedAt": "2026-12-10T16:55:20.833Z",
+      "checkedAt": "2026-12-11T18:13:44.075Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -1859,7 +1859,7 @@
       "status": "proven"
     },
     "event-loop-tasks-microtasks/microtask-drains-nested-before-macrotask": {
-      "checkedAt": "2026-12-10T16:55:47.149Z",
+      "checkedAt": "2026-12-11T18:14:10.439Z",
       "detail": null,
       "engines": {
         "chromium": "pass",
@@ -1873,7 +1873,7 @@
       "status": "proven"
     },
     "event-loop-tasks-microtasks/microtask-runs-before-raf": {
-      "checkedAt": "2026-12-10T16:55:47.149Z",
+      "checkedAt": "2026-12-11T18:14:10.439Z",
       "detail": null,
       "engines": {
         "chromium": "pass",
@@ -1887,7 +1887,7 @@
       "status": "proven"
     },
     "event-loop-tasks-microtasks/queue-a-microtask-enqueues-on-microtask-queue": {
-      "checkedAt": "2026-12-10T16:55:20.811Z",
+      "checkedAt": "2026-12-11T18:13:44.052Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -1897,7 +1897,7 @@
       "status": "proven"
     },
     "event-loop-tasks-microtasks/rendering-updates-queued-on-rendering-task-source": {
-      "checkedAt": "2026-12-10T16:55:20.850Z",
+      "checkedAt": "2026-12-11T18:13:44.089Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -1907,7 +1907,7 @@
       "status": "proven"
     },
     "event-loop-tasks-microtasks/script-cleanup-triggers-microtask-checkpoint": {
-      "checkedAt": "2026-12-10T16:55:20.842Z",
+      "checkedAt": "2026-12-11T18:13:44.082Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -1917,7 +1917,7 @@
       "status": "proven"
     },
     "event-loop-tasks-microtasks/task-queues-associate-task-sources": {
-      "checkedAt": "2026-12-10T16:55:20.790Z",
+      "checkedAt": "2026-12-11T18:13:44.011Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -1937,7 +1937,7 @@
       "status": "proven"
     },
     "execution-context-call-stack/spec-9-4-execution-contexts-1": {
-      "checkedAt": "2026-12-10T16:55:20.860Z",
+      "checkedAt": "2026-12-11T18:13:44.097Z",
       "detail": "Use https://tc39.es/ecma262/multipage/<page>.html (the single page is 7.8 MB).",
       "engines": null,
       "failingSince": null,
@@ -1947,7 +1947,7 @@
       "status": "failed"
     },
     "fine-grained-signals/characterdata-data-replaces-text-in-place": {
-      "checkedAt": "2026-12-10T16:55:22.452Z",
+      "checkedAt": "2026-12-11T18:13:45.289Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -1957,7 +1957,7 @@
       "status": "proven"
     },
     "fine-grained-signals/dynamic-dependency-cleanup": {
-      "checkedAt": "2026-12-10T16:55:47.149Z",
+      "checkedAt": "2026-12-11T18:14:10.439Z",
       "detail": null,
       "engines": {
         "chromium": "pass",
@@ -1971,7 +1971,7 @@
       "status": "proven"
     },
     "fine-grained-signals/reflect-get-forwards-receiver": {
-      "checkedAt": "2026-12-10T16:55:21.502Z",
+      "checkedAt": "2026-12-11T18:13:44.568Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -1981,7 +1981,7 @@
       "status": "proven"
     },
     "fine-grained-signals/reflect-set-forwards-receiver": {
-      "checkedAt": "2026-12-10T16:55:22.449Z",
+      "checkedAt": "2026-12-11T18:13:45.285Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -1991,7 +1991,7 @@
       "status": "proven"
     },
     "fine-grained-signals/replace-data-queues-characterdata-mutation": {
-      "checkedAt": "2026-12-10T16:55:22.467Z",
+      "checkedAt": "2026-12-11T18:13:45.305Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -2001,7 +2001,7 @@
       "status": "proven"
     },
     "fine-grained-signals/selective-text-node-update": {
-      "checkedAt": "2026-12-10T16:55:47.149Z",
+      "checkedAt": "2026-12-11T18:14:10.439Z",
       "detail": null,
       "engines": {
         "chromium": "pass",
@@ -2015,7 +2015,7 @@
       "status": "proven"
     },
     "fine-grained-signals/set-add-deduplicates-subscribers": {
-      "checkedAt": "2026-12-10T16:55:20.860Z",
+      "checkedAt": "2026-12-11T18:13:44.097Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -2025,7 +2025,7 @@
       "status": "proven"
     },
     "fine-grained-signals/set-clear-empties-dependency-slots": {
-      "checkedAt": "2026-12-10T16:55:21.475Z",
+      "checkedAt": "2026-12-11T18:13:44.556Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -2045,7 +2045,7 @@
       "status": "proven"
     },
     "fine-grained-signals/weakmap-requires-weakly-held-keys": {
-      "checkedAt": "2026-12-10T16:55:21.496Z",
+      "checkedAt": "2026-12-11T18:13:44.562Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -2055,7 +2055,7 @@
       "status": "proven"
     },
     "finite-state-machines-ui/abort-signal-one-way-transition": {
-      "checkedAt": "2026-12-10T16:55:47.149Z",
+      "checkedAt": "2026-12-11T18:14:10.439Z",
       "detail": null,
       "engines": {
         "chromium": "pass",
@@ -2069,7 +2069,7 @@
       "status": "proven"
     },
     "finite-state-machines-ui/abortcontroller-toggles-signal-state": {
-      "checkedAt": "2026-12-10T16:55:22.482Z",
+      "checkedAt": "2026-12-11T18:13:45.321Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -2079,7 +2079,7 @@
       "status": "proven"
     },
     "finite-state-machines-ui/abortsignal-aborted-getter": {
-      "checkedAt": "2026-12-10T16:55:22.503Z",
+      "checkedAt": "2026-12-11T18:13:45.374Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -2089,7 +2089,7 @@
       "status": "proven"
     },
     "finite-state-machines-ui/abortsignal-signal-abort-idempotent": {
-      "checkedAt": "2026-12-10T16:55:22.522Z",
+      "checkedAt": "2026-12-11T18:13:45.397Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -2109,7 +2109,7 @@
       "status": "proven"
     },
     "finite-state-machines-ui/fulfill-promise-requires-pending": {
-      "checkedAt": "2026-12-10T16:55:23.535Z",
+      "checkedAt": "2026-12-11T18:13:46.455Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -2119,7 +2119,7 @@
       "status": "proven"
     },
     "finite-state-machines-ui/promise-mutually-exclusive-states": {
-      "checkedAt": "2026-12-10T16:55:22.536Z",
+      "checkedAt": "2026-12-11T18:13:45.412Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -2129,7 +2129,7 @@
       "status": "proven"
     },
     "finite-state-machines-ui/promise-settled-once-cannot-transition": {
-      "checkedAt": "2026-12-10T16:55:23.501Z",
+      "checkedAt": "2026-12-11T18:13:46.418Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -2139,7 +2139,7 @@
       "status": "proven"
     },
     "finite-state-machines-ui/reject-promise-requires-pending": {
-      "checkedAt": "2026-12-10T16:55:23.546Z",
+      "checkedAt": "2026-12-11T18:13:46.467Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -2149,7 +2149,7 @@
       "status": "proven"
     },
     "finite-state-machines-ui/transition-table-blocks-double-submit": {
-      "checkedAt": "2026-12-10T16:55:47.149Z",
+      "checkedAt": "2026-12-11T18:14:10.439Z",
       "detail": null,
       "engines": {
         "chromium": "pass",
@@ -2163,7 +2163,7 @@
       "status": "proven"
     },
     "flexbox-intrinsic-sizing/spec-4-5-implied-minimum-size-of-flex-items-1": {
-      "checkedAt": "2026-12-10T16:55:23.556Z",
+      "checkedAt": "2026-12-11T18:13:46.477Z",
       "detail": "Quote not found verbatim in normative text of #min-size-auto.",
       "engines": null,
       "failingSince": null,
@@ -2173,7 +2173,7 @@
       "status": "failed"
     },
     "font-loading-cls/spec-css-fonts-module-level-4-font-display-1": {
-      "checkedAt": "2026-12-10T16:55:23.969Z",
+      "checkedAt": "2026-12-11T18:13:46.963Z",
       "detail": "Quote not found verbatim in normative text of #font-display-desc.",
       "engines": null,
       "failingSince": null,
@@ -2183,7 +2183,7 @@
       "status": "failed"
     },
     "font-loading-cls/spec-css-fonts-module-level-5-metric-override-2": {
-      "checkedAt": "2026-12-10T16:55:24.942Z",
+      "checkedAt": "2026-12-11T18:13:47.753Z",
       "detail": "Anchor \"#font-size-adjust-desc\" not found in specification.",
       "engines": null,
       "failingSince": null,
@@ -2203,7 +2203,7 @@
       "status": "proven"
     },
     "gpu-compositor-layers/will-change-ahead-of-time-hint": {
-      "checkedAt": "2026-12-10T16:55:25.832Z",
+      "checkedAt": "2026-12-11T18:13:48.609Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -2213,7 +2213,7 @@
       "status": "proven"
     },
     "gpu-compositor-layers/will-change-alternate-text-rendering": {
-      "checkedAt": "2026-12-10T16:55:26.826Z",
+      "checkedAt": "2026-12-11T18:13:49.717Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -2223,7 +2223,7 @@
       "status": "proven"
     },
     "gpu-compositor-layers/will-change-creates-fixed-containing-block": {
-      "checkedAt": "2026-12-10T16:55:26.824Z",
+      "checkedAt": "2026-12-11T18:13:49.714Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -2233,7 +2233,7 @@
       "status": "proven"
     },
     "gpu-compositor-layers/will-change-creates-stacking-context": {
-      "checkedAt": "2026-12-10T16:55:26.821Z",
+      "checkedAt": "2026-12-11T18:13:49.710Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -2243,7 +2243,7 @@
       "status": "proven"
     },
     "gpu-compositor-layers/will-change-opacity-traps-z-index": {
-      "checkedAt": "2026-12-10T16:55:47.149Z",
+      "checkedAt": "2026-12-11T18:14:10.439Z",
       "detail": null,
       "engines": {
         "chromium": "pass",
@@ -2257,7 +2257,7 @@
       "status": "proven"
     },
     "gpu-compositor-layers/will-change-overrides-teardown": {
-      "checkedAt": "2026-12-10T16:55:26.828Z",
+      "checkedAt": "2026-12-11T18:13:49.723Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -2267,7 +2267,7 @@
       "status": "proven"
     },
     "gpu-compositor-layers/will-change-overuse-resource-exhaustion": {
-      "checkedAt": "2026-12-10T16:55:26.827Z",
+      "checkedAt": "2026-12-11T18:13:49.721Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -2277,7 +2277,7 @@
       "status": "proven"
     },
     "gpu-compositor-layers/will-change-requires-lead-time": {
-      "checkedAt": "2026-12-10T16:55:26.829Z",
+      "checkedAt": "2026-12-11T18:13:49.724Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -2287,7 +2287,7 @@
       "status": "proven"
     },
     "gpu-compositor-layers/will-change-transform-traps-fixed-descendants": {
-      "checkedAt": "2026-12-10T16:55:47.149Z",
+      "checkedAt": "2026-12-11T18:14:10.439Z",
       "detail": null,
       "engines": {
         "chromium": "pass",
@@ -2301,7 +2301,7 @@
       "status": "proven"
     },
     "headless-ui-state-primitives/spec-aria-authoring-practices-guide-menu-dial-1": {
-      "checkedAt": "2026-12-10T16:55:26.830Z",
+      "checkedAt": "2026-12-11T18:13:49.725Z",
       "detail": "www.w3.org/WAI/ARIA/apg/patterns/ is not an allowed normative source.",
       "engines": null,
       "failingSince": null,
@@ -2311,7 +2311,7 @@
       "status": "failed"
     },
     "hexagonal-ports-adapters-ui/spec-ecma-262-16-2-modules-2": {
-      "checkedAt": "2026-12-10T16:55:26.830Z",
+      "checkedAt": "2026-12-11T18:13:49.725Z",
       "detail": "Use https://tc39.es/ecma262/multipage/<page>.html (the single page is 7.8 MB).",
       "engines": null,
       "failingSince": null,
@@ -2321,7 +2321,7 @@
       "status": "failed"
     },
     "hexagonal-ports-adapters-ui/spec-intent-ports-and-adapters-1": {
-      "checkedAt": "2026-12-10T16:55:26.830Z",
+      "checkedAt": "2026-12-11T18:13:49.725Z",
       "detail": "alistair.cockburn.us/hexagonal-architecture/ is not an allowed normative source.",
       "engines": null,
       "failingSince": null,
@@ -2331,7 +2331,7 @@
       "status": "failed"
     },
     "hexagonal-ports-adapters-ui/spec-object-types-structural-interfaces-3": {
-      "checkedAt": "2026-12-10T16:55:26.830Z",
+      "checkedAt": "2026-12-11T18:13:49.725Z",
       "detail": "www.typescriptlang.org/docs/handbook/2/objects.html is not an allowed normative source.",
       "engines": null,
       "failingSince": null,
@@ -2341,7 +2341,7 @@
       "status": "failed"
     },
     "hierarchical-statecharts-actors/spec-3-13-selecting-and-executing-transitions-1": {
-      "checkedAt": "2026-12-10T16:55:26.830Z",
+      "checkedAt": "2026-12-11T18:13:49.725Z",
       "detail": "Claim has no spec anchor. Run: npm run proof:verify-specs -- --suggest-anchors --claim hierarchical-statecharts-actors/spec-3-13-selecting-and-executing-transitions-1",
       "engines": null,
       "failingSince": null,
@@ -2351,7 +2351,7 @@
       "status": "failed"
     },
     "hierarchical-statecharts-actors/spec-stately-docs-actor-model-2": {
-      "checkedAt": "2026-12-10T16:55:26.830Z",
+      "checkedAt": "2026-12-11T18:13:49.725Z",
       "detail": "stately.ai/docs/actors is not an allowed normative source.",
       "engines": null,
       "failingSince": null,
@@ -2361,7 +2361,7 @@
       "status": "failed"
     },
     "http-caching-directives/spec-mdn-http-caching-directives-2": {
-      "checkedAt": "2026-12-10T16:55:26.830Z",
+      "checkedAt": "2026-12-11T18:13:49.725Z",
       "detail": "developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Cache-Control is not an allowed normative source.",
       "engines": null,
       "failingSince": null,
@@ -2371,7 +2371,7 @@
       "status": "failed"
     },
     "http-caching-directives/spec-rfc-9111-section-5-2-cache-control-1": {
-      "checkedAt": "2026-12-10T16:55:26.830Z",
+      "checkedAt": "2026-12-11T18:13:49.725Z",
       "detail": "www.rfc-editor.org/rfc/rfc9111 is not an allowed normative source.",
       "engines": null,
       "failingSince": null,
@@ -2381,7 +2381,7 @@
       "status": "failed"
     },
     "http2-http3-multiplexing/spec-rfc-9113-section-5-streams-and-multiplex-1": {
-      "checkedAt": "2026-12-10T16:55:26.830Z",
+      "checkedAt": "2026-12-11T18:13:49.725Z",
       "detail": "www.rfc-editor.org/rfc/rfc9113 is not an allowed normative source.",
       "engines": null,
       "failingSince": null,
@@ -2391,7 +2391,7 @@
       "status": "failed"
     },
     "http2-http3-multiplexing/spec-rfc-9114-section-4-1-http-3-request-resp-2": {
-      "checkedAt": "2026-12-10T16:55:26.830Z",
+      "checkedAt": "2026-12-11T18:13:49.725Z",
       "detail": "www.rfc-editor.org/rfc/rfc9114 is not an allowed normative source.",
       "engines": null,
       "failingSince": null,
@@ -2401,7 +2401,7 @@
       "status": "failed"
     },
     "hydration-mismatch-mechanics/spec-hydrating-server-rendered-html-recoverin-1": {
-      "checkedAt": "2026-12-10T16:55:26.830Z",
+      "checkedAt": "2026-12-11T18:13:49.725Z",
       "detail": "react.dev/reference/react-dom/client/hydrateRoot is not an allowed normative source.",
       "engines": null,
       "failingSince": null,
@@ -2411,7 +2411,7 @@
       "status": "failed"
     },
     "idempotency-optimistic-queues/fetch-headers-set-guards": {
-      "checkedAt": "2026-12-10T16:55:27.227Z",
+      "checkedAt": "2026-12-11T18:13:50.210Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -2421,7 +2421,7 @@
       "status": "proven"
     },
     "idempotency-optimistic-queues/fetch-network-error-rejects": {
-      "checkedAt": "2026-12-10T16:55:27.237Z",
+      "checkedAt": "2026-12-11T18:13:50.221Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -2431,7 +2431,7 @@
       "status": "proven"
     },
     "idempotency-optimistic-queues/http-idempotent-automatic-retry": {
-      "checkedAt": "2026-12-10T16:55:27.200Z",
+      "checkedAt": "2026-12-11T18:13:50.173Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -2441,7 +2441,7 @@
       "status": "proven"
     },
     "idempotency-optimistic-queues/http-idempotent-methods-defined": {
-      "checkedAt": "2026-12-10T16:55:27.191Z",
+      "checkedAt": "2026-12-11T18:13:50.162Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -2451,7 +2451,7 @@
       "status": "proven"
     },
     "idempotency-optimistic-queues/http-non-idempotent-retry-rule": {
-      "checkedAt": "2026-12-10T16:55:27.209Z",
+      "checkedAt": "2026-12-11T18:13:50.185Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -2461,7 +2461,7 @@
       "status": "proven"
     },
     "idempotency-optimistic-queues/http-post-resource-semantics": {
-      "checkedAt": "2026-12-10T16:55:27.218Z",
+      "checkedAt": "2026-12-11T18:13:50.197Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -2471,7 +2471,7 @@
       "status": "proven"
     },
     "idempotency-optimistic-queues/http-safe-methods-read-only": {
-      "checkedAt": "2026-12-10T16:55:26.830Z",
+      "checkedAt": "2026-12-11T18:13:49.725Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -2481,7 +2481,7 @@
       "status": "proven"
     },
     "idempotency-optimistic-queues/idempotency-key-deduplicates-retries": {
-      "checkedAt": "2026-12-10T16:55:47.149Z",
+      "checkedAt": "2026-12-11T18:14:10.439Z",
       "detail": null,
       "engines": {
         "chromium": "pass",
@@ -2495,7 +2495,7 @@
       "status": "proven"
     },
     "idempotency-optimistic-queues/idempotency-serial-queue-preserves-order": {
-      "checkedAt": "2026-12-10T16:55:47.149Z",
+      "checkedAt": "2026-12-11T18:14:10.439Z",
       "detail": null,
       "engines": {
         "chromium": "pass",
@@ -2519,7 +2519,7 @@
       "status": "proven"
     },
     "import-maps-runtime-graphs/spec-8-1-6-5-import-maps-1": {
-      "checkedAt": "2026-12-10T16:55:27.246Z",
+      "checkedAt": "2026-12-11T18:13:50.231Z",
       "detail": "Quote not found verbatim in normative text of #import-maps.",
       "engines": null,
       "failingSince": null,
@@ -2529,7 +2529,7 @@
       "status": "failed"
     },
     "indexeddb-transactions-quotas/spec-indexeddb-api-3-0-2-4-transactions-1": {
-      "checkedAt": "2026-12-10T16:55:27.256Z",
+      "checkedAt": "2026-12-11T18:13:50.244Z",
       "detail": "Anchor \"#transaction-lifetime-concept\" not found in specification.",
       "engines": null,
       "failingSince": null,
@@ -2539,7 +2539,7 @@
       "status": "failed"
     },
     "inert-attribute-focus/spec-6-3-the-inert-attribute-1": {
-      "checkedAt": "2026-12-10T16:55:27.268Z",
+      "checkedAt": "2026-12-11T18:13:50.256Z",
       "detail": "Quote not found verbatim in normative text of #the-inert-attribute.",
       "engines": null,
       "failingSince": null,
@@ -2549,7 +2549,7 @@
       "status": "failed"
     },
     "intersection-observer/spec-4-processing-model-1": {
-      "checkedAt": "2026-12-10T16:55:27.768Z",
+      "checkedAt": "2026-12-11T18:13:50.602Z",
       "detail": "Claim has no spec anchor. Run: npm run proof:verify-specs -- --suggest-anchors --claim intersection-observer/spec-4-processing-model-1",
       "engines": null,
       "failingSince": null,
@@ -2559,7 +2559,7 @@
       "status": "failed"
     },
     "isr-swr-edge-invalidation/spec-5-2-2-10-s-maxage-1": {
-      "checkedAt": "2026-12-10T16:55:27.768Z",
+      "checkedAt": "2026-12-11T18:13:50.602Z",
       "detail": "datatracker.ietf.org/doc/html/rfc9111 is not an allowed normative source.",
       "engines": null,
       "failingSince": null,
@@ -2569,7 +2569,7 @@
       "status": "failed"
     },
     "js-floating-positioning-engines/spec-cssom-view-module-getboundingclientrect-1": {
-      "checkedAt": "2026-12-10T16:55:27.768Z",
+      "checkedAt": "2026-12-11T18:13:50.602Z",
       "detail": "developer.mozilla.org/en-US/docs/Web/API/Element/getBoundingClientRect is not an allowed normative source.",
       "engines": null,
       "failingSince": null,
@@ -2579,7 +2579,7 @@
       "status": "failed"
     },
     "js-garbage-collection/spec-v8-orinoco-generational-gc-1": {
-      "checkedAt": "2026-12-10T16:55:27.768Z",
+      "checkedAt": "2026-12-11T18:13:50.602Z",
       "detail": "v8.dev/blog/trash-talk is not an allowed normative source.",
       "engines": null,
       "failingSince": null,
@@ -2589,7 +2589,7 @@
       "status": "failed"
     },
     "js-memory-leaks-retainers/spec-reachability-and-retainer-paths-1": {
-      "checkedAt": "2026-12-10T16:55:27.768Z",
+      "checkedAt": "2026-12-11T18:13:50.602Z",
       "detail": "developer.mozilla.org/en-US/docs/Web/JavaScript/Memory_management is not an allowed normative source.",
       "engines": null,
       "failingSince": null,
@@ -2599,7 +2599,7 @@
       "status": "failed"
     },
     "js-resize-observer-pattern/spec-resizeobserver-lifetime-1": {
-      "checkedAt": "2026-12-10T16:55:27.768Z",
+      "checkedAt": "2026-12-11T18:13:50.602Z",
       "detail": "Claim has no spec anchor. Run: npm run proof:verify-specs -- --suggest-anchors --claim js-resize-observer-pattern/spec-resizeobserver-lifetime-1",
       "engines": null,
       "failingSince": null,
@@ -2609,7 +2609,7 @@
       "status": "failed"
     },
     "layout-thrashing/css-box-tree-requires-style-and-display": {
-      "checkedAt": "2026-12-10T16:55:27.788Z",
+      "checkedAt": "2026-12-11T18:13:50.624Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -2619,7 +2619,7 @@
       "status": "proven"
     },
     "layout-thrashing/display-none-generates-no-boxes": {
-      "checkedAt": "2026-12-10T16:55:27.795Z",
+      "checkedAt": "2026-12-11T18:13:50.633Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -2629,7 +2629,7 @@
       "status": "proven"
     },
     "layout-thrashing/get-bounding-client-rect-reads-box-fragments": {
-      "checkedAt": "2026-12-10T16:55:28.172Z",
+      "checkedAt": "2026-12-11T18:13:50.844Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -2639,7 +2639,7 @@
       "status": "proven"
     },
     "layout-thrashing/interleaved-writes-reads-slower-than-batched": {
-      "checkedAt": "2026-12-10T16:55:47.149Z",
+      "checkedAt": "2026-12-11T18:14:10.439Z",
       "detail": null,
       "engines": {
         "chromium": "pass",
@@ -2653,7 +2653,7 @@
       "status": "proven"
     },
     "layout-thrashing/offset-height-reads-principal-box-border-bounds": {
-      "checkedAt": "2026-12-10T16:55:27.801Z",
+      "checkedAt": "2026-12-11T18:13:50.641Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -2673,7 +2673,7 @@
       "status": "proven"
     },
     "layout-thrashing/raf-runs-before-style-and-layout-in-frame": {
-      "checkedAt": "2026-12-10T16:55:27.778Z",
+      "checkedAt": "2026-12-11T18:13:50.614Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -2683,7 +2683,7 @@
       "status": "proven"
     },
     "layout-thrashing/rendering-updates-queued-on-rendering-task-source": {
-      "checkedAt": "2026-12-10T16:55:27.768Z",
+      "checkedAt": "2026-12-11T18:13:50.602Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -2693,7 +2693,7 @@
       "status": "proven"
     },
     "layout-thrashing/sync-geometry-read-flushes-layout-before-raf": {
-      "checkedAt": "2026-12-10T16:55:47.149Z",
+      "checkedAt": "2026-12-11T18:14:10.439Z",
       "detail": null,
       "engines": {
         "chromium": "pass",
@@ -2707,7 +2707,7 @@
       "status": "proven"
     },
     "local-first-sync-crdt/spec-crdt-specification-strong-eventual-consi-1": {
-      "checkedAt": "2026-12-10T16:55:28.194Z",
+      "checkedAt": "2026-12-11T18:13:50.892Z",
       "detail": "crdt.tech/papers.html is not an allowed normative source.",
       "engines": null,
       "failingSince": null,
@@ -2717,7 +2717,7 @@
       "status": "failed"
     },
     "local-first-sync-crdt/spec-mdn-indexeddb-api-2": {
-      "checkedAt": "2026-12-10T16:55:28.194Z",
+      "checkedAt": "2026-12-11T18:13:50.892Z",
       "detail": "developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API is not an allowed normative source.",
       "engines": null,
       "failingSince": null,
@@ -2727,7 +2727,7 @@
       "status": "failed"
     },
     "long-tasks-and-inp/spec-3-1-performancelongtasktiming-1": {
-      "checkedAt": "2026-12-10T16:55:28.194Z",
+      "checkedAt": "2026-12-11T18:13:50.892Z",
       "detail": "Claim has no spec anchor. Run: npm run proof:verify-specs -- --suggest-anchors --claim long-tasks-and-inp/spec-3-1-performancelongtasktiming-1",
       "engines": null,
       "failingSince": null,
@@ -2737,7 +2737,7 @@
       "status": "failed"
     },
     "microfrontend-isolation-models/spec-8-1-7-3-import-maps-1": {
-      "checkedAt": "2026-12-10T16:55:28.194Z",
+      "checkedAt": "2026-12-11T18:13:50.892Z",
       "detail": "Quote not found verbatim in normative text of #import-maps.",
       "engines": null,
       "failingSince": null,
@@ -2747,7 +2747,7 @@
       "status": "failed"
     },
     "mutation-observer/spec-4-3-mutation-observers-1": {
-      "checkedAt": "2026-12-10T16:55:28.204Z",
+      "checkedAt": "2026-12-11T18:13:50.903Z",
       "detail": "Quote not found verbatim in normative text of #mutation-observers.",
       "engines": null,
       "failingSince": null,
@@ -2757,7 +2757,7 @@
       "status": "failed"
     },
     "native-dialog-element/close-queues-close-event": {
-      "checkedAt": "2026-12-10T16:55:28.431Z",
+      "checkedAt": "2026-12-11T18:13:51.392Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -2767,7 +2767,7 @@
       "status": "proven"
     },
     "native-dialog-element/close-sets-returnvalue-and-fires-event": {
-      "checkedAt": "2026-12-10T16:55:47.149Z",
+      "checkedAt": "2026-12-11T18:14:10.439Z",
       "detail": null,
       "engines": {
         "chromium": "pass",
@@ -2781,7 +2781,7 @@
       "status": "proven"
     },
     "native-dialog-element/close-updates-state-and-returnvalue": {
-      "checkedAt": "2026-12-10T16:55:28.429Z",
+      "checkedAt": "2026-12-11T18:13:51.390Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -2791,7 +2791,7 @@
       "status": "proven"
     },
     "native-dialog-element/dialog-element-purpose": {
-      "checkedAt": "2026-12-10T16:55:28.238Z",
+      "checkedAt": "2026-12-11T18:13:50.928Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -2801,7 +2801,7 @@
       "status": "proven"
     },
     "native-dialog-element/returnvalue-idl-attribute": {
-      "checkedAt": "2026-12-10T16:55:28.432Z",
+      "checkedAt": "2026-12-11T18:13:51.412Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -2811,7 +2811,7 @@
       "status": "proven"
     },
     "native-dialog-element/show-modal-adds-to-top-layer": {
-      "checkedAt": "2026-12-10T16:55:28.425Z",
+      "checkedAt": "2026-12-11T18:13:51.384Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -2821,7 +2821,7 @@
       "status": "proven"
     },
     "native-dialog-element/show-modal-blocks-document": {
-      "checkedAt": "2026-12-10T16:55:28.422Z",
+      "checkedAt": "2026-12-11T18:13:51.381Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -2831,7 +2831,7 @@
       "status": "proven"
     },
     "native-dialog-element/show-non-modal-sets-open": {
-      "checkedAt": "2026-12-10T16:55:28.428Z",
+      "checkedAt": "2026-12-11T18:13:51.388Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -2851,7 +2851,7 @@
       "status": "proven"
     },
     "native-dialog-element/showmodal-escapes-stacking-context": {
-      "checkedAt": "2026-12-10T16:55:47.149Z",
+      "checkedAt": "2026-12-11T18:14:10.439Z",
       "detail": null,
       "engines": {
         "chromium": "pass",
@@ -2865,7 +2865,7 @@
       "status": "proven"
     },
     "native-dialog-element/support-dialog": {
-      "checkedAt": "2026-12-10T16:55:44.378Z",
+      "checkedAt": "2026-12-11T18:14:06.283Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -2875,7 +2875,7 @@
       "status": "proven"
     },
     "network-interception-har-replay/body-clone-tees-stream": {
-      "checkedAt": "2026-12-10T16:55:28.465Z",
+      "checkedAt": "2026-12-11T18:13:51.444Z",
       "detail": "Quote not found verbatim in normative text of #concept-body-clone.",
       "engines": null,
       "failingSince": "2026-12-08T13:21:49.188Z",
@@ -2885,7 +2885,7 @@
       "status": "stale"
     },
     "network-interception-har-replay/body-used-reflects-disturbed-stream": {
-      "checkedAt": "2026-12-10T16:55:28.444Z",
+      "checkedAt": "2026-12-11T18:13:51.426Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -2895,7 +2895,7 @@
       "status": "proven"
     },
     "network-interception-har-replay/consume-unusable-body-rejects": {
-      "checkedAt": "2026-12-10T16:55:28.454Z",
+      "checkedAt": "2026-12-11T18:13:51.435Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -2905,7 +2905,7 @@
       "status": "proven"
     },
     "network-interception-har-replay/fetch-rejects-only-on-network-error": {
-      "checkedAt": "2026-12-10T16:55:28.495Z",
+      "checkedAt": "2026-12-11T18:13:51.475Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -2915,7 +2915,7 @@
       "status": "proven"
     },
     "network-interception-har-replay/headers-case-insensitive-lookup": {
-      "checkedAt": "2026-12-10T16:55:28.433Z",
+      "checkedAt": "2026-12-11T18:13:51.414Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -2925,7 +2925,7 @@
       "status": "proven"
     },
     "network-interception-har-replay/headers-normalizes-case-and-response-preserves-status": {
-      "checkedAt": "2026-12-10T16:55:47.149Z",
+      "checkedAt": "2026-12-11T18:14:10.439Z",
       "detail": null,
       "engines": {
         "chromium": "pass",
@@ -2939,7 +2939,7 @@
       "status": "proven"
     },
     "network-interception-har-replay/request-clone-requires-usable-body": {
-      "checkedAt": "2026-12-10T16:55:28.484Z",
+      "checkedAt": "2026-12-11T18:13:51.464Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -2949,7 +2949,7 @@
       "status": "proven"
     },
     "network-interception-har-replay/response-clone-enables-double-json-read": {
-      "checkedAt": "2026-12-10T16:55:47.149Z",
+      "checkedAt": "2026-12-11T18:14:10.439Z",
       "detail": null,
       "engines": {
         "chromium": "pass",
@@ -2963,7 +2963,7 @@
       "status": "proven"
     },
     "network-interception-har-replay/response-clone-requires-usable-body": {
-      "checkedAt": "2026-12-10T16:55:28.474Z",
+      "checkedAt": "2026-12-11T18:13:51.453Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -2983,7 +2983,7 @@
       "status": "stale"
     },
     "normalized-vs-document-caches/spec-document-keyed-query-caching-2": {
-      "checkedAt": "2026-12-10T16:55:28.507Z",
+      "checkedAt": "2026-12-11T18:13:51.507Z",
       "detail": "tanstack.com/query/latest/docs/framework/react/guides/caching is not an allowed normative source.",
       "engines": null,
       "failingSince": null,
@@ -2993,7 +2993,7 @@
       "status": "failed"
     },
     "normalized-vs-document-caches/spec-normalized-cache-architecture-1": {
-      "checkedAt": "2026-12-10T16:55:28.507Z",
+      "checkedAt": "2026-12-11T18:13:51.506Z",
       "detail": "www.apollographql.com/docs/react/caching/overview is not an allowed normative source.",
       "engines": null,
       "failingSince": null,
@@ -3003,7 +3003,7 @@
       "status": "failed"
     },
     "opfs-origin-private-fs/spec-file-system-living-standard-5-origin-pri-1": {
-      "checkedAt": "2026-12-10T16:55:28.507Z",
+      "checkedAt": "2026-12-11T18:13:51.507Z",
       "detail": "Quote not found verbatim in normative text of #origin-private-file-system.",
       "engines": null,
       "failingSince": null,
@@ -3013,7 +3013,7 @@
       "status": "failed"
     },
     "optimistic-ui-rollback/fetch-abort-rejects-promise": {
-      "checkedAt": "2026-12-10T16:55:29.121Z",
+      "checkedAt": "2026-12-11T18:13:51.885Z",
       "detail": "Quote not found verbatim in normative text of #abort-fetch.",
       "engines": null,
       "failingSince": "2026-12-08T13:21:49.188Z",
@@ -3023,7 +3023,7 @@
       "status": "stale"
     },
     "optimistic-ui-rollback/fetch-ok-status-range": {
-      "checkedAt": "2026-12-10T16:55:29.083Z",
+      "checkedAt": "2026-12-11T18:13:51.846Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -3033,7 +3033,7 @@
       "status": "proven"
     },
     "optimistic-ui-rollback/fetch-resolves-non-network-responses": {
-      "checkedAt": "2026-12-10T16:55:29.110Z",
+      "checkedAt": "2026-12-11T18:13:51.875Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -3053,7 +3053,7 @@
       "status": "proven"
     },
     "optimistic-ui-rollback/promise-catch-delegates-to-then": {
-      "checkedAt": "2026-12-10T16:55:29.174Z",
+      "checkedAt": "2026-12-11T18:13:51.940Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -3063,7 +3063,7 @@
       "status": "proven"
     },
     "optimistic-ui-rollback/promise-reject-triggers-reactions": {
-      "checkedAt": "2026-12-10T16:55:29.162Z",
+      "checkedAt": "2026-12-11T18:13:51.929Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -3073,7 +3073,7 @@
       "status": "proven"
     },
     "optimistic-ui-rollback/promise-settled-states": {
-      "checkedAt": "2026-12-10T16:55:29.131Z",
+      "checkedAt": "2026-12-11T18:13:51.892Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -3083,7 +3083,7 @@
       "status": "proven"
     },
     "optimistic-ui-rollback/response-ok-checks-status": {
-      "checkedAt": "2026-12-10T16:55:29.094Z",
+      "checkedAt": "2026-12-11T18:13:51.858Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -3093,7 +3093,7 @@
       "status": "proven"
     },
     "optimistic-ui-rollback/rollback-restores-snapshot-on-rejection": {
-      "checkedAt": "2026-12-10T16:55:47.149Z",
+      "checkedAt": "2026-12-11T18:14:10.439Z",
       "detail": null,
       "engines": {
         "chromium": "pass",
@@ -3107,7 +3107,7 @@
       "status": "proven"
     },
     "optimistic-ui-rollback/version-guard-drops-stale-response": {
-      "checkedAt": "2026-12-10T16:55:47.149Z",
+      "checkedAt": "2026-12-11T18:14:10.439Z",
       "detail": null,
       "engines": {
         "chromium": "pass",
@@ -3121,7 +3121,7 @@
       "status": "proven"
     },
     "paint-rasterization/spec-renderingng-architecture-paint-raster-1": {
-      "checkedAt": "2026-12-10T16:55:29.185Z",
+      "checkedAt": "2026-12-11T18:13:51.951Z",
       "detail": "developer.chrome.com/docs/chromium/renderingng-architecture is not an allowed normative source.",
       "engines": null,
       "failingSince": null,
@@ -3131,7 +3131,7 @@
       "status": "failed"
     },
     "passive-event-listeners/spec-2-9-addeventlisteneroptions-passive-1": {
-      "checkedAt": "2026-12-10T16:55:29.185Z",
+      "checkedAt": "2026-12-11T18:13:51.951Z",
       "detail": "Quote not found verbatim in normative text of #dom-addeventlisteneroptions-passive.",
       "engines": null,
       "failingSince": null,
@@ -3141,7 +3141,7 @@
       "status": "failed"
     },
     "performance-observer-rum/spec-mdn-performanceobserver-observe-2": {
-      "checkedAt": "2026-12-10T16:55:29.348Z",
+      "checkedAt": "2026-12-11T18:13:52.193Z",
       "detail": "developer.mozilla.org/en-US/docs/Web/API/PerformanceObserver/observe is not an allowed normative source.",
       "engines": null,
       "failingSince": null,
@@ -3151,7 +3151,7 @@
       "status": "failed"
     },
     "performance-observer-rum/spec-w3c-performance-timeline-performanceobse-1": {
-      "checkedAt": "2026-12-10T16:55:29.204Z",
+      "checkedAt": "2026-12-11T18:13:51.987Z",
       "detail": "Quote not found verbatim in normative text of #dom-performanceobserver.",
       "engines": null,
       "failingSince": null,
@@ -3161,7 +3161,7 @@
       "status": "failed"
     },
     "pointer-events-touch-action/spec-9-1-the-touch-action-css-property-1": {
-      "checkedAt": "2026-12-10T16:55:29.348Z",
+      "checkedAt": "2026-12-11T18:13:52.193Z",
       "detail": "Quote not found verbatim in normative text of #the-touch-action-css-property.",
       "engines": null,
       "failingSince": null,
@@ -3171,7 +3171,7 @@
       "status": "failed"
     },
     "popover-api-light-dismiss/auto-dismisses-sibling-vs-manual": {
-      "checkedAt": "2026-12-10T16:55:47.149Z",
+      "checkedAt": "2026-12-11T18:14:10.439Z",
       "detail": null,
       "engines": {
         "chromium": "pass",
@@ -3195,7 +3195,7 @@
       "status": "proven"
     },
     "popover-api-light-dismiss/auto-vs-manual-popover-modes": {
-      "checkedAt": "2026-12-10T16:55:35.534Z",
+      "checkedAt": "2026-12-11T18:13:56.738Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -3205,7 +3205,7 @@
       "status": "proven"
     },
     "popover-api-light-dismiss/beforetoggle-prevent-default-cancels-open": {
-      "checkedAt": "2026-12-10T16:55:47.149Z",
+      "checkedAt": "2026-12-11T18:14:10.439Z",
       "detail": null,
       "engines": {
         "chromium": "pass",
@@ -3219,7 +3219,7 @@
       "status": "proven"
     },
     "popover-api-light-dismiss/light-dismiss-matches-pointerdown-pointerup": {
-      "checkedAt": "2026-12-10T16:55:35.564Z",
+      "checkedAt": "2026-12-11T18:13:56.780Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -3229,7 +3229,7 @@
       "status": "proven"
     },
     "popover-api-light-dismiss/popover-rendered-on-top-when-shown": {
-      "checkedAt": "2026-12-10T16:55:34.641Z",
+      "checkedAt": "2026-12-11T18:13:56.465Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -3239,7 +3239,7 @@
       "status": "proven"
     },
     "popover-api-light-dismiss/queue-toggle-event-task": {
-      "checkedAt": "2026-12-10T16:55:35.562Z",
+      "checkedAt": "2026-12-11T18:13:56.776Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -3249,7 +3249,7 @@
       "status": "proven"
     },
     "popover-api-light-dismiss/show-popover-fires-cancelable-beforetoggle": {
-      "checkedAt": "2026-12-10T16:55:35.556Z",
+      "checkedAt": "2026-12-11T18:13:56.768Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -3259,7 +3259,7 @@
       "status": "proven"
     },
     "popover-api-light-dismiss/show-popover-promotes-to-top-layer": {
-      "checkedAt": "2026-12-10T16:55:35.559Z",
+      "checkedAt": "2026-12-11T18:13:56.772Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -3269,7 +3269,7 @@
       "status": "proven"
     },
     "popover-api-light-dismiss/support-popover": {
-      "checkedAt": "2026-12-10T16:55:44.378Z",
+      "checkedAt": "2026-12-11T18:14:06.283Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -3279,7 +3279,7 @@
       "status": "proven"
     },
     "popover-api-light-dismiss/toggle-popover-dispatches-show-or-hide": {
-      "checkedAt": "2026-12-10T16:55:35.563Z",
+      "checkedAt": "2026-12-11T18:13:56.778Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -3289,7 +3289,7 @@
       "status": "proven"
     },
     "preload-scanner-hints/dns-prefetch-resolves-origin-dns": {
-      "checkedAt": "2026-12-10T16:55:35.591Z",
+      "checkedAt": "2026-12-11T18:13:56.820Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -3299,7 +3299,7 @@
       "status": "proven"
     },
     "preload-scanner-hints/fetchpriority-reflects-known-keywords-and-defaults-auto": {
-      "checkedAt": "2026-12-10T16:55:47.149Z",
+      "checkedAt": "2026-12-11T18:14:10.439Z",
       "detail": null,
       "engines": {
         "chromium": "pass",
@@ -3323,7 +3323,7 @@
       "status": "proven"
     },
     "preload-scanner-hints/modulepreload-populates-module-map": {
-      "checkedAt": "2026-12-10T16:55:35.595Z",
+      "checkedAt": "2026-12-11T18:13:56.825Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -3333,7 +3333,7 @@
       "status": "proven"
     },
     "preload-scanner-hints/preconnect-initiates-origin-handshake": {
-      "checkedAt": "2026-12-10T16:55:35.585Z",
+      "checkedAt": "2026-12-11T18:13:56.814Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -3343,7 +3343,7 @@
       "status": "proven"
     },
     "preload-scanner-hints/prefetch-caches-for-future-navigations": {
-      "checkedAt": "2026-12-10T16:55:35.601Z",
+      "checkedAt": "2026-12-11T18:13:56.831Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -3353,7 +3353,7 @@
       "status": "proven"
     },
     "preload-scanner-hints/preload-as-attribute-reflected-and-supported": {
-      "checkedAt": "2026-12-10T16:55:47.149Z",
+      "checkedAt": "2026-12-11T18:14:10.439Z",
       "detail": null,
       "engines": {
         "chromium": "pass",
@@ -3367,7 +3367,7 @@
       "status": "proven"
     },
     "preload-scanner-hints/preload-fetches-for-current-navigation": {
-      "checkedAt": "2026-12-10T16:55:35.565Z",
+      "checkedAt": "2026-12-11T18:13:56.781Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -3377,7 +3377,7 @@
       "status": "proven"
     },
     "preload-scanner-hints/preload-valid-as-destinations": {
-      "checkedAt": "2026-12-10T16:55:35.576Z",
+      "checkedAt": "2026-12-11T18:13:56.803Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -3387,7 +3387,7 @@
       "status": "proven"
     },
     "preload-scanner-hints/support-fetch-priority": {
-      "checkedAt": "2026-12-10T16:55:44.378Z",
+      "checkedAt": "2026-12-11T18:14:06.283Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -3397,7 +3397,7 @@
       "status": "proven"
     },
     "promises-async-await-internals/spec-27-7-5-3-await-value-1": {
-      "checkedAt": "2026-12-10T16:55:35.611Z",
+      "checkedAt": "2026-12-11T18:13:56.836Z",
       "detail": "Use https://tc39.es/ecma262/multipage/<page>.html (the single page is 7.8 MB).",
       "engines": null,
       "failingSince": null,
@@ -3407,7 +3407,7 @@
       "status": "failed"
     },
     "prototype-chain-lookup/spec-10-1-8-1-ordinaryget-o-p-receiver-1": {
-      "checkedAt": "2026-12-10T16:55:35.611Z",
+      "checkedAt": "2026-12-11T18:13:56.836Z",
       "detail": "Use https://tc39.es/ecma262/multipage/<page>.html (the single page is 7.8 MB).",
       "engines": null,
       "failingSince": null,
@@ -3417,7 +3417,7 @@
       "status": "failed"
     },
     "proxy-reflect-internals/spec-10-5-proxy-object-internal-methods-and-i-1": {
-      "checkedAt": "2026-12-10T16:55:35.611Z",
+      "checkedAt": "2026-12-11T18:13:56.836Z",
       "detail": "Use https://tc39.es/ecma262/multipage/<page>.html (the single page is 7.8 MB).",
       "engines": null,
       "failingSince": null,
@@ -3427,7 +3427,7 @@
       "status": "failed"
     },
     "proxy-vs-compiler-reactivity/spec-10-5-proxy-object-internal-methods-and-i-1": {
-      "checkedAt": "2026-12-10T16:55:35.611Z",
+      "checkedAt": "2026-12-11T18:13:56.836Z",
       "detail": "Use https://tc39.es/ecma262/multipage/<page>.html (the single page is 7.8 MB).",
       "engines": null,
       "failingSince": null,
@@ -3437,7 +3437,7 @@
       "status": "failed"
     },
     "react-portal-zindex-legacy/spec-4-11-4-the-dialog-element-1": {
-      "checkedAt": "2026-12-10T16:55:35.611Z",
+      "checkedAt": "2026-12-11T18:13:56.836Z",
       "detail": "Quote not found verbatim in normative text of #the-dialog-element.",
       "engines": null,
       "failingSince": null,
@@ -3447,7 +3447,7 @@
       "status": "failed"
     },
     "realtime-streams-backpressure-jitter/spec-9-2-2-the-eventsource-interface-1": {
-      "checkedAt": "2026-12-10T16:55:35.625Z",
+      "checkedAt": "2026-12-11T18:13:56.858Z",
       "detail": "Claim has no spec anchor. Run: npm run proof:verify-specs -- --suggest-anchors --claim realtime-streams-backpressure-jitter/spec-9-2-2-the-eventsource-interface-1",
       "engines": null,
       "failingSince": null,
@@ -3457,7 +3457,7 @@
       "status": "failed"
     },
     "regexp-backtracking-unicode/spec-22-2-regexp-regular-expression-objects-1": {
-      "checkedAt": "2026-12-10T16:55:35.625Z",
+      "checkedAt": "2026-12-11T18:13:56.858Z",
       "detail": "Use https://tc39.es/ecma262/multipage/<page>.html (the single page is 7.8 MB).",
       "engines": null,
       "failingSince": null,
@@ -3467,7 +3467,7 @@
       "status": "failed"
     },
     "render-tree-layout/spec-2-box-layout-modes-the-display-property-1": {
-      "checkedAt": "2026-12-10T16:55:35.625Z",
+      "checkedAt": "2026-12-11T18:13:56.858Z",
       "detail": "Claim has no spec anchor. Run: npm run proof:verify-specs -- --suggest-anchors --claim render-tree-layout/spec-2-box-layout-modes-the-display-property-1",
       "engines": null,
       "failingSince": null,
@@ -3477,7 +3477,7 @@
       "status": "failed"
     },
     "requestanimationframe-vsync/spec-8-12-animation-frames-1": {
-      "checkedAt": "2026-12-10T16:55:35.625Z",
+      "checkedAt": "2026-12-11T18:13:56.858Z",
       "detail": "Quote not found verbatim in normative text of #animation-frames.",
       "engines": null,
       "failingSince": null,
@@ -3487,7 +3487,7 @@
       "status": "failed"
     },
     "responsive-images-decoding/spec-whatwg-html-fetchpriority-loading-2": {
-      "checkedAt": "2026-12-10T16:55:36.028Z",
+      "checkedAt": "2026-12-11T18:13:57.634Z",
       "detail": "Quote not found verbatim in normative text of #attr-img-fetchpriority.",
       "engines": null,
       "failingSince": null,
@@ -3497,7 +3497,7 @@
       "status": "failed"
     },
     "responsive-images-decoding/spec-whatwg-html-images-srcset-sizes-and-deco-1": {
-      "checkedAt": "2026-12-10T16:55:35.629Z",
+      "checkedAt": "2026-12-11T18:13:56.864Z",
       "detail": "Quote not found verbatim in normative text of #updating-the-image-data.",
       "engines": null,
       "failingSince": null,
@@ -3507,7 +3507,7 @@
       "status": "failed"
     },
     "resumability-vs-hydration/spec-qwik-architecture-resumability-2": {
-      "checkedAt": "2026-12-10T16:55:36.986Z",
+      "checkedAt": "2026-12-11T18:13:58.560Z",
       "detail": "qwik.dev/docs/concepts/resumable/ is not an allowed normative source.",
       "engines": null,
       "failingSince": null,
@@ -3517,7 +3517,7 @@
       "status": "failed"
     },
     "resumability-vs-hydration/spec-web-dev-rendering-on-the-web-hydration-c-1": {
-      "checkedAt": "2026-12-10T16:55:36.986Z",
+      "checkedAt": "2026-12-11T18:13:58.560Z",
       "detail": "web.dev/articles/rendering-on-the-web is not an allowed normative source.",
       "engines": null,
       "failingSince": null,
@@ -3527,7 +3527,7 @@
       "status": "failed"
     },
     "roving-tabindex-focus-order/spec-wai-aria-authoring-practices-guide-rovin-1": {
-      "checkedAt": "2026-12-10T16:55:36.986Z",
+      "checkedAt": "2026-12-11T18:13:58.560Z",
       "detail": "www.w3.org/WAI/ARIA/apg/practices/keyboard-interface/ is not an allowed normative source.",
       "engines": null,
       "failingSince": null,
@@ -3537,7 +3537,7 @@
       "status": "failed"
     },
     "rpc-server-actions-closures/spec-server-functions-security-1": {
-      "checkedAt": "2026-12-10T16:55:36.986Z",
+      "checkedAt": "2026-12-11T18:13:58.560Z",
       "detail": "react.dev/reference/rsc/server-actions is not an allowed normative source.",
       "engines": null,
       "failingSince": null,
@@ -3547,7 +3547,7 @@
       "status": "failed"
     },
     "runtime-boundary-validation/body-json-parses-bytes-as-json": {
-      "checkedAt": "2026-12-10T16:55:37.391Z",
+      "checkedAt": "2026-12-11T18:13:58.997Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -3557,7 +3557,7 @@
       "status": "proven"
     },
     "runtime-boundary-validation/boundary-filter-blocks-proto-pollution": {
-      "checkedAt": "2026-12-10T16:55:47.149Z",
+      "checkedAt": "2026-12-11T18:14:10.439Z",
       "detail": null,
       "engines": {
         "chromium": "pass",
@@ -3571,7 +3571,7 @@
       "status": "proven"
     },
     "runtime-boundary-validation/boundary-parser-rejects-json-type-drift": {
-      "checkedAt": "2026-12-10T16:55:47.149Z",
+      "checkedAt": "2026-12-11T18:14:10.439Z",
       "detail": null,
       "engines": {
         "chromium": "pass",
@@ -3585,7 +3585,7 @@
       "status": "proven"
     },
     "runtime-boundary-validation/consume-body-rejects-on-parse-exception": {
-      "checkedAt": "2026-12-10T16:55:37.401Z",
+      "checkedAt": "2026-12-11T18:13:59.008Z",
       "detail": "Quote not found verbatim in normative text of #concept-body-consume-body.",
       "engines": null,
       "failingSince": "2026-12-08T13:21:49.188Z",
@@ -3595,7 +3595,7 @@
       "status": "stale"
     },
     "runtime-boundary-validation/internalize-json-uses-create-data-property": {
-      "checkedAt": "2026-12-10T16:55:37.375Z",
+      "checkedAt": "2026-12-11T18:13:58.982Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -3605,7 +3605,7 @@
       "status": "proven"
     },
     "runtime-boundary-validation/json-parse-realizes-untyped-values": {
-      "checkedAt": "2026-12-10T16:55:36.986Z",
+      "checkedAt": "2026-12-11T18:13:58.560Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -3615,7 +3615,7 @@
       "status": "proven"
     },
     "runtime-boundary-validation/json-parse-reviver-transforms-or-deletes": {
-      "checkedAt": "2026-12-10T16:55:37.363Z",
+      "checkedAt": "2026-12-11T18:13:58.969Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -3625,7 +3625,7 @@
       "status": "proven"
     },
     "runtime-boundary-validation/json-stringify-omits-undefined-properties": {
-      "checkedAt": "2026-12-10T16:55:37.383Z",
+      "checkedAt": "2026-12-11T18:13:58.990Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -3635,7 +3635,7 @@
       "status": "proven"
     },
     "runtime-boundary-validation/parse-json-throws-syntax-error": {
-      "checkedAt": "2026-12-10T16:55:37.353Z",
+      "checkedAt": "2026-12-11T18:13:58.960Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -3655,7 +3655,7 @@
       "status": "proven"
     },
     "scheduler-api-yield/spec-4-2-2-scheduler-yield-1": {
-      "checkedAt": "2026-12-10T16:55:37.410Z",
+      "checkedAt": "2026-12-11T18:13:59.016Z",
       "detail": "Quote not found verbatim in normative text of #dom-scheduler-yield.",
       "engines": null,
       "failingSince": null,
@@ -3665,7 +3665,7 @@
       "status": "failed"
     },
     "scroll-driven-animations/spec-3-scroll-progress-timelines-1": {
-      "checkedAt": "2026-12-10T16:55:37.595Z",
+      "checkedAt": "2026-12-11T18:13:59.219Z",
       "detail": "Claim has no spec anchor. Run: npm run proof:verify-specs -- --suggest-anchors --claim scroll-driven-animations/spec-3-scroll-progress-timelines-1",
       "engines": null,
       "failingSince": null,
@@ -3675,7 +3675,7 @@
       "status": "failed"
     },
     "server-state-cache-machines/spec-section-3-stale-while-revalidate-1": {
-      "checkedAt": "2026-12-10T16:55:37.595Z",
+      "checkedAt": "2026-12-11T18:13:59.219Z",
       "detail": "datatracker.ietf.org/doc/html/rfc5861 is not an allowed normative source.",
       "engines": null,
       "failingSince": null,
@@ -3685,7 +3685,7 @@
       "status": "failed"
     },
     "service-worker-lifecycle/spec-mdn-service-worker-lifecycle-2": {
-      "checkedAt": "2026-12-10T16:55:37.989Z",
+      "checkedAt": "2026-12-11T18:13:59.635Z",
       "detail": "developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API/Using_Service_Workers is not an allowed normative source.",
       "engines": null,
       "failingSince": null,
@@ -3695,7 +3695,7 @@
       "status": "failed"
     },
     "service-worker-lifecycle/spec-w3c-service-workers-lifecycle-1": {
-      "checkedAt": "2026-12-10T16:55:37.595Z",
+      "checkedAt": "2026-12-11T18:13:59.219Z",
       "detail": "Anchor \"#service-worker-lifecycle\" not found in specification.",
       "engines": null,
       "failingSince": null,
@@ -3705,7 +3705,7 @@
       "status": "failed"
     },
     "shadow-dom-encapsulation/spec-4-8-shadow-trees-1": {
-      "checkedAt": "2026-12-10T16:55:37.990Z",
+      "checkedAt": "2026-12-11T18:13:59.635Z",
       "detail": "Quote not found verbatim in normative text of #shadow-trees.",
       "engines": null,
       "failingSince": null,
@@ -3715,7 +3715,7 @@
       "status": "failed"
     },
     "shared-array-buffer-atomics/spec-ecma-262-25-2-sharedarraybuffer-objects-1": {
-      "checkedAt": "2026-12-10T16:55:38.007Z",
+      "checkedAt": "2026-12-11T18:13:59.656Z",
       "detail": "Use https://tc39.es/ecma262/multipage/<page>.html (the single page is 7.8 MB).",
       "engines": null,
       "failingSince": null,
@@ -3725,7 +3725,7 @@
       "status": "failed"
     },
     "signal-graph-topological-sort/spec-design-goals-glitch-free-push-pull-algor-1": {
-      "checkedAt": "2026-12-10T16:55:38.007Z",
+      "checkedAt": "2026-12-11T18:13:59.656Z",
       "detail": "github.com/tc39/proposal-signals is not an allowed normative source.",
       "engines": null,
       "failingSince": null,
@@ -3735,7 +3735,7 @@
       "status": "failed"
     },
     "signal-graph-topological-sort/spec-doubly-linked-dependency-graphs-3": {
-      "checkedAt": "2026-12-10T16:55:38.007Z",
+      "checkedAt": "2026-12-11T18:13:59.656Z",
       "detail": "preactjs.com/blog/signal-boosting/ is not an allowed normative source.",
       "engines": null,
       "failingSince": null,
@@ -3745,7 +3745,7 @@
       "status": "failed"
     },
     "signal-graph-topological-sort/spec-tri-state-coloring-clean-check-dirty-2": {
-      "checkedAt": "2026-12-10T16:55:38.007Z",
+      "checkedAt": "2026-12-11T18:13:59.656Z",
       "detail": "github.com/modderme123/reactively is not an allowed normative source.",
       "engines": null,
       "failingSince": null,
@@ -3755,7 +3755,7 @@
       "status": "failed"
     },
     "simulated-dom-vs-real-engines/clientwidth-measures-padding-edge": {
-      "checkedAt": "2026-12-10T16:55:38.671Z",
+      "checkedAt": "2026-12-11T18:14:00.025Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -3765,7 +3765,7 @@
       "status": "proven"
     },
     "simulated-dom-vs-real-engines/elementfrompoint-hit-tests-viewport-boxes": {
-      "checkedAt": "2026-12-10T16:55:38.631Z",
+      "checkedAt": "2026-12-11T18:13:59.950Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -3775,7 +3775,7 @@
       "status": "proven"
     },
     "simulated-dom-vs-real-engines/getboundingclientrect-requires-layout-boxes": {
-      "checkedAt": "2026-12-10T16:55:38.625Z",
+      "checkedAt": "2026-12-11T18:13:59.944Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -3785,7 +3785,7 @@
       "status": "proven"
     },
     "simulated-dom-vs-real-engines/getcomputedstyle-requires-rendered-context": {
-      "checkedAt": "2026-12-10T16:55:38.007Z",
+      "checkedAt": "2026-12-11T18:13:59.656Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -3805,7 +3805,7 @@
       "status": "proven"
     },
     "simulated-dom-vs-real-engines/matchmedia-evaluates-document-state": {
-      "checkedAt": "2026-12-10T16:55:38.692Z",
+      "checkedAt": "2026-12-11T18:14:00.057Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -3815,7 +3815,7 @@
       "status": "proven"
     },
     "simulated-dom-vs-real-engines/real-engine-computed-geometry-and-overflow": {
-      "checkedAt": "2026-12-10T16:55:47.149Z",
+      "checkedAt": "2026-12-11T18:14:10.439Z",
       "detail": null,
       "engines": {
         "chromium": "pass",
@@ -3829,7 +3829,7 @@
       "status": "proven"
     },
     "simulated-dom-vs-real-engines/real-engine-media-query-matches-viewport": {
-      "checkedAt": "2026-12-10T16:55:47.149Z",
+      "checkedAt": "2026-12-11T18:14:10.439Z",
       "detail": null,
       "engines": {
         "chromium": "pass",
@@ -3843,7 +3843,7 @@
       "status": "proven"
     },
     "simulated-dom-vs-real-engines/resolved-value-uses-layout-when-rendered": {
-      "checkedAt": "2026-12-10T16:55:38.621Z",
+      "checkedAt": "2026-12-11T18:13:59.935Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -3853,7 +3853,7 @@
       "status": "proven"
     },
     "simulated-dom-vs-real-engines/scrollwidth-measures-scrolling-area": {
-      "checkedAt": "2026-12-10T16:55:38.640Z",
+      "checkedAt": "2026-12-11T18:13:59.991Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -3863,7 +3863,7 @@
       "status": "proven"
     },
     "speculation-rules-prerender/spec-mdn-speculation-rules-api-2": {
-      "checkedAt": "2026-12-10T16:55:38.700Z",
+      "checkedAt": "2026-12-11T18:14:00.068Z",
       "detail": "developer.mozilla.org/en-US/docs/Web/API/Speculation_Rules_API is not an allowed normative source.",
       "engines": null,
       "failingSince": null,
@@ -3873,7 +3873,7 @@
       "status": "failed"
     },
     "speculation-rules-prerender/spec-wicg-speculation-rules-prerendering-1": {
-      "checkedAt": "2026-12-10T16:55:38.700Z",
+      "checkedAt": "2026-12-11T18:14:00.068Z",
       "detail": "Claim has no spec anchor. Run: npm run proof:verify-specs -- --suggest-anchors --claim speculation-rules-prerender/spec-wicg-speculation-rules-prerendering-1",
       "engines": null,
       "failingSince": null,
@@ -3883,7 +3883,7 @@
       "status": "failed"
     },
     "stale-closures-hooks/spec-mdn-javascript-closures-2": {
-      "checkedAt": "2026-12-10T16:55:38.700Z",
+      "checkedAt": "2026-12-11T18:14:00.068Z",
       "detail": "developer.mozilla.org/en-US/docs/Web/JavaScript/Closures is not an allowed normative source.",
       "engines": null,
       "failingSince": null,
@@ -3893,7 +3893,7 @@
       "status": "failed"
     },
     "stale-closures-hooks/spec-react-docs-reactive-dependencies-closure-1": {
-      "checkedAt": "2026-12-10T16:55:38.700Z",
+      "checkedAt": "2026-12-11T18:14:00.068Z",
       "detail": "react.dev/reference/react/useEffect is not an allowed normative source.",
       "engines": null,
       "failingSince": null,
@@ -3903,7 +3903,7 @@
       "status": "failed"
     },
     "state-topology-boundaries/history-push-replace-structured-serialize": {
-      "checkedAt": "2026-12-10T16:55:39.421Z",
+      "checkedAt": "2026-12-11T18:14:00.651Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -3913,7 +3913,7 @@
       "status": "proven"
     },
     "state-topology-boundaries/local-storage-bottle-map": {
-      "checkedAt": "2026-12-10T16:55:38.778Z",
+      "checkedAt": "2026-12-11T18:14:00.153Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -3923,7 +3923,7 @@
       "status": "proven"
     },
     "state-topology-boundaries/session-storage-bottle-map": {
-      "checkedAt": "2026-12-10T16:55:38.777Z",
+      "checkedAt": "2026-12-11T18:14:00.150Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -3943,7 +3943,7 @@
       "status": "proven"
     },
     "state-topology-boundaries/storage-broadcast-session-vs-local-scope": {
-      "checkedAt": "2026-12-10T16:55:38.773Z",
+      "checkedAt": "2026-12-11T18:14:00.143Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -3953,7 +3953,7 @@
       "status": "proven"
     },
     "state-topology-boundaries/storage-interface-domstring-pairs": {
-      "checkedAt": "2026-12-10T16:55:38.700Z",
+      "checkedAt": "2026-12-11T18:14:00.068Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -3963,7 +3963,7 @@
       "status": "proven"
     },
     "state-topology-boundaries/structuredclone-isolates-nested-mutations": {
-      "checkedAt": "2026-12-10T16:55:47.149Z",
+      "checkedAt": "2026-12-11T18:14:10.439Z",
       "detail": null,
       "engines": {
         "chromium": "pass",
@@ -3977,7 +3977,7 @@
       "status": "proven"
     },
     "state-topology-boundaries/urlsearchparams-coerces-values-to-strings": {
-      "checkedAt": "2026-12-10T16:55:47.149Z",
+      "checkedAt": "2026-12-11T18:14:10.439Z",
       "detail": null,
       "engines": {
         "chromium": "pass",
@@ -3991,7 +3991,7 @@
       "status": "proven"
     },
     "state-topology-boundaries/urlsearchparams-updates-url-query": {
-      "checkedAt": "2026-12-10T16:55:39.415Z",
+      "checkedAt": "2026-12-11T18:14:00.640Z",
       "detail": "Quote not found verbatim in normative text of #interface-urlsearchparams.",
       "engines": null,
       "failingSince": "2026-12-08T13:21:49.188Z",
@@ -4001,7 +4001,7 @@
       "status": "stale"
     },
     "state-topology-boundaries/urlsearchparams-usvstring-interface": {
-      "checkedAt": "2026-12-10T16:55:38.780Z",
+      "checkedAt": "2026-12-11T18:14:00.155Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -4011,7 +4011,7 @@
       "status": "proven"
     },
     "streaming-ssr-flushing/spec-mdn-streams-api-readablestream-chunked-f-2": {
-      "checkedAt": "2026-12-10T16:55:40.132Z",
+      "checkedAt": "2026-12-11T18:14:01.469Z",
       "detail": "developer.mozilla.org/en-US/docs/Web/API/Streams_API/Using_readable_streams is not an allowed normative source.",
       "engines": null,
       "failingSince": null,
@@ -4021,7 +4021,7 @@
       "status": "failed"
     },
     "streaming-ssr-flushing/spec-whatwg-html-incremental-tree-constructio-1": {
-      "checkedAt": "2026-12-10T16:55:39.436Z",
+      "checkedAt": "2026-12-11T18:14:00.672Z",
       "detail": "Quote not found verbatim in normative text of #tree-construction.",
       "engines": null,
       "failingSince": null,
@@ -4031,7 +4031,7 @@
       "status": "failed"
     },
     "streams-api-backpressure/spec-streams-living-standard-6-queuing-strate-1": {
-      "checkedAt": "2026-12-10T16:55:40.132Z",
+      "checkedAt": "2026-12-11T18:14:01.469Z",
       "detail": "Quote not found verbatim in normative text of #queuing-strategies.",
       "engines": null,
       "failingSince": null,
@@ -4041,7 +4041,7 @@
       "status": "failed"
     },
     "structured-clone-algorithm/spec-2-7-3-structuredserializeinternal-1": {
-      "checkedAt": "2026-12-10T16:55:40.858Z",
+      "checkedAt": "2026-12-11T18:14:02.134Z",
       "detail": "Quote not found verbatim in normative text of #structuredserializeinternal.",
       "engines": null,
       "failingSince": null,
@@ -4051,7 +4051,7 @@
       "status": "failed"
     },
     "temporal-api-dates/spec-tc39-temporal-specification-1": {
-      "checkedAt": "2026-12-10T16:55:41.011Z",
+      "checkedAt": "2026-12-11T18:14:02.233Z",
       "detail": "tc39.es/proposal-temporal/docs/ is not an allowed normative source.",
       "engines": null,
       "failingSince": null,
@@ -4061,7 +4061,7 @@
       "status": "failed"
     },
     "test-fidelity-spectrum/dom-dispatch-event-untrusted": {
-      "checkedAt": "2026-12-10T16:55:41.449Z",
+      "checkedAt": "2026-12-11T18:14:02.737Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -4071,7 +4071,7 @@
       "status": "proven"
     },
     "test-fidelity-spectrum/element-from-point-detects-backdrop-occlusion": {
-      "checkedAt": "2026-12-10T16:55:47.149Z",
+      "checkedAt": "2026-12-11T18:14:10.439Z",
       "detail": null,
       "engines": {
         "chromium": "pass",
@@ -4085,7 +4085,7 @@
       "status": "proven"
     },
     "test-fidelity-spectrum/synthetic-dispatch-bypasses-occlusion": {
-      "checkedAt": "2026-12-10T16:55:47.149Z",
+      "checkedAt": "2026-12-11T18:14:10.439Z",
       "detail": null,
       "engines": {
         "chromium": "pass",
@@ -4109,7 +4109,7 @@
       "status": "proven"
     },
     "test-fidelity-spectrum/webdriver-actions-virtual-input": {
-      "checkedAt": "2026-12-10T16:55:41.406Z",
+      "checkedAt": "2026-12-11T18:14:02.690Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -4119,7 +4119,7 @@
       "status": "proven"
     },
     "test-fidelity-spectrum/webdriver-element-click-intercepted": {
-      "checkedAt": "2026-12-10T16:55:41.373Z",
+      "checkedAt": "2026-12-11T18:14:02.662Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -4129,7 +4129,7 @@
       "status": "proven"
     },
     "test-fidelity-spectrum/webdriver-get-element-rect": {
-      "checkedAt": "2026-12-10T16:55:41.390Z",
+      "checkedAt": "2026-12-11T18:14:02.677Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -4139,7 +4139,7 @@
       "status": "proven"
     },
     "test-fidelity-spectrum/webdriver-hit-testing-interactability": {
-      "checkedAt": "2026-12-10T16:55:41.340Z",
+      "checkedAt": "2026-12-11T18:14:02.633Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -4149,7 +4149,7 @@
       "status": "proven"
     },
     "test-fidelity-spectrum/webdriver-obscured-paint-tree": {
-      "checkedAt": "2026-12-10T16:55:41.356Z",
+      "checkedAt": "2026-12-11T18:14:02.648Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -4159,7 +4159,7 @@
       "status": "proven"
     },
     "test-fidelity-spectrum/webdriver-remote-end-protocol": {
-      "checkedAt": "2026-12-10T16:55:41.012Z",
+      "checkedAt": "2026-12-11T18:14:02.233Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -4169,7 +4169,7 @@
       "status": "proven"
     },
     "typed-arrays-zero-copy/spec-23-2-typedarray-objects-1": {
-      "checkedAt": "2026-12-10T16:55:41.463Z",
+      "checkedAt": "2026-12-11T18:14:02.753Z",
       "detail": "Use https://tc39.es/ecma262/multipage/<page>.html (the single page is 7.8 MB).",
       "engines": null,
       "failingSince": null,
@@ -4179,7 +4179,7 @@
       "status": "failed"
     },
     "undo-redo-structural-sharing/spec-immer-structural-sharing-copy-on-write-1": {
-      "checkedAt": "2026-12-10T16:55:41.463Z",
+      "checkedAt": "2026-12-11T18:14:02.753Z",
       "detail": "immerjs.github.io/immer/structural-sharing/ is not an allowed normative source.",
       "engines": null,
       "failingSince": null,
@@ -4189,7 +4189,7 @@
       "status": "failed"
     },
     "undo-redo-structural-sharing/spec-mdn-structuredclone-2": {
-      "checkedAt": "2026-12-10T16:55:41.463Z",
+      "checkedAt": "2026-12-11T18:14:02.753Z",
       "detail": "developer.mozilla.org/en-US/docs/Web/API/Window/structuredClone is not an allowed normative source.",
       "engines": null,
       "failingSince": null,
@@ -4199,7 +4199,7 @@
       "status": "failed"
     },
     "url-as-state-store/spec-whatwg-html-history-pushstate-vs-replace-2": {
-      "checkedAt": "2026-12-10T16:55:41.463Z",
+      "checkedAt": "2026-12-11T18:14:02.753Z",
       "detail": "developer.mozilla.org/en-US/docs/Web/API/History/pushState is not an allowed normative source.",
       "engines": null,
       "failingSince": null,
@@ -4209,7 +4209,7 @@
       "status": "failed"
     },
     "url-as-state-store/spec-whatwg-url-standard-urlsearchparams-1": {
-      "checkedAt": "2026-12-10T16:55:41.463Z",
+      "checkedAt": "2026-12-11T18:14:02.753Z",
       "detail": "developer.mozilla.org/en-US/docs/Web/API/URLSearchParams is not an allowed normative source.",
       "engines": null,
       "failingSince": null,
@@ -4219,7 +4219,7 @@
       "status": "failed"
     },
     "user-preference-media-queries/spec-media-queries-level-5-11-user-preference-1": {
-      "checkedAt": "2026-12-10T16:55:41.463Z",
+      "checkedAt": "2026-12-11T18:14:02.753Z",
       "detail": "Quote not found verbatim in normative text of #mf-user-preferences.",
       "engines": null,
       "failingSince": null,
@@ -4229,7 +4229,7 @@
       "status": "failed"
     },
     "v8-hidden-classes-ic/monomorphic-faster-than-megamorphic-delete": {
-      "checkedAt": "2026-12-10T16:55:47.149Z",
+      "checkedAt": "2026-12-11T18:14:10.439Z",
       "detail": null,
       "engines": {
         "chromium": "pass",
@@ -4243,7 +4243,7 @@
       "status": "proven"
     },
     "v8-hidden-classes-ic/ordinary-delete-removes-configurable": {
-      "checkedAt": "2026-12-10T16:55:42.254Z",
+      "checkedAt": "2026-12-11T18:14:03.355Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -4253,7 +4253,7 @@
       "status": "proven"
     },
     "v8-hidden-classes-ic/ordinary-get-walks-prototype": {
-      "checkedAt": "2026-12-10T16:55:42.237Z",
+      "checkedAt": "2026-12-11T18:14:03.336Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -4263,7 +4263,7 @@
       "status": "proven"
     },
     "v8-hidden-classes-ic/ordinary-object-create-slots": {
-      "checkedAt": "2026-12-10T16:55:41.836Z",
+      "checkedAt": "2026-12-11T18:14:02.947Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -4273,7 +4273,7 @@
       "status": "proven"
     },
     "v8-hidden-classes-ic/ordinary-object-prototype-slot": {
-      "checkedAt": "2026-12-10T16:55:42.221Z",
+      "checkedAt": "2026-12-11T18:14:03.316Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -4283,7 +4283,7 @@
       "status": "proven"
     },
     "v8-hidden-classes-ic/ordinary-own-property-keys-order": {
-      "checkedAt": "2026-12-10T16:55:42.260Z",
+      "checkedAt": "2026-12-11T18:14:03.363Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -4293,7 +4293,7 @@
       "status": "proven"
     },
     "v8-hidden-classes-ic/ordinary-set-creates-own-property": {
-      "checkedAt": "2026-12-10T16:55:42.246Z",
+      "checkedAt": "2026-12-11T18:14:03.346Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -4303,7 +4303,7 @@
       "status": "proven"
     },
     "v8-hidden-classes-ic/property-order-and-delete-reorder-own-keys": {
-      "checkedAt": "2026-12-10T16:55:47.149Z",
+      "checkedAt": "2026-12-11T18:14:10.439Z",
       "detail": null,
       "engines": {
         "chromium": "pass",
@@ -4327,7 +4327,7 @@
       "status": "proven"
     },
     "view-transitions-api/spec-2-concepts-1": {
-      "checkedAt": "2026-12-10T16:55:42.265Z",
+      "checkedAt": "2026-12-11T18:14:03.370Z",
       "detail": "Claim has no spec anchor. Run: npm run proof:verify-specs -- --suggest-anchors --claim view-transitions-api/spec-2-concepts-1",
       "engines": null,
       "failingSince": null,
@@ -4337,7 +4337,7 @@
       "status": "failed"
     },
     "virtual-dom-reconciliation/spec-mdn-dom-mutation-cost-2": {
-      "checkedAt": "2026-12-10T16:55:42.265Z",
+      "checkedAt": "2026-12-11T18:14:03.370Z",
       "detail": "developer.mozilla.org/en-US/docs/Web/API/Document_Object_Model is not an allowed normative source.",
       "engines": null,
       "failingSince": null,
@@ -4347,7 +4347,7 @@
       "status": "failed"
     },
     "virtual-dom-reconciliation/spec-react-reconciliation-tree-diffing-keys-1": {
-      "checkedAt": "2026-12-10T16:55:42.265Z",
+      "checkedAt": "2026-12-11T18:14:03.370Z",
       "detail": "react.dev/learn/preserving-and-resetting-state is not an allowed normative source.",
       "engines": null,
       "failingSince": null,
@@ -4357,7 +4357,7 @@
       "status": "failed"
     },
     "virtualized-lists-windowing/spec-css-containment-level-2-content-visibili-1": {
-      "checkedAt": "2026-12-10T16:55:42.265Z",
+      "checkedAt": "2026-12-11T18:14:03.370Z",
       "detail": "developer.mozilla.org/en-US/docs/Web/CSS/content-visibility is not an allowed normative source.",
       "engines": null,
       "failingSince": null,
@@ -4367,7 +4367,7 @@
       "status": "failed"
     },
     "virtualized-lists-windowing/spec-web-dev-list-virtualization-windowing-2": {
-      "checkedAt": "2026-12-10T16:55:42.265Z",
+      "checkedAt": "2026-12-11T18:14:03.370Z",
       "detail": "web.dev/articles/virtualize-long-lists-react-window is not an allowed normative source.",
       "engines": null,
       "failingSince": null,
@@ -4377,7 +4377,7 @@
       "status": "failed"
     },
     "visual-regression-subpixel-rendering/css-numeric-precision-implementation-defined": {
-      "checkedAt": "2026-12-10T16:55:42.279Z",
+      "checkedAt": "2026-12-11T18:14:03.388Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -4387,7 +4387,7 @@
       "status": "proven"
     },
     "visual-regression-subpixel-rendering/device-pixel-hardware-unit": {
-      "checkedAt": "2026-12-10T16:55:42.273Z",
+      "checkedAt": "2026-12-11T18:14:03.380Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -4397,7 +4397,7 @@
       "status": "proven"
     },
     "visual-regression-subpixel-rendering/device-pixel-ratio-definition": {
-      "checkedAt": "2026-12-10T16:55:42.304Z",
+      "checkedAt": "2026-12-11T18:14:03.412Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -4407,7 +4407,7 @@
       "status": "proven"
     },
     "visual-regression-subpixel-rendering/getclientrects-applies-transforms": {
-      "checkedAt": "2026-12-10T16:55:42.317Z",
+      "checkedAt": "2026-12-11T18:14:03.429Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -4417,7 +4417,7 @@
       "status": "proven"
     },
     "visual-regression-subpixel-rendering/offset-properties-webidl-long": {
-      "checkedAt": "2026-12-10T16:55:42.310Z",
+      "checkedAt": "2026-12-11T18:14:03.418Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -4427,7 +4427,7 @@
       "status": "proven"
     },
     "visual-regression-subpixel-rendering/reference-pixel-angular-unit": {
-      "checkedAt": "2026-12-10T16:55:42.265Z",
+      "checkedAt": "2026-12-11T18:14:03.370Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -4437,7 +4437,7 @@
       "status": "proven"
     },
     "visual-regression-subpixel-rendering/snap-length-as-a-line-width": {
-      "checkedAt": "2026-12-10T16:55:42.299Z",
+      "checkedAt": "2026-12-11T18:14:03.408Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -4447,7 +4447,7 @@
       "status": "proven"
     },
     "visual-regression-subpixel-rendering/subpixel-rect-vs-offsetwidth-columns": {
-      "checkedAt": "2026-12-10T16:55:47.149Z",
+      "checkedAt": "2026-12-11T18:14:10.439Z",
       "detail": null,
       "engines": {
         "chromium": "pass",
@@ -4471,7 +4471,7 @@
       "status": "proven"
     },
     "visual-regression-subpixel-rendering/subpixel-transform-shifts-rect-only": {
-      "checkedAt": "2026-12-10T16:55:47.149Z",
+      "checkedAt": "2026-12-11T18:14:10.439Z",
       "detail": null,
       "engines": {
         "chromium": "pass",
@@ -4485,7 +4485,7 @@
       "status": "proven"
     },
     "wasm-js-boundary-overhead/spec-4-6-3-memory-prototype-grow-1": {
-      "checkedAt": "2026-12-10T16:55:42.336Z",
+      "checkedAt": "2026-12-11T18:14:03.463Z",
       "detail": "webassembly.github.io/spec/js-api/ is not an allowed normative source.",
       "engines": null,
       "failingSince": null,
@@ -4495,7 +4495,7 @@
       "status": "failed"
     },
     "web-animations-api/spec-4-1-timing-model-1": {
-      "checkedAt": "2026-12-10T16:55:42.336Z",
+      "checkedAt": "2026-12-11T18:14:03.463Z",
       "detail": "Claim has no spec anchor. Run: npm run proof:verify-specs -- --suggest-anchors --claim web-animations-api/spec-4-1-timing-model-1",
       "engines": null,
       "failingSince": null,
@@ -4505,7 +4505,7 @@
       "status": "failed"
     },
     "web-crypto-subtle/aes-gcm-auth-tag-concatenation": {
-      "checkedAt": "2026-12-10T16:55:42.680Z",
+      "checkedAt": "2026-12-11T18:14:03.812Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -4515,7 +4515,7 @@
       "status": "proven"
     },
     "web-crypto-subtle/cryptokey-extractable-slot": {
-      "checkedAt": "2026-12-10T16:55:42.633Z",
+      "checkedAt": "2026-12-11T18:14:03.778Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -4525,7 +4525,7 @@
       "status": "proven"
     },
     "web-crypto-subtle/exportkey-rejects-non-extractable": {
-      "checkedAt": "2026-12-10T16:55:42.645Z",
+      "checkedAt": "2026-12-11T18:14:03.787Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -4535,7 +4535,7 @@
       "status": "proven"
     },
     "web-crypto-subtle/getrandomvalues-65536-byte-quota": {
-      "checkedAt": "2026-12-10T16:55:42.657Z",
+      "checkedAt": "2026-12-11T18:14:03.796Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -4545,7 +4545,7 @@
       "status": "proven"
     },
     "web-crypto-subtle/getrandomvalues-enforces-65536-byte-limit": {
-      "checkedAt": "2026-12-10T16:55:47.149Z",
+      "checkedAt": "2026-12-11T18:14:10.439Z",
       "detail": null,
       "engines": {
         "chromium": "pass",
@@ -4569,7 +4569,7 @@
       "status": "proven"
     },
     "web-crypto-subtle/non-extractable-key-blocks-export": {
-      "checkedAt": "2026-12-10T16:55:47.149Z",
+      "checkedAt": "2026-12-11T18:14:10.439Z",
       "detail": null,
       "engines": {
         "chromium": "pass",
@@ -4583,7 +4583,7 @@
       "status": "proven"
     },
     "web-crypto-subtle/subtlecrypto-digest-parallel-task": {
-      "checkedAt": "2026-12-10T16:55:42.668Z",
+      "checkedAt": "2026-12-11T18:14:03.804Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -4593,7 +4593,7 @@
       "status": "proven"
     },
     "web-crypto-subtle/subtlecrypto-generatekey-usages": {
-      "checkedAt": "2026-12-10T16:55:42.692Z",
+      "checkedAt": "2026-12-11T18:14:03.820Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -4603,7 +4603,7 @@
       "status": "proven"
     },
     "web-crypto-subtle/subtlecrypto-secure-context": {
-      "checkedAt": "2026-12-10T16:55:42.336Z",
+      "checkedAt": "2026-12-11T18:14:03.464Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -4613,7 +4613,7 @@
       "status": "proven"
     },
     "web-crypto-subtle/support-web-cryptography": {
-      "checkedAt": "2026-12-10T16:55:44.378Z",
+      "checkedAt": "2026-12-11T18:14:06.283Z",
       "detail": null,
       "engines": null,
       "failingSince": null,
@@ -4623,7 +4623,7 @@
       "status": "proven"
     },
     "zero-runtime-vs-runtime-css/spec-6-4-1-cssstylesheet-insertrule-1": {
-      "checkedAt": "2026-12-10T16:55:42.703Z",
+      "checkedAt": "2026-12-11T18:14:03.829Z",
       "detail": "Quote not found verbatim in normative text of #dom-cssstylesheet-insertrule.",
       "engines": null,
       "failingSince": null,
@@ -4641,7 +4641,7 @@
   },
   "experimentMeta": {
     "a11y-button-vs-div-keyboard-activation": {
-      "checkedAt": "2026-12-10T16:50:39.055Z",
+      "checkedAt": "2026-12-11T18:08:18.059Z",
       "runtimeVersion": "1",
       "sourceHash": "93844a36c415baa1a49de10d43ba5528ddc9705bf62933fd28d7c5981e09b5af",
       "vacuity": {
@@ -4675,7 +4675,7 @@
       }
     },
     "a11y-label-association-control-binding": {
-      "checkedAt": "2026-12-10T16:50:39.055Z",
+      "checkedAt": "2026-12-11T18:08:18.059Z",
       "runtimeVersion": "1",
       "sourceHash": "269e99e9aac69a15389fae3ae226aa657552ed205cdbadb13a2e33d140449d76",
       "vacuity": {
@@ -4709,7 +4709,7 @@
       }
     },
     "abortsignal-cleans-detached-listeners": {
-      "checkedAt": "2026-12-10T16:50:39.055Z",
+      "checkedAt": "2026-12-11T18:08:18.059Z",
       "runtimeVersion": "1",
       "sourceHash": "a39878e054e5247363c2cae126882442484a7b9dd8c3eee30421bb27bb0f895c",
       "vacuity": {
@@ -4743,7 +4743,7 @@
       }
     },
     "async-timer-clear-cancels-pending-callback": {
-      "checkedAt": "2026-12-10T16:50:39.055Z",
+      "checkedAt": "2026-12-11T18:08:18.059Z",
       "runtimeVersion": "1",
       "sourceHash": "030c032c0fa5ae28c65ca222caa5d4c9d19ab212d1f3bc465a6098bd84daa500",
       "vacuity": {
@@ -4777,7 +4777,7 @@
       }
     },
     "async-timer-microtask-interleaving": {
-      "checkedAt": "2026-12-10T16:50:39.055Z",
+      "checkedAt": "2026-12-11T18:08:18.059Z",
       "runtimeVersion": "1",
       "sourceHash": "c27e643d0143148150b93c9e7542cb89d2107516b41b2744bc6511b38d94249a",
       "vacuity": {
@@ -4811,7 +4811,7 @@
       }
     },
     "bfcache-pagehide-visibilitychange-lifecycle": {
-      "checkedAt": "2026-12-10T16:50:39.055Z",
+      "checkedAt": "2026-12-11T18:08:18.059Z",
       "runtimeVersion": "1",
       "sourceHash": "9c1ec15cac0963b650a49c2e22e68c4963b2c0f01b4001228879614d56ab2399",
       "vacuity": {
@@ -4845,7 +4845,7 @@
       }
     },
     "bfcache-pagetransition-event-persisted": {
-      "checkedAt": "2026-12-10T16:50:39.055Z",
+      "checkedAt": "2026-12-11T18:08:18.059Z",
       "runtimeVersion": "1",
       "sourceHash": "55708e1bc87760f47c1b00cbb160b69ce75851a2cfe150acafb5d42a9fec9761",
       "vacuity": {
@@ -4879,7 +4879,7 @@
       }
     },
     "block-formatting-context-sandbox": {
-      "checkedAt": "2026-12-10T16:50:39.055Z",
+      "checkedAt": "2026-12-11T18:08:18.059Z",
       "runtimeVersion": "1",
       "sourceHash": "07ec6062df3baca41a13f5bef8ed2ccee959b8964d8801c31a05bf44432edc28",
       "vacuity": {
@@ -4913,7 +4913,7 @@
       }
     },
     "cascade-layer-important-reverses-order": {
-      "checkedAt": "2026-12-10T16:50:39.055Z",
+      "checkedAt": "2026-12-11T18:08:18.059Z",
       "runtimeVersion": "1",
       "sourceHash": "126a8c8cdc407f556cc1c7d1e7caf0ade7dc3952bce59ab1914573da785739aa",
       "vacuity": {
@@ -4947,7 +4947,7 @@
       }
     },
     "cascade-layer-order-beats-specificity": {
-      "checkedAt": "2026-12-10T16:50:39.055Z",
+      "checkedAt": "2026-12-11T18:08:18.059Z",
       "runtimeVersion": "1",
       "sourceHash": "dd328d8ecf218f56b3b0eb542e2085b39a8342b85f38cc6fb6d0f34555f67fed",
       "vacuity": {
@@ -4981,7 +4981,7 @@
       }
     },
     "container-query-inline-size": {
-      "checkedAt": "2026-12-10T16:50:39.055Z",
+      "checkedAt": "2026-12-11T18:08:18.059Z",
       "runtimeVersion": "1",
       "sourceHash": "9234986b83d307e2198a09a0c2fd43885909a6e4e670708d16e7257c2c73b899",
       "vacuity": {
@@ -5015,7 +5015,7 @@
       }
     },
     "coop-coep-corp-header-check": {
-      "checkedAt": "2026-12-10T16:50:39.055Z",
+      "checkedAt": "2026-12-11T18:08:18.059Z",
       "runtimeVersion": "1",
       "sourceHash": "9259bd99f979bb4be7bc0fd835923cc798e145e57db880482a3189c387b6addc",
       "vacuity": {
@@ -5049,7 +5049,7 @@
       }
     },
     "coop-coep-non-isolated-flag-false": {
-      "checkedAt": "2026-12-10T16:50:39.055Z",
+      "checkedAt": "2026-12-11T18:08:18.059Z",
       "runtimeVersion": "1",
       "sourceHash": "e5943e3dcdc5192e0082ec098e63728b23b21653d6195881b9223b07af885f3c",
       "vacuity": {
@@ -5083,7 +5083,7 @@
       }
     },
     "cors-no-cors-strips-custom-headers": {
-      "checkedAt": "2026-12-10T16:50:39.055Z",
+      "checkedAt": "2026-12-11T18:08:18.059Z",
       "runtimeVersion": "1",
       "sourceHash": "6ca26a468c2bbc673a6d771e84daa3f541c802b1f78262bc8f2d639aa818d606",
       "vacuity": {
@@ -5117,7 +5117,7 @@
       }
     },
     "cors-request-mode-and-credentials-defaults": {
-      "checkedAt": "2026-12-10T16:50:39.055Z",
+      "checkedAt": "2026-12-11T18:08:18.059Z",
       "runtimeVersion": "1",
       "sourceHash": "4ca2dd04e8eebfef17ad1452ccf794bbbb868fbe3b8b3549a7aea5505858818f",
       "vacuity": {
@@ -5151,7 +5151,7 @@
       }
     },
     "cross-origin-isolation-headers": {
-      "checkedAt": "2026-12-10T16:50:39.055Z",
+      "checkedAt": "2026-12-11T18:08:18.059Z",
       "runtimeVersion": "1",
       "sourceHash": "9fa33cfad8766898405c6cacdf7437692021fafdcedc031512f16f52b5f8c0cf",
       "vacuity": {
@@ -5185,7 +5185,7 @@
       }
     },
     "csp-meta-blocks-unnonced-inline-script": {
-      "checkedAt": "2026-12-10T16:50:39.055Z",
+      "checkedAt": "2026-12-11T18:08:18.059Z",
       "runtimeVersion": "1",
       "sourceHash": "e2607286e9986f5903d154ed0abc13fe9567a08067380cfb0e2bdcf7a52d6f20",
       "vacuity": {
@@ -5219,7 +5219,7 @@
       }
     },
     "csp-script-nonce-attribute-hidden-from-dom": {
-      "checkedAt": "2026-12-10T16:50:39.055Z",
+      "checkedAt": "2026-12-11T18:08:18.059Z",
       "runtimeVersion": "1",
       "sourceHash": "904ab3e75d1b4970eb1e0bf53b30ddccb2840d0a4bc11bb947a41c82fd379c6b",
       "vacuity": {
@@ -5253,7 +5253,7 @@
       }
     },
     "css-container-query-inline-size-response": {
-      "checkedAt": "2026-12-10T16:50:39.055Z",
+      "checkedAt": "2026-12-11T18:08:18.059Z",
       "runtimeVersion": "1",
       "sourceHash": "d81e19749da85ad570230bdb635bf6f5bceb454e575d8eb0018f334c909929e8",
       "vacuity": {
@@ -5287,7 +5287,7 @@
       }
     },
     "css-container-query-size-collapse": {
-      "checkedAt": "2026-12-10T16:50:39.055Z",
+      "checkedAt": "2026-12-11T18:08:18.059Z",
       "runtimeVersion": "1",
       "sourceHash": "254c28e1c771ac1a7df076c0c1ab97c514ff47d6132cfcbb6b3efc966b057bbb",
       "vacuity": {
@@ -5321,7 +5321,7 @@
       }
     },
     "css-containment-sandbox": {
-      "checkedAt": "2026-12-10T16:50:39.055Z",
+      "checkedAt": "2026-12-11T18:08:18.059Z",
       "runtimeVersion": "1",
       "sourceHash": "d6bc1c3131fdce96371dba68aa2a135feb3310f13d71dd5077125b41045515b3",
       "vacuity": {
@@ -5355,7 +5355,7 @@
       }
     },
     "css-scroll-snap-sandbox": {
-      "checkedAt": "2026-12-10T16:50:39.055Z",
+      "checkedAt": "2026-12-11T18:08:18.059Z",
       "runtimeVersion": "1",
       "sourceHash": "77cf37cd55d1378a6e9bd67f3d2335d1c2575b900dc72e0e77fd71d56999dbbe",
       "vacuity": {
@@ -5389,7 +5389,7 @@
       }
     },
     "css-stacking-context-isolation-isolate": {
-      "checkedAt": "2026-12-10T16:50:39.055Z",
+      "checkedAt": "2026-12-11T18:08:18.059Z",
       "runtimeVersion": "1",
       "sourceHash": "031d4f221a5432b5bfaa27801f3b08d03d6cb5458aff68dfe0d3f43b3ed75923",
       "vacuity": {
@@ -5423,7 +5423,7 @@
       }
     },
     "css-stacking-context-zindex-isolation": {
-      "checkedAt": "2026-12-10T16:50:39.055Z",
+      "checkedAt": "2026-12-11T18:08:18.059Z",
       "runtimeVersion": "1",
       "sourceHash": "039f453db96c2f7d2454391b2015229d830063652a551228d01a3a7498a2ae2d",
       "vacuity": {
@@ -5457,7 +5457,7 @@
       }
     },
     "device-pixel-ratio-subpixel-sandbox": {
-      "checkedAt": "2026-12-10T16:50:39.055Z",
+      "checkedAt": "2026-12-11T18:08:18.059Z",
       "runtimeVersion": "1",
       "sourceHash": "968daa663e485f3c6ca35a623a0da6e9226cdc942727f934e5e34546f6bf0919",
       "vacuity": {
@@ -5491,7 +5491,7 @@
       }
     },
     "dom-event-capture-target-bubble-order": {
-      "checkedAt": "2026-12-10T16:50:39.055Z",
+      "checkedAt": "2026-12-11T18:08:18.059Z",
       "runtimeVersion": "1",
       "sourceHash": "e77d60e677e42c3d04a7f8fe4ff077e9a311a14a33daf9a8f87cd2e5379c96df",
       "vacuity": {
@@ -5525,7 +5525,7 @@
       }
     },
     "dom-event-passive-ignores-prevent-default": {
-      "checkedAt": "2026-12-10T16:50:39.055Z",
+      "checkedAt": "2026-12-11T18:08:18.059Z",
       "runtimeVersion": "1",
       "sourceHash": "87b2aab38b5e23892ccbd91fdf0c8159620514485ef36755823d9fbcb6912394",
       "vacuity": {
@@ -5559,7 +5559,7 @@
       }
     },
     "dom-xss-textcontent-vs-innerhtml-sink": {
-      "checkedAt": "2026-12-10T16:50:39.055Z",
+      "checkedAt": "2026-12-11T18:08:18.059Z",
       "runtimeVersion": "1",
       "sourceHash": "30f52a52c26c4d2f24248c8ea4939db387100c1971c950ab92eba78abcec0d09",
       "vacuity": {
@@ -5593,7 +5593,7 @@
       }
     },
     "dom-xss-url-protocol-validation": {
-      "checkedAt": "2026-12-10T16:50:39.055Z",
+      "checkedAt": "2026-12-11T18:08:18.059Z",
       "runtimeVersion": "1",
       "sourceHash": "867f538afd061fb114385e90a33a6c00ae40a9d29ec8982a44168397bc18155e",
       "vacuity": {
@@ -5627,7 +5627,7 @@
       }
     },
     "event-loop-microtask-before-raf": {
-      "checkedAt": "2026-12-10T16:50:39.055Z",
+      "checkedAt": "2026-12-11T18:08:18.059Z",
       "runtimeVersion": "1",
       "sourceHash": "ae9f344992a7f4677d79f9cab3a6c879ea8ac1b4b502daae2f515e58397921e8",
       "vacuity": {
@@ -5661,7 +5661,7 @@
       }
     },
     "event-loop-microtask-drains-before-macrotask": {
-      "checkedAt": "2026-12-10T16:50:39.055Z",
+      "checkedAt": "2026-12-11T18:08:18.059Z",
       "runtimeVersion": "1",
       "sourceHash": "0a0d0b79b864137e4a0cb0de6217a854a2f14eddda857fb17b374f55ad6cff7e",
       "vacuity": {
@@ -5695,7 +5695,7 @@
       }
     },
     "event-loop-microtask-queue-order": {
-      "checkedAt": "2026-12-10T16:50:39.055Z",
+      "checkedAt": "2026-12-11T18:08:18.059Z",
       "runtimeVersion": "1",
       "sourceHash": "ab2876d4dfb48e8e73de637f5552976ebf3ba4cfe0e909c45f91493a38f1870d",
       "vacuity": {
@@ -5729,7 +5729,7 @@
       }
     },
     "event-timing-blocking-handler": {
-      "checkedAt": "2026-12-10T16:50:39.055Z",
+      "checkedAt": "2026-12-11T18:08:18.059Z",
       "runtimeVersion": "1",
       "sourceHash": "2675a4333734398b6e5620cffd5ab4e1cc06e3ec5cb8c5c21435ef67cc21a3b2",
       "vacuity": {
@@ -5763,7 +5763,7 @@
       }
     },
     "fetch-headers-case-insensitive-lookup": {
-      "checkedAt": "2026-12-10T16:50:39.055Z",
+      "checkedAt": "2026-12-11T18:08:18.059Z",
       "runtimeVersion": "1",
       "sourceHash": "f3bf43f2f8a2caf743c6aa8e45576c1383c38fc5217089f778fb732ec38da5d5",
       "vacuity": {
@@ -5797,7 +5797,7 @@
       }
     },
     "fetch-response-clone-replay-body": {
-      "checkedAt": "2026-12-10T16:50:39.055Z",
+      "checkedAt": "2026-12-11T18:08:18.059Z",
       "runtimeVersion": "1",
       "sourceHash": "e84a07560fd1e924f649574023729a7c7e0d4067e82c5efbb5b4cb809899b1ae",
       "vacuity": {
@@ -5831,7 +5831,7 @@
       }
     },
     "fine-grained-signal-dynamic-dependency-cleanup": {
-      "checkedAt": "2026-12-10T16:50:39.055Z",
+      "checkedAt": "2026-12-11T18:08:18.059Z",
       "runtimeVersion": "1",
       "sourceHash": "c8026195d1525ad8f2e1b951cee07dfe83ef1721f87083544ce864bc4e9b31f2",
       "vacuity": {
@@ -5865,7 +5865,7 @@
       }
     },
     "fine-grained-signal-selective-dom-update": {
-      "checkedAt": "2026-12-10T16:50:39.055Z",
+      "checkedAt": "2026-12-11T18:08:18.059Z",
       "runtimeVersion": "1",
       "sourceHash": "8ad6998d51da42b98bec432e0efb5b4fb7600499afed993c717ecdc57ec7357b",
       "vacuity": {
@@ -5899,7 +5899,7 @@
       }
     },
     "flexbox-intrinsic-sizing-sandbox": {
-      "checkedAt": "2026-12-10T16:50:39.055Z",
+      "checkedAt": "2026-12-11T18:08:18.059Z",
       "runtimeVersion": "1",
       "sourceHash": "6775018ad7df54813582b5ffeaf741b734a00e528fc0c3432587e939498becc4",
       "vacuity": {
@@ -5933,7 +5933,7 @@
       }
     },
     "fsm-abort-signal-one-way-transition": {
-      "checkedAt": "2026-12-10T16:50:39.055Z",
+      "checkedAt": "2026-12-11T18:08:18.059Z",
       "runtimeVersion": "1",
       "sourceHash": "4d32b41aa1685b01dd9ecc4d95d329e3bf801dd42fafcc55629d1efd16735492",
       "vacuity": {
@@ -5967,7 +5967,7 @@
       }
     },
     "fsm-transition-table-blocks-double-submit": {
-      "checkedAt": "2026-12-10T16:50:39.055Z",
+      "checkedAt": "2026-12-11T18:08:18.059Z",
       "runtimeVersion": "1",
       "sourceHash": "3191e07af4baca16b1118b2d225e0723b5ae1ab1eada9e62a25a0fd3187a0231",
       "vacuity": {
@@ -6001,7 +6001,7 @@
       }
     },
     "idempotency-key-deduplicates-retries": {
-      "checkedAt": "2026-12-10T16:50:39.055Z",
+      "checkedAt": "2026-12-11T18:08:18.059Z",
       "runtimeVersion": "1",
       "sourceHash": "c610d891daf4b422d99e0392fd0e52a354377199ea8f46fb92a9fcf8e4d93099",
       "vacuity": {
@@ -6035,7 +6035,7 @@
       }
     },
     "idempotency-serial-queue-preserves-order": {
-      "checkedAt": "2026-12-10T16:50:39.055Z",
+      "checkedAt": "2026-12-11T18:08:18.059Z",
       "runtimeVersion": "1",
       "sourceHash": "d137619fa08d255456861acbdfed8339bcf9489bcb2d608db69e86ec2f162b6b",
       "vacuity": {
@@ -6069,7 +6069,7 @@
       }
     },
     "interleaved-writes-reads-layout-thrashing": {
-      "checkedAt": "2026-12-10T16:50:39.055Z",
+      "checkedAt": "2026-12-11T18:08:18.059Z",
       "runtimeVersion": "1",
       "sourceHash": "5c06a1b047b431716bb37326ebb231a53225e2747a0b99075fe099aba7a56aec",
       "vacuity": {
@@ -6103,15 +6103,15 @@
       }
     },
     "layout-thrashing-forced-sync": {
-      "checkedAt": "2026-12-10T16:50:39.055Z",
+      "checkedAt": "2026-12-11T18:08:18.059Z",
       "runtimeVersion": "1",
       "sourceHash": "b137b2cf330e8e8c3beb8712d2c9dfaf8b8f673d12a13847f94ebf25e0a18f61",
       "vacuity": {
         "chromium": {
           "checks": {
-            "blankDiffers": null,
+            "blankDiffers": true,
             "differs": null,
-            "mutationChanges": null
+            "mutationChanges": true
           },
           "detail": null,
           "ok": true
@@ -6137,7 +6137,7 @@
       }
     },
     "layout-thrashing-interleaved-vs-batched": {
-      "checkedAt": "2026-12-10T16:50:39.055Z",
+      "checkedAt": "2026-12-11T18:08:18.059Z",
       "runtimeVersion": "1",
       "sourceHash": "217dbc5b9c8e9068223b8dbecca3358aba11867de88f861f6145c0fcff9ee551",
       "vacuity": {
@@ -6171,7 +6171,7 @@
       }
     },
     "layout-thrashing-sync-geometry-read": {
-      "checkedAt": "2026-12-10T16:50:39.055Z",
+      "checkedAt": "2026-12-11T18:08:18.059Z",
       "runtimeVersion": "1",
       "sourceHash": "c6d23c888376ba9868140e5783eb73435a4051c9476e0b7e42b6780bc7909d5c",
       "vacuity": {
@@ -6205,7 +6205,7 @@
       }
     },
     "long-task-yield-main-thread": {
-      "checkedAt": "2026-12-10T16:50:39.055Z",
+      "checkedAt": "2026-12-11T18:08:18.059Z",
       "runtimeVersion": "1",
       "sourceHash": "43328284865c6b46e8d5b77e0caa89ca37957a2b332320579d11cfd5e701f92f",
       "vacuity": {
@@ -6239,7 +6239,7 @@
       }
     },
     "microtasks-before-timers": {
-      "checkedAt": "2026-12-10T16:50:39.055Z",
+      "checkedAt": "2026-12-11T18:08:18.059Z",
       "runtimeVersion": "1",
       "sourceHash": "6db746ffd0809241f76ac2ba784ac91de477ef82d63f7f148994d770586fb094",
       "vacuity": {
@@ -6273,7 +6273,7 @@
       }
     },
     "native-dialog-close-returnvalue": {
-      "checkedAt": "2026-12-10T16:50:39.055Z",
+      "checkedAt": "2026-12-11T18:08:18.059Z",
       "runtimeVersion": "1",
       "sourceHash": "918a6e37ae08ae9bf55524b564bb10ebdf50ea345f5220badbe2975efad7d7d0",
       "vacuity": {
@@ -6307,7 +6307,7 @@
       }
     },
     "native-dialog-showmodal-escapes-stacking-context": {
-      "checkedAt": "2026-12-10T16:50:39.055Z",
+      "checkedAt": "2026-12-11T18:08:18.059Z",
       "runtimeVersion": "1",
       "sourceHash": "c257b458f2c619b60d83d858f31f10c96f2ac2dea4d49814df0d4676f0a741ce",
       "vacuity": {
@@ -6341,7 +6341,7 @@
       }
     },
     "optimistic-rollback-restores-snapshot": {
-      "checkedAt": "2026-12-10T16:50:39.055Z",
+      "checkedAt": "2026-12-11T18:08:18.059Z",
       "runtimeVersion": "1",
       "sourceHash": "c7140dc4d912cd6c215a500d28a9caee34272ed5dc652a0b65b68042ea9d9fa8",
       "vacuity": {
@@ -6375,7 +6375,7 @@
       }
     },
     "optimistic-version-guard-drops-stale-response": {
-      "checkedAt": "2026-12-10T16:50:39.055Z",
+      "checkedAt": "2026-12-11T18:08:18.059Z",
       "runtimeVersion": "1",
       "sourceHash": "1d42ba746bbcc69dc9be1100d62cb721b73e784a5170990e915069508a802c84",
       "vacuity": {
@@ -6409,7 +6409,7 @@
       }
     },
     "popover-auto-dismisses-sibling-vs-manual": {
-      "checkedAt": "2026-12-10T16:50:39.055Z",
+      "checkedAt": "2026-12-11T18:08:18.059Z",
       "runtimeVersion": "1",
       "sourceHash": "157c53a4f58bbf2281aed3c12cbd27d0e8dbca81d5629138ebc5f3ccfee896e3",
       "vacuity": {
@@ -6443,7 +6443,7 @@
       }
     },
     "popover-beforetoggle-cancelable": {
-      "checkedAt": "2026-12-10T16:50:39.055Z",
+      "checkedAt": "2026-12-11T18:08:18.059Z",
       "runtimeVersion": "1",
       "sourceHash": "8084b488963f18e32745bfa3b5f0e87ed7aee462f7385aa4758a98156468dab5",
       "vacuity": {
@@ -6477,7 +6477,7 @@
       }
     },
     "preload-link-as-attribute-support": {
-      "checkedAt": "2026-12-10T16:50:39.055Z",
+      "checkedAt": "2026-12-11T18:08:18.059Z",
       "runtimeVersion": "1",
       "sourceHash": "ea58df14860f64a84648c674333ba25382de54014adc449170ba5ce596f0a243",
       "vacuity": {
@@ -6511,7 +6511,7 @@
       }
     },
     "preload-link-fetchpriority-reflection": {
-      "checkedAt": "2026-12-10T16:50:39.055Z",
+      "checkedAt": "2026-12-11T18:08:18.059Z",
       "runtimeVersion": "1",
       "sourceHash": "c9c3bc4545dc67bdd81938fa13c0c8188bb48d7d85cc901760b4a7c7635600c1",
       "vacuity": {
@@ -6545,7 +6545,7 @@
       }
     },
     "raf-before-resize-observer": {
-      "checkedAt": "2026-12-10T16:50:39.055Z",
+      "checkedAt": "2026-12-11T18:08:18.059Z",
       "runtimeVersion": "1",
       "sourceHash": "65075fd81c9dc5bcce822b9744396649b3934cb7730c72ea021a9afb7888bdb4",
       "vacuity": {
@@ -6579,7 +6579,7 @@
       }
     },
     "raf-coalesces-burst-events": {
-      "checkedAt": "2026-12-10T16:50:39.055Z",
+      "checkedAt": "2026-12-11T18:08:18.059Z",
       "runtimeVersion": "1",
       "sourceHash": "f39394147fbec2d7c9d0a2b3d32f2f7e2d1818b99eb8bc9a7901e73fd8264287",
       "vacuity": {
@@ -6613,7 +6613,7 @@
       }
     },
     "readable-stream-backpressure-hwm": {
-      "checkedAt": "2026-12-10T16:50:39.055Z",
+      "checkedAt": "2026-12-11T18:08:18.059Z",
       "runtimeVersion": "1",
       "sourceHash": "e4fa89266a7e2e3630c8677f39f0b0580c74548726ad1ca0765508c5c13299b4",
       "vacuity": {
@@ -6647,7 +6647,7 @@
       }
     },
     "real-engine-computed-geometry-and-overflow": {
-      "checkedAt": "2026-12-10T16:50:39.055Z",
+      "checkedAt": "2026-12-11T18:08:18.059Z",
       "runtimeVersion": "1",
       "sourceHash": "2f9680d3b1bd4fec1939002811de56965791609cae7fb1a70f46992af5d93d85",
       "vacuity": {
@@ -6681,7 +6681,7 @@
       }
     },
     "real-engine-media-query-matches-viewport": {
-      "checkedAt": "2026-12-10T16:50:39.055Z",
+      "checkedAt": "2026-12-11T18:08:18.059Z",
       "runtimeVersion": "1",
       "sourceHash": "e70efe0dba4a938f3b8dfdf512bbaa67787180b0847f9d2d883d50d9159dcded",
       "vacuity": {
@@ -6715,7 +6715,7 @@
       }
     },
     "resize-observer-loop-error": {
-      "checkedAt": "2026-12-10T16:50:39.055Z",
+      "checkedAt": "2026-12-11T18:08:18.059Z",
       "runtimeVersion": "1",
       "sourceHash": "6b61793c851ae363f676e9ab94c3ad3efa51e83f7841306678f8fc1f2b0b6886",
       "vacuity": {
@@ -6749,7 +6749,7 @@
       }
     },
     "runtime-validation-catches-json-type-drift": {
-      "checkedAt": "2026-12-10T16:50:39.055Z",
+      "checkedAt": "2026-12-11T18:08:18.059Z",
       "runtimeVersion": "1",
       "sourceHash": "198d234aa65a87b72137a921e081bd09cd5cf473818263f64502fb9ad9d8b876",
       "vacuity": {
@@ -6783,7 +6783,7 @@
       }
     },
     "runtime-validation-proto-own-property": {
-      "checkedAt": "2026-12-10T16:50:39.055Z",
+      "checkedAt": "2026-12-11T18:08:18.059Z",
       "runtimeVersion": "1",
       "sourceHash": "7d7733cd6864472727b68de04f9797b61127be3591a07d859fc501bac0beef43",
       "vacuity": {
@@ -6817,7 +6817,7 @@
       }
     },
     "stacking-context-opacity-traps-z-index": {
-      "checkedAt": "2026-12-10T16:50:39.055Z",
+      "checkedAt": "2026-12-11T18:08:18.059Z",
       "runtimeVersion": "1",
       "sourceHash": "39f112d911b4e4299fb696133ef7b04feb10858dae2f1a1f0e8169da59c3f94a",
       "vacuity": {
@@ -6851,7 +6851,7 @@
       }
     },
     "stacking-context-traps-z-index": {
-      "checkedAt": "2026-12-10T16:50:39.055Z",
+      "checkedAt": "2026-12-11T18:08:18.059Z",
       "runtimeVersion": "1",
       "sourceHash": "07d6d54d1d0048605f35143d21e3edfa423acfeb5c4d5bff57edfbe30a79d3c9",
       "vacuity": {
@@ -6885,7 +6885,7 @@
       }
     },
     "state-topology-structuredclone-isolation": {
-      "checkedAt": "2026-12-10T16:50:39.055Z",
+      "checkedAt": "2026-12-11T18:08:18.059Z",
       "runtimeVersion": "1",
       "sourceHash": "f5c935c01888fd47a576bf50e85fc2f704cad4b4f091f6afc9cc5738f3acc8ed",
       "vacuity": {
@@ -6919,7 +6919,7 @@
       }
     },
     "state-topology-urlsearchparams-roundtrip": {
-      "checkedAt": "2026-12-10T16:50:39.055Z",
+      "checkedAt": "2026-12-11T18:08:18.059Z",
       "runtimeVersion": "1",
       "sourceHash": "8eaf2a43e59d58ede2c0786e19f505bc7f86b55ae48406fe5f71016ac7d54acd",
       "vacuity": {
@@ -6953,7 +6953,7 @@
       }
     },
     "subpixel-fractional-transform-rect": {
-      "checkedAt": "2026-12-10T16:50:39.055Z",
+      "checkedAt": "2026-12-11T18:08:18.059Z",
       "runtimeVersion": "1",
       "sourceHash": "56008c918532b1ac1ad2ce8e018f9e98be80b290caef62f4e62981511be2d793",
       "vacuity": {
@@ -6987,7 +6987,7 @@
       }
     },
     "subpixel-rect-precision-vs-offsetwidth": {
-      "checkedAt": "2026-12-10T16:50:39.055Z",
+      "checkedAt": "2026-12-11T18:08:18.059Z",
       "runtimeVersion": "1",
       "sourceHash": "bccd90f860637ff2d50b13ac6e6027a919c2ddce5b6e07d6a99a82a242ce9d3e",
       "vacuity": {
@@ -7021,7 +7021,7 @@
       }
     },
     "test-fidelity-obscured-button-hit-test": {
-      "checkedAt": "2026-12-10T16:50:39.055Z",
+      "checkedAt": "2026-12-11T18:08:18.059Z",
       "runtimeVersion": "1",
       "sourceHash": "8ee82457bbec13a71a39158b23ef193103fc9707188caea5c7de3892f4ee5459",
       "vacuity": {
@@ -7055,7 +7055,7 @@
       }
     },
     "test-fidelity-synthetic-event-untrusted": {
-      "checkedAt": "2026-12-10T16:50:39.055Z",
+      "checkedAt": "2026-12-11T18:08:18.059Z",
       "runtimeVersion": "1",
       "sourceHash": "304cc63dd4af469463cd963441ed5a7c5a679ba144fb7fa0dd90472568ce7761",
       "vacuity": {
@@ -7089,7 +7089,7 @@
       }
     },
     "top-layer-popover-escapes-transform": {
-      "checkedAt": "2026-12-10T16:50:39.055Z",
+      "checkedAt": "2026-12-11T18:08:18.059Z",
       "runtimeVersion": "1",
       "sourceHash": "f78bc0bafe484d555156c725543f93255b42eaafcaad2b5b383273ef2a5e956d",
       "vacuity": {
@@ -7123,7 +7123,7 @@
       }
     },
     "user-preference-media-queries-sandbox": {
-      "checkedAt": "2026-12-10T16:50:39.055Z",
+      "checkedAt": "2026-12-11T18:08:18.059Z",
       "runtimeVersion": "1",
       "sourceHash": "13a5f74fbe086e79c86d65d9c7dda541d4098660a02a6a96acaad20a6e861154",
       "vacuity": {
@@ -7157,7 +7157,7 @@
       }
     },
     "v8-monomorphic-vs-megamorphic-property-access": {
-      "checkedAt": "2026-12-10T16:50:39.055Z",
+      "checkedAt": "2026-12-11T18:08:18.059Z",
       "runtimeVersion": "1",
       "sourceHash": "d80cc52be16289832f03e4131838c8d778ff74fe544afeedaef9da8b1db4f228",
       "vacuity": {
@@ -7191,7 +7191,7 @@
       }
     },
     "v8-property-order-own-keys-shape": {
-      "checkedAt": "2026-12-10T16:50:39.055Z",
+      "checkedAt": "2026-12-11T18:08:18.059Z",
       "runtimeVersion": "1",
       "sourceHash": "f74bfe89a79d976939108e178999deb88d6f1358d9358e6e795bbd20f3aacd44",
       "vacuity": {
@@ -7225,7 +7225,7 @@
       }
     },
     "virtualized-lists-windowing-cost": {
-      "checkedAt": "2026-12-10T16:50:39.055Z",
+      "checkedAt": "2026-12-11T18:08:18.059Z",
       "runtimeVersion": "1",
       "sourceHash": "77264b16cf6f2f81f09dff74a45d74cfa00fa63abf83c999c1035388f394fa93",
       "vacuity": {
@@ -7259,7 +7259,7 @@
       }
     },
     "virtualized-lists-windowing-nodes": {
-      "checkedAt": "2026-12-10T16:50:39.055Z",
+      "checkedAt": "2026-12-11T18:08:18.059Z",
       "runtimeVersion": "1",
       "sourceHash": "215eef6236a92071e0ca126b07a02e374b6aee464612c5d6ed06858ce804f550",
       "vacuity": {
@@ -7293,7 +7293,7 @@
       }
     },
     "webcrypto-getrandomvalues-quota-limit": {
-      "checkedAt": "2026-12-10T16:50:39.055Z",
+      "checkedAt": "2026-12-11T18:08:18.059Z",
       "runtimeVersion": "1",
       "sourceHash": "02df4f5937d3fb46891fc38c731a1b47a38c64c9e5e8b479dff7ccf550f18199",
       "vacuity": {
@@ -7327,7 +7327,7 @@
       }
     },
     "webcrypto-non-extractable-key-blocks-export": {
-      "checkedAt": "2026-12-10T16:50:39.055Z",
+      "checkedAt": "2026-12-11T18:08:18.059Z",
       "runtimeVersion": "1",
       "sourceHash": "15cda17f9693f8948b64ec4f54d5324095223cec3570d35a649e2b72cb82e94b",
       "vacuity": {
@@ -7361,7 +7361,7 @@
       }
     },
     "will-change-opacity-creates-stacking-context": {
-      "checkedAt": "2026-12-10T16:50:39.055Z",
+      "checkedAt": "2026-12-11T18:08:18.059Z",
       "runtimeVersion": "1",
       "sourceHash": "71142f5d66171a7e4e9718c49d167ea6a3acf7b3c2fb748de96ecde4ffa80d52",
       "vacuity": {
@@ -7395,7 +7395,7 @@
       }
     },
     "will-change-transform-containing-block": {
-      "checkedAt": "2026-12-10T16:50:39.055Z",
+      "checkedAt": "2026-12-11T18:08:18.059Z",
       "runtimeVersion": "1",
       "sourceHash": "49872f5c0b34bb0da26b70ac9219c171bdc07d2599597ff8ff05feed54b07da0",
       "vacuity": {
@@ -7429,7 +7429,7 @@
       }
     },
     "will-change-transform-fixed-containing-block": {
-      "checkedAt": "2026-12-10T16:50:39.055Z",
+      "checkedAt": "2026-12-11T18:08:18.059Z",
       "runtimeVersion": "1",
       "sourceHash": "1507bee732cf2d8fb993335b9ed77c26cc44d9c346387c96dbf532a29f1c081e",
       "vacuity": {
@@ -13385,13 +13385,13 @@
           "error": null,
           "observed": {
             "control": {
-              "median": 1.8,
+              "median": 2.7,
               "n": 15
             },
             "pValue": 0.000002,
-            "ratio": 36.222,
+            "ratio": 42.185,
             "treatment": {
-              "median": 65.2,
+              "median": 113.9,
               "n": 15
             }
           },
@@ -13402,13 +13402,13 @@
           "error": null,
           "observed": {
             "control": {
-              "median": 3,
+              "median": 5,
               "n": 15
             },
             "pValue": 0.000001,
-            "ratio": 40,
+            "ratio": 51.8,
             "treatment": {
-              "median": 120,
+              "median": 259,
               "n": 15
             }
           },
@@ -13419,13 +13419,13 @@
           "error": null,
           "observed": {
             "control": {
-              "median": 3,
+              "median": 5,
               "n": 15
             },
-            "pValue": 0.000001,
-            "ratio": 35.667,
+            "pValue": 0,
+            "ratio": 46.6,
             "treatment": {
-              "median": 107,
+              "median": 233,
               "n": 15
             }
           },
@@ -13437,21 +13437,21 @@
     "layout-thrashing-forced-sync": {
       "forced-reflow-costs-more": {
         "chromium": {
-          "error": "FR_MEASURE_TOO_SMALL: scale up the workload",
+          "error": null,
           "observed": {
             "control": {
-              "median": 0.8,
+              "median": 1.2,
               "n": 15
             },
-            "pValue": 1,
-            "ratio": 10.125,
+            "pValue": 0.000002,
+            "ratio": 11.417,
             "treatment": {
-              "median": 8.1,
+              "median": 13.7,
               "n": 15
             }
           },
           "presented": null,
-          "status": "error"
+          "status": "pass"
         },
         "firefox": {
           "error": null,
@@ -13461,9 +13461,9 @@
               "n": 15
             },
             "pValue": 0.000001,
-            "ratio": 7.5,
+            "ratio": 16,
             "treatment": {
-              "median": 15,
+              "median": 32,
               "n": 15
             }
           },
@@ -13477,10 +13477,10 @@
               "median": 2,
               "n": 15
             },
-            "pValue": 0,
-            "ratio": 7,
+            "pValue": 0.000001,
+            "ratio": 17.5,
             "treatment": {
-              "median": 14,
+              "median": 35,
               "n": 15
             }
           },
@@ -13495,13 +13495,13 @@
           "error": null,
           "observed": {
             "control": {
-              "median": 2.3,
+              "median": 3.5,
               "n": 15
             },
             "pValue": 0.000002,
-            "ratio": 41.13,
+            "ratio": 45.8,
             "treatment": {
-              "median": 94.6,
+              "median": 160.3,
               "n": 15
             }
           },
@@ -13512,13 +13512,13 @@
           "error": null,
           "observed": {
             "control": {
-              "median": 4,
+              "median": 7,
               "n": 15
             },
             "pValue": 0.000001,
-            "ratio": 48,
+            "ratio": 57,
             "treatment": {
-              "median": 192,
+              "median": 399,
               "n": 15
             }
           },
@@ -13529,13 +13529,13 @@
           "error": null,
           "observed": {
             "control": {
-              "median": 4,
+              "median": 7,
               "n": 15
             },
             "pValue": 0.000001,
-            "ratio": 37.75,
+            "ratio": 49.143,
             "treatment": {
-              "median": 151,
+              "median": 344,
               "n": 15
             }
           },
@@ -17006,13 +17006,13 @@
           "error": null,
           "observed": {
             "control": {
-              "median": 4.2,
+              "median": 6.2,
               "n": 15
             },
             "pValue": 0.000002,
-            "ratio": 10.69,
+            "ratio": 13.355,
             "treatment": {
-              "median": 44.9,
+              "median": 82.8,
               "n": 15
             }
           },
@@ -17023,13 +17023,13 @@
           "error": null,
           "observed": {
             "control": {
-              "median": 4,
+              "median": 9,
               "n": 15
             },
             "pValue": 0.000001,
-            "ratio": 9.5,
+            "ratio": 7.778,
             "treatment": {
-              "median": 38,
+              "median": 70,
               "n": 15
             }
           },
@@ -17040,13 +17040,13 @@
           "error": null,
           "observed": {
             "control": {
-              "median": 5,
+              "median": 8,
               "n": 15
             },
             "pValue": 0.000001,
-            "ratio": 4.8,
+            "ratio": 4.875,
             "treatment": {
-              "median": 24,
+              "median": 39,
               "n": 15
             }
           },
@@ -17247,13 +17247,13 @@
           "error": "FR_MEASURE_TOO_SMALL: scale up the workload",
           "observed": {
             "control": {
-              "median": 0.5,
+              "median": 0.7,
               "n": 15
             },
             "pValue": 1,
-            "ratio": 249.2,
+            "ratio": 240.143,
             "treatment": {
-              "median": 124.6,
+              "median": 168.1,
               "n": 15
             }
           },
@@ -17264,13 +17264,13 @@
           "error": null,
           "observed": {
             "control": {
-              "median": 1,
+              "median": 2,
               "n": 15
             },
             "pValue": 0.000001,
-            "ratio": 92,
+            "ratio": 88.5,
             "treatment": {
-              "median": 92,
+              "median": 177,
               "n": 15
             }
           },
@@ -17281,13 +17281,13 @@
           "error": null,
           "observed": {
             "control": {
-              "median": 1,
+              "median": 2,
               "n": 15
             },
             "pValue": 0.000001,
-            "ratio": 189,
+            "ratio": 187,
             "treatment": {
-              "median": 189,
+              "median": 374,
               "n": 15
             }
           },
@@ -17981,7 +17981,7 @@
       }
     }
   },
-  "generatedAt": "2026-12-10T16:55:47.149Z",
+  "generatedAt": "2026-12-11T18:14:10.439Z",
   "pages": {
     "a11y-tree-queries-vs-dom-selectors": {
       "coverage": {
