@@ -332,3 +332,12 @@
 {"kind":"run","at":"2026-12-14T17:22:53.007Z","engines":{"chromium":"159.0.8154.6","firefox":"159.0","webkit":"27.2"},"playwright":"1.65.1","os":"linux","distro":"ubuntu-26.04","totals":{"proven":297,"diverges":0,"failed":130,"stale":12,"pending":0},"durationMs":356061,"infraErrors":0}
 {"kind":"claim","at":"2026-12-14T17:22:53.007Z","claimId":"popover-api-light-dismiss/auto-popover-combines-top-layer-and-exclusive-dismiss","from":"proven","to":"stale"}
 {"kind":"claim","at":"2026-12-14T17:22:53.007Z","claimId":"popover-api-light-dismiss/show-popover-promotes-to-top-layer","from":"proven","to":"stale"}
+{"kind":"run","at":"2026-12-24T08:48:52.748Z","engines":{"chromium":"159.0.8154.6","firefox":"159.0","webkit":"27.2"},"playwright":"1.65.1","os":"linux","distro":"ubuntu-26.04","totals":{"proven":289,"diverges":0,"failed":130,"stale":20,"pending":0},"durationMs":317770,"infraErrors":0}
+{"kind":"claim","at":"2026-12-24T08:48:52.748Z","claimId":"async-determinism-fake-timers/timer-advancement-requires-microtask-flush","from":"proven","to":"stale"}
+{"kind":"claim","at":"2026-12-24T08:48:52.748Z","claimId":"async-determinism-fake-timers/timer-negative-and-nesting-clamp","from":"proven","to":"stale"}
+{"kind":"claim","at":"2026-12-24T08:48:52.748Z","claimId":"async-determinism-fake-timers/timer-queues-task-on-timer-source","from":"proven","to":"stale"}
+{"kind":"claim","at":"2026-12-24T08:48:52.748Z","claimId":"bfcache-navigation/unsalvageable-records-blocking-reason","from":"proven","to":"stale"}
+{"kind":"claim","at":"2026-12-24T08:48:52.748Z","claimId":"css-cascade-layers/layer-precedence-over-specificity","from":"proven","to":"stale"}
+{"kind":"claim","at":"2026-12-24T08:48:52.748Z","claimId":"css-cascade-layers/revert-layer-rolls-back-current-layer","from":"proven","to":"stale"}
+{"kind":"claim","at":"2026-12-24T08:48:52.748Z","claimId":"state-topology-boundaries/history-push-replace-structured-serialize","from":"proven","to":"stale"}
+{"kind":"claim","at":"2026-12-24T08:48:52.748Z","claimId":"state-topology-boundaries/state-boundaries-enforce-serialization-and-scope","from":"proven","to":"stale"}
