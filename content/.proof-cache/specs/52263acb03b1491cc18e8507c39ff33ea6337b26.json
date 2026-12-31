@@ -3,14 +3,33 @@
   "maturity": "living-standard",
   "schemaVersion": 2,
   "sections": {
+    "persistence": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "e48f7f3f0f37f224f7612ec6660b824334365907": {
+          "fragment": ":~:text=A%20local%20storage%20bucket%20can,use%20the%20%22persistent%2Dstorage%22%20powerful%20feature.",
+          "fragmentUnique": true,
+          "quoteOriginal": "A local storage bucket can only have its mode change to \"persistent\" if the user (or user agent on behalf of the user) has granted permission to use the \"persistent-storage\" powerful feature.",
+          "recordedOn": "2026-12-31"
+        }
+      },
+      "sectionSha256": "6fd9dfbf72eee3d39e1235a55f05584551a664c342121e8f701381d86309b961",
+      "sectionTitle": "Persistence permission"
+    },
     "storage-quota": {
       "blockKind": "enclosing-section",
       "quotes": {
+        "5403deb1266ad95103f45e1c09a12faa46c4fddb": {
+          "fragment": ":~:text=The%20storage%20quota%20of%20a,storage%20space%20on%20the%20device.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The storage quota of a storage shelf is an implementation-defined conservative estimate of the total amount of bytes it can hold. This amount should be less than the total storage space on the device.",
+          "recordedOn": "2026-12-31"
+        },
         "56d6e290c6f2e5bd98de1abe62d707d0f9ca2bf2": {
           "fragment": ":~:text=The%20storage%20quota%20of%20a,of%20bytes%20it%20can%20hold.",
           "fragmentUnique": true,
           "quoteOriginal": "The storage quota of a storage shelf is an implementation-defined conservative estimate of the total amount of bytes it can hold.",
-          "recordedOn": "2026-12-06"
+          "recordedOn": "2026-12-31"
         }
       },
       "sectionSha256": "8bb120f97bd92d822ff02cc1fc3e10ded1b8633c7c945bba4a39a6a2af60b81b",

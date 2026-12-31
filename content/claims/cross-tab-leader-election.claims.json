@@ -2,25 +2,101 @@
   "pageId": "cross-tab-leader-election",
   "claims": [
     {
-      "id": "cross-tab-leader-election/spec-w3c-web-locks-api-lock-requests-1",
+      "id": "cross-tab-leader-election/exclusive-lock-single-holder",
       "type": "normative",
-      "statement": "A lock is held until the callback's returned promise settles, or until the client's execution context terminates.",
+      "statement": "An exclusive Web Lock request is grantable only when no held lock in the lock manager shares the same resource name.",
       "proof": {
         "kind": "spec-quote",
         "url": "https://w3c.github.io/web-locks/",
-        "anchor": "__unanchored__",
-        "quote": "A lock is held until the callback's returned promise settles, or until the client's execution context terminates."
+        "anchor": "grantable",
+        "quote": "If mode is \"exclusive\", then return true if no lock in held has name equal to name, and false otherwise."
       }
     },
     {
-      "id": "cross-tab-leader-election/spec-broadcastchannel-api-2",
+      "id": "cross-tab-leader-election/if-available-returns-null",
       "type": "normative",
-      "statement": "The BroadcastChannel interface represents a named channel that any browsing context of a given origin can subscribe to for message passing.",
+      "statement": "When ifAvailable is true and a Web Lock request is not grantable, the engine invokes the callback with null and resolves the returned promise without waiting.",
       "proof": {
         "kind": "spec-quote",
-        "url": "https://developer.mozilla.org/en-US/docs/Web/API/BroadcastChannel",
-        "anchor": "__unanchored__",
-        "quote": "The BroadcastChannel interface represents a named channel that any browsing context of a given origin can subscribe to for message passing."
+        "url": "https://w3c.github.io/web-locks/",
+        "anchor": "request-a-lock",
+        "quote": "If ifAvailable is true and request is not grantable: Enqueue the following steps on callback’s relevant settings object’s responsible event loop: Let r be the result of invoking callback with null. Resolve promise with r. Return."
+      }
+    },
+    {
+      "id": "cross-tab-leader-election/waiting-promise-holds-lock",
+      "type": "normative",
+      "statement": "A granted Web Lock remains held until its waiting promise settles, which enqueues lock release steps on the lock task queue.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://w3c.github.io/web-locks/",
+        "anchor": "lock-manager-held-lock-set",
+        "quote": "When lock lock’s waiting promise settles (fulfills or rejects), enqueue the following steps on the lock task queue: Release the lock lock. Resolve lock’s released promise with lock’s waiting promise."
+      }
+    },
+    {
+      "id": "cross-tab-leader-election/broadcast-channel-task-dispatch",
+      "type": "normative",
+      "statement": "Calling BroadcastChannel.postMessage queues a task on the DOM manipulation task source for each eligible destination channel on the same storage key.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/web-messaging.html",
+        "anchor": "broadcasting-to-other-browsing-contexts",
+        "quote": "For each destination in destinations, queue a global task on the DOM manipulation task source given destination's relevant global object to perform the following steps:"
+      }
+    },
+    {
+      "id": "cross-tab-leader-election/exp-single-winner-election",
+      "type": "observable",
+      "statement": "Across Chromium, Firefox, and WebKit, two concurrent navigator.locks.request('leader-slot', { ifAvailable: true }) calls elect 1 leader and put 1 contender on standby (null), whereas uncoordinated contenders elect 2.",
+      "scope": {
+        "engines": [
+          "chromium",
+          "firefox",
+          "webkit"
+        ]
+      },
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "leader-election-single-winner-lock",
+        "expectKeys": [
+          "single-winner-election"
+        ]
+      }
+    },
+    {
+      "id": "cross-tab-leader-election/exp-handover-on-abort",
+      "type": "observable",
+      "statement": "Across Chromium, Firefox, and WebKit, resolving a held leader lock promise via AbortController promotes a queued contender to leader, whereas leaving the promise unresolved keeps the contender blocked.",
+      "scope": {
+        "engines": [
+          "chromium",
+          "firefox",
+          "webkit"
+        ]
+      },
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "leader-election-handover-on-abort",
+        "expectKeys": [
+          "leader-handover-on-abort"
+        ]
+      }
+    },
+    {
+      "id": "cross-tab-leader-election/leader-standby-and-failover",
+      "type": "derived",
+      "statement": "Pairing an exclusive Web Lock whose waiting promise stays pending during leadership with BroadcastChannel fan-out enforces single-leader ownership and deterministic queued handover.",
+      "proof": {
+        "kind": "derived",
+        "from": [
+          "cross-tab-leader-election/exclusive-lock-single-holder",
+          "cross-tab-leader-election/waiting-promise-holds-lock",
+          "cross-tab-leader-election/broadcast-channel-task-dispatch",
+          "cross-tab-leader-election/exp-single-winner-election",
+          "cross-tab-leader-election/exp-handover-on-abort"
+        ],
+        "reasoning": "Exclusive mode allows at most one held lock per resource name, keeping the waiting promise pending holds leadership until release triggers queued handover, and BroadcastChannel tasks propagate leader state to eligible peer contexts."
       }
     }
   ]

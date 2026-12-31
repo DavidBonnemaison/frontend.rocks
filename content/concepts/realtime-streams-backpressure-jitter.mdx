@@ -13,8 +13,9 @@ relations:
 sources:
   - "https://websockets.spec.whatwg.org/"
   - "https://html.spec.whatwg.org/multipage/server-sent-events.html"
-last_verified_at: "2026-11-16"
-proof_status: unverified
+  - "https://streams.spec.whatwg.org/"
+last_verified_at: "2026-12-06"
+proof_status: proven
 keywords:
   - "websockets"
   - "sse"
@@ -24,19 +25,24 @@ keywords:
 
 ## TL;DR
 
-Use SSE for server-to-client feeds and `WebSocketStream` when duplex frames need [Streams API backpressure](/concepts/streams-api-backpressure). Pair reconnects with full-jitter backoff and [`AbortController`](/concepts/abortcontroller-cancellation) to prevent retry storms.
+<C id="websocket-message-queues-task">Every received WebSocket message queues an event-loop task to process the payload and fire a `message` event.</C> <C id="backpressure-and-bounded-buffering-prevent-overload">Combining stream backpressure with bounded drop-oldest or latest-value queues keeps main-thread state bounded during socket bursts, while SSE reconnection backoff spaces retries to avoid server overload.</C>
 
 ## Interactive Lab
 
-Trace socket burst buffering, `desiredSize` backpressure signaling, and full-jitter backoff windows in `StepMachineLab`.
+<Experiment id="realtime-frame-coalescing-buffer" />
 
 ## Under the Hood
 
-Legacy `WebSocket.onmessage` pushes every arriving TCP frame onto the main-thread event loop regardless of whether the UI can render it, growing heap memory without limit. Wrapping transport in a `ReadableStream` connects consumer `desiredSize` directly to TCP flow control.
+1. **WebSocket Task Queuing**: <C id="websocket-message-queues-task">When a WebSocket message arrives, the user agent queues an event-loop task to process the payload and fire a `message` event.</C>
+2. **Push-Source Emission**: <C id="push-source-emits-without-reader">A push underlying source emits data whether or not a consumer is actively reading unless paused through its flow-control mechanism.</C>
+3. **Pipe-Chain Backpressure**: <C id="pipe-chain-propagates-backpressure">When any stage in a Streams pipe chain cannot accept chunks, backpressure propagates upstream until the original source slows chunk production.</C>
+4. **SSE Reconnection Backoff**: <C id="sse-reconnection-exponential-backoff">When reestablishing an `EventSource` connection, the user agent waits the reconnection time and may add an exponential backoff delay after a failed attempt.</C>
 
-1. **Transport Split**: SSE (`text/event-stream`) rides standard HTTP/2 multiplexing with native `Last-Event-ID` resume, whereas WebSockets upgrade to a dedicated full-duplex TCP framing layer.
-2. **Backpressure Propagation**: When a consumer pauses `reader.read()`, `desiredSize` hits zero and `WebSocketStream` stops reading from the OS socket buffer, shrinking the TCP receive window.
-3. **Full-Jitter Backoff**: Computing `random(0, min(cap, base * 2^attempt))` spreads 100,000 disconnected clients uniformly across the retry window instead of spiking at fixed powers of two.
+<SpecQuote claim="pipe-chain-propagates-backpressure" />
+
+<C id="coalescing-queue-collapses-burst">Across Chromium, Firefox, and WebKit, a latest-value coalescing queue collapses 50 microtask updates into 1 render call with the newest value, whereas an uncoalesced array queue executes all 50 renders.</C> <C id="bounded-ring-drops-oldest-frames">Across Chromium, Firefox, and WebKit, a bounded ring buffer with `maxSize` 4 drops the 8 oldest frames across 12 pushes and retains only the newest 4, whereas an unbounded array queue grows to length 12.</C>
+
+<Experiment id="realtime-bounded-drop-oldest-ring" />
 
 ```js
 async function connectWithJitter(url, signal, attempt = 0) {
@@ -54,12 +60,14 @@ async function connectWithJitter(url, signal, attempt = 0) {
 
 ## Problem Genealogy
 
-- **2011 (Raw `WebSocket` & Fixed `setInterval`)**: Clients buffered unbounded `onmessage` events in JS arrays and retried every 1000ms, crashing tabs on bursts and taking down edge proxies after deploys.
-- **2015 (HTTP/2 + SSE Adoption)**: Unidirectional feeds moved to `EventSource`, eliminating custom heartbeat frames and sharing one TCP connection per origin.
-- **2024 (`WebSocketStream` & `fetch` Streams)**: Native WHATWG streams unified socket reads with `ReadableStream` backpressure and `AbortSignal` teardown.
+<C id="websocket-message-queues-task">Each received WebSocket message queues an event-loop task to process the payload and fire a `message` event.</C> <C id="coalescing-queue-collapses-burst">Across Chromium, Firefox, and WebKit, an uncoalesced array queue executes all 50 renders for 50 microtask updates, whereas a latest-value coalescing queue collapses the burst into 1 render call with the newest value.</C> <C id="bounded-ring-drops-oldest-frames">Across Chromium, Firefox, and WebKit, an unbounded array queue grows to length 12 across 12 pushes, whereas a bounded ring buffer with `maxSize` 4 drops the 8 oldest frames and retains only the newest 4.</C> <C id="sse-reconnection-exponential-backoff">When reestablishing an `EventSource` connection after a failed attempt, the user agent waits the reconnection time and may introduce an exponential backoff delay to avoid overloading an already overloaded server.</C>
 
 ## Production Pitfalls
 
-- **Synchronized Retry Storms**: Fixed or unjittered exponential backoff causes every dropped client to reconnect at the exact same second, turning a 5-second deploy blip into a multi-minute outage.
-- **EventSource 6-Connection Limit on HTTP/1.1**: Opening multiple `EventSource` tabs against an HTTP/1.1 proxy exhausts the browser's 6-connection-per-origin pool and stalls API `fetch` calls.
-- **When not to use WebSockets**: Do not deploy WebSockets for server-to-client notifications, LLM token streaming, or live tickers; use HTTP/2 SSE to avoid stateful load-balancer stickiness and custom auth-header workarounds.
+- **Unpaused push-source accumulation**: <C id="push-source-emits-without-reader">Push sources push data regardless of active reads unless paused via their flow-control mechanism.</C>
+
+### When not to use
+
+<Advice>
+Do not open dedicated WebSockets for unidirectional server feeds; consume SSE or [Streams API backpressure](/concepts/streams-api-backpressure) pipelines, apply full-jitter backoff, and cancel stale sockets with [AbortController](/concepts/abortcontroller-cancellation).
+</Advice>

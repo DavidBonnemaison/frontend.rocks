@@ -2,14 +2,102 @@
   "pageId": "realtime-streams-backpressure-jitter",
   "claims": [
     {
-      "id": "realtime-streams-backpressure-jitter/spec-9-2-2-the-eventsource-interface-1",
+      "id": "realtime-streams-backpressure-jitter/websocket-message-queues-task",
       "type": "normative",
-      "statement": "When a user agent is to reestablish the connection, it must set the Last-Event-ID header to the last event ID string and wait the reconnection time.",
+      "statement": "When a WebSocket message arrives, the user agent queues an event-loop task to process the payload and fire a message event.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://websockets.spec.whatwg.org/",
+        "anchor": "feedback-from-the-protocol",
+        "quote": "When a WebSocket message has been received with type type and data data, the user agent must queue a task to follow these steps:"
+      }
+    },
+    {
+      "id": "realtime-streams-backpressure-jitter/sse-reconnection-exponential-backoff",
+      "type": "normative",
+      "statement": "When reestablishing an EventSource connection, the user agent waits the reconnection time and may add an exponential backoff delay after a failed attempt.",
       "proof": {
         "kind": "spec-quote",
         "url": "https://html.spec.whatwg.org/multipage/server-sent-events.html",
-        "anchor": "__unanchored__",
-        "quote": "When a user agent is to reestablish the connection, it must set the Last-Event-ID header to the last event ID string and wait the reconnection time."
+        "anchor": "reestablish-the-connection",
+        "quote": "Optionally, wait some more. In particular, if the previous attempt failed, then user agents might introduce an exponential backoff delay to avoid overloading a potentially already overloaded server."
+      }
+    },
+    {
+      "id": "realtime-streams-backpressure-jitter/push-source-emits-without-reader",
+      "type": "normative",
+      "statement": "A push underlying source produces data regardless of whether a consumer is actively reading unless paused through its flow-control mechanism.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://streams.spec.whatwg.org/",
+        "anchor": "rs-model",
+        "quote": "Push sources push data at you, whether or not you are listening for it. They may also provide a mechanism for pausing and resuming the flow of data."
+      }
+    },
+    {
+      "id": "realtime-streams-backpressure-jitter/pipe-chain-propagates-backpressure",
+      "type": "normative",
+      "statement": "When any stage in a Streams pipe chain cannot accept chunks, backpressure propagates upstream until the original source slows chunk production.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://streams.spec.whatwg.org/",
+        "anchor": "pipe-chains",
+        "quote": "If any step in the chain cannot yet accept chunks, it propagates a signal backwards through the pipe chain, until eventually the original source is told to stop producing chunks so fast."
+      }
+    },
+    {
+      "id": "realtime-streams-backpressure-jitter/coalescing-queue-collapses-burst",
+      "type": "observable",
+      "statement": "Across Chromium, Firefox, and WebKit, a latest-value coalescing queue collapses 50 microtask updates into 1 render call with the newest value, whereas an uncoalesced array queue executes all 50 renders.",
+      "scope": {
+        "engines": [
+          "chromium",
+          "firefox",
+          "webkit"
+        ]
+      },
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "realtime-frame-coalescing-buffer",
+        "expectKeys": [
+          "burst-50"
+        ]
+      }
+    },
+    {
+      "id": "realtime-streams-backpressure-jitter/bounded-ring-drops-oldest-frames",
+      "type": "observable",
+      "statement": "Across Chromium, Firefox, and WebKit, a bounded ring buffer with maxSize 4 drops the 8 oldest frames across 12 pushes and retains only the newest 4, whereas an unbounded array queue grows to length 12.",
+      "scope": {
+        "engines": [
+          "chromium",
+          "firefox",
+          "webkit"
+        ]
+      },
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "realtime-bounded-drop-oldest-ring",
+        "expectKeys": [
+          "ring-cap-4-of-12"
+        ]
+      }
+    },
+    {
+      "id": "realtime-streams-backpressure-jitter/backpressure-and-bounded-buffering-prevent-overload",
+      "type": "derived",
+      "statement": "Combining stream backpressure with bounded drop-oldest or latest-value queues keeps main-thread state bounded during socket bursts, while SSE reconnection backoff spaces retries to avoid server overload.",
+      "proof": {
+        "kind": "derived",
+        "from": [
+          "realtime-streams-backpressure-jitter/websocket-message-queues-task",
+          "realtime-streams-backpressure-jitter/sse-reconnection-exponential-backoff",
+          "realtime-streams-backpressure-jitter/push-source-emits-without-reader",
+          "realtime-streams-backpressure-jitter/pipe-chain-propagates-backpressure",
+          "realtime-streams-backpressure-jitter/coalescing-queue-collapses-burst",
+          "realtime-streams-backpressure-jitter/bounded-ring-drops-oldest-frames"
+        ],
+        "reasoning": "WebSocket messages queue main-thread tasks and push sources emit regardless of reader readiness, whereas pipe-chain backpressure signals sources to slow down, bounded or coalescing buffers shed stale work, and SSE backoff delays retries after failures."
       }
     }
   ]

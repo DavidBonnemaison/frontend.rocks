@@ -3,6 +3,19 @@
   "maturity": "editors-draft",
   "schemaVersion": 2,
   "sections": {
+    "grantable": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "70bdb54348710d7f4897f4d1ffbbe74b0a918602": {
+          "fragment": ":~:text=If%20mode%20is%20%22exclusive%22%2C%20then,to%20name%2C%20and%20false%20otherwise.",
+          "fragmentUnique": true,
+          "quoteOriginal": "If mode is \"exclusive\", then return true if no lock in held has name equal to name, and false otherwise.",
+          "recordedOn": "2026-12-31"
+        }
+      },
+      "sectionSha256": "b8552c648c7ef7d4be20cfacccdc7c9977fcaa2252866daaa652a78e425e8e56",
+      "sectionTitle": null
+    },
     "lock-manager-held-lock-set": {
       "blockKind": "enclosing-section",
       "quotes": {
@@ -10,7 +23,13 @@
           "fragment": ":~:text=When%20lock%20lock%E2%80%99s%20waiting%20promise,on%20the%20lock%20task%20queue%3A",
           "fragmentUnique": true,
           "quoteOriginal": "When lock lock’s waiting promise settles (fulfills or rejects), enqueue the following steps on the lock task queue:",
-          "recordedOn": "2026-12-06"
+          "recordedOn": "2026-12-31"
+        },
+        "abaf1ebcfd44e0cc9f1cacae48b01c9f08d2ff9f": {
+          "fragment": ":~:text=When%20lock%20lock%E2%80%99s%20waiting%20promise,promise%20with%20lock%E2%80%99s%20waiting%20promise.",
+          "fragmentUnique": true,
+          "quoteOriginal": "When lock lock’s waiting promise settles (fulfills or rejects), enqueue the following steps on the lock task queue: Release the lock lock. Resolve lock’s released promise with lock’s waiting promise.",
+          "recordedOn": "2026-12-31"
         }
       },
       "sectionSha256": "30f71f02c264f45afed636017c63f5bf789af970d83d85256b638fd810d360c8",
@@ -23,7 +42,13 @@
           "fragment": ":~:text=If%20ifAvailable%20is%20true%20and%20request%20is%20not%20grantable%3A",
           "fragmentUnique": true,
           "quoteOriginal": "If ifAvailable is true and request is not grantable:",
-          "recordedOn": "2026-12-06"
+          "recordedOn": "2026-12-31"
+        },
+        "836604d8682092390d062b23347876a96b7d4e6e": {
+          "fragment": ":~:text=If%20ifAvailable%20is%20true%20and,Resolve%20promise%20with%20r.%20Return.",
+          "fragmentUnique": true,
+          "quoteOriginal": "If ifAvailable is true and request is not grantable: Enqueue the following steps on callback’s relevant settings object’s responsible event loop: Let r be the result of invoking callback with null. Resolve promise with r. Return.",
+          "recordedOn": "2026-12-31"
         }
       },
       "sectionSha256": "b25aa725953627e06608c425ed392048f1cfa116025ce8e09b3c9b39934775e5",

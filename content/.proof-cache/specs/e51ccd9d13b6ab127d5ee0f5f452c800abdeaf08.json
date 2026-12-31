@@ -6,11 +6,17 @@
     "broadcasting-to-other-browsing-contexts": {
       "blockKind": "heading-section",
       "quotes": {
+        "35a0b7d07fd2993d190c70decaa069a9d2057b1c": {
+          "fragment": ":~:text=For%20each%20destination%20in%20destinations%2C,to%20perform%20the%20following%20steps%3A",
+          "fragmentUnique": true,
+          "quoteOriginal": "For each destination in destinations, queue a global task on the DOM manipulation task source given destination's relevant global object to perform the following steps:",
+          "recordedOn": "2026-12-31"
+        },
         "f9ca18d2192d393a8e1d936fff430817877ad876": {
           "fragment": ":~:text=Pages%20on%20a%20single%20origin,send%20notifications%20to%20each%20other",
           "fragmentUnique": true,
           "quoteOriginal": "Pages on a single origin opened by the same user in the same user agent but in different unrelated browsing contexts sometimes need to send notifications to each other",
-          "recordedOn": "2026-12-06"
+          "recordedOn": "2026-12-31"
         }
       },
       "sectionSha256": "efe42b08be4b058ecf91383e668086a7e92ad0f35dada6bb5b3adb7ba9e674af",

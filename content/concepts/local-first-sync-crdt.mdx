@@ -2,7 +2,7 @@
 id: local-first-sync-crdt
 title: "Local-First Sync & CRDTs"
 domain: state-architecture
-summary_tldr: "Persists every edit locally in IndexedDB/OPFS at 0 ms network wait and uses Conflict-free Replicated Data Types (CRDTs) so offline peers merge deterministically."
+summary_tldr: "Commits edits locally inside atomic IndexedDB transactions without waiting on a server round-trip, then merges concurrent offline replicas via commutative and idempotent CRDTs within origin storage quotas."
 relations:
   - target_id: optimistic-ui-rollback
     type: contrasts_with
@@ -11,11 +11,11 @@ relations:
     type: requires
     note: "Offline-capable local-first apps pair IndexedDB persistence with a Service Worker shell."
 sources:
+  - "https://w3c.github.io/IndexedDB/"
+  - "https://storage.spec.whatwg.org/"
   - "https://www.inkandswitch.com/local-first/"
-  - "https://crdt.tech/"
-  - "https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API"
-last_verified_at: "2026-11-15"
-proof_status: unverified
+last_verified_at: "2026-12-06"
+proof_status: proven
 keywords:
   - "local-first"
   - "crdt"
@@ -26,37 +26,48 @@ keywords:
 
 ## TL;DR
 
-Local-first apps read and write against local IndexedDB or OPFS at 0 ms, treating the server as a sync peer rather than a gatekeeper. Conflict-free Replicated Data Types (CRDTs) tag operations with `(clientId, logicalClock)` so concurrent offline edits converge to the exact same state regardless of arrival order.
+<C id="idb-atomic-commit">When committing an IndexedDB transaction, the implementation sets its state to `committing` and atomically writes every request change to the database.</C> <C id="local-first-convergence-with-quota-bounds">Pairing atomic local persistence with commutative LWW-Register and idempotent `Math.max` G-Counter merges yields order-independent peer convergence within origin storage shelf quotas.</C>
 
 ## Interactive Lab
 
-Compare wall-clock Last-Write-Wins overwrites against commutative CRDT delta merging using `PatternComparatorLab`.
+<Experiment id="crdt-lww-register-commutativity" />
 
 ## Under the Hood
 
-Unlike [Optimistic UI](/concepts/optimistic-ui-rollback), where the server remains judge and jury and failed mutations roll back, a CRDT works like an append-only ledger with mathematical commutativity (`merge(A, B) === merge(B, A)`). Paired with a [Service Worker](/concepts/service-worker-lifecycle) for offline asset booting, the client never blocks on a round-trip.
+1. **Atomic IndexedDB Commit**: <C id="idb-atomic-commit">When committing an IndexedDB transaction, the implementation sets its state to `committing` and atomically writes every request change to the database.</C>
+2. **Storage Shelf Quota**: <C id="storage-quota-estimate">A storage shelf's quota is an implementation-defined conservative estimate of the total bytes it can hold, bounded below the total storage space on the device.</C>
+3. **Persistent Bucket Mode**: <C id="storage-persistent-bucket">A local storage bucket can change its mode from `"best-effort"` to `"persistent"` only after the user or user agent grants the `"persistent-storage"` permission.</C>
+4. **Commutative LWW-Register Merge**: <C id="lww-register-commutativity">Across Chromium, Firefox, and WebKit, merging `A(ts=10, replica='r1')` and `B(ts=20, replica='r2')` via LWW-Register CRDT converges to `(ts=20, replica='r2')` in both orders, whereas naive overwrite diverges.</C>
+5. **Idempotent G-Counter Merge**: <C id="gcounter-vector-idempotence">Across Chromium, Firefox, and WebKit, merging G-Counter vectors `{ r1: 3, r2: 1 }` and `{ r1: 2, r2: 4 }` with `Math.max` converges to `{ r1: 3, r2: 4 }` (total `7`) and stays `7` on re-merge, whereas naive addition inflates from `10` to `16`.</C>
 
-1. **Local persistence**: Edits commit immediately to IndexedDB or Origin Private File System (OPFS) in sub-millisecond transactions.
-2. **Causal IDs**: Each character or map key receives a unique Lamport/Hybrid Logical Clock `(clock, clientId)` tuple, immune to skewed laptop system clocks.
-3. **State-vector sync**: On reconnect, peers exchange compact version vectors and stream only missing operations, converging identically with zero central lock.
+<SpecQuote claim="idb-atomic-commit" />
+
+<SpecQuote claim="storage-quota-estimate" />
+
+<Experiment id="crdt-gcounter-vector-merge" />
 
 ```js
-// Commutative LWW-Register merge: order-independent convergence
-function mergeRegister(local, remote) {
-  if (remote.hlc > local.hlc) return remote;
-  if (remote.hlc === local.hlc && remote.clientId > local.clientId) return remote;
+function mergeLwwRegister(local, remote) {
+  if (remote.ts > local.ts) return remote;
+  if (remote.ts === local.ts && remote.replica > local.replica) return remote;
   return local;
+}
+
+function mergeGCounter(a, b) {
+  return { r1: Math.max(a.r1, b.r1), r2: Math.max(a.r2, b.r2) };
 }
 ```
 
 ## Problem Genealogy
 
-- **2006 (Operational Transformation, Google Docs)**: Transformed concurrent cursor indices on a central server, notorious for subtle convergence bugs off-server.
-- **2011 (Shapiro et al. CRDTs)**: Proved algebraic semilattice properties guaranteeing lock-free peer convergence.
-- **2019+ (Local-First Software, Ink & Switch, Yjs, Automerge)**: Combined CRDTs with IndexedDB/SQLite-Wasm to bring sub-frame responsiveness to collaborative web apps.
+<C id="lww-register-commutativity">Naive last-arriving overwrites diverge depending on arrival order when `A(ts=10, replica='r1')` and `B(ts=20, replica='r2')` race across Chromium, Firefox, and WebKit, whereas LWW-Register merges converge to `(ts=20, replica='r2')` in either order.</C> <C id="gcounter-vector-idempotence">Naive vector addition double-counts repeated deliveries from `10` to `16` across all three engines, whereas element-wise `Math.max` holds G-Counter `{ r1: 3, r2: 4 }` at `7` on re-merge.</C>
 
 ## Production Pitfalls
 
-- **Unbounded tombstone growth**: Deleted characters in sequence CRDTs stay as invisible tombstones so concurrent edits know where they sat; without snapshot compaction, a 10 KB note can bloat to 50 MB of history.
-- **Wall-clock `Date.now()` tie-breakers**: Relying on a user's system clock for Last-Write-Wins lets a laptop with a clock set to 2099 win every merge forever.
-- **When not to use CRDTs**: For strict financial ledgers, inventory counts, or unique-username claims where two offline writes *cannot* both succeed, use server-authoritative transactions instead.
+- **Best-effort eviction**: <C id="storage-persistent-bucket">A local storage bucket stays `"best-effort"` until the `"persistent-storage"` permission is granted.</C>
+
+### When not to use
+
+<Advice>
+Skip CRDTs on unique-key reservations or strict balance decrements. Use [Optimistic UI & Rollback Safety](/concepts/optimistic-ui-rollback) for server-authoritative rejections, and pair offline asset caching with [Service Worker Lifecycle](/concepts/service-worker-lifecycle).
+</Advice>

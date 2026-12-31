@@ -10,7 +10,13 @@
           "fragment": ":~:text=If%20any%20step%20in%20the,process%20chunks%20is%20called%20backpressure.",
           "fragmentUnique": true,
           "quoteOriginal": "If any step in the chain cannot yet accept chunks, it propagates a signal backwards through the pipe chain, until eventually the original source is told to stop producing chunks so fast. This process of normalizing flow from the original source according to how fast the chain can process chunks is called backpressure.",
-          "recordedOn": "2026-12-06"
+          "recordedOn": "2026-12-31"
+        },
+        "edd5c206c8e2b72a24ab8c4b174146f0729e1d9d": {
+          "fragment": ":~:text=If%20any%20step%20in%20the,stop%20producing%20chunks%20so%20fast.",
+          "fragmentUnique": true,
+          "quoteOriginal": "If any step in the chain cannot yet accept chunks, it propagates a signal backwards through the pipe chain, until eventually the original source is told to stop producing chunks so fast.",
+          "recordedOn": "2026-12-31"
         }
       },
       "sectionSha256": "3f394a750b27c6f77666aca4ffa67722bdf0843a110ab5018f11ff9f6a48920d",
@@ -23,11 +29,24 @@
           "fragment": ":~:text=stream%20be%20controller.%5B%5Bstream%5D%5D.-,If%20!%20IsReadableStreamLocked(stream)%20is%20true,perform%20!%20ReadableStreamFulfillReadRequest(stream%2C%20chunk%2C%20false).",
           "fragmentUnique": true,
           "quoteOriginal": "If ! IsReadableStreamLocked(stream) is true and ! ReadableStreamGetNumReadRequests(stream) > 0, perform ! ReadableStreamFulfillReadRequest(stream, chunk, false).",
-          "recordedOn": "2026-12-06"
+          "recordedOn": "2026-12-31"
         }
       },
       "sectionSha256": "19fa80f82b743011c1432b1692ac5d9827b7d430b15c78bff71330e68c8c31b5",
       "sectionTitle": null
+    },
+    "rs-model": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "956b59ed1546ee629f3a0a10c279272110c68e4d": {
+          "fragment": ":~:text=Push%20sources%20push%20data%20at,resuming%20the%20flow%20of%20data.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Push sources push data at you, whether or not you are listening for it. They may also provide a mechanism for pausing and resuming the flow of data.",
+          "recordedOn": "2026-12-31"
+        }
+      },
+      "sectionSha256": "2cb624af707d7cadfb09528b9f8b9b975c04cc69debd89d09f3527c5c7c85176",
+      "sectionTitle": "Readable streams"
     },
     "set-up-readable-stream-default-reader": {
       "blockKind": "algorithm",
@@ -36,7 +55,7 @@
           "fragment": "",
           "fragmentUnique": false,
           "quoteOriginal": "If ! IsReadableStreamLocked(stream) is true, throw a TypeError exception. Perform ! ReadableStreamReaderGenericInitialize(reader, stream).",
-          "recordedOn": "2026-12-06"
+          "recordedOn": "2026-12-31"
         }
       },
       "sectionSha256": "7c883b29441b744c20ab3633e86e0f388709049a7e0811051256da6e58e9cec3",
