@@ -2,14 +2,154 @@
   "pageId": "dedicated-web-workers",
   "claims": [
     {
-      "id": "dedicated-web-workers/spec-html-living-standard-10-2-3-dedicated-wo-1",
+      "id": "dedicated-web-workers/worker-constructor-syntax-error-invalid-url",
       "type": "normative",
-      "statement": "A Worker object creates an OS-level or isolated thread with its own event loop, global scope (DedicatedWorkerGlobalScope), and message queue, communicating with its creator via structured cloning or transferable ownership.",
+      "statement": "Invoking the Worker constructor with an unparseable URL throws a SyntaxError DOMException.",
       "proof": {
         "kind": "spec-quote",
         "url": "https://html.spec.whatwg.org/multipage/workers.html",
-        "anchor": "dedicated-workers-and-the-worker-interface",
-        "quote": "A Worker object creates an OS-level or isolated thread with its own event loop, global scope (DedicatedWorkerGlobalScope), and message queue, communicating with its creator via structured cloning or transferable ownership."
+        "anchor": "dedicated-workers-and-the-worker-interface:abstractworker",
+        "quote": "If workerURL is failure, then throw a \"SyntaxError\" DOMException."
+      }
+    },
+    {
+      "id": "dedicated-web-workers/worker-outside-port-association",
+      "type": "normative",
+      "statement": "Every Worker instance has an associated unexposed MessagePort acting as its outside port.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/workers.html",
+        "anchor": "dedicated-workers-and-the-worker-interface:abstractworker",
+        "quote": "Each Worker object has an associated outside port (a MessagePort). This port is part of a channel that is set up when the worker is created, but it is not exposed."
+      }
+    },
+    {
+      "id": "dedicated-web-workers/worker-postmessage-delegation",
+      "type": "normative",
+      "statement": "Calling postMessage on a Worker instance forwards directly to its unexposed outside MessagePort.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/workers.html",
+        "anchor": "dedicated-workers-and-the-worker-interface:abstractworker",
+        "quote": "The postMessage(message, transfer) and postMessage(message, options) methods on Worker objects act as if, when invoked, they immediately invoked the respective postMessage(message, transfer) and postMessage(message, options) on this's outside port, with the same arguments, and returned the same return value."
+      }
+    },
+    {
+      "id": "dedicated-web-workers/dedicated-worker-inside-port-association",
+      "type": "normative",
+      "statement": "A DedicatedWorkerGlobalScope maintains an associated unexposed inside MessagePort that is part of the channel created with the worker.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/workers.html",
+        "anchor": "dedicated-workers-and-the-dedicatedworkerglobalscope-interface:dedicatedworkerglobalscope",
+        "quote": "DedicatedWorkerGlobalScope objects have an associated inside port (a MessagePort). This port is part of a channel that is set up when the worker is created, but it is not exposed."
+      }
+    },
+    {
+      "id": "dedicated-web-workers/dedicated-worker-inside-postmessage-delegation",
+      "type": "normative",
+      "statement": "Calling postMessage inside DedicatedWorkerGlobalScope invokes postMessage on its internal inside MessagePort.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/workers.html",
+        "anchor": "dedicated-workers-and-the-dedicatedworkerglobalscope-interface:dedicatedworkerglobalscope",
+        "quote": "The postMessage(message, transfer) and postMessage(message, options) methods on DedicatedWorkerGlobalScope objects act as if, when invoked, it immediately invoked the respective postMessage(message, transfer) and postMessage(message, options) on the port, with the same arguments, and returned the same return value."
+      }
+    },
+    {
+      "id": "dedicated-web-workers/dedicated-worker-close-task-discard",
+      "type": "normative",
+      "statement": "Closing a worker discards queued tasks in its agent event loop and sets its closing flag to true.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/workers.html",
+        "anchor": "dedicated-workers-and-the-dedicatedworkerglobalscope-interface:dedicatedworkerglobalscope",
+        "quote": "Discard any tasks that have been added to workerGlobal's relevant agent's event loop's task queues. Set workerGlobal's closing flag to true. (This prevents any further tasks from being queued.)"
+      }
+    },
+    {
+      "id": "dedicated-web-workers/worker-options-defaults",
+      "type": "normative",
+      "statement": "Worker options default to an empty string name, classic worker type, and same-origin credentials.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/workers.html",
+        "anchor": "dedicated-workers-and-the-worker-interface:abstractworker",
+        "quote": "dictionary WorkerOptions {\n  DOMString name = \"\";\n  WorkerType type = \"classic\";\n  RequestCredentials credentials = \"same-origin\"; // credentials is only used if type is \"module\"\n};"
+      }
+    },
+    {
+      "id": "dedicated-web-workers/worker-main-thread-responsiveness",
+      "type": "observable",
+      "statement": "Executing heavy computational work inside a dedicated Worker allows the main thread to sustain requestAnimationFrame callbacks uninterrupted.",
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "worker-main-thread-raf-uninterrupted",
+        "expectKeys": [
+          "worker-keeps-raf-running"
+        ]
+      }
+    },
+    {
+      "id": "dedicated-web-workers/arraybuffer-transfer-detaches-original",
+      "type": "observable",
+      "statement": "Transferring an ArrayBuffer to a dedicated worker via postMessage detaches the buffer on the sending context, setting its byteLength to 0.",
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "transfer-arraybuffer-worker-detach",
+        "expectKeys": [
+          "buffer-detachment-check"
+        ]
+      }
+    },
+    {
+      "id": "dedicated-web-workers/worker-constructor-bcd-support",
+      "type": "support",
+      "statement": "Dedicated workers is Baseline Widely available (since 2018-01-29).",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "api.Worker.Worker",
+        "webFeatureId": "dedicated-workers"
+      }
+    },
+    {
+      "id": "dedicated-web-workers/worker-options-name-bcd-support",
+      "type": "support",
+      "statement": "`api.Worker.Worker.options_name_parameter` is supported in Chrome 70, Chrome Android 70, Edge 18, Firefox 55, Firefox Android 55, Safari 12.1 and Safari iOS 12.2.",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "api.Worker.Worker.options_name_parameter"
+      }
+    },
+    {
+      "id": "dedicated-web-workers/dedicated-worker-scope-close-bcd-support",
+      "type": "support",
+      "statement": "`api.DedicatedWorkerGlobalScope.close` is supported in Chrome 4, Chrome Android 18, Edge 12, Firefox 3.5, Firefox Android 4, Safari 4 and Safari iOS 5.",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "api.DedicatedWorkerGlobalScope.close"
+      }
+    },
+    {
+      "id": "dedicated-web-workers/worker-terminate-bcd-support",
+      "type": "support",
+      "statement": "`api.Worker.terminate` is supported in Chrome 2, Chrome Android 18, Edge 12, Firefox 3.5, Firefox Android 4, Safari 4 and Safari iOS 5.",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "api.Worker.terminate"
+      }
+    },
+    {
+      "id": "dedicated-web-workers/worker-duplex-messageport-channel",
+      "type": "derived",
+      "statement": "Worker communication operates over an implicit MessageChannel whose paired endpoints connect the outer Worker instance and inner DedicatedWorkerGlobalScope.",
+      "proof": {
+        "kind": "derived",
+        "from": [
+          "dedicated-web-workers/worker-outside-port-association",
+          "dedicated-web-workers/dedicated-worker-inside-port-association"
+        ],
+        "reasoning": "Since the Worker instance delegates to an unexposed outside MessagePort and DedicatedWorkerGlobalScope delegates to an unexposed inside MessagePort created together, communication is intrinsically backed by a MessagePort pair."
       }
     }
   ]

@@ -1,0 +1,66 @@
+{
+  "family": "whatwg",
+  "maturity": "living-standard",
+  "schemaVersion": 2,
+  "sections": {
+    "dedicated-workers-and-the-dedicatedworkerglobalscope-interface:dedicatedworkerglobalscope": {
+      "blockKind": "enclosing-section",
+      "quotes": {
+        "2d49211ba5325eff963a0c77d2a3bc7bc4379e0d": {
+          "fragment": ":~:text=Discard%20any%20tasks%20that%20have,further%20tasks%20from%20being%20queued.)",
+          "fragmentUnique": true,
+          "quoteOriginal": "Discard any tasks that have been added to workerGlobal's relevant agent's event loop's task queues. Set workerGlobal's closing flag to true. (This prevents any further tasks from being queued.)",
+          "recordedOn": "2026-12-31"
+        },
+        "b98e453b3790fab07b5d123904b8723f97c57d28": {
+          "fragment": ":~:text=for%20debugging%20purposes.-,The%20postMessage(message%2C%20transfer)%20and%20postMessage(message%2C,returned%20the%20same%20return%20value.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The postMessage(message, transfer) and postMessage(message, options) methods on DedicatedWorkerGlobalScope objects act as if, when invoked, it immediately invoked the respective postMessage(message, transfer) and postMessage(message, options) on the port, with the same arguments, and returned the same return value.",
+          "recordedOn": "2026-12-31"
+        },
+        "d73835265e9468977ff49dcaa7cb60b2371fa957": {
+          "fragment": ":~:text=DedicatedWorkerGlobalScope%20objects%20have%20an%20associated,but%20it%20is%20not%20exposed.",
+          "fragmentUnique": true,
+          "quoteOriginal": "DedicatedWorkerGlobalScope objects have an associated inside port (a MessagePort). This port is part of a channel that is set up when the worker is created, but it is not exposed.",
+          "recordedOn": "2026-12-31"
+        }
+      },
+      "sectionSha256": "06cb16b99b0cb54215e5d46bf015cf8755031d03512d479e62ba7c6f9a159ff9",
+      "sectionTitle": "Dedicated workers and the DedicatedWorkerGlobalScope interface"
+    },
+    "dedicated-workers-and-the-worker-interface:abstractworker": {
+      "blockKind": "enclosing-section",
+      "quotes": {
+        "42769fc28b5dcce7bce7690cbca960c4081928f2": {
+          "fragment": ":~:text=given%20this's%20worker.-,The%20postMessage(message%2C%20transfer)%20and%20postMessage(message%2C,returned%20the%20same%20return%20value.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The postMessage(message, transfer) and postMessage(message, options) methods on Worker objects act as if, when invoked, they immediately invoked the respective postMessage(message, transfer) and postMessage(message, options) on this's outside port, with the same arguments, and returned the same return value.",
+          "recordedOn": "2026-12-31"
+        },
+        "bdc83ebd631003723039a222cfba625a5df47e73": {
+          "fragment": ":~:text=dictionary%20WorkerOptions%20%7B%20DOMString%20name,if%20type%20is%20%22module%22%20%7D%3B",
+          "fragmentUnique": true,
+          "quoteOriginal": "dictionary WorkerOptions { DOMString name = \"\"; WorkerType type = \"classic\"; RequestCredentials credentials = \"same-origin\"; // credentials is only used if type is \"module\" };",
+          "recordedOn": "2026-12-31"
+        },
+        "e66d354b3db709c3a748f7040f39a52d30540d78": {
+          "fragment": ":~:text=Each%20Worker%20object%20has%20an,but%20it%20is%20not%20exposed.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Each Worker object has an associated outside port (a MessagePort). This port is part of a channel that is set up when the worker is created, but it is not exposed.",
+          "recordedOn": "2026-12-31"
+        },
+        "fa79e879095748d4b4fecab423abf8a4199d11ff": {
+          "fragment": ":~:text=If%20workerURL%20is%20failure%2C%20then%20throw%20a%20%22SyntaxError%22%20DOMException.",
+          "fragmentUnique": true,
+          "quoteOriginal": "If workerURL is failure, then throw a \"SyntaxError\" DOMException.",
+          "recordedOn": "2026-12-31"
+        }
+      },
+      "sectionSha256": "95a6829b101a98f15f8e7e27fb80bf76c4eff95fae667fcb8e4def46a7b8ca41",
+      "sectionTitle": "Dedicated workers and the Worker interface"
+    }
+  },
+  "specTitle": "HTML",
+  "statusText": null,
+  "url": "https://html.spec.whatwg.org/multipage/workers.html"
+}
