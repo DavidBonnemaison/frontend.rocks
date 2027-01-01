@@ -43,20 +43,20 @@
     flex-shrink: 0;
   }
 
-  .site-brand-wordmark {
+  .site-brand .site-brand-wordmark {
     display: none;
   }
 
-  .site-brand-mark {
+  .site-brand .site-brand-mark {
     display: block;
   }
 
   @media (width >= 40rem) {
-    .site-brand-wordmark {
+    .site-brand .site-brand-wordmark {
       display: block;
     }
 
-    .site-brand-mark {
+    .site-brand .site-brand-mark {
       display: none;
     }
   }
