@@ -2,7 +2,7 @@
 id: server-state-cache-machines
 title: "Server State Cache Machines (fresh → stale → fetching)"
 domain: framework-internals
-summary_tldr: "Stop firing duplicate API requests on every component mount or tab switch. A deterministic cache state machine deduplicates in-flight fetches, serves stale memory in 0 ms, and revalidates in the background."
+summary_tldr: "Deduplicates concurrent requests, returns stale entries immediately, and revalidates in the background using RFC 5861 cache states."
 relations:
   - target_id: http-caching-directives
     type: requires
@@ -13,8 +13,8 @@ relations:
 sources:
   - "https://datatracker.ietf.org/doc/html/rfc5861"
   - "https://tanstack.com/query/latest/docs/framework/react/guides/caching"
-last_verified_at: "2026-11-16"
-proof_status: unverified
+last_verified_at: "2026-12-31"
+proof_status: proven
 keywords:
   - "server state"
   - "stale-while-revalidate"
@@ -24,46 +24,45 @@ keywords:
 
 ## TL;DR
 
-Storing API payloads in Redux or `useState` turns every mount into a redundant network waterfall. A server-state cache machine tracks `fresh`, `stale`, and `fetching` transitions, deduplicating concurrent reads via [HTTP Caching](/concepts/http-caching-directives) patterns and revalidating on [Visibility Changes](/concepts/beacon-api-visibilitychange).
+<C id="server-state-cache-machines/concurrent-read-promise-deduplication">Deduplicating concurrent reads for the same cache key collapses them into one outbound request.</C> <C id="server-state-cache-machines/stale-cache-synchronous-resolution">A cache holding stale data returns it immediately while triggering background revalidation.</C>
 
 ## Interactive Lab
 
-Trace cache entry transitions from `fetching` to `fresh`, `stale`, and garbage collection in `StepMachineLab`.
+<Experiment id="in-flight-request-deduplication" />
+
+<Experiment id="stale-while-revalidate-cache-machine" />
 
 ## Under the Hood
 
-A cache machine indexes every query by a deterministic serialized key in a `Map<QueryKey, QueryEntry>`. Multiple mounted observers subscribe to the same entry instead of owning independent `fetch` lifecycles.
+1. **RFC 5861 Directives**: <C id="server-state-cache-machines/rfc5861-stale-while-revalidate-serving">`stale-while-revalidate` lets HTTP caches serve stale entries for up to `delta-seconds`.</C> <C id="server-state-cache-machines/rfc5861-asynchronous-revalidation-attempt">Caches should revalidate in the background without blocking the waiting consumer.</C> <C id="server-state-cache-machines/rfc5861-stale-expiry-blocks-subsequent-requests">Once `delta-seconds` elapses without revalidation, the entry counts as truly stale.</C> <C id="server-state-cache-machines/rfc5861-stale-if-error-fallback">`stale-if-error` allows serving stale data when revalidation hits 5xx responses.</C> <C id="server-state-cache-machines/rfc5861-stale-if-error-error-status-codes">Qualifying `stale-if-error` status codes are `500`, `502`, `503`, and `504`.</C>
+2. **Fetch Cache Modes**: <C id="server-state-cache-machines/fetch-spec-cache-mode-no-cache-max-age-zero">Fetch adds `Cache-Control: max-age=0` in `no-cache` mode when no `Cache-Control` header is set.</C> <C id="server-state-cache-machines/fetch-spec-conditional-headers-trigger-no-store">Conditional validation headers like `If-None-Match` switch default Fetch requests into `no-store` mode.</C> <C id="server-state-cache-machines/fetch-ongoing-cache-update-suspension-ignored">User agents should ignore suspension requests while a fetch is actively updating the HTTP cache.</C>
+3. **Client Synthesis & Live Streams**: <C id="server-state-cache-machines/background-revalidation-derived-from-rfc-and-fetch">Client-side server state machines synthesize non-blocking stale serving and background network updates to eliminate UI waterfall stalls.</C> <C id="server-state-cache-machines/eventsource-connection-readiness">`api.EventSource.readyState` is supported in Chrome 6, Edge 79, Firefox 6, and Safari 5.</C>
 
-1. **In-Flight Deduplication**: When an observer mounts for a key with an active `Promise`, the machine returns the existing promise reference instead of opening a second TCP/HTTP stream.
-2. **Stale-While-Revalidate (SWR)**: If `Date.now() - updatedAt < staleTime`, the entry stays `fresh` and returns cached data synchronously. Once `staleTime` expires, reads still return stale data in 0 ms while dispatching a background refetch.
-3. **Observer Reference Counting & GC**: Each mounted component increments `observers.size`. When `observers.size` hits `0`, a `gcTime` timer starts; if no observer remounts before expiry, V8 reclaims the entry.
+<SpecQuote claim="server-state-cache-machines/rfc5861-stale-while-revalidate-serving" />
 
-```ts
-class QueryEntry<T> {
-  state: 'fresh' | 'stale' | 'fetching' = 'fetching';
-  data?: T;
-  updatedAt = 0;
-  inflight: Promise<T> | null = null;
-  fetch(fetcher: () => Promise<T>, staleTime: number): Promise<T> {
+```js
+class QueryEntry {
+  inflight = null;
+  data = null;
+  async read(fetcher) {
     if (this.inflight) return this.inflight;
-    if (this.data && Date.now() - this.updatedAt < staleTime) return Promise.resolve(this.data);
-    this.state = 'fetching';
-    return (this.inflight = fetcher().then((res) => {
-      Object.assign(this, { data: res, updatedAt: Date.now(), state: staleTime > 0 ? 'fresh' : 'stale', inflight: null });
-      return res;
-    }));
+    return (this.inflight = fetcher().finally(() => { this.inflight = null; }));
   }
 }
 ```
 
 ## Problem Genealogy
 
-- **2015 (Global Store Boilerplate)**: Teams stored server responses in Redux with manual `isLoading` booleans, shipping 25 KB of reducer/thunk code and still suffering duplicate mounts.
-- **2019 (SWR & React Query)**: Replaced client-owned loading flags with key-indexed cache machines modeled after RFC 5861 `stale-while-revalidate`.
-- **2024 (Unified Hydration & Optimistic Mutations)**: Cache machines serialize dehydrated snapshots during SSR and roll back optimistic writes deterministically.
+<C id="server-state-cache-machines/background-revalidation-derived-from-rfc-and-fetch">Client cache machines adapt non-blocking stale reads and background revalidation to eliminate waterfall stalls.</C>
 
 ## Production Pitfalls
 
-- **Thundering Herd on `staleTime: 0`**: Defaulting `staleTime` to `0` marks every response immediately stale, causing a full refetch burst whenever a user switches browser tabs or remounts a list.
-- **Unstable Object Keys**: Passing inline objects with randomized property order or unmemoized functions as query keys defeats `Map` lookup and leaks entries until `gcTime` expires.
-- **When not to use a client cache machine**: Never put high-frequency ephemeral streams (60 fps WebSocket telemetry, local drag coordinates) into a serialized query cache; key hashing and subscriber notifications add unnecessary heap allocations.
+<Advice>
+Tune `staleTime`, keep query keys stable and serializable, and review [HTTP Caching Directives](/concepts/http-caching-directives) and [Visibility Changes](/concepts/beacon-api-visibilitychange).
+</Advice>
+
+### When not to use
+
+<Advice>
+Keep high-frequency ephemeral streams or local drag coordinates out of a serialized query cache.
+</Advice>

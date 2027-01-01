@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "labels": {
+    "6ea59d9fedc741d676155c815b9ad8780edb443c": "non-factual",
+    "8a7a77b0f4b5691339d5bf1fdb56138c8a220ee3": "ok",
+    "946a04825b434644e8673c028b4afde30defb357": "ok",
+    "bd871adb6cfb666d691415a5ab13cf2de2f18133": "ok",
+    "bfac0e26da97ba59a7a5ff67c64d9fd2812621ae": "ok",
+    "c8fdf38dde48ce3112408fbf18a1068bc198eb8a": "ok",
+    "d6be84bfbee7d66835d9bba505e2c3abcaa8b890": "ok",
+    "d9218e2d05b67b68e5971ebcda55aa004b34b438": "ok",
+    "d9ca773802d292e47695ca195e61fe54428f1895": "non-factual",
+    "e3ac0e10bf0c158f7593677df2176e5b81fc0cec": "ok",
+    "e5ebf6317300d6cd40006d4b5157441ee2662f3f": "ok",
+    "ec38deea0fb8bd5d80306b0ab49909ccb44904c8": "ok",
+    "fcbabf8b902ab1be1f505e27edf6010e912ff5eb": "ok"
+  }
+}

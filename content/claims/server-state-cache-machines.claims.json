@@ -2,14 +2,138 @@
   "pageId": "server-state-cache-machines",
   "claims": [
     {
-      "id": "server-state-cache-machines/spec-section-3-stale-while-revalidate-1",
+      "id": "server-state-cache-machines/rfc5861-stale-while-revalidate-serving",
       "type": "normative",
-      "statement": "The stale-while-revalidate HTTP Cache-Control extension allows a cache to immediately return a stale response while it revalidates it in the background.",
+      "statement": "The stale-while-revalidate extension permits HTTP caches to serve responses after becoming stale up to an indicated delta-seconds.",
       "proof": {
         "kind": "spec-quote",
-        "url": "https://datatracker.ietf.org/doc/html/rfc5861",
-        "anchor": "__unanchored__",
-        "quote": "The stale-while-revalidate HTTP Cache-Control extension allows a cache to immediately return a stale response while it revalidates it in the background."
+        "url": "https://www.rfc-editor.org/rfc/rfc5861.html",
+        "anchor": "section-3",
+        "quote": "When present in an HTTP response, the stale-while-revalidate Cache- Control extension indicates that caches MAY serve the response in which it appears after it becomes stale, up to the indicated number of seconds."
+      }
+    },
+    {
+      "id": "server-state-cache-machines/rfc5861-asynchronous-revalidation-attempt",
+      "type": "normative",
+      "statement": "When a stale response is served under stale-while-revalidate, the cache should attempt to revalidate without blocking the consumer.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://www.rfc-editor.org/rfc/rfc5861.html",
+        "anchor": "section-3",
+        "quote": "If a cached response is served stale due to the presence of this extension, the cache SHOULD attempt to revalidate it while still serving stale responses (i.e., without blocking)."
+      }
+    },
+    {
+      "id": "server-state-cache-machines/rfc5861-stale-expiry-blocks-subsequent-requests",
+      "type": "normative",
+      "statement": "If delta-seconds passes without revalidation, stale-while-revalidate ceases and the response is treated as truly stale.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://www.rfc-editor.org/rfc/rfc5861.html",
+        "anchor": "section-3",
+        "quote": "If delta-seconds passes without the cached entity being revalidated, it SHOULD NOT continue to be served stale, absent other information."
+      }
+    },
+    {
+      "id": "server-state-cache-machines/rfc5861-stale-if-error-fallback",
+      "type": "normative",
+      "statement": "The stale-if-error directive allows cached stale responses to satisfy requests when revalidation encounters 5xx server errors.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://www.rfc-editor.org/rfc/rfc5861.html",
+        "anchor": "section-4",
+        "quote": "The stale-if-error Cache-Control extension indicates that when an error is encountered, a cached stale response MAY be used to satisfy the request, regardless of other freshness information."
+      }
+    },
+    {
+      "id": "server-state-cache-machines/rfc5861-stale-if-error-error-status-codes",
+      "type": "normative",
+      "statement": "In the context of stale-if-error, qualifying errors are defined as HTTP status codes 500, 502, 503, or 504.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://www.rfc-editor.org/rfc/rfc5861.html",
+        "anchor": "section-4",
+        "quote": "In this context, an error is any situation that would result in a 500, 502, 503, or 504 HTTP response status code being returned."
+      }
+    },
+    {
+      "id": "server-state-cache-machines/fetch-spec-cache-mode-no-cache-max-age-zero",
+      "type": "normative",
+      "statement": "Fetch appends Cache-Control: max-age=0 when cache mode is no-cache and no Cache-Control header is present.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://fetch.spec.whatwg.org/",
+        "anchor": "ref-for-concept-response-cache-state①",
+        "quote": "If httpRequest's cache mode is \"no-cache\", httpRequest's prevent no-cache cache-control header modification flag is unset, and httpRequest's header list does not contain `Cache-Control`, then append (`Cache-Control`, `max-age=0`) to httpRequest's header list."
+      }
+    },
+    {
+      "id": "server-state-cache-machines/fetch-spec-conditional-headers-trigger-no-store",
+      "type": "normative",
+      "statement": "If a fetch request in default cache mode has conditional validation headers like If-None-Match, its cache mode is set to no-store.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://fetch.spec.whatwg.org/",
+        "anchor": "ref-for-concept-response-cache-state①",
+        "quote": "If httpRequest's cache mode is \"default\" and httpRequest's header list contains `If-Modified-Since`, `If-None-Match`, `If-Unmodified-Since`, `If-Match`, or `If-Range`, then set httpRequest's cache mode to \"no-store\"."
+      }
+    },
+    {
+      "id": "server-state-cache-machines/fetch-ongoing-cache-update-suspension-ignored",
+      "type": "normative",
+      "statement": "User agents should ignore fetch suspension requests if an ongoing fetch is actively updating the HTTP cache for the request.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://fetch.spec.whatwg.org/",
+        "anchor": "fetching",
+        "quote": "The user agent should ignore the suspension request if the ongoing fetch is updating the response in the HTTP cache for the request."
+      }
+    },
+    {
+      "id": "server-state-cache-machines/concurrent-read-promise-deduplication",
+      "type": "observable",
+      "statement": "Mounting multiple components simultaneously requesting identical cache keys results in a single outbound network request when deduplicated in memory.",
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "in-flight-request-deduplication",
+        "expectKeys": [
+          "deduplicate-simultaneous-mounts",
+          "deduplicate-four-mounts"
+        ]
+      }
+    },
+    {
+      "id": "server-state-cache-machines/stale-cache-synchronous-resolution",
+      "type": "observable",
+      "statement": "A cache machine with existing stale data returns that payload synchronously or within 0 ms while kicking off a background revalidation.",
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "stale-while-revalidate-cache-machine",
+        "expectKeys": [
+          "stale-returned-sync-with-revalidation"
+        ]
+      }
+    },
+    {
+      "id": "server-state-cache-machines/eventsource-connection-readiness",
+      "type": "support",
+      "statement": "`api.EventSource.readyState` is supported in Chrome 6, Chrome Android 18, Edge 79, Firefox 6, Firefox Android 45, Safari 5 and Safari iOS 5.",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "api.EventSource.readyState"
+      }
+    },
+    {
+      "id": "server-state-cache-machines/background-revalidation-derived-from-rfc-and-fetch",
+      "type": "derived",
+      "statement": "Client-side server state machines synthesize non-blocking stale serving and non-suspending background network updates to eliminate UI waterfall stalls.",
+      "proof": {
+        "kind": "derived",
+        "from": [
+          "server-state-cache-machines/rfc5861-asynchronous-revalidation-attempt",
+          "server-state-cache-machines/fetch-ongoing-cache-update-suspension-ignored"
+        ],
+        "reasoning": "RFC 5861 requires non-blocking stale serving alongside background revalidation, which aligns directly with the fetch specification's exemption of HTTP cache update operations from client fetch suspensions."
       }
     }
   ]

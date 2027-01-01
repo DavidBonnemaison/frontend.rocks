@@ -2,14 +2,128 @@
   "pageId": "execution-context-call-stack",
   "claims": [
     {
-      "id": "execution-context-call-stack/spec-9-4-execution-contexts-1",
+      "id": "execution-context-call-stack/realm-execution-context-shared-across-scripts",
       "type": "normative",
-      "statement": "An execution context is a specification device that is used to track the runtime evaluation of code by an ECMAScript implementation.",
+      "statement": "An environment settings object specifies a realm execution context shared by all scripts that use that settings object.",
       "proof": {
         "kind": "spec-quote",
-        "url": "https://tc39.es/ecma262/",
-        "anchor": "sec-execution-contexts",
-        "quote": "An execution context is a specification device that is used to track the runtime evaluation of code by an ECMAScript implementation."
+        "url": "https://html.spec.whatwg.org/multipage/webappapis.html",
+        "anchor": "environment-settings-object",
+        "quote": "A realm execution context A JavaScript execution context shared by all scripts that use this settings object, i.e., all scripts in a given realm."
+      }
+    },
+    {
+      "id": "execution-context-call-stack/script-push-onto-execution-context-stack",
+      "type": "normative",
+      "statement": "Running a classic or module script pushes a script-specific execution context on top of the realm execution context on the JavaScript stack.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/webappapis.html",
+        "anchor": "environment-settings-object",
+        "quote": "When we run a classic script or run a module script, this execution context becomes the top of the JavaScript execution context stack, on top of which another execution context specific to the script in question is pushed."
+      }
+    },
+    {
+      "id": "execution-context-call-stack/incumbent-counter-increments-topmost-script-context",
+      "type": "normative",
+      "statement": "Preparing to run a callback increments the skip-when-determining-incumbent counter of the topmost script-having execution context.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/webappapis.html",
+        "anchor": "incumbent:environment-settings-object",
+        "quote": "Let context be the topmost script-having execution context. If context is not null, increment context's skip-when-determining-incumbent counter."
+      }
+    },
+    {
+      "id": "execution-context-call-stack/event-handler-content-attribute-function-body-parsing",
+      "type": "normative",
+      "statement": "Event handler content attributes must contain valid JavaScript code matching the FunctionBody grammar production after automatic semicolon insertion.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/webappapis.html",
+        "anchor": "event-handler-attributes:event-3",
+        "quote": "Event handler content attributes, when specified, must contain valid JavaScript code which, when parsed, would match the FunctionBody production after automatic semicolon insertion."
+      }
+    },
+    {
+      "id": "execution-context-call-stack/call-stack-lifo-execution-order",
+      "type": "observable",
+      "statement": "Nested function invocations push and pop execution frames in strict LIFO order, restoring outer lexical bindings upon inner return.",
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "nested-lexical-call-stack-lifo",
+        "expectKeys": [
+          "deep-lifo-scope-restoration",
+          "shallow-lifo-scope-restoration"
+        ]
+      }
+    },
+    {
+      "id": "execution-context-call-stack/stack-depth-limit-throws-range-error",
+      "type": "observable",
+      "statement": "Exceeding the maximum call stack depth via unbounded synchronous recursion throws a stack-overflow error (RangeError in Chromium/WebKit, InternalError in Firefox).",
+      "scope": {
+        "engines": [
+          "chromium",
+          "webkit"
+        ]
+      },
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "unbounded-recursion-range-error",
+        "expectKeys": [
+          "stack-overflow-throws-range-error"
+        ]
+      }
+    },
+    {
+      "id": "execution-context-call-stack/temporal-dead-zone-uninitialized-lexical-binding",
+      "type": "observable",
+      "statement": "Accessing a let or const lexical binding within an active execution frame before its declaration evaluates throws a ReferenceError.",
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "temporal-dead-zone-reference-error",
+        "expectKeys": [
+          "tdz-throws-reference-error"
+        ]
+      }
+    },
+    {
+      "id": "execution-context-call-stack/closure-lexical-environment-retention",
+      "type": "observable",
+      "statement": "A closure retains access to outer lexical environment variables even after the outer execution context frame has popped off the call stack.",
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "closure-outer-lexical-environment",
+        "expectKeys": [
+          "outer-environment-retained"
+        ]
+      }
+    },
+    {
+      "id": "execution-context-call-stack/script-execution-stack-relationship",
+      "type": "derived",
+      "statement": "Every running script execution context operates within and evaluates against a dedicated realm execution context established on the stack.",
+      "proof": {
+        "kind": "derived",
+        "from": [
+          "execution-context-call-stack/realm-execution-context-shared-across-scripts",
+          "execution-context-call-stack/script-push-onto-execution-context-stack"
+        ],
+        "reasoning": "Since all scripts in a realm share a realm execution context and pushing a script context places it directly on top of the realm context, script execution contexts are inherently coupled to their underlying realm context."
+      }
+    },
+    {
+      "id": "execution-context-call-stack/recursion-stack-overflow-versus-iteration",
+      "type": "derived",
+      "statement": "Algorithms implemented with synchronous recursion risk call stack exhaustion that equivalent iterative loops avoid by reusing a single execution context.",
+      "proof": {
+        "kind": "derived",
+        "from": [
+          "execution-context-call-stack/call-stack-lifo-execution-order",
+          "execution-context-call-stack/stack-depth-limit-throws-range-error"
+        ],
+        "reasoning": "Because each recursive call pushes a new execution context frame in LIFO order until stack limits trigger a RangeError, converting recursion to an iterative loop prevents frame accumulation."
       }
     }
   ]
