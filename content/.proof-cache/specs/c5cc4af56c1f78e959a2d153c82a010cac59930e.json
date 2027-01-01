@@ -120,6 +120,12 @@
           "quoteOriginal": "Set taskStartTime to the unsafe shared current time. Set oldestTask to the first runnable task in taskQueue, and remove it from taskQueue. If oldestTask's document is not null, then record task start time given taskStartTime and oldestTask's document. Set the event loop's currently running task to oldestTask. Perform oldestTask's steps. Set the event loop's currently running task back to null. Perform a microtask checkpoint.",
           "recordedOn": "2027-01-01"
         },
+        "aefe8ecf9b43c9a0e009e2d195b927b367089558": {
+          "fragment": ":~:text=If%20windowInSameLoop's%20map%20of%20animation,updates%2C%20set%20hasPendingRenders%20to%20true.",
+          "fragmentUnique": true,
+          "quoteOriginal": "If windowInSameLoop's map of animation frame callbacks is not empty, or if the user agent believes that the windowInSameLoop might have pending rendering updates, set hasPendingRenders to true.",
+          "recordedOn": "2027-01-01"
+        },
         "bbc34985af109781f2789bc3eff5e89ca0673974": {
           "fragment": ":~:text=If%20the%20event%20loop%20has,chosen%20in%20an%20implementation%2Ddefined%20manner.",
           "fragmentUnique": true,
@@ -130,6 +136,12 @@
           "fragment": ":~:text=Perform%20oldestTask's%20steps.%20Set%20the,null.%20Perform%20a%20microtask%20checkpoint.",
           "fragmentUnique": true,
           "quoteOriginal": "Perform oldestTask's steps. Set the event loop's currently running task back to null. Perform a microtask checkpoint.",
+          "recordedOn": "2027-01-01"
+        },
+        "e3f819785ea162a9457c2c3da564e23f49688da5": {
+          "fragment": ":~:text=the%20DedicatedWorkerGlobalScope.%20%5BHRT%5D-,Run%20the%20animation%20frame%20callbacks,to%20reflect%20the%20current%20state.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Run the animation frame callbacks for that DedicatedWorkerGlobalScope, passing in now as the timestamp. Update the rendering of that dedicated worker to reflect the current state.",
           "recordedOn": "2027-01-01"
         }
       },

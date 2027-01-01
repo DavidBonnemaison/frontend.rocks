@@ -2,7 +2,7 @@
 id: beacon-api-visibilitychange
 title: Beacon API and visibilitychange Lifecycle
 domain: web-apis
-summary_tldr: "Prevent dropped analytics and broken bfcache on tab close by handing <= 64 KB POST payloads to the browser network process on visibilitychange."
+summary_tldr: "Prevent dropped analytics and broken bfcache on tab close by queuing <= 64 KiB keepalive POST payloads with navigator.sendBeacon() on visibilitychange."
 relations:
   - target_id: bfcache-navigation
     type: requires
@@ -16,8 +16,8 @@ relations:
 sources:
   - "https://developer.mozilla.org/en-US/docs/Web/API/Navigator/sendBeacon"
   - "https://w3c.github.io/beacon/"
-last_verified_at: "2026-11-15"
-proof_status: unverified
+last_verified_at: "2027-01-01"
+proof_status: proven
 keywords:
   - "sendBeacon"
   - "visibilitychange"
@@ -27,19 +27,25 @@ keywords:
 
 ## TL;DR
 
-`navigator.sendBeacon()` hands a small POST payload (up to 64 KB) to the browser's network process so transmission finishes after the tab closes. Firing it on `visibilitychange` (`hidden`) instead of `unload` captures mobile app switches and keeps [bfcache](/concepts/bfcache-navigation) intact.
+<C id="beacon-api-visibilitychange/sendbeacon-initiates-fetch-with-keepalive">When `navigator.sendBeacon` is invoked, the user agent initiates a fetch with the `keepalive` flag set.</C> <C id="beacon-api-visibilitychange/beacon-transmits-on-visibilitychange-hidden">The user agent must schedule immediate transmission of all beacon requests when `document.visibilityState` transitions to `hidden`.</C>
+
+<Support feature="api.Document.visibilitychange_event" variant="sentence" />
 
 ## Interactive Lab
 
-Compare legacy `unload` synchronous XHR against `visibilitychange` + `navigator.sendBeacon()`.
+<Experiment id="send-beacon-visibilitychange-queue" />
+
+<Experiment id="fetch-keepalive-unload" />
+
+<Experiment id="fetch-keepalive-quota-exhaustion" />
 
 ## Under the Hood
 
-`navigator.sendBeacon()` hands the serialized payload directly to the browser's network process over IPC, decoupling socket transmission from the renderer lifecycle. Unlike `fetch()` without `keepalive`, which aborts on tab close, the network process finishes delivery after the renderer tears down.
+1. **Keepalive Queueing**: <C id="beacon-api-visibilitychange/sendbeacon-returns-boolean-status">The `sendBeacon` method returns `true` if the user agent successfully queues the data for transfer, and `false` otherwise.</C> <C id="beacon-api-visibilitychange/request-constructor-accepts-keepalive-init">The `Request` constructor initializes a request's `keepalive` property directly from the `keepalive` option in the `RequestInit` dictionary.</C>
+2. **64 KiB Budget**: <C id="beacon-api-visibilitychange/fetch-keepalive-quota-64-kibibytes">A fetch request with `keepalive` set returns a network error if the sum of its content length and inflight keepalive bytes exceeds 64 kibibytes.</C> <C id="beacon-api-visibilitychange/sendbeacon-returns-false-when-quota-exceeded">Calling `navigator.sendBeacon` with a payload whose total size exceeds the 64 KiB keepalive budget fails to queue and returns `false`.</C> <C id="beacon-api-visibilitychange/keepalive-inflight-payload-limit-enforcement">Simultaneously queuing multiple keepalive requests that cumulatively surpass 64 KiB results in immediate failure for subsequent calls.</C>
+3. **Teardown Survival**: <C id="beacon-api-visibilitychange/beacon-transmission-during-tab-destruction">Transmitting telemetry via `navigator.sendBeacon` inside `visibilitychange` reaches the destination endpoint when the document unloads or closes.</C> <C id="beacon-api-visibilitychange/standard-fetch-without-keepalive-drops-on-unload">Fetch requests without the `keepalive` option initiated during page unload are aborted by the browser before HTTP transfer completes.</C>
 
-1. **Reliable Trigger**: Mobile browsers freeze or kill backgrounded tabs without firing `unload`; `document.visibilityState === 'hidden'` fires reliably when switching tabs or locking the screen.
-2. **64 KB Keepalive Pool**: All pending beacons and `fetch(..., { keepalive: true })` requests share a strict 64 KB per-origin buffer; `sendBeacon()` returns `false` if full.
-3. **CORS Constraints**: Passing a `Blob` with `application/json` triggers a [CORS preflight](/concepts/cors-preflight-samesite) on cross-origin endpoints; `text/plain` or `FormData` avoids preflight overhead.
+<SpecQuote claim="beacon-api-visibilitychange/fetch-keepalive-quota-64-kibibytes" />
 
 ```js
 document.addEventListener('visibilitychange', () => {
@@ -54,12 +60,16 @@ document.addEventListener('visibilitychange', () => {
 
 ## Problem Genealogy
 
-- **2006–2013 (Synchronous XHR on `unload`)**: Stalled the next page's navigation by hundreds of milliseconds while waiting for analytics TCP handshakes.
-- **2014 (W3C Beacon API)**: Delegated fire-and-forget POSTs to the browser process with zero exit delay.
-- **2019+ (bfcache & `fetch` `keepalive`)**: Deprecated `unload` across engines in favor of `visibilitychange` + `pagehide` + `keepalive` fetches.
+<C id="beacon-api-visibilitychange/beacon-transmits-on-visibilitychange-hidden">Beacon requests are scheduled immediately when `document.visibilityState` transitions to `hidden`.</C>
 
 ## Production Pitfalls
 
-- **Wiring `sendBeacon()` to `unload`**: Any `unload` listener disqualifies the document from bfcache in Chrome and Firefox; use `visibilitychange` and `pagehide`.
-- **Ignoring the boolean return value**: `sendBeacon()` never throws on quota overflow, it silently returns `false` when the 64 KB buffer is exhausted.
-- **When not to use `sendBeacon()`**: If your code needs the HTTP response status, custom `Authorization` headers, or payloads > 64 KB, use `fetch(..., { keepalive: true })` (for headers/status within 64 KB) or flush eagerly before exit; unlike [Async Clipboard](/concepts/async-clipboard-activation), `sendBeacon()` requires no transient user activation.
+<Advice>
+Check the boolean return value of `navigator.sendBeacon()`, flush telemetry on `visibilitychange` rather than `unload` to stay [bfcache](/concepts/bfcache-navigation)-eligible, and watch [CORS preflight](/concepts/cors-preflight-samesite) headers on cross-origin endpoints.
+</Advice>
+
+### When not to use
+
+<Advice>
+Use standard `fetch()` instead of `sendBeacon()` whenever your caller needs to inspect the response body or status code, or when sending oversized payloads.
+</Advice>

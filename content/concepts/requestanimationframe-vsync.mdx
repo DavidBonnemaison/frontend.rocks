@@ -2,7 +2,7 @@
 id: requestanimationframe-vsync
 title: "requestAnimationFrame & VSync"
 domain: rendering-pipeline
-summary_tldr: "requestAnimationFrame schedules callbacks right before the browser paints the next VSync frame, matching display refresh rates."
+summary_tldr: "requestAnimationFrame schedules callbacks right before the next frame paint, snapshots handles once per cycle, and shares one timestamp across same-frame callbacks."
 relations:
   - target_id: event-loop-tasks-microtasks
     type: requires
@@ -16,8 +16,8 @@ relations:
 sources:
   - "https://html.spec.whatwg.org/multipage/imagebitmap-and-animations.html#animation-frames"
   - "https://developer.mozilla.org/en-US/docs/Web/API/Window/requestAnimationFrame"
-last_verified_at: "2026-11-15"
-proof_status: unverified
+last_verified_at: "2027-01-01"
+proof_status: proven
 keywords:
   - "requestAnimationFrame"
   - "VSync"
@@ -29,19 +29,26 @@ web_feature_id: request-animation-frame
 
 ## TL;DR
 
-`requestAnimationFrame` (rAF) aligns JavaScript visual updates with the display's VSync cadence. Callbacks execute once per frame right before Style, Layout, and Paint, eliminating wasted intermediate renders and automatically pausing in background tabs.
+<C id="requestanimationframe-vsync/raf-shared-timestamp-across-same-frame-callbacks">Multiple `requestAnimationFrame` callbacks queued within the same frame cycle receive the exact same timestamp argument regardless of elapsed execution time.</C> <C id="requestanimationframe-vsync/raf-self-scheduling-does-not-recurse-infinitely-in-same-frame">Scheduling `requestAnimationFrame` from inside a running callback cannot trigger an infinite synchronous loop in the current frame because execution operates over a key snapshot and drops each handle before invoking it.</C>
+
+<Support feature="api.Window.requestAnimationFrame" variant="sentence" /> <Support feature="api.Window.cancelAnimationFrame" variant="sentence" /> <Support feature="api.DedicatedWorkerGlobalScope.requestAnimationFrame" variant="sentence" />
 
 ## Interactive Lab
 
-Trace how VSync triggers rAF execution and frame commit inside `StepMachineLab`.
+<Experiment id="raf-timestamp-same-frame" />
+
+<Experiment id="interval-ticks-per-animation-frame" />
+
+<Experiment id="raf-throttling-when-hidden" />
 
 ## Under the Hood
 
-Using `setInterval(fn, 16)` for animation is like mailing letters without checking when the postal truck leaves, some frames get two deliveries, others get zero. `requestAnimationFrame` hands your update directly to the driver as the truck pulls out.
+1. **Handle Registration & Cancellation**: <C id="requestanimationframe-vsync/raf-callback-identifier-increments-per-registration">Calling `requestAnimationFrame` increments the target object's animation frame callback identifier by one and stores the callback under that handle in its callbacks map.</C> <C id="requestanimationframe-vsync/cancel-animation-frame-removes-handle">Calling `cancelAnimationFrame` removes the callback associated with the given handle from the target object's map of animation frame callbacks.</C>
+2. **Target Scope**: <C id="requestanimationframe-vsync/raf-target-object-resolution">For a `Window`, the `AnimationFrameProvider` target object storing the callbacks map is the `Window`'s associated `Document`, while for a `DedicatedWorkerGlobalScope` it is the worker scope itself.</C> <C id="requestanimationframe-vsync/dedicated-worker-raf-updates-rendering">In a worker event loop for a `DedicatedWorkerGlobalScope` with rendering updates, the user agent passes high resolution time to the animation frame callbacks and updates worker rendering.</C>
+3. **Snapshot Execution**: <C id="requestanimationframe-vsync/raf-callbacks-snapshot-handles">Animation frame callback execution snapshots the list of registered callback handles before iterating, ensuring callbacks scheduled during execution run in a subsequent frame.</C> <C id="requestanimationframe-vsync/raf-callbacks-removed-prior-to-invocation">When running animation frame callbacks, each callback is removed from the callbacks map immediately before being invoked with the timestamp.</C>
+4. **Idle Deadlines & Timers**: <C id="requestanimationframe-vsync/raf-renders-idle-deadline-calculation">If a window has pending renders or non-empty animation frame callbacks, idle period deadline calculation factors in the render deadline computed from the refresh rate.</C> <C id="requestanimationframe-vsync/timer-vs-raf-rate-decoupling">A high-frequency `setInterval` or `setTimeout` loop can fire multiple times between consecutive `requestAnimationFrame` executions within a single frame interval.</C> <C id="requestanimationframe-vsync/background-tab-throttles-raf-execution">Switching the browser tab to the background pauses or severely throttles the execution of `requestAnimationFrame` loops.</C>
 
-1. **VSync Alignment**: The compositor signals `BeginMainFrame` in sync with the monitor's refresh rate (60Hz, 120Hz, or 144Hz).
-2. **Queue Snapshotting**: The [Event Loop](/concepts/event-loop-tasks-microtasks) drains tasks, then runs every queued rAF callback for the current frame. Calls to `requestAnimationFrame` made inside a callback defer to the next VSync.
-3. **Single Render Pass**: All DOM mutations inside rAF coalesce into one pass of the [Browser Rendering Pipeline](/concepts/browser-rendering-pipeline).
+<SpecQuote claim="requestanimationframe-vsync/raf-callbacks-snapshot-handles" />
 
 ```js
 let last = 0;
@@ -56,11 +63,16 @@ requestAnimationFrame(tick);
 
 ## Problem Genealogy
 
-- **2000–2010**: `setTimeout(fn, 16)` drifted out of phase with display refreshes, causing frame tearing and battery drain in hidden tabs.
-- **2011+**: Browser vendors standardized `requestAnimationFrame`, throttling background tabs to 0–1Hz and syncing foreground tabs to VSync.
+<C id="requestanimationframe-vsync/raf-callback-identifier-increments-per-registration">Each `requestAnimationFrame` call increments the animation frame callback identifier and records the callback in the target object's map.</C>
 
 ## Production Pitfalls
 
-- **Frame-rate-dependent speed**: Incrementing `x += 2` per rAF callback runs twice as fast on a 120Hz screen as on a 60Hz screen; always use `timestamp` deltas.
-- **Multiple rAF loops**: Spawning independent rAF loops per component fragments main-thread timing and invites [Layout Thrashing](/concepts/layout-thrashing).
-- **When not to use `requestAnimationFrame`**: Do not use rAF for simple `transform` or `opacity` transitions; use CSS transitions, the Web Animations API, or [Scroll-Driven Animations](/concepts/scroll-driven-animations) so they run off the main thread.
+<Advice>
+Use `timestamp` deltas rather than assuming fixed frame intervals, cancel stale handles on teardown, and review the [Event Loop](/concepts/event-loop-tasks-microtasks) and [Browser Rendering Pipeline](/concepts/browser-rendering-pipeline).
+</Advice>
+
+### When not to use
+
+<Advice>
+Prefer [Scroll-Driven Animations](/concepts/scroll-driven-animations) or CSS transitions when updates do not require per-frame JavaScript logic.
+</Advice>

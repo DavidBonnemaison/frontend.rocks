@@ -1,0 +1,47 @@
+{
+  "family": "whatwg",
+  "maturity": "living-standard",
+  "schemaVersion": 2,
+  "sections": {
+    "animation-frames": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "3b97b2c52d16a5f4bcc52e397edc74490ae4815a": {
+          "fragment": ":~:text=Let%20callbacks%20be%20this's%20target,animation%20frame%20callbacks.%20Remove%20callbacks%5Bhandle%5D.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Let callbacks be this's target object's map of animation frame callbacks. Remove callbacks[handle].",
+          "recordedOn": "2027-01-01"
+        },
+        "63309609fa74db2fd2a1d632fdea0579ff5a9679": {
+          "fragment": ":~:text=Increment%20target's%20animation%20frame%20callback,callbacks%5Bhandle%5D%20to%20callback.%20Return%20handle.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Increment target's animation frame callback identifier by one, and let handle be the result. Let callbacks be target's map of animation frame callbacks. Set callbacks[handle] to callback. Return handle.",
+          "recordedOn": "2027-01-01"
+        },
+        "8f84b7832a18b3ad7d8248dc4623e6e7fae3e946": {
+          "fragment": ":~:text=defined%20as%20follows%3A-,If%20the%20AnimationFrameProvider%20is%20a,is%20a%20DedicatedWorkerGlobalScope%20The%20DedicatedWorkerGlobalScope",
+          "fragmentUnique": true,
+          "quoteOriginal": "If the AnimationFrameProvider is a Window The Window's associated Document If the AnimationFrameProvider is a DedicatedWorkerGlobalScope The DedicatedWorkerGlobalScope",
+          "recordedOn": "2027-01-01"
+        },
+        "b85fa519bdc0b3b5ebe56aa49d82b9aafe7908cb": {
+          "fragment": ":~:text=now%20(a%20timestamp)%3A-,Let%20callbacks%20be%20target's%20map,if%20handle%20exists%20in%20callbacks%3A",
+          "fragmentUnique": true,
+          "quoteOriginal": "Let callbacks be target's map of animation frame callbacks. Let callbackHandles be the result of getting the keys of callbacks. For each handle in callbackHandles, if handle exists in callbacks:",
+          "recordedOn": "2027-01-01"
+        },
+        "f61ad0cc9a06f3df9b101c52e76c45419d52f6f4": {
+          "fragment": ":~:text=For%20each%20handle%20in%20callbackHandles%2C,%C2%AB%20now%20%C2%BB%20and%20%22report%22.",
+          "fragmentUnique": true,
+          "quoteOriginal": "For each handle in callbackHandles, if handle exists in callbacks: Let callback be callbacks[handle]. Remove callbacks[handle]. Invoke callback with « now » and \"report\".",
+          "recordedOn": "2027-01-01"
+        }
+      },
+      "sectionSha256": "ef3f86e49089bac5715fb9da7da534e4f24eac4f11b4cc18554fbc0ade9f1799",
+      "sectionTitle": "Animation frames"
+    }
+  },
+  "specTitle": "HTML",
+  "statusText": null,
+  "url": "https://html.spec.whatwg.org/multipage/imagebitmap-and-animations.html"
+}

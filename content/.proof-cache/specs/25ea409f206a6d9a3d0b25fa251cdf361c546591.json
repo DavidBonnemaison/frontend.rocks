@@ -1,0 +1,35 @@
+{
+  "family": "w3c-ed",
+  "maturity": "editors-draft",
+  "schemaVersion": 2,
+  "sections": {
+    "beacon": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "35de317917131cf7219181f10b60d3b5c2920885": {
+          "fragment": ":~:text=The%20user%20agent%20MUST%20schedule,other%20time%2Dcritical%20and%20high%2Dpriority%20work.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The user agent MUST schedule immediate transmission of all beacon requests when the document visibilityState transitions to hidden, and must allow all such requests to run to completion without blocking other time-critical and high-priority work.",
+          "recordedOn": "2027-01-01"
+        },
+        "3c927e7bbb8858e2b39b68ab0986250e42afc910": {
+          "fragment": ":~:text=The%20sendBeacon()%20method%20returns%20true,transfer.%20Otherwise%20it%20returns%20false.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The sendBeacon() method returns true if the user agent is able to successfully queue the data for transfer. Otherwise it returns false.",
+          "recordedOn": "2027-01-01"
+        },
+        "6ba0ac31c8cb790f82068a34ba07ce257c688ca7": {
+          "fragment": ":~:text=The%20user%20agent%20MUST%20initiate,and%20in%20a%20timely%20manner.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The user agent MUST initiate a fetch with keepalive flag set, which restricts the amount of data that can be queued by such requests to ensure that beacon requests are able to complete quickly and in a timely manner.",
+          "recordedOn": "2027-01-01"
+        }
+      },
+      "sectionSha256": "1d3dde339d47859de0c86f52ca760f18684ce951fb5895d9ccc6a6912cf7b546",
+      "sectionTitle": "Beacon"
+    }
+  },
+  "specTitle": "Beacon",
+  "statusText": null,
+  "url": "https://w3c.github.io/beacon/"
+}
