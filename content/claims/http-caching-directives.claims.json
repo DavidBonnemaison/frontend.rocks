@@ -2,25 +2,120 @@
   "pageId": "http-caching-directives",
   "claims": [
     {
-      "id": "http-caching-directives/spec-rfc-9111-section-5-2-cache-control-1",
-      "type": "normative",
-      "statement": "The Cache-Control header field is used to specify directives for caches along the request/response chain.",
+      "id": "http-caching-directives/cache-control-support",
+      "type": "support",
+      "statement": "`http.headers.Cache-Control` is supported in Chrome 1, Chrome Android 18, Edge 12, Firefox 1, Firefox Android 4, Safari 1 and Safari iOS 1.",
       "proof": {
-        "kind": "spec-quote",
-        "url": "https://www.rfc-editor.org/rfc/rfc9111",
-        "anchor": "section-5.2",
-        "quote": "The Cache-Control header field is used to specify directives for caches along the request/response chain."
+        "kind": "bcd",
+        "bcdKey": "http.headers.Cache-Control"
       }
     },
     {
-      "id": "http-caching-directives/spec-mdn-http-caching-directives-2",
+      "id": "http-caching-directives/fetch-cache-partition-lookup",
       "type": "normative",
-      "statement": "no-cache allows a response to be stored in a cache, but requires validation with the origin server before each reuse.",
+      "statement": "The HTTP cache partition for a request is determined from its network partition key.",
       "proof": {
         "kind": "spec-quote",
-        "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Cache-Control",
-        "anchor": "__unanchored__",
-        "quote": "no-cache allows a response to be stored in a cache, but requires validation with the origin server before each reuse."
+        "url": "https://fetch.spec.whatwg.org/",
+        "anchor": "determine-the-http-cache-partition",
+        "quote": "To determine the HTTP cache partition, given request (a request): Let key be the result of determining the network partition key given request. If key is null, then return null. Return the unique HTTP cache associated with key. [HTTP-CACHING]"
+      }
+    },
+    {
+      "id": "http-caching-directives/fetch-default-cache-conditional-headers-force-no-store",
+      "type": "normative",
+      "statement": "Fetch sets cache mode to no-store when mode is default and conditional headers like If-None-Match are present.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://fetch.spec.whatwg.org/",
+        "anchor": "concept-http-network-or-cache-fetch",
+        "quote": "If httpRequest's cache mode is \"default\" and httpRequest's header list contains `If-Modified-Since`, `If-None-Match`, `If-Unmodified-Since`, `If-Match`, or `If-Range`, then set httpRequest's cache mode to \"no-store\"."
+      }
+    },
+    {
+      "id": "http-caching-directives/fetch-no-cache-appends-max-age-zero",
+      "type": "normative",
+      "statement": "When a request cache mode is no-cache and Cache-Control is omitted, fetch appends max-age=0.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://fetch.spec.whatwg.org/",
+        "anchor": "concept-http-network-or-cache-fetch",
+        "quote": "If httpRequest's cache mode is \"no-cache\", httpRequest's prevent no-cache cache-control header modification flag is unset, and httpRequest's header list does not contain `Cache-Control`, then append (`Cache-Control`, `max-age=0`) to httpRequest's header list."
+      }
+    },
+    {
+      "id": "http-caching-directives/fetch-no-store-or-reload-appends-no-cache-controls",
+      "type": "normative",
+      "statement": "Requests with cache mode no-store or reload have Pragma no-cache and Cache-Control no-cache appended if absent.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://fetch.spec.whatwg.org/",
+        "anchor": "concept-http-network-or-cache-fetch",
+        "quote": "If httpRequest's cache mode is \"no-store\" or \"reload\", then: If httpRequest's header list does not contain `Pragma`, then append (`Pragma`, `no-cache`) to httpRequest's header list. If httpRequest's header list does not contain `Cache-Control`, then append (`Cache-Control`, `no-cache`) to httpRequest's header list."
+      }
+    },
+    {
+      "id": "http-caching-directives/cors-caching-requires-vary-origin",
+      "type": "normative",
+      "statement": "Vary: Origin prevents a cached non-CORS response lacking Access-Control-Allow-Origin from serving a subsequent CORS request.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://fetch.spec.whatwg.org/",
+        "anchor": "cors-protocol-and-http-caches",
+        "quote": "But if `Vary: Origin` is used in the same scenario described above, it will cause the user agent to fetch a response that includes `Access-Control-Allow-Origin`, rather than using the cached response from the previous non-CORS request that lacks `Access-Control-Allow-Origin`."
+      }
+    },
+    {
+      "id": "http-caching-directives/cors-static-origin-avoids-vary",
+      "type": "normative",
+      "statement": "If Access-Control-Allow-Origin is wildcard or static for all responses, Vary is not recommended.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://fetch.spec.whatwg.org/",
+        "anchor": "cors-protocol-and-http-caches",
+        "quote": "However, if `Access-Control-Allow-Origin` is set to * or a static origin for a particular resource, then configure the server to always send `Access-Control-Allow-Origin` in responses for the resource - for non-CORS requests as well as CORS requests - and do not use `Vary`."
+      }
+    },
+    {
+      "id": "http-caching-directives/http-network-fetch-follows-http-caching",
+      "type": "normative",
+      "statement": "The Fetch specification requires HTTP network fetching to follow standard HTTP and HTTP-CACHING requirements.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://fetch.spec.whatwg.org/",
+        "anchor": "concept-http-network-fetch",
+        "quote": "Make an HTTP request over connection using request with the following caveats: Follow the relevant requirements from HTTP. [HTTP] [HTTP-CACHING]"
+      }
+    },
+    {
+      "id": "http-caching-directives/conditional-headers-disable-default-caching-derived",
+      "type": "derived",
+      "statement": "Manual conditional headers like If-None-Match bypass default browser HTTP cache resolution by forcing no-store fetch mode.",
+      "proof": {
+        "kind": "derived",
+        "from": [
+          "http-caching-directives/fetch-default-cache-conditional-headers-force-no-store"
+        ],
+        "reasoning": "Since Fetch explicitly sets httpRequest's cache mode to 'no-store' if 'default' mode is combined with conditional request headers, manual revalidation headers prevent standard internal cache lookup."
+      }
+    },
+    {
+      "id": "http-caching-directives/request-cache-mode-option",
+      "type": "observable",
+      "statement": "Across Chromium, Firefox, and WebKit, constructing a Request with cache: \"no-store\" exposes req.cache as \"no-store\", while omitting it yields \"default\".",
+      "scope": {
+        "engines": [
+          "chromium",
+          "firefox",
+          "webkit"
+        ]
+      },
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "http-request-cache-mode-option",
+        "expectKeys": [
+          "request-cache-mode"
+        ]
       }
     }
   ]

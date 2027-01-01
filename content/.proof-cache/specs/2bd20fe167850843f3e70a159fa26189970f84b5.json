@@ -42,7 +42,7 @@
           "fragment": ":~:text=If%20object%20is%20unusable%2C%20then,promise%20rejected%20with%20a%20TypeError.",
           "fragmentUnique": true,
           "quoteOriginal": "If object is unusable, then return a promise rejected with a TypeError.",
-          "recordedOn": "2026-12-31"
+          "recordedOn": "2027-01-01"
         },
         "909826cb0972365f9f99544654d1bd3c4a563436": {
           "fragment": ":~:text=promise%20with%20error.-,Let%20successSteps%20given%20a%20byte,run%20errorSteps%20with%20that%20exception.",
@@ -61,7 +61,7 @@
           "fragment": ":~:text=then%20return%20failure.-,If%20request%E2%80%99s%20credentials%20mode%20is,then%20return%20success.%20Return%20failure.",
           "fragmentUnique": true,
           "quoteOriginal": "If request’s credentials mode is not \"include\" and origin is `*`, then return success. If the result of byte-serializing a request origin with request is not origin, then return failure. If request’s credentials mode is not \"include\", then return success. Let credentials be the result of getting `Access-Control-Allow-Credentials` from response’s header list. If credentials is `true`, then return success. Return failure.",
-          "recordedOn": "2026-12-31"
+          "recordedOn": "2027-01-01"
         }
       },
       "sectionSha256": "ee40c509033c396a130d8d1e78d0d52bab4e27b8adc5d1476b94040efecb4309",
@@ -74,7 +74,7 @@
           "fragment": ":~:text=An%20opaque%20filtered%20response%20is,a%20new%20response%20body%20info.",
           "fragmentUnique": true,
           "quoteOriginal": "An opaque filtered response is a filtered response whose type is \"opaque\", URL list is « », status is 0, status message is the empty byte sequence, header list is « », body is null, and body info is a new response body info.",
-          "recordedOn": "2026-12-31"
+          "recordedOn": "2027-01-01"
         }
       },
       "sectionSha256": "e7c6f24b247375ec4db491c7efe6ec5f1006a000bf5858755f481a8ab751c235",
@@ -87,10 +87,48 @@
           "fragment": ":~:text=then%20return%20null.-,Return%20the%20values%20of%20all,by%200x2C%200x20%2C%20in%20order.",
           "fragmentUnique": true,
           "quoteOriginal": "Return the values of all headers in list whose name is a byte-case-insensitive match for name, separated from each other by 0x2C 0x20, in order.",
-          "recordedOn": "2026-12-31"
+          "recordedOn": "2027-01-01"
         }
       },
       "sectionSha256": "f2e3fd3d8b4999c7e9a6e8f09923b7dd51519e7668987378bfb3579f34911df9",
+      "sectionTitle": null
+    },
+    "concept-http-network-fetch": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "e14fd4ef227a66cb943bb03c562d44131dc345d8": {
+          "fragment": ":~:text=Make%20an%20HTTP%20request%20over,requirements%20from%20HTTP.%20%5BHTTP%5D%20%5BHTTP%2DCACHING%5D",
+          "fragmentUnique": true,
+          "quoteOriginal": "Make an HTTP request over connection using request with the following caveats: Follow the relevant requirements from HTTP. [HTTP] [HTTP-CACHING]",
+          "recordedOn": "2027-01-01"
+        }
+      },
+      "sectionSha256": "2df428634808a698cc7ebda6b6fbc86c526c00e312147f93fc5bf7d00cc85c86",
+      "sectionTitle": null
+    },
+    "concept-http-network-or-cache-fetch": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "a91f03fafa0031cf5102e1d23a83c0503076b126": {
+          "fragment": "",
+          "fragmentUnique": false,
+          "quoteOriginal": "If httpRequest’s cache mode is \"default\" and httpRequest’s header list contains `If-Modified-Since`, `If-None-Match`, `If-Unmodified-Since`, `If-Match`, or `If-Range`, then set httpRequest’s cache mode to \"no-store\".",
+          "recordedOn": "2027-01-01"
+        },
+        "d02be55d702e5dc884d94cf26022c19a3687215c": {
+          "fragment": "",
+          "fragmentUnique": false,
+          "quoteOriginal": "If httpRequest’s cache mode is \"no-cache\", httpRequest’s prevent no-cache cache-control header modification flag is unset, and httpRequest’s header list does not contain `Cache-Control`, then append (`Cache-Control`, `max-age=0`) to httpRequest’s header list.",
+          "recordedOn": "2027-01-01"
+        },
+        "eebec17620d39599c450c8535f4eecb85ee1633f": {
+          "fragment": "",
+          "fragmentUnique": false,
+          "quoteOriginal": "If httpRequest’s cache mode is \"no-store\" or \"reload\", then: If httpRequest’s header list does not contain `Pragma`, then append (`Pragma`, `no-cache`) to httpRequest’s header list. If httpRequest’s header list does not contain `Cache-Control`, then append (`Cache-Control`, `no-cache`) to httpRequest’s header list.",
+          "recordedOn": "2027-01-01"
+        }
+      },
+      "sectionSha256": "b26b176e533af46bc43f8177277344f15ca5033e80b55585e9edd85d983f2dc8",
       "sectionTitle": null
     },
     "cors-preflight-request": {
@@ -100,11 +138,30 @@
           "fragment": ":~:text=A%20CORS%2Dpreflight%20request%20is%20a,the%20same%20resource%20might%20use.",
           "fragmentUnique": true,
           "quoteOriginal": "A CORS-preflight request is a CORS request that checks to see if the CORS protocol is understood. It uses `OPTIONS` as method and includes the following header: `Access-Control-Request-Method` Indicates which method a future CORS request to the same resource might use.",
-          "recordedOn": "2026-12-31"
+          "recordedOn": "2027-01-01"
         }
       },
       "sectionSha256": "27454b579ad70fd9d4f819a6f322fa18a89feb5fae0abce8c2b4999fe7a71643",
       "sectionTitle": "HTTP requests"
+    },
+    "cors-protocol-and-http-caches": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "581d871834f25930e7050310a4a53c9eac78db9f": {
+          "fragment": ":~:text=However%2C%20if%20%60Access%2DControl%2DAllow%2DOrigin%60%20is%20set,and%20do%20not%20use%20%60Vary%60.",
+          "fragmentUnique": true,
+          "quoteOriginal": "However, if `Access-Control-Allow-Origin` is set to * or a static origin for a particular resource, then configure the server to always send `Access-Control-Allow-Origin` in responses for the resource — for non-CORS requests as well as CORS requests — and do not use `Vary`.",
+          "recordedOn": "2027-01-01"
+        },
+        "7f1a263484988171db0dfa40312a094d155e3c97": {
+          "fragment": ":~:text=But%20if%20%60Vary%3A%20Origin%60%20is,non%2DCORS%20request%20that%20lacks%20%60Access%2DControl%2DAllow%2DOrigin%60.",
+          "fragmentUnique": true,
+          "quoteOriginal": "But if `Vary: Origin` is used in the same scenario described above, it will cause the user agent to fetch a response that includes `Access-Control-Allow-Origin`, rather than using the cached response from the previous non-CORS request that lacks `Access-Control-Allow-Origin`.",
+          "recordedOn": "2027-01-01"
+        }
+      },
+      "sectionSha256": "d1559fb2f9ccdef1fd8e399e9c1d1bf8b852c6888fce6b1baddda708fe260b59",
+      "sectionTitle": "CORS protocol and HTTP caches"
     },
     "cors-safelisted-method": {
       "blockKind": "enclosing-section",
@@ -113,7 +170,7 @@
           "fragment": ":~:text=A%20CORS%2Dsafelisted%20method%20is%20a,is%20%60GET%60%2C%20%60HEAD%60%2C%20or%20%60POST%60.",
           "fragmentUnique": true,
           "quoteOriginal": "A CORS-safelisted method is a method that is `GET`, `HEAD`, or `POST`.",
-          "recordedOn": "2026-12-31"
+          "recordedOn": "2027-01-01"
         }
       },
       "sectionSha256": "982ebe519103cce9a938d4ce0bf745756b67457fe9d9047fd93bcb3168181efc",
@@ -126,10 +183,23 @@
           "fragment": ":~:text=%60content%2Dtype%60%20If%20value%20contains%20a,or%20%22text%2Fplain%22%2C%20then%20return%20false.",
           "fragmentUnique": true,
           "quoteOriginal": "`content-type` If value contains a CORS-unsafe request-header byte, then return false. Let mimeType be the result of parsing the result of isomorphic decoding value. If mimeType is failure, then return false. If mimeType’s essence is not \"application/x-www-form-urlencoded\", \"multipart/form-data\", or \"text/plain\", then return false.",
-          "recordedOn": "2026-12-31"
+          "recordedOn": "2027-01-01"
         }
       },
       "sectionSha256": "67212149c7873cb7cd9b7db075d08b2260aa5063f59818d05009cea01c1025b2",
+      "sectionTitle": null
+    },
+    "determine-the-http-cache-partition": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "6ba7a1b9822b8563d929e3d0f18902221c914e95": {
+          "fragment": ":~:text=To%20determine%20the%20HTTP%20cache,cache%20associated%20with%20key.%20%5BHTTP%2DCACHING%5D",
+          "fragmentUnique": true,
+          "quoteOriginal": "To determine the HTTP cache partition, given request (a request): Let key be the result of determining the network partition key given request. If key is null, then return null. Return the unique HTTP cache associated with key. [HTTP-CACHING]",
+          "recordedOn": "2027-01-01"
+        }
+      },
+      "sectionSha256": "0eecced05b8a120d9f51f7ea5a07e18450fa91d9ccc64a6f1a33ec059f42c151",
       "sectionTitle": null
     },
     "dom-body-bodyused": {
@@ -139,7 +209,7 @@
           "fragment": ":~:text=The%20bodyUsed%20getter%20steps%20are,stream%20is%20disturbed%3B%20otherwise%20false.",
           "fragmentUnique": true,
           "quoteOriginal": "The bodyUsed getter steps are to return true if this’s body is non-null and this’s body’s stream is disturbed; otherwise false.",
-          "recordedOn": "2026-12-31"
+          "recordedOn": "2027-01-01"
         }
       },
       "sectionSha256": "7abf69688a9541ee7cd43aa2db29021635fd034c964fe50a3e0f1e9010571454",
@@ -152,7 +222,7 @@
           "fragment": ":~:text=The%20json()%20method%20steps%20are,and%20parse%20JSON%20from%20bytes.",
           "fragmentUnique": true,
           "quoteOriginal": "The json() method steps are to return the result of running consume body with this and parse JSON from bytes.",
-          "recordedOn": "2026-12-31"
+          "recordedOn": "2027-01-01"
         }
       },
       "sectionSha256": "60b1812f39e1dfb75fdaeeb0d3cefc242b98a5519ed9599d8ef117c016e39607",
@@ -165,7 +235,7 @@
           "fragment": ":~:text=Abort%20these%20steps.-,If%20response%20is%20a%20network,relevantRealm.%20Resolve%20p%20with%20responseObject.",
           "fragmentUnique": true,
           "quoteOriginal": "If response is a network error, then reject p with a TypeError and abort these steps. Set responseObject to the result of creating a Response object, given response, \"immutable\", and relevantRealm. Resolve p with responseObject.",
-          "recordedOn": "2026-12-31"
+          "recordedOn": "2027-01-01"
         }
       },
       "sectionSha256": "f9f12b9c24e8f535578476c733afbf45c231f03ae414427b25cc207ef5850158",
@@ -178,7 +248,7 @@
           "fragment": ":~:text=The%20set(name%2C%20value)%20method%20steps,value)%20in%20this%E2%80%99s%20header%20list.",
           "fragmentUnique": true,
           "quoteOriginal": "The set(name, value) method steps are: Normalize value. If validating (name, value) for this returns false, then return. If this’s guard is \"request-no-cors\" and (name, value) is not a no-CORS-safelisted request-header, then return. Set (name, value) in this’s header list.",
-          "recordedOn": "2026-12-31"
+          "recordedOn": "2027-01-01"
         }
       },
       "sectionSha256": "f131ff39f06c42b1673ef15369bfa3d3358eb90966fdb85720701e1b994def3e",
@@ -191,7 +261,7 @@
           "fragment": "",
           "fragmentUnique": false,
           "quoteOriginal": "The clone() method steps are: If this is unusable, then throw a TypeError. Let clonedRequest be the result of cloning this’s request.",
-          "recordedOn": "2026-12-31"
+          "recordedOn": "2027-01-01"
         }
       },
       "sectionSha256": "d6189c714fb3cdcef199da6e69f8ea8947b7ed956e20be23b759d851a2c00851",
@@ -204,7 +274,7 @@
           "fragment": "",
           "fragmentUnique": false,
           "quoteOriginal": "The clone() method steps are: If this is unusable, then throw a TypeError. Let clonedResponse be the result of cloning this’s response.",
-          "recordedOn": "2026-12-31"
+          "recordedOn": "2027-01-01"
         }
       },
       "sectionSha256": "8ac673b0a8ae5d199709d4d366eae36015e2ba611508da878db3783b9bbc1db8",
@@ -217,7 +287,7 @@
           "fragment": ":~:text=The%20ok%20getter%20steps%20are,an%20ok%20status%3B%20otherwise%20false.",
           "fragmentUnique": true,
           "quoteOriginal": "The ok getter steps are to return true if this’s response’s status is an ok status; otherwise false.",
-          "recordedOn": "2026-12-31"
+          "recordedOn": "2027-01-01"
         }
       },
       "sectionSha256": "59d033a342f8e86434528211e69183739d56772c49d0d79b4029f6e509da7c5b",
@@ -230,7 +300,7 @@
           "fragment": ":~:text=The%20user%20agent%20should%20ignore,HTTP%20cache%20for%20the%20request.",
           "fragmentUnique": true,
           "quoteOriginal": "The user agent should ignore the suspension request if the ongoing fetch is updating the response in the HTTP cache for the request.",
-          "recordedOn": "2026-12-31"
+          "recordedOn": "2027-01-01"
         }
       },
       "sectionSha256": "cbb464781ed452028eee3ff9d5be135c98a39b55257e0257b49ececd3b7217d6",
@@ -243,7 +313,7 @@
           "fragment": ":~:text=%60Access%2DControl%2DMax%2DAge%60%20Indicates%20the%20number%20of,%60Access%2DControl%2DAllow%2DHeaders%60%20headers%20can%20be%20cached.",
           "fragmentUnique": true,
           "quoteOriginal": "`Access-Control-Max-Age` Indicates the number of seconds (5 by default) the information provided by the `Access-Control-Allow-Methods` and `Access-Control-Allow-Headers` headers can be cached.",
-          "recordedOn": "2026-12-31"
+          "recordedOn": "2027-01-01"
         }
       },
       "sectionSha256": "51754d1ec04cc456224840fcbb596452b91f1dcd9195c4771ba7b47e6b76707d",
@@ -256,7 +326,7 @@
           "fragment": ":~:text=A%20no%2DCORS%2Dsafelisted%20request%2Dheader%20name%20is,of%20%60Accept%60%20%60Accept%2DLanguage%60%20%60Content%2DLanguage%60%20%60Content%2DType%60",
           "fragmentUnique": true,
           "quoteOriginal": "A no-CORS-safelisted request-header name is a header name that is a byte-case-insensitive match for one of `Accept` `Accept-Language` `Content-Language` `Content-Type`",
-          "recordedOn": "2026-12-31"
+          "recordedOn": "2027-01-01"
         }
       },
       "sectionSha256": "dbee6d52610bb43558934b465d9e50cde2d860a11fe7cffe88d69fc917f0b380",
@@ -269,7 +339,7 @@
           "fragment": ":~:text=An%20ok%20status%20is%20a,range%20200%20to%20299%2C%20inclusive.",
           "fragmentUnique": true,
           "quoteOriginal": "An ok status is a status in the range 200 to 299, inclusive.",
-          "recordedOn": "2026-12-31"
+          "recordedOn": "2027-01-01"
         }
       },
       "sectionSha256": "017ad5c542914939d9709dcd1ec9839430751e9076f1849f2d80ee854e9b1ea3",
@@ -282,13 +352,13 @@
           "fragment": "",
           "fragmentUnique": false,
           "quoteOriginal": "If httpRequest’s cache mode is \"default\" and httpRequest’s header list contains `If-Modified-Since`, `If-None-Match`, `If-Unmodified-Since`, `If-Match`, or `If-Range`, then set httpRequest’s cache mode to \"no-store\".",
-          "recordedOn": "2026-12-31"
+          "recordedOn": "2027-01-01"
         },
         "d02be55d702e5dc884d94cf26022c19a3687215c": {
           "fragment": "",
           "fragmentUnique": false,
           "quoteOriginal": "If httpRequest’s cache mode is \"no-cache\", httpRequest’s prevent no-cache cache-control header modification flag is unset, and httpRequest’s header list does not contain `Cache-Control`, then append (`Cache-Control`, `max-age=0`) to httpRequest’s header list.",
-          "recordedOn": "2026-12-31"
+          "recordedOn": "2027-01-01"
         }
       },
       "sectionSha256": "b26b176e533af46bc43f8177277344f15ca5033e80b55585e9edd85d983f2dc8",

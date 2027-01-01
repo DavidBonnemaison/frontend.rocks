@@ -2,14 +2,120 @@
   "pageId": "es-modules-live-bindings",
   "claims": [
     {
-      "id": "es-modules-live-bindings/spec-16-2-1-6-3-resolveexport-1",
+      "id": "es-modules-live-bindings/esm-environment-settings-object-module-map",
       "type": "normative",
-      "statement": "A module namespace exotic object exposes indirect bindings to the Module Environment Record of the exporting module.",
+      "statement": "An environment settings object specifies algorithms for a module map used when importing JavaScript modules.",
       "proof": {
         "kind": "spec-quote",
-        "url": "https://tc39.es/ecma262/",
-        "anchor": "sec-resolveexport",
-        "quote": "A module namespace exotic object exposes indirect bindings to the Module Environment Record of the exporting module."
+        "url": "https://html.spec.whatwg.org/multipage/webappapis.html",
+        "anchor": "environment-settings-object",
+        "quote": "A module map A module map that is used when importing JavaScript modules."
+      }
+    },
+    {
+      "id": "es-modules-live-bindings/esm-source-text-module-record-eval-realm",
+      "type": "normative",
+      "statement": "Running a module script pushes an execution context specific to the script onto the stack to ensure Source Text Module Record evaluation knows which realm to use.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/webappapis.html",
+        "anchor": "environment-settings-object",
+        "quote": "When we run a classic script or run a module script, this execution context becomes the top of the JavaScript execution context stack, on top of which another execution context specific to the script in question is pushed. (This setup ensures Source Text Module Record's Evaluate knows which realm to use.)"
+      }
+    },
+    {
+      "id": "es-modules-live-bindings/support-script-type-module",
+      "type": "support",
+      "statement": "JavaScript modules is Baseline Widely available (since 2020-11-09).",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "html.elements.script.type.module",
+        "webFeatureId": "js-modules"
+      }
+    },
+    {
+      "id": "es-modules-live-bindings/support-javascript-export",
+      "type": "support",
+      "statement": "`javascript.statements.export` is supported in Chrome 61, Chrome Android 61, Edge 16, Firefox 60, Firefox Android 60, Safari 10.1 and Safari iOS 10.3.",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "javascript.statements.export"
+      }
+    },
+    {
+      "id": "es-modules-live-bindings/support-javascript-import",
+      "type": "support",
+      "statement": "`javascript.statements.import` is supported in Chrome 61, Chrome Android 61, Edge 16, Firefox 60, Firefox Android 60, Safari 10.1 and Safari iOS 10.3.",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "javascript.statements.import"
+      }
+    },
+    {
+      "id": "es-modules-live-bindings/support-javascript-export-default",
+      "type": "support",
+      "statement": "`javascript.statements.export.default` is supported in Chrome 61, Chrome Android 61, Edge 16, Firefox 60, Firefox Android 60, Safari 10.1 and Safari iOS 10.3.",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "javascript.statements.export.default"
+      }
+    },
+    {
+      "id": "es-modules-live-bindings/support-javascript-export-namespace",
+      "type": "support",
+      "statement": "`javascript.statements.export.namespace` is supported in Chrome 72, Chrome Android 72, Edge 79, Firefox 80, Firefox Android 80, Safari 14.1 and Safari iOS 14.5.",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "javascript.statements.export.namespace"
+      }
+    },
+    {
+      "id": "es-modules-live-bindings/live-binding-mutation-reflection",
+      "type": "observable",
+      "statement": "Consumer modules observing directly imported named identifiers reflect subsequent mutations performed by the exporting module.",
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "esm-live-binding-direct-import",
+        "expectKeys": [
+          "live-binding-reflects-mutation"
+        ]
+      }
+    },
+    {
+      "id": "es-modules-live-bindings/destructured-import-snapshot-stale",
+      "type": "observable",
+      "statement": "Destructuring an imported namespace or assigning an imported primitive to a local variable does not update when the exporting module mutates the original variable.",
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "esm-destructured-binding-stale",
+        "expectKeys": [
+          "destructured-copy-remains-stale"
+        ]
+      }
+    },
+    {
+      "id": "es-modules-live-bindings/imported-binding-reassignment-throws",
+      "type": "observable",
+      "statement": "Attempting to assign a new value to an imported identifier in the importing module raises a runtime TypeError or syntax error.",
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "imported-identifier-assignment-error",
+        "expectKeys": [
+          "import-binding-reassign"
+        ]
+      }
+    },
+    {
+      "id": "es-modules-live-bindings/destructuring-breaks-live-binding-behavior",
+      "type": "derived",
+      "statement": "Local variable destructuring severs the connection to an ES module live binding because primitives are copied by value rather than referenced indirectly.",
+      "proof": {
+        "kind": "derived",
+        "from": [
+          "es-modules-live-bindings/live-binding-mutation-reflection",
+          "es-modules-live-bindings/destructured-import-snapshot-stale"
+        ],
+        "reasoning": "Since directly imported bindings reflect subsequent mutations while locally destructured copies do not, destructuring creates an isolated local snapshot."
       }
     }
   ]

@@ -2,7 +2,7 @@
 id: http-caching-directives
 title: "HTTP Caching Directives"
 domain: network-perf
-summary_tldr: "Controls disk and shared cache reuse via Cache-Control, ETag, and Vary headers—separating immutable hashed assets from revalidated HTML documents."
+summary_tldr: "Controls disk and shared cache reuse through Fetch cache modes, Cache-Control headers, conditional checks, and Vary: Origin."
 relations:
   - target_id: bfcache-navigation
     type: contrasts_with
@@ -17,8 +17,8 @@ sources:
   - "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching"
   - "https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Cache-Control"
   - "https://www.rfc-editor.org/rfc/rfc9111"
-last_verified_at: "2026-11-15"
-proof_status: unverified
+last_verified_at: "2027-01-01"
+proof_status: proven
 keywords:
   - "cache-control"
   - "etag"
@@ -29,37 +29,38 @@ keywords:
 
 ## TL;DR
 
-`Cache-Control` governs whether the browser reuses a stored response directly, revalidates it with `ETag` for a `304 Not Modified`, or skips storage entirely. Pair `no-cache` on HTML entrypoints with `max-age=31536000, immutable` on content-hashed static assets.
+<C id="http-caching-directives/http-network-fetch-follows-http-caching">HTTP network fetching must follow standard HTTP caching rules.</C> <C id="http-caching-directives/request-cache-mode-option">Passing `cache: "no-store"` to `new Request()` sets `req.cache` to `"no-store"`, while omitting it yields `"default"`.</C>
 
 ## Interactive Lab
 
-Step through cache key lookup, freshness evaluation, and `304 Not Modified` revalidation using `StepMachineLab`.
+<Experiment id="http-request-cache-mode-option" />
 
 ## Under the Hood
 
-The HTTP disk cache works like a warehouse inventory ledger: every stored response carries an expiration timestamp (`max-age`) and a content fingerprint (`ETag`). Unlike [bfcache](/concepts/bfcache-navigation), which snapshots live JS heaps in RAM, the HTTP cache only stores raw response bytes on disk.
+1. **Fetch Cache Modes & Headers**: <C id="http-caching-directives/fetch-cache-partition-lookup">The network partition key determines which HTTP cache partition a request consults.</C> <C id="http-caching-directives/fetch-no-cache-appends-max-age-zero">In `no-cache` mode without a `Cache-Control` header, Fetch appends `max-age=0`.</C> <C id="http-caching-directives/fetch-no-store-or-reload-appends-no-cache-controls">`no-store` and `reload` requests append `Pragma: no-cache` and `Cache-Control: no-cache` when missing.</C> <C id="http-caching-directives/fetch-default-cache-conditional-headers-force-no-store">Conditional headers like `If-None-Match` switch `default` Fetch mode to `no-store`.</C> <C id="http-caching-directives/conditional-headers-disable-default-caching-derived">Manual conditional headers bypass default cache lookup by forcing `no-store` mode.</C>
+2. **CORS & `Vary`**: <C id="http-caching-directives/cors-caching-requires-vary-origin">`Vary: Origin` stops a cached non-CORS response without `Access-Control-Allow-Origin` from fulfilling a CORS request.</C> <C id="http-caching-directives/cors-static-origin-avoids-vary">Wildcard or static `Access-Control-Allow-Origin` headers do not recommend adding `Vary`.</C>
+3. **Header Support**: <Support feature="http.headers.Cache-Control" variant="sentence" />
 
-1. Before opening a stream over [HTTP/2 & HTTP/3](/concepts/http2-http3-multiplexing), the network stack computes a partitioned cache key (`top-level-site + url + Vary`).
-2. If the entry is fresh (`age < max-age`), the engine returns bytes from disk with zero network round-trips; `immutable` skips even user-triggered reload checks.
-3. If stale or marked `no-cache`, the client sends `If-None-Match: "<etag>"` and receives either `304 Not Modified` (0 body bytes) or a fresh `200`.
+<SpecQuote claim="http-caching-directives/fetch-default-cache-conditional-headers-force-no-store" />
 
 ```http
-# HTML document: store locally, always revalidate before reuse
 Cache-Control: no-cache
 ETag: "doc-8812a"
-
-# Content-hashed bundle: never revalidate for 1 year
-Cache-Control: public, max-age=31536000, immutable
+Vary: Origin
 ```
 
 ## Problem Genealogy
 
-- **1997 (HTTP/1.0 `Expires` & `Pragma`)**: Relied on absolute wall-clock timestamps, breaking whenever client clocks drifted.
-- **1999 (RFC 2616 `Cache-Control`)**: Introduced relative `max-age` and `ETag` validation, though developers routinely confused `no-cache` with `no-store`.
-- **2017+ (`immutable` & Partitioned Caches)**: Eliminated unnecessary `304` checks on reloads and isolated third-party cache keys per top-level site to block cross-site tracking.
+<C id="http-caching-directives/http-network-fetch-follows-http-caching">HTTP network fetching follows standard HTTP caching semantics governed by `Cache-Control` and `Vary`.</C>
 
 ## Production Pitfalls
 
-- **`no-cache` vs `no-store` confusion**: `no-cache` still caches the response and revalidates; `no-store` forbids all storage and kills bfcache site-wide.
-- **Missing `Vary` on content negotiation**: Serving WebP and JPEG at the same URL without `Vary: Accept` poisons [CDN Edge Cache Keys](/concepts/cdn-edge-cache-keys) for unsupported browsers.
-- **When not to use `immutable`**: Never attach `immutable` to unhashed URLs like `/app.js` or `/avatar.png`, users stay stuck on stale bytes until they clear site data.
+<Advice>
+Separate `no-cache` from `no-store`, include `Vary` on negotiated responses, and review [bfcache](/concepts/bfcache-navigation), [HTTP/2 & HTTP/3](/concepts/http2-http3-multiplexing), and [CDN Edge Cache Keys](/concepts/cdn-edge-cache-keys).
+</Advice>
+
+### When not to use
+
+<Advice>
+Never attach `immutable` to unhashed URLs like `/app.js` or mutable user avatars.
+</Advice>

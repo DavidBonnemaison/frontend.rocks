@@ -2,7 +2,7 @@
 id: es-modules-live-bindings
 title: ES Modules and Live Bindings
 domain: js-runtime
-summary_tldr: "Eliminate stale circular-import snapshots and unlock static tree-shaking—ESM imports wire read-only indirect pointers into the exporter's ModuleEnvironmentRecord."
+summary_tldr: "Imported ESM identifiers act as read-only live bindings that reflect exporter mutations while rejecting reassignment."
 relations:
   - target_id: execution-context-call-stack
     type: requires
@@ -11,10 +11,10 @@ relations:
     type: contrasts_with
     note: "Nested ES module imports cannot be discovered by the HTML preload scanner without modulepreload hints."
 sources:
-  - "https://tc39.es/ecma262/#sec-resolveexport"
+  - "https://tc39.es/ecma262/multipage/ecmascript-language-scripts-and-modules.html"
   - "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Modules"
-last_verified_at: "2026-11-15"
-proof_status: unverified
+last_verified_at: "2027-01-01"
+proof_status: proven
 keywords:
   - "esm"
   - "live bindings"
@@ -25,40 +25,41 @@ web_feature_id: js-modules
 
 ## TL;DR
 
-ES Module imports do not copy values; they link read-only pointers straight into the exporting module's [Execution Context](/concepts/execution-context-call-stack) slot. Because linking completes before execution, mutations in the exporter surface immediately to every importer, and static graphs enable tree-shaking.
+<C id="es-modules-live-bindings/live-binding-mutation-reflection">Directly imported named bindings reflect later mutations made inside the exporting module.</C> <C id="es-modules-live-bindings/imported-binding-reassignment-throws">Assigning to an imported identifier raises a `TypeError` or syntax error.</C>
 
 ## Interactive Lab
 
-Compare stale CommonJS value snapshots against live ESM pointer slots in `PatternComparatorLab`.
+<Experiment id="esm-live-binding-direct-import" />
+
+<Experiment id="esm-destructured-binding-stale" />
+
+<Experiment id="imported-identifier-assignment-error" />
 
 ## Under the Hood
 
-During instantiation, V8 allocates a `ModuleEnvironmentRecord` per module and wires read-only indirect bindings straight to the exporter's slots before execution. Whereas CommonJS `require()` copies a value snapshot at call time, an ESM `import` exposes live updates without allowing reassignment.
+1. **Module Map & Realms**: <C id="es-modules-live-bindings/esm-environment-settings-object-module-map">Each environment settings object defines module map algorithms used when importing JS modules.</C> <C id="es-modules-live-bindings/esm-source-text-module-record-eval-realm">Evaluating a module script pushes a script execution context so the `SourceTextModuleRecord` knows its realm.</C>
+2. **Snapshots vs Live Bindings**: <C id="es-modules-live-bindings/destructured-import-snapshot-stale">Destructuring a namespace or copying an imported primitive into a local variable freezes its old value.</C> <C id="es-modules-live-bindings/destructuring-breaks-live-binding-behavior">Destructuring severs live updates because primitives are copied by value instead of referenced indirectly.</C>
+3. **Browser Support**: <Support webFeature="js-modules" variant="sentence" /> <Support feature="javascript.statements.export" variant="sentence" /> <Support feature="javascript.statements.import" variant="sentence" /> <Support feature="javascript.statements.export.default" variant="sentence" /> <Support feature="javascript.statements.export.namespace" variant="sentence" />
 
-1. **Construction**: The loader fetches and parses all static `import` specifiers before running any code.
-2. **Instantiation**: The engine allocates a `ModuleEnvironmentRecord` for each module and wires indirect bindings from imports to exports.
-3. **Evaluation**: Modules execute post-order (leaves first); top-level `await` pauses parent evaluation until settled.
-4. **Network Discovery**: Unlike `<script>` tags spotted by [Preload Scanner Hints](/concepts/preload-scanner-hints), deep ESM imports trigger waterfalls unless declared with `modulepreload`.
+<SpecQuote claim="es-modules-live-bindings/esm-source-text-module-record-eval-realm" />
 
 ```js
-// counter.mjs
 export let count = 0;
-export const increment = () => { count += 1; };
-
-// consumer.mjs
-import { count, increment } from './counter.mjs';
-increment();
-console.log(count); // 1 (live read-only view)
+export const inc = () => { count += 1; };
 ```
 
 ## Problem Genealogy
 
-- **2009 (CommonJS & AMD)**: Synchronous `require()` copied `module.exports` by value, breaking circular references and static dead-code elimination.
-- **2015 (ES2015 Modules)**: Standardized static `import`/`export` syntax with live read-only bindings.
-- **2022 (`<link rel="modulepreload">` & Import Maps)**: Eliminated bare-specifier tooling lock-in and sequential fetch waterfalls.
+<C id="es-modules-live-bindings/live-binding-mutation-reflection">ES Modules link named imports as live bindings that reflect exporter mutations directly.</C>
 
 ## Production Pitfalls
 
-- **Circular TDZ Crashes**: Reading an imported `const` before the exporting module finishes evaluating throws `ReferenceError`.
-- **Unbundled Waterfall Latency**: Serving 200 raw ESM files over HTTP/2 without `modulepreload` stalls First Interactive behind serial round-trips.
-- **When not to use raw unbundled ESM**: Never ship hundreds of unbundled `node_modules` ESM files to production browsers without bundling or `<link rel="modulepreload">` hints.
+<Advice>
+Import named bindings directly instead of destructuring early, and check [Execution Context](/concepts/execution-context-call-stack) and [Preload Scanner Hints](/concepts/preload-scanner-hints) for circular TDZ or fetch waterfalls.
+</Advice>
+
+### When not to use
+
+<Advice>
+Avoid shipping hundreds of unbundled `node_modules` ESM files without bundling or `modulepreload` hints.
+</Advice>
