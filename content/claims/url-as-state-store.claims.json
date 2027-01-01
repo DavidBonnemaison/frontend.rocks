@@ -20,7 +20,7 @@
         "kind": "spec-quote",
         "url": "https://url.spec.whatwg.org/",
         "anchor": "concept-urlsearchparams-update",
-        "quote": "To update a URLSearchParams object query: If query's URL object is null, then return. Let serializedQuery be the serialization of query's list. If serializedQuery is the empty string, then set serializedQuery to null. Set query's URL object's URL's query to serializedQuery."
+        "quote": "To update query (a URLSearchParams object): If query\u2019s URL object is null, then return."
       }
     },
     {

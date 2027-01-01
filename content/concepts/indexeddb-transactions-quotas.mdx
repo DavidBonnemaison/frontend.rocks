@@ -32,7 +32,7 @@ web_feature_id: indexeddb
 
 ## TL;DR
 
-<C id="indexeddb-transactions-quotas/indexeddb-browser-support">Baseline Widely available: IndexedDB is supported across Chromium, Firefox, and Safari.</C> <C id="indexeddb-transactions-quotas/transaction-state-active-inactive">An IndexedDB transaction stays active during creation and request event dispatch on the [Event Loop](/concepts/event-loop-tasks-microtasks), and becomes inactive once control returns without new requests.</C>
+<Support webFeature="indexeddb" variant="sentence" /> <C id="indexeddb-transactions-quotas/transaction-state-active-inactive">An IndexedDB transaction stays active during creation and request event dispatch on the [Event Loop](/concepts/event-loop-tasks-microtasks), and becomes inactive once control returns without new requests.</C>
 
 ## Interactive Lab
 
@@ -43,7 +43,7 @@ web_feature_id: indexeddb
 ## Under the Hood
 
 1. **Transaction Lifecycle**: <C id="indexeddb-transactions-quotas/transaction-state-active-inactive">A transaction is active when created and during dispatch of an event from an associated request, becoming inactive once control returns to the event loop without new requests.</C> <C id="indexeddb-transactions-quotas/exp-idb-auto-commit">Awaiting a macrotask inside an IndexedDB transaction causes the next `store.put()` to throw `TransactionInactiveError`, while synchronous chaining succeeds.</C>
-2. **Serialization**: <C id="indexeddb-transactions-quotas/transaction-mode-scope-isolation">Transaction modes ensure that two requests placed against different transactions can execute in any order without affecting what resulting data is stored in the database.</C> <C id="indexeddb-transactions-quotas/exp-idb-readwrite-serialization">Overlapping `readwrite` transactions on the same object store execute serially so `tx2` observes `tx1` writes and completes after `tx1`.</C>
+2. **Serialization**: <C id="indexeddb-transactions-quotas/transaction-mode-scope-isolation">A read/write IndexedDB transaction can only start when no earlier unfinished transaction has an overlapping scope.</C> <C id="indexeddb-transactions-quotas/exp-idb-readwrite-serialization">Overlapping `readwrite` transactions on the same object store execute serially so `tx2` observes `tx1` writes and completes after `tx1`.</C>
 3. **Storage Quota**: <C id="indexeddb-transactions-quotas/storage-quota-shelf-limit">The storage quota of a storage shelf is an implementation-defined conservative estimate of the total amount of bytes it can hold.</C>
 
 <SpecQuote claim="indexeddb-transactions-quotas/transaction-state-active-inactive" />
@@ -57,7 +57,7 @@ store.put(payload);
 
 ## Problem Genealogy
 
-<C id="indexeddb-transactions-quotas/transaction-mode-scope-isolation">Transaction modes ensure that two requests placed against different transactions execute without corrupting database state.</C>
+<C id="indexeddb-transactions-quotas/transaction-mode-scope-isolation">A read/write IndexedDB transaction can only start when no earlier unfinished transaction has an overlapping scope.</C>
 
 ## Production Pitfalls
 

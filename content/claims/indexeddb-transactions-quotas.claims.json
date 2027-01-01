@@ -15,12 +15,12 @@
     {
       "id": "indexeddb-transactions-quotas/transaction-mode-scope-isolation",
       "type": "normative",
-      "statement": "Transaction modes ensure that two requests placed against different transactions can execute in any order without affecting what resulting data is stored in the database.",
+      "statement": "A read/write IndexedDB transaction can only start when no earlier unfinished transaction has an overlapping scope.",
       "proof": {
         "kind": "spec-quote",
         "url": "https://w3c.github.io/IndexedDB/",
-        "anchor": "transaction-lifecycle",
-        "quote": "Transaction modes ensure that two requests placed against different transactions can execute in any order without affecting what resulting data is stored in the database."
+        "anchor": "transaction-scheduling",
+        "quote": "A read/write transaction tx can start when there are no transactions which: Were created before tx; and have overlapping scopes with tx; and are not finished."
       }
     },
     {

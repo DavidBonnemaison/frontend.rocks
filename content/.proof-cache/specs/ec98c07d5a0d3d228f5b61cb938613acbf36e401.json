@@ -10,7 +10,7 @@
           "fragment": "",
           "fragmentUnique": false,
           "quoteOriginal": "Assert: promise.[[PromiseState]] is pending. Let reactions be promise.[[PromiseFulfillReactions]]. Set promise.[[PromiseResult]] to value. Set promise.[[PromiseFulfillReactions]] to undefined. Set promise.[[PromiseRejectReactions]] to undefined. Set promise.[[PromiseState]] to fulfilled.",
-          "recordedOn": "2026-12-06"
+          "recordedOn": "2027-01-01"
         }
       },
       "sectionSha256": "d2edc1ad88c35683c699fab813bd4dc4c670597683e97872ca22e1a1d554eba7",
@@ -23,16 +23,16 @@
           "fragment": ":~:text=Any%20Promise%20is%20in%20one,is%20neither%20fulfilled%20nor%20rejected.",
           "fragmentUnique": true,
           "quoteOriginal": "Any Promise is in one of three mutually exclusive states: fulfilled, rejected, and pending: A promise p is fulfilled if p.then(f, r) will immediately enqueue a Job to call the function f. A promise p is rejected if p.then(f, r) will immediately enqueue a Job to call the function r. A promise is pending if it is neither fulfilled nor rejected.",
-          "recordedOn": "2026-12-06"
+          "recordedOn": "2027-01-01"
         },
         "c28979dfcd21a1bfa971bdfb50734ec71e888aec": {
           "fragment": ":~:text=A%20promise%20is%20said%20to,resolved%20promise%20has%20no%20effect.",
           "fragmentUnique": true,
           "quoteOriginal": "A promise is said to be settled if it is not pending, i.e. if it is either fulfilled or rejected. A promise is resolved if it is settled or if it has been “locked in” to match the state of another promise. Attempting to resolve or reject a resolved promise has no effect.",
-          "recordedOn": "2026-12-06"
+          "recordedOn": "2027-01-01"
         }
       },
-      "sectionSha256": "efde85d702cf2f3ca2c2e6b872dada4918d5d3efa2a5106907e5f96a64f87810",
+      "sectionSha256": "473267dc027fa4e834b018f4ab000887bd1a5b59ae7da280316fb2527c5a83c5",
       "sectionTitle": "Promise Objects"
     },
     "sec-promise.prototype.catch": {
@@ -42,7 +42,7 @@
           "fragment": "",
           "fragmentUnique": false,
           "quoteOriginal": "Let promise be the this value. Return ? Invoke(promise, \"then\", « undefined, onRejected »).",
-          "recordedOn": "2026-12-06"
+          "recordedOn": "2027-01-01"
         }
       },
       "sectionSha256": "8a06b5ee1eac5ed5bc7bb3899ea32be41e6806ea8baccbec53be3922267f0520",
@@ -55,13 +55,13 @@
           "fragment": ":~:text=Set%20promise.%5B%5BPromiseState%5D%5D%20to%20rejected.%20If,HostPromiseRejectionTracker(promise%2C%20%22reject%22).%20Perform%20TriggerPromiseReactions(reactions%2C%20reason).",
           "fragmentUnique": true,
           "quoteOriginal": "Set promise.[[PromiseState]] to rejected. If promise.[[PromiseIsHandled]] is false, perform HostPromiseRejectionTracker(promise, \"reject\"). Perform TriggerPromiseReactions(reactions, reason).",
-          "recordedOn": "2026-12-06"
+          "recordedOn": "2027-01-01"
         },
         "f87c13f2ba66ff8a578ac1e2c8e9ffed5134204b": {
           "fragment": "",
           "fragmentUnique": false,
           "quoteOriginal": "Assert: promise.[[PromiseState]] is pending. Let reactions be promise.[[PromiseRejectReactions]]. Set promise.[[PromiseResult]] to reason. Set promise.[[PromiseFulfillReactions]] to undefined. Set promise.[[PromiseRejectReactions]] to undefined. Set promise.[[PromiseState]] to rejected.",
-          "recordedOn": "2026-12-06"
+          "recordedOn": "2027-01-01"
         }
       },
       "sectionSha256": "c9c02274aa1239b1e24d9d41fb23a5cc73fcc95afeac21239d01480066f10cec",

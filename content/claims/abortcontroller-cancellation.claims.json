@@ -9,7 +9,7 @@
         "kind": "spec-quote",
         "url": "https://dom.spec.whatwg.org/",
         "anchor": "abortcontroller-signal-abort",
-        "quote": "To signal abort on an AbortController controller with an optional reason, signal abort on controller's signal with reason if it is given."
+        "quote": "To signal abort on controller (an AbortController) given an optional reason, signal abort on controller’s signal with reason if it is given."
       }
     },
     {
@@ -20,7 +20,7 @@
         "kind": "spec-quote",
         "url": "https://dom.spec.whatwg.org/",
         "anchor": "abortsignal-signal-abort",
-        "quote": "To signal abort, given an AbortSignal object signal and an optional reason: If signal is aborted, then return. Set signal's abort reason to reason if it is given; otherwise to a new \"AbortError\" DOMException."
+        "quote": "To signal abort, given signal (an AbortSignal object) and an optional reason: If signal is aborted, then return. Set signal’s abort reason to reason if it is given; otherwise to a new \"AbortError\" DOMException."
       }
     },
     {
@@ -75,7 +75,7 @@
         "kind": "spec-quote",
         "url": "https://fetch.spec.whatwg.org/",
         "anchor": "abort-fetch",
-        "quote": "To abort a fetch() call with a promise, request, responseObject, and an error: Reject promise with error. If request's body is non-null and its stream is readable, then cancel request's body's stream with error."
+        "quote": "If request’s body is non-null and its stream is readable, then cancel request’s body’s stream with error."
       }
     },
     {
@@ -96,6 +96,16 @@
           "listeners-2",
           "listeners-5"
         ]
+      }
+    },
+    {
+      "id": "abortcontroller-cancellation/abortcontroller-browser-support",
+      "type": "support",
+      "statement": "AbortController and AbortSignal is Baseline Widely available (since 2021-09-25).",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "api.AbortController",
+        "webFeatureId": "aborting"
       }
     },
     {

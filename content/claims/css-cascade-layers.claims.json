@@ -9,7 +9,7 @@
         "kind": "spec-quote",
         "url": "https://drafts.csswg.org/css-cascade-5/",
         "anchor": "layering",
-        "quote": "Authors can create layers to represent element defaults, third-party libraries, themes, components, overrides, and other styling concerns-and are able to re-order the cascade of layers in an explicit way, without altering selectors or specificity within each layer, or relying on order of appearance to resolve conflicts across layers."
+        "quote": "Authors can create layers to represent element defaults, third-party libraries, themes, components, overrides, and other styling concerns \u2014 and are able to re-order"
       }
     },
     {
@@ -75,7 +75,7 @@
         "kind": "spec-quote",
         "url": "https://drafts.csswg.org/css-cascade-5/",
         "anchor": "revert-layer",
-        "quote": "The revert-layer CSS-wide keyword rolls back the cascade similar to revert, except it works by cascade layer rather than by cascade origin. If the cascaded value of a property is the revert-layer keyword, the cascaded value is rolled back to the earlier layer, so that the specified value is calculated as if no rules were specified in the current cascade layer-or between its normal and important levels in the cascade-for this property on this element."
+        "quote": "The revert-layer CSS-wide keyword rolls back the cascade similar to revert, except it works by cascade layer rather than by cascade origin."
       }
     },
     {

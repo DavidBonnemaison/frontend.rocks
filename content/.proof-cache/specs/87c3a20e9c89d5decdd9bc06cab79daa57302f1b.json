@@ -10,7 +10,7 @@
           "fragment": ":~:text=The%20close()%20method%20steps%20are%3A,database%20connection%20with%20this%20connection.",
           "fragmentUnique": true,
           "quoteOriginal": "The close() method steps are: Run close a database connection with this connection.",
-          "recordedOn": "2026-12-31"
+          "recordedOn": "2027-01-01"
         }
       },
       "sectionSha256": "cc666a0a9b426198ecaa0933eafb889f1d9e37f02bc8b1ba8f538a8ff8729797",
@@ -23,7 +23,7 @@
           "fragment": ":~:text=The%20oldVersion%20getter%20steps%20are,the%20database%20is%20being%20deleted.",
           "fragmentUnique": true,
           "quoteOriginal": "The oldVersion getter steps are to return the value it was initialized to. It represents the previous version of the database. The newVersion getter steps are to return the value it was initialized to. It represents the new version of the database, or null if the database is being deleted.",
-          "recordedOn": "2026-12-31"
+          "recordedOn": "2027-01-01"
         }
       },
       "sectionSha256": "d8a5dcf6ebd8804820bcec441523117bfa2e1b0b4e719232f27ce5c2afe6041c",
@@ -36,7 +36,7 @@
           "fragment": ":~:text=An%20event%20with%20type%20versionchange,upgrade%20or%20delete%20to%20proceed.",
           "fragmentUnique": true,
           "quoteOriginal": "An event with type versionchange will be fired at an open connection if an attempt is made to upgrade or delete the database. This gives the connection the opportunity to close to allow the upgrade or delete to proceed.",
-          "recordedOn": "2026-12-31"
+          "recordedOn": "2027-01-01"
         }
       },
       "sectionSha256": "a42b33dcf2a513186ea99ff712f5726cb41f042d360f889a4f056ceb1b745b02",
@@ -49,13 +49,13 @@
           "fragment": ":~:text=If%20db%E2%80%99s%20version%20is%20greater,DOMException%20and%20abort%20these%20steps.",
           "fragmentUnique": true,
           "quoteOriginal": "If db’s version is greater than version, return a newly created \"VersionError\" DOMException and abort these steps.",
-          "recordedOn": "2026-12-31"
+          "recordedOn": "2027-01-01"
         },
         "727ead99b5503679ee715fff84754c7791ec9595": {
           "fragment": "",
           "fragmentUnique": false,
           "quoteOriginal": "If any of the connections in openConnections are still not closed, queue a database task to fire a version change event named blocked at request with db’s version and version. Wait until all connections in openConnections are closed.",
-          "recordedOn": "2026-12-31"
+          "recordedOn": "2027-01-01"
         }
       },
       "sectionSha256": "7b5c38aad9490873896a05aaedf211deafa9076da1df14593b8c6da83543b963",
@@ -68,7 +68,7 @@
           "fragment": ":~:text=been%20opened.%20%22versionchange%22-,The%20transaction%20is%20allowed%20to,an%20upgradeneeded%20event%20is%20fired.",
           "fragmentUnique": true,
           "quoteOriginal": "The transaction is allowed to read, modify and delete data from existing object stores, and can also create and remove object stores and indexes. It is the only type of transaction that can do so. This type of transaction can’t be manually created, but instead is created automatically when an upgradeneeded event is fired.",
-          "recordedOn": "2026-12-31"
+          "recordedOn": "2027-01-01"
         }
       },
       "sectionSha256": "431280399bbd0de17b65d07d2604bb09d5e53a5a9936304f7b66b05bdf94fbac",
@@ -81,17 +81,30 @@
           "fragment": ":~:text=the%20following%3A%20active-,A%20transaction%20is%20in%20this,request%20associated%20with%20the%20transaction.",
           "fragmentUnique": true,
           "quoteOriginal": "A transaction is in this state when it is first created, and during dispatch of an event from a request associated with the transaction.",
-          "recordedOn": "2026-12-31"
+          "recordedOn": "2027-01-01"
         },
         "d010b575f478909f21fd6d511ac2652caaac68cf": {
           "fragment": ":~:text=When%20committing%2C%20the%20transaction%20state,requests%20placed%20against%20the%20transaction.",
           "fragmentUnique": true,
           "quoteOriginal": "When committing, the transaction state is set to committing. The implementation must atomically write any changes to the database made by requests placed against the transaction.",
-          "recordedOn": "2026-12-31"
+          "recordedOn": "2027-01-01"
         }
       },
       "sectionSha256": "c5e9dd04093ed1d9bbe129390597fb75ec02abc03c26ad67e3280a5b3706a810",
       "sectionTitle": "Transaction lifecycle"
+    },
+    "transaction-scheduling": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "454cdeecf54ce1603ded487c17541a1a7205131a": {
+          "fragment": ":~:text=A%20read%2Fwrite%20transaction%20tx%20can,tx%3B%20and%20are%20not%20finished.",
+          "fragmentUnique": true,
+          "quoteOriginal": "A read/write transaction tx can start when there are no transactions which: Were created before tx; and have overlapping scopes with tx; and are not finished.",
+          "recordedOn": "2027-01-01"
+        }
+      },
+      "sectionSha256": "f617973cdf1b8816248cc95fc2d00d71a6dabda55b8e1f4481c74128586a8624",
+      "sectionTitle": "Transaction scheduling"
     },
     "upgrade-transaction-steps": {
       "blockKind": "heading-section",
@@ -100,7 +113,7 @@
           "fragment": ":~:text=Let%20didThrow%20be%20the%20result,with%20old%20version%20and%20version.",
           "fragmentUnique": true,
           "quoteOriginal": "Let didThrow be the result of firing a version change event named upgradeneeded at request with old version and version.",
-          "recordedOn": "2026-12-31"
+          "recordedOn": "2027-01-01"
         }
       },
       "sectionSha256": "d6673b921d79d73110f42b0f59ff13b96709527854a81ae66c2b9396188b1365",

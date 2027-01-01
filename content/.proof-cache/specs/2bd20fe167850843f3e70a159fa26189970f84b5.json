@@ -6,6 +6,18 @@
     "abort-fetch": {
       "blockKind": "algorithm",
       "quotes": {
+        "59d858ac330f234c254d16121b6b03740090ab62": {
+          "fragment": ":~:text=To%20abort%20a%20fetch()%20call,error%3A%20Reject%20promise%20with%20error.",
+          "fragmentUnique": true,
+          "quoteOriginal": "To abort a fetch() call given promise, request, responseObject, and error: Reject promise with error.",
+          "recordedOn": "2027-01-01"
+        },
+        "69130c0f4030c141f7a4df659a105dc454079d77": {
+          "fragment": "",
+          "fragmentUnique": false,
+          "quoteOriginal": "If request’s body is non-null and its stream is readable, then cancel request’s body’s stream with error.",
+          "recordedOn": "2027-01-01"
+        },
         "b0b0139c70a349161bb744975476007ad0342c67": {
           "fragment": ":~:text=To%20abort%20a%20fetch()%20call,request%E2%80%99s%20body%E2%80%99s%20stream%20with%20error.",
           "fragmentUnique": true,
@@ -19,12 +31,18 @@
           "recordedOn": "2026-12-06"
         }
       },
-      "sectionSha256": "16867b45fe722eef039390e3e03e19de2f4848d4d0cc2cc662b7a9663ffa843a",
+      "sectionSha256": "859b953d64ae91bddfde91e691e4abcdb77357681db6f8e8052c86e939aa8c5d",
       "sectionTitle": null
     },
     "concept-body-clone": {
       "blockKind": "algorithm",
       "quotes": {
+        "1d0fd6172d4e6cf255f9b448fe23e7a190ae601f": {
+          "fragment": ":~:text=To%20clone%20body%20(a%20body)%3A,members%20are%20copied%20from%20body.",
+          "fragmentUnique": true,
+          "quoteOriginal": "To clone body (a body): Let « out1, out2 » be the result of teeing body’s stream. Set body’s stream to out1. Return a body whose stream is out2 and other members are copied from body.",
+          "recordedOn": "2027-01-01"
+        },
         "5e4f94fbaac3e3490672abe769fde47cf53d64da": {
           "fragment": ":~:text=To%20clone%20a%20body%20body%2C,members%20are%20copied%20from%20body.",
           "fragmentUnique": true,
@@ -32,7 +50,7 @@
           "recordedOn": "2026-12-06"
         }
       },
-      "sectionSha256": "b5150719e61055f6d8a62d08f4cc4fe133f54bb24135755f614aa72629ba98fa",
+      "sectionSha256": "719e9625fa61b8e36d69986f959f6dd2cafe028af45595032b80e27a103b9c8e",
       "sectionTitle": null
     },
     "concept-body-consume-body": {
@@ -49,6 +67,12 @@
           "fragmentUnique": true,
           "quoteOriginal": "Let successSteps given a byte sequence data be to resolve promise with the result of running convertBytesToJSValue with data. If that threw an exception, then run errorSteps with that exception.",
           "recordedOn": "2026-12-06"
+        },
+        "e7c0757db5201052f036eec77ca3d9e69f9ca0f5": {
+          "fragment": ":~:text=Let%20successSteps%20given%20data%20(a,run%20errorSteps%20with%20that%20exception.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Let successSteps given data (a byte sequence) be to resolve promise with the result of running convertBytesToJSValue with data. If that threw an exception, then run errorSteps with that exception.",
+          "recordedOn": "2027-01-01"
         }
       },
       "sectionSha256": "56085c6f53df7ff9de1d45d67a09b03ae6622a41eb8e429d2d137ad9ba2388ca",

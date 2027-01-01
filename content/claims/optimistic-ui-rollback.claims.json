@@ -42,7 +42,7 @@
         "kind": "spec-quote",
         "url": "https://fetch.spec.whatwg.org/",
         "anchor": "abort-fetch",
-        "quote": "To abort a fetch() call with a promise, request, responseObject, and an error: Reject promise with error."
+        "quote": "To abort a fetch() call given promise, request, responseObject, and error: Reject promise with error."
       }
     },
     {
@@ -75,7 +75,7 @@
         "kind": "spec-quote",
         "url": "https://tc39.es/ecma262/multipage/control-abstraction-objects.html",
         "anchor": "sec-promise.prototype.catch",
-        "quote": "Let promise be the this value. Return ? Invoke(promise, \"then\", « undefined, onRejected »)."
+        "quote": "Let promise be the this value. Return ? Invoke(promise, \"then\", \u00ab undefined, onRejected \u00bb)."
       }
     },
     {

@@ -75,7 +75,7 @@
         "kind": "spec-quote",
         "url": "https://dom.spec.whatwg.org/",
         "anchor": "dom-node-textcontent",
-        "quote": "To string replace all with a string string within a node parent, run these steps: Let node be null. If string is not the empty string, then set node to the result of creating a text node given parent's node document and string. Replace all with node within parent."
+        "quote": "To string replace all with string (a string) within parent (a node): Let node be null. If string is not the empty string, then set node to the result of creating a text node given parent\u2019s node document"
       }
     },
     {

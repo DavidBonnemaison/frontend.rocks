@@ -45,7 +45,7 @@ export const PAGE_REF_PROVIDERS: Record<PageKind, (() => PageRef[]) | null> = {
     extractVsPairs().map((p) => ({
       id: `vs-${p.slug}`,
       kind: 'vs',
-      proofStatus: p.proof_status,
+      proofStatus: p.claim_ids ? p.proof_status : 'unverified',
       mdxPath: null,
     })),
   'deep-dive': () =>

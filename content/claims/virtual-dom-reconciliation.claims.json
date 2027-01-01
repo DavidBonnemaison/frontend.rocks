@@ -31,7 +31,7 @@
         "kind": "spec-quote",
         "url": "https://dom.spec.whatwg.org/",
         "anchor": "concept-node-adopt",
-        "quote": "To adopt a node node into a document document: Let oldDocument be node's node document. If node's parent is non-null, then remove node."
+        "quote": "To adopt node (a node) into document (a document): Let oldDocument be node\u2019s node document. If node\u2019s parent is non-null, then remove node."
       }
     },
     {
@@ -53,7 +53,7 @@
         "kind": "spec-quote",
         "url": "https://dom.spec.whatwg.org/",
         "anchor": "dom-element-setattribute",
-        "quote": "Let attribute be the first attribute in this's attribute list whose qualified name is qualifiedName, and null otherwise. If attribute is non-null, then change attribute to verifiedValue and return."
+        "quote": "Let attribute be the first attribute in this\u2019s attribute list whose qualified name is qualifiedName, and null otherwise."
       }
     },
     {
@@ -64,7 +64,7 @@
         "kind": "spec-quote",
         "url": "https://dom.spec.whatwg.org/",
         "anchor": "concept-node-insert",
-        "quote": "Let nodes be node's children, if node is a DocumentFragment node; otherwise « node ». Let count be nodes's size. If count is 0, then return. If node is a DocumentFragment node: Remove its children with suppressObservers set to true. Queue a tree mutation record for node with « », nodes, null, and null."
+        "quote": "Let nodes be node's children, if node is a DocumentFragment node; otherwise \u00ab node \u00bb. Let count be nodes's size. If count is 0, then return. If node is a DocumentFragment node: Remove its children with suppressObservers set to true. Queue a tree mutation record for node with \u00ab \u00bb, nodes, null, and null."
       }
     },
     {
@@ -75,7 +75,7 @@
         "kind": "spec-quote",
         "url": "https://dom.spec.whatwg.org/",
         "anchor": "queue-a-tree-mutation-record",
-        "quote": "To queue a tree mutation record for target with addedNodes, removedNodes, previousSibling, and nextSibling: Assert: either addedNodes or removedNodes is not empty. Queue a mutation record of \"childList\" for target with null, null, null, addedNodes, removedNodes, previousSibling, and nextSibling."
+        "quote": "To queue a tree mutation record for target given addedNodes, removedNodes, previousSibling, and nextSibling: Assert: either addedNodes or removedNodes is not empty."
       }
     },
     {

@@ -37,7 +37,10 @@ keywords:
 
 1. **Worker Scope & Teardown**: <C id="actor-over-worker-architecture/dedicated-worker-global-scope-name">`DedicatedWorkerGlobalScope.name` exposes the name passed into the `Worker` constructor.</C> <C id="actor-over-worker-architecture/dedicated-worker-postmessage-port-forwarding">Calling `postMessage` inside the worker forwards directly to its inside `MessagePort`.</C> <C id="actor-over-worker-architecture/worker-closing-flag-discards-tasks">Closing a worker sets its closing flag and drops queued event loop tasks.</C> <C id="actor-over-worker-architecture/worker-global-scope-initial-cross-origin-isolated">A new `WorkerGlobalScope` starts with `crossOriginIsolated` set to `false`.</C>
 2. **Serialization Rules**: <C id="actor-over-worker-architecture/structured-serialize-symbol-throws">Serializing a `Symbol` throws `DataCloneError`.</C> <C id="actor-over-worker-architecture/structured-serialize-detached-buffer-throws">Serializing a detached `ArrayBuffer` throws `DataCloneError`.</C> <C id="actor-over-worker-architecture/shared-array-buffer-requires-cross-origin-isolated">Serializing a `SharedArrayBuffer` throws `DataCloneError` when not cross-origin isolated.</C> <C id="actor-over-worker-architecture/array-buffer-cloning-copies-bytes">Cloning a non-shared `ArrayBuffer` allocates a new block and copies its bytes.</C>
-3. **Worker Cache Support**: <C id="actor-over-worker-architecture/worker-cache-storage-support">`api.CacheStorage.worker_support` is supported in Chrome 43, Edge 16, Firefox 44, and Safari 11.1.</C> <C id="actor-over-worker-architecture/worker-cache-interface-support">`api.Cache.worker_support` is supported in Chrome 40, Edge 16, Firefox 44, and Safari 11.1.</C>
+
+### Worker Cache Support
+
+<Support feature="api.CacheStorage.worker_support" variant="sentence" /> <Support feature="api.Cache.worker_support" variant="sentence" />
 
 <SpecQuote claim="actor-over-worker-architecture/worker-closing-flag-discards-tasks" />
 

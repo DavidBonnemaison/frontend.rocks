@@ -25,7 +25,7 @@ web_feature_id: origin-private-file-system
 
 ## TL;DR
 
-<C id="opfs-origin-private-fs/sync-access-handle-dedicated-worker-only">`FileSystemSyncAccessHandle` is exposed only inside dedicated workers in secure contexts.</C> <C id="opfs-origin-private-fs/support-sync-access-handle">Origin private file system is Baseline Widely available (since 2025-09-27).</C>
+<C id="opfs-origin-private-fs/sync-access-handle-dedicated-worker-only">`FileSystemSyncAccessHandle` is exposed only inside dedicated workers in secure contexts.</C> <Support webFeature="origin-private-file-system" variant="sentence" />
 
 ## Interactive Lab
 
@@ -36,7 +36,7 @@ web_feature_id: origin-private-file-system
 1. **Worker Exposure & State**: <C id="opfs-origin-private-fs/worker-sync-access-handle-rw">`FileSystemSyncAccessHandle` and `createSyncAccessHandle` exist on `DedicatedWorkerGlobalScope` and are absent on `Window`.</C> <C id="opfs-origin-private-fs/sync-access-handle-initial-state-open">A newly opened handle starts in the `open` state.</C> <C id="opfs-origin-private-fs/sync-access-handle-cursor-initialization">Its internal position cursor begins at byte offset `0`.</C> <C id="opfs-origin-private-fs/sync-access-handle-advances-cursor-on-write">Sequential writes without explicit offsets advance that cursor automatically.</C>
 2. **Reads, Writes & Quota**: <C id="opfs-origin-private-fs/sync-access-handle-closed-throws-invalid-state">Reading from a closed handle throws `InvalidStateError`.</C> <C id="opfs-origin-private-fs/sync-access-handle-read-beyond-size-returns-zero">Reading past EOF moves the cursor to the file size and returns `0`.</C> <C id="opfs-origin-private-fs/sync-access-handle-write-extends-with-null-bytes">Writes beyond EOF zero-fill the gap with `0x00` bytes.</C> <C id="opfs-origin-private-fs/sync-access-handle-write-quota-exceeded-throws">Exceeding available quota during a handle write throws `QuotaExceededError`.</C>
 3. **Writable Streams**: <C id="opfs-origin-private-fs/writable-stream-write-null-padding">Writing past buffer length on `FileSystemWritableFileStream` pads the gap with `0x00` bytes.</C> <C id="opfs-origin-private-fs/writable-stream-truncate-requires-size">Calling `truncate` without a `size` field rejects with `TypeError`.</C> <C id="opfs-origin-private-fs/writable-stream-truncate-quota-exceeded-unmodified">A `truncate` that exceeds quota fails with `QuotaExceededError` without modifying the buffer.</C>
-4. **Browser Support**: <C id="opfs-origin-private-fs/support-create-sync-access-handle">`createSyncAccessHandle` is supported in Chrome 102+, Edge 102+, Firefox 111+, and Safari 15.2+.</C> <C id="opfs-origin-private-fs/support-sync-access-handle-flush">Synchronous `flush()` is supported in Chrome 108+, Edge 108+, Firefox 111+, and Safari 16.4+.</C> <C id="opfs-origin-private-fs/support-sync-access-handle-close">Synchronous `close()` is supported in Chrome 108+, Edge 108+, Firefox 111+, and Safari 16.4+.</C>
+4. **Browser Support**: <Support feature="api.FileSystemFileHandle.createSyncAccessHandle" variant="sentence" /> <Support feature="api.FileSystemSyncAccessHandle.flush.sync_version" variant="sentence" /> <Support feature="api.FileSystemSyncAccessHandle.close.sync_version" variant="sentence" />
 
 <SpecQuote claim="opfs-origin-private-fs/sync-access-handle-dedicated-worker-only" />
 
@@ -51,7 +51,7 @@ handle.close();
 
 ## Problem Genealogy
 
-<C id="opfs-origin-private-fs/support-sync-access-handle">OPFS reached Baseline Widely available status in September 2025.</C>
+<C id="opfs-origin-private-fs/sync-access-handle-dedicated-worker-only">`FileSystemSyncAccessHandle` is exclusively exposed to `DedicatedWorker` environments in secure contexts.</C>
 
 ## Production Pitfalls
 

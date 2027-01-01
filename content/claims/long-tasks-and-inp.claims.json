@@ -9,7 +9,7 @@
         "kind": "spec-quote",
         "url": "https://w3c.github.io/event-timing/",
         "anchor": "sec-init-event-timing",
-        "quote": "Let timingEntry be a new PerformanceEventTiming object with event's relevant realm. Set timingEntry's name to event's type attribute value. Set timingEntry's entryType to \"event\". Set timingEntry's startTime to event's timeStamp attribute value. Set timingEntry's processingStart to processingStart."
+        "quote": "Let timingEntry be a new PerformanceEventTiming object with event\u2019s relevant realm. Set timingEntry\u2019s associated event to event. Set timingEntry\u2019s entry type to \"event\"."
       }
     },
     {
@@ -19,8 +19,8 @@
       "proof": {
         "kind": "spec-quote",
         "url": "https://w3c.github.io/event-timing/",
-        "anchor": "sec-fin-event-timing",
-        "quote": "When asked to finalize event timing, with timingEntry, event, target, and processingEnd as inputs, run the following steps: If timingEntry is null, then return. Let relevantGlobal be target's relevant global object. If relevantGlobal does not implement Window, return. Set timingEntry's processingEnd to processingEnd."
+        "anchor": "sec-record-processing-end",
+        "quote": "To record event timing processing end given a PerformanceEventTiming or null timingEntry, an EventTarget target, and a DOMHighResTimeStamp processingEndTimestamp: If timingEntry is null, then return."
       }
     },
     {
@@ -30,8 +30,8 @@
       "proof": {
         "kind": "spec-quote",
         "url": "https://w3c.github.io/event-timing/",
-        "anchor": "sec-dispatch-pending",
-        "quote": "Let start be timingEntry's startTime attribute value. Set timingEntry's duration to a DOMHighResTimeStamp resulting from renderingTimestamp - start, with granularity of 8ms or less."
+        "anchor": "sec-flush-entries",
+        "quote": "If timingEntry\u2019s duration is greater than or equal to 16, then queue timingEntry."
       }
     },
     {
@@ -52,8 +52,8 @@
       "proof": {
         "kind": "spec-quote",
         "url": "https://w3c.github.io/event-timing/",
-        "anchor": "sec-computing-interactionid",
-        "quote": "When asked to compute interactionId with event as input, run the following steps: If event's isTrusted attribute value is false, return 0. Let type be event's type attribute value. If type is not one among keyup, compositionstart, input, pointercancel, pointerup, click, or contextmenu, return 0."
+        "anchor": "sec-compute-interaction-id",
+        "quote": "To compute interactionId given an Event event and a PerformanceEventTiming timingEntry: If event should not be considered for interactionId, return 0."
       }
     },
     {

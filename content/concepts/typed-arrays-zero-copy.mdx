@@ -29,7 +29,7 @@ web_feature_id: typed-arrays
 
 ## TL;DR
 
-<C id="typed-arrays-zero-copy/subarray-shares-underlying-buffer">Mutating a `Uint8Array.subarray()` updates the original view because both share one `ArrayBuffer`, while `slice()` allocates an independent copy.</C> <C id="typed-arrays-zero-copy/arraybuffer-support">Typed arrays are Baseline Widely available (since 2018-01-29).</C>
+<C id="typed-arrays-zero-copy/subarray-shares-underlying-buffer">Mutating a `Uint8Array.subarray()` updates the original view because both share one `ArrayBuffer`, while `slice()` allocates an independent copy.</C> <Support webFeature="typed-arrays" variant="sentence" />
 
 ## Interactive Lab
 
@@ -38,7 +38,10 @@ web_feature_id: typed-arrays
 ## Under the Hood
 
 1. **Structured Clone Rules**: <C id="typed-arrays-zero-copy/structured-serialize-array-buffer-copies-data-block">Standard structured serialization copies a non-shared `ArrayBuffer` into a newly allocated data block.</C> <C id="typed-arrays-zero-copy/structured-serialize-detached-buffer-throws">Passing a detached `ArrayBuffer` into structured serialization throws `DataCloneError`.</C> <C id="typed-arrays-zero-copy/structured-serialize-out-of-bounds-view-throws">An out-of-bounds `ArrayBufferView` also throws `DataCloneError` during serialization.</C>
-2. **Core API Support**: <C id="typed-arrays-zero-copy/arraybuffer-bytelength-support">`ArrayBuffer.byteLength` is supported in Chrome 7+, Edge 12+, Firefox 4+, and Safari 5.1+.</C> <C id="typed-arrays-zero-copy/arraybuffer-slice-support">`ArrayBuffer.slice` is supported in Chrome 17+, Edge 12+, Firefox 12+, and Safari 5.1+.</C> <C id="typed-arrays-zero-copy/arraybuffer-isview-support">`ArrayBuffer.isView` is supported in Chrome 32+, Edge 12+, Firefox 29+, and Safari 7+.</C> <C id="typed-arrays-zero-copy/dataview-support">`DataView` is supported in Chrome 9+, Edge 12+, Firefox 15+, and Safari 5.1+.</C>
+
+### Core API Support
+
+<Support feature="javascript.builtins.ArrayBuffer.byteLength" variant="sentence" /> <Support feature="javascript.builtins.ArrayBuffer.slice" variant="sentence" /> <Support feature="javascript.builtins.ArrayBuffer.isView" variant="sentence" /> <Support feature="javascript.builtins.DataView" variant="sentence" />
 
 <SpecQuote claim="typed-arrays-zero-copy/structured-serialize-detached-buffer-throws" />
 
@@ -50,7 +53,7 @@ view.setUint32(0, 0xdeadbeef, false);
 
 ## Problem Genealogy
 
-<C id="typed-arrays-zero-copy/arraybuffer-support">Typed arrays became Baseline Widely available in January 2018.</C>
+<C id="typed-arrays-zero-copy/structured-serialize-array-buffer-copies-data-block">Structured serialization copies standard non-shared `ArrayBuffer` instances into new byte blocks.</C>
 
 ## Production Pitfalls
 

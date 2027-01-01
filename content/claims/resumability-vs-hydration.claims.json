@@ -20,7 +20,7 @@
         "kind": "spec-quote",
         "url": "https://dom.spec.whatwg.org/",
         "anchor": "interface-node",
-        "quote": "A node's get the parent algorithm, given an event, returns the node's assigned slot, if node is assigned; otherwise node's parent."
+        "quote": "A node\u2019s get the parent algorithm, given event, returns the node\u2019s assigned slot, if node is assigned; otherwise node\u2019s parent."
       }
     },
     {

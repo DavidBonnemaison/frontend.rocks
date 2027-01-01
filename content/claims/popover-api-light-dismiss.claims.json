@@ -42,7 +42,7 @@
         "kind": "spec-quote",
         "url": "https://html.spec.whatwg.org/multipage/popover.html",
         "anchor": "show-popover",
-        "quote": "Add an element to the top layer given element. If effectiveType is Hint and ancestor's opened in popover mode is \"auto\", then set document's hint stack parent to ancestor. Set element's popover visibility state to showing."
+        "quote": "Add an element to the top layer given element. If effectiveType is Hint, ancestor is not null, and ancestor\u2019s opened in popover mode is \"auto\""
       }
     },
     {
@@ -53,7 +53,7 @@
         "kind": "spec-quote",
         "url": "https://html.spec.whatwg.org/multipage/popover.html",
         "anchor": "queue-a-popover-toggle-event-task",
-        "quote": "Queue an element task given the DOM manipulation task source and element to run the following steps: Fire an event named toggle at element, using ToggleEvent, with the oldState attribute initialized to oldState, the newState attribute initialized to newState, and the source attribute initialized to source."
+        "quote": "Queue an element task given the DOM manipulation task source and element to run the following steps: Set element\u2019s popover toggle task tracker to null. Fire an event named toggle at element"
       }
     },
     {

@@ -35,7 +35,7 @@ web_feature_id: wasm
 
 1. **Memory Object Slots**: <C id="wasm-js-boundary-overhead/wasm-memory-internal-slots">Each `WebAssembly.Memory` holds an internal address and an `ArrayBuffer` referencing that data block.</C> <C id="wasm-js-boundary-overhead/wasm-memory-multi-instance-reference">Multiple WebAssembly instances can share a single `Memory` object.</C> <C id="wasm-js-boundary-overhead/wasm-memory-default-address-i32">Omitting `address` in the descriptor defaults linear memory addressing to `i32`.</C> <C id="wasm-js-boundary-overhead/wasm-memory-invalid-type-range-error">Invalid memory descriptors make the constructor throw `RangeError`.</C>
 2. **Buffer Detachment on Growth**: <C id="wasm-js-boundary-overhead/wasm-memory-fixed-buffer-detach-key">Fixed-length memory buffers assign `WebAssembly.Memory` as their detach key.</C> <C id="wasm-js-boundary-overhead/wasm-memory-grow-detaches-buffer">Refreshing a fixed-length memory buffer during growth detaches the prior `ArrayBuffer`.</C> <C id="wasm-js-boundary-overhead/wasm-memory-growth-stale-typed-arrays">Cached `TypedArray` views become detached and fail after memory grows.</C>
-3. **Browser Support**: <C id="wasm-js-boundary-overhead/wasm-bulk-memory-operations-support">WebAssembly is Baseline Widely available (since 2020-04-17).</C> <C id="wasm-js-boundary-overhead/wasm-memory-copy-instruction-support">`memory.copy` is supported in Chrome 75+, Edge 79+, Firefox 79+, and Safari 15.1+.</C> <C id="wasm-js-boundary-overhead/wasm-memory-fill-instruction-support">`memory.fill` is supported in Chrome 75+, Edge 79+, Firefox 79+, and Safari 15.1+.</C> <C id="wasm-js-boundary-overhead/wasm-multi-memory-support">`multiMemory` is supported in Chrome 120+, Edge 120+, Firefox 125+, and Safari 27.3+.</C> <C id="wasm-js-boundary-overhead/wasm-memory64-support">`memory64` is supported in Chrome 133+, Edge 133+, Firefox 134+, and Safari 27.3+.</C>
+3. **Browser Support**: <Support webFeature="wasm" variant="sentence" /> <Support feature="webassembly.instructions.memory_copy" variant="sentence" /> <Support feature="webassembly.instructions.memory_fill" variant="sentence" /> <Support feature="webassembly.multiMemory" variant="sentence" /> <Support feature="webassembly.memory64" variant="sentence" />
 
 <SpecQuote claim="wasm-js-boundary-overhead/wasm-memory-grow-detaches-buffer" />
 
@@ -49,7 +49,7 @@ const view = new Uint8Array(mem.buffer);
 
 ## Problem Genealogy
 
-<C id="wasm-js-boundary-overhead/wasm-bulk-memory-operations-support">WebAssembly reached Baseline Widely available status in April 2020.</C>
+<C id="wasm-js-boundary-overhead/wasm-memory-buffer-property">`WebAssembly.Memory` exposes linear memory through a readonly `buffer` property.</C>
 
 ## Production Pitfalls
 

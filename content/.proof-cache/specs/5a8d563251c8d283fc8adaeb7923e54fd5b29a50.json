@@ -10,10 +10,10 @@
           "fragment": ":~:text=The%20localStorage%20getter%20steps%20are%3A,then%20throw%20a%20%22SecurityError%22%20DOMException.",
           "fragmentUnique": true,
           "quoteOriginal": "The localStorage getter steps are: If this's associated Document's local storage holder is non-null, then return this's associated Document's local storage holder. Let map be the result of running obtain a local storage bottle map with this's relevant settings object and \"localStorage\". If map is failure, then throw a \"SecurityError\" DOMException.",
-          "recordedOn": "2026-12-06"
+          "recordedOn": "2027-01-01"
         }
       },
-      "sectionSha256": "b978cbf6235683da25854e844833bec0c356eaf49e50d6ddd58d02df9ebc30dc",
+      "sectionSha256": "1436bf4aeddb0b895bf23598ac2a593f75b37f58bff7acfe9648fa0d5546428c",
       "sectionTitle": "The localStorage getter"
     },
     "the-sessionstorage-attribute": {
@@ -23,10 +23,10 @@
           "fragment": ":~:text=The%20sessionStorage%20getter%20steps%20are%3A,then%20throw%20a%20%22SecurityError%22%20DOMException.",
           "fragmentUnique": true,
           "quoteOriginal": "The sessionStorage getter steps are: If this's associated Document's session storage holder is non-null, then return this's associated Document's session storage holder. Let map be the result of running obtain a session storage bottle map with this's relevant settings object and \"sessionStorage\". If map is failure, then throw a \"SecurityError\" DOMException.",
-          "recordedOn": "2026-12-06"
+          "recordedOn": "2027-01-01"
         }
       },
-      "sectionSha256": "29fc64de65f4ab4ff89b183ace979e7b5815c9b39a9fef47f68e93c859a97510",
+      "sectionSha256": "05ee591519c03ae4cb96bfbd7453407f13b817cce58a613397ec05bb7c6efbbc",
       "sectionTitle": "The sessionStorage getter"
     },
     "the-storage-interface": {
@@ -36,16 +36,16 @@
           "fragment": ":~:text=%5BExposed%3DWindow%5D%20interface%20Storage%20%7B%20readonly,removeItem(DOMString%20key)%3B%20undefined%20clear()%3B%20%7D%3B",
           "fragmentUnique": true,
           "quoteOriginal": "[Exposed=Window] interface Storage { readonly attribute unsigned long length; DOMString? key(unsigned long index); getter DOMString? getItem(DOMString key); setter undefined setItem(DOMString key, DOMString value); deleter undefined removeItem(DOMString key); undefined clear(); };",
-          "recordedOn": "2026-12-06"
+          "recordedOn": "2027-01-01"
         },
         "abc47c173e24a9a25daa028022908191c6fe890f": {
           "fragment": ":~:text=Let%20remoteStorages%20be%20all%20Storage,thisDocument's%20node%20navigable's%20traversable%20navigable.",
           "fragmentUnique": true,
           "quoteOriginal": "Let remoteStorages be all Storage objects excluding storage whose: type is storage's type relevant settings object's origin is same origin with storage's relevant settings object's origin and, if type is \"session\", whose relevant settings object's associated Document's node navigable's traversable navigable is thisDocument's node navigable's traversable navigable.",
-          "recordedOn": "2026-12-06"
+          "recordedOn": "2027-01-01"
         }
       },
-      "sectionSha256": "164bd6479db748bf943dff63a6b35f2f81f7cee0bcb5fe415412c9a24ca1b945",
+      "sectionSha256": "2e7c2418e96d591740f2fdfedab5c51dcf9e3a2f97c5e4116423f17596c89642",
       "sectionTitle": "The Storage interface"
     }
   },

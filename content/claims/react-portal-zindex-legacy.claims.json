@@ -89,6 +89,19 @@
           "bubbles-to-react-hierarchy"
         ]
       }
+    },
+    {
+      "id": "react-portal-zindex-legacy/pattern-status",
+      "type": "derived",
+      "statement": "Manual createPortal reparenting is superseded for modals and overlays because native <dialog> is Baseline Widely available while portals still route synthetic events through the React tree.",
+      "proof": {
+        "kind": "derived",
+        "from": [
+          "native-dialog-element/support-dialog",
+          "react-portal-zindex-legacy/react-synthetic-event-bubbling-through-portal"
+        ],
+        "reasoning": "Native dialog support is Baseline Widely available, eliminating the need for portal DOM reparenting solely to escape stacking contexts."
+      }
     }
   ]
 }

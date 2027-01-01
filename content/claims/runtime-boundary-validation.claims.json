@@ -75,7 +75,7 @@
         "kind": "spec-quote",
         "url": "https://fetch.spec.whatwg.org/",
         "anchor": "concept-body-consume-body",
-        "quote": "Let successSteps given a byte sequence data be to resolve promise with the result of running convertBytesToJSValue with data. If that threw an exception, then run errorSteps with that exception."
+        "quote": "Let successSteps given data (a byte sequence) be to resolve promise with the result of running convertBytesToJSValue with data. If that threw an exception, then run errorSteps with that exception."
       }
     },
     {
