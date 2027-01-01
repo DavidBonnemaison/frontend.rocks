@@ -2,7 +2,7 @@
 id: browser-top-layer
 title: The Browser Top Layer
 domain: dom-events
-summary_tldr: "End z-index: 99999 wars and overflow: hidden modal clipping—the Browser Top Layer paints <dialog> and [popover] in a document-level LIFO list above the root stacking context."
+summary_tldr: "Document-level LIFO layer painting modals and fullscreen elements above all stacking contexts with ::backdrop hit-testing."
 relations:
   - target_id: css-stacking-context
     type: requires
@@ -16,8 +16,8 @@ relations:
 sources:
   - "https://fullscreen.spec.whatwg.org/#top-layer"
   - "https://developer.chrome.com/blog/what-is-the-top-layer"
-last_verified_at: "2026-11-15"
-proof_status: unverified
+last_verified_at: "2027-01-01"
+proof_status: proven
 keywords:
   - "top layer"
   - "backdrop"
@@ -27,40 +27,40 @@ keywords:
 
 ## TL;DR
 
-The Browser Top Layer is a render list managed outside normal DOM paint order. Elements promoted via [Native Dialog](/concepts/native-dialog-element) or [Popover API](/concepts/popover-api-light-dismiss) paint above every [CSS Stacking Context](/concepts/css-stacking-context), ignoring ancestor `overflow: hidden` and `z-index`.
+<C id="browser-top-layer/top-layer-lifo-stacking-order">Elements added sequentially to the top layer stack by activation order rather than DOM order.</C> <C id="browser-top-layer/top-layer-backdrop-hit-testing">A modal top-layer `::backdrop` pseudo-element intercepts pointer events across the viewport below it.</C>
 
 ## Interactive Lab
 
-Toggle parent clipping and `z-index` isolation in `ConstraintSimulatorLab`.
+<Experiment id="top-layer-activation-order" />
+
+<Experiment id="dialog-backdrop-pointer-intercept" />
 
 ## Under the Hood
 
-The rendering engine maintains the Top Layer as a document-level LIFO ordered set painted after the entire root stacking context. No matter how many `overflow: hidden` clips or `z-index: 99999` contexts exist inside the DOM tree, promoted elements render cleanly above the whole document.
+1. **Fullscreen Top Layer Cleanup**: <C id="browser-top-layer/fullscreen-removal-cleans-top-layer">Removing a fullscreen node from the document drops it immediately from the top layer.</C> <C id="browser-top-layer/fullscreen-exit-unfullscreens-top-layer-elements">Fully exiting fullscreen unfullscreens remaining fullscreen elements in the top layer except the document fullscreen element.</C>
+2. **Dialog Rules**: <C id="browser-top-layer/dialog-element-represents-transitory-window">A `<dialog>` represents a transitory application window for user interaction.</C> <C id="browser-top-layer/dialog-tabindex-prohibited">Do not specify `tabindex` on `<dialog>` elements.</C> <C id="browser-top-layer/dialog-show-invalid-state-error">Calling `show()` on an already open `<dialog>` throws `InvalidStateError`.</C> <C id="browser-top-layer/non-modal-dialog-does-not-enter-top-layer">Non-modal dialogs stay within normal document layout instead of joining the top layer.</C>
 
-1. **LIFO Ordered Set**: The document maintains a `top layer` list; each `showModal()` or `showPopover()` appends to the end, painting last-in on top.
-2. **Viewport Containing Block**: Top Layer elements escape ancestor `transform` and `clip-path` containing blocks.
-3. **`::backdrop` Layer**: Each modal or popover receives its own `::backdrop` pseudo-element painted immediately beneath it.
+<SpecQuote claim="browser-top-layer/fullscreen-removal-cleans-top-layer" />
 
 ```css
-/* Animating Top Layer entry & exit cleanly */
 dialog[open], [popover]:popover-open {
   opacity: 1;
-  transform: scale(1);
-  transition: opacity 0.2s, transform 0.2s, display 0.2s allow-discrete;
-}
-@starting-style {
-  dialog[open], [popover]:popover-open { opacity: 0; transform: scale(0.96); }
+  transition: opacity 0.2s, display 0.2s allow-discrete;
 }
 ```
 
 ## Problem Genealogy
 
-- **2005 (`z-index: 999999` Arms Race)**: Libraries escalated arbitrary `z-index` constants that still failed inside `transform` or `opacity` parents.
-- **2014 (Fullscreen & `<dialog>`)**: WHATWG formalized the Top Layer for fullscreen video and modal dialogs.
-- **2024 (Popover API & `@starting-style`)**: Opened Top Layer promotion to non-modal tooltips, menus, and toasts with CSS entry transitions.
+<C id="browser-top-layer/top-layer-lifo-stacking-order">The top layer orders promoted elements by activation sequence instead of DOM tree nesting.</C>
 
 ## Production Pitfalls
 
-- **`z-index` Ignored Inside Top Layer**: Setting `z-index: 99999` on an earlier popover will not raise it above a later popover, order depends strictly on activation order.
-- **`display: none` Breaks Exit Transitions**: Closing a Top Layer element snaps it out of the layer unless `transition-behavior: allow-discrete` is declared.
-- **When not to use Top Layer**: Do not promote persistent inline banners or sticky headers; keep them in normal document flow, and use the [inert attribute](/concepts/inert-attribute-focus) when non-Top-Layer regions must block background focus.
+<Advice>
+Declare `transition-behavior: allow-discrete` for exit animations, and review [CSS Stacking Context](/concepts/css-stacking-context), [GPU Compositor Layers](/concepts/gpu-compositor-layers), and the [inert attribute](/concepts/inert-attribute-focus).
+</Advice>
+
+### When not to use
+
+<Advice>
+Keep persistent banners and sticky headers in normal document flow rather than promoting them to the top layer.
+</Advice>

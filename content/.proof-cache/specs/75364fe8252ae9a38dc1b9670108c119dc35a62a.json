@@ -23,6 +23,18 @@
           "fragmentUnique": true,
           "quoteOriginal": "Let size be value.[[ArrayBufferByteLength]]. Let dataCopy be ? CreateByteDataBlock(size). Perform CopyDataBlockBytes(dataCopy, 0, value.[[ArrayBufferData]], 0, size).",
           "recordedOn": "2027-01-01"
+        },
+        "c2c0b938de6b8b228eceabe0a7e2a45561b214b6": {
+          "fragment": ":~:text=If%20value%20is%20a%20Symbol%2C%20then%20throw%20a%20%22DataCloneError%22%20DOMException.",
+          "fragmentUnique": true,
+          "quoteOriginal": "If value is a Symbol, then throw a \"DataCloneError\" DOMException.",
+          "recordedOn": "2027-01-01"
+        },
+        "c47adf3d58797e13ff313e5beb0fe39ee85a440a": {
+          "fragment": ":~:text=If%20IsSharedArrayBuffer(value)%20is%20true%3A%20If,then%20throw%20a%20%22DataCloneError%22%20DOMException.",
+          "fragmentUnique": true,
+          "quoteOriginal": "If IsSharedArrayBuffer(value) is true: If the current settings object's cross-origin isolated capability is false, then throw a \"DataCloneError\" DOMException.",
+          "recordedOn": "2027-01-01"
         }
       },
       "sectionSha256": "1944c287825bc92c444a68a6ff835d7e36d8a7085f83d5e1e188886ab9802922",

@@ -2,14 +2,92 @@
   "pageId": "react-portal-zindex-legacy",
   "claims": [
     {
-      "id": "react-portal-zindex-legacy/spec-4-11-4-the-dialog-element-1",
+      "id": "react-portal-zindex-legacy/transform-creates-stacking-context",
       "type": "normative",
-      "statement": "A modal dialog is rendered in the top layer and makes all other elements in the document inert.",
+      "statement": "Any transform property value other than none results in the creation of a stacking context for box model elements.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://www.w3.org/TR/css-transforms-1/",
+        "anchor": "transform-rendering",
+        "quote": "For elements whose layout is governed by the CSS box model, any value other than none for the transform property results in the creation of a stacking context."
+      }
+    },
+    {
+      "id": "react-portal-zindex-legacy/transform-establishes-containing-block",
+      "type": "normative",
+      "statement": "Any non-none transform value establishes a containing block for all absolute and fixed position descendants.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://www.w3.org/TR/css-transforms-1/",
+        "anchor": "transform-rendering",
+        "quote": "For elements whose layout is governed by the CSS box model, any value other than none for the transform property also causes the element to establish a containing block for all descendants. Its padding box will be used to layout for all of its absolute-position descendants, fixed-position descendants, and descendant fixed background attachments."
+      }
+    },
+    {
+      "id": "react-portal-zindex-legacy/transformed-stacking-context-paint-order",
+      "type": "normative",
+      "statement": "Implementations paint the transform layer within its parent stacking context using the stacking order of a positioned element with z-index 0.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://www.w3.org/TR/css-transforms-1/",
+        "anchor": "transform-rendering",
+        "quote": "Implementations must paint the layer it creates, within its parent stacking context, at the same stacking order that would be used if it were a positioned element with z-index: 0."
+      }
+    },
+    {
+      "id": "react-portal-zindex-legacy/positioned-transform-z-index-auto-is-zero",
+      "type": "normative",
+      "statement": "When a transformed element is positioned, z-index: auto is treated as 0 because a stacking context is always created.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://www.w3.org/TR/css-transforms-1/",
+        "anchor": "transform-rendering",
+        "quote": "If an element with a transform is positioned, the z-index property applies as described in [CSS2], except that auto is treated as 0 since a new stacking context is always created."
+      }
+    },
+    {
+      "id": "react-portal-zindex-legacy/dialog-element-no-tabindex-attribute",
+      "type": "normative",
+      "statement": "The tabindex attribute must not be specified on native dialog elements.",
       "proof": {
         "kind": "spec-quote",
         "url": "https://html.spec.whatwg.org/multipage/interactive-elements.html",
         "anchor": "the-dialog-element",
-        "quote": "A modal dialog is rendered in the top layer and makes all other elements in the document inert."
+        "quote": "The tabindex attribute must not be specified on dialog elements."
+      }
+    },
+    {
+      "id": "react-portal-zindex-legacy/dialog-closedby-attribute-keywords",
+      "type": "normative",
+      "statement": "The dialog element closedby content attribute supports keywords any, closerequest, and none.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/interactive-elements.html",
+        "anchor": "the-dialog-element",
+        "quote": "The closedby content attribute is an enumerated attribute with the following keywords and states: Keyword State Brief description any Any Close requests or clicks outside close the dialog. closerequest Close Request Close requests close the dialog. none None No user actions automatically close the dialog."
+      }
+    },
+    {
+      "id": "react-portal-zindex-legacy/dialog-unspecified-open-not-shown",
+      "type": "normative",
+      "statement": "A dialog element without an open attribute specified should not be shown to the user.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/interactive-elements.html",
+        "anchor": "the-dialog-element",
+        "quote": "A dialog element without an open attribute specified should not be shown to the user."
+      }
+    },
+    {
+      "id": "react-portal-zindex-legacy/react-synthetic-event-bubbling-through-portal",
+      "type": "observable",
+      "statement": "Events dispatched from within a portaled DOM node bubble along the React component hierarchy rather than solely following the DOM tree.",
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "react-portal-event-bubbling",
+        "expectKeys": [
+          "bubbles-to-react-hierarchy"
+        ]
       }
     }
   ]

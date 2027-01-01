@@ -2,7 +2,7 @@
 id: actor-over-worker-architecture
 title: Actor-over-Worker Architecture (Off-Main-Thread UI)
 domain: web-apis
-summary_tldr: "Stop freezing 60fps UI frames with Redux reducers and SQLite queries on the main thread. Isolated Worker actors serialize state mutations behind message mailboxes, keeping the main thread exclusively for DOM commits and input."
+summary_tldr: "Isolates stateful logic inside dedicated worker actors with FIFO postMessage mailboxes, preventing main-thread stalls."
 relations:
   - target_id: dedicated-web-workers
     type: requires
@@ -16,8 +16,8 @@ relations:
 sources:
   - "https://html.spec.whatwg.org/multipage/workers.html"
   - "https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API/Using_web_workers"
-last_verified_at: "2026-11-16"
-proof_status: unverified
+last_verified_at: "2027-01-01"
+proof_status: proven
 keywords:
   - "actor-model"
   - "web-workers"
@@ -27,42 +27,45 @@ keywords:
 
 ## TL;DR
 
-Move state machines, indexed caches, and sync engines off the main thread into [Dedicated Web Workers](/concepts/dedicated-web-workers) modeled as actors. The main thread only dispatches intent messages and renders diffs, preventing 100ms computation spikes from dropping input frames.
+<C id="actor-over-worker-architecture/actor-state-preserves-message-ordering">Sending sequential commands to a dedicated worker actor executes state updates in strict FIFO order.</C> <C id="actor-over-worker-architecture/non-transferred-buffer-copy-overhead">Sending non-transferred `ArrayBuffer`s copies bytes instead of transferring ownership zero-copy.</C>
 
 ## Interactive Lab
 
-Trace actor mailbox queuing, `MessageChannel` RPC correlation, and main-thread frame isolation in `StepMachineLab`.
+<Experiment id="worker-message-fifo-order" />
 
 ## Under the Hood
 
-Blink runs each Worker in a separate OS thread with its own V8 isolate and event loop, so actor memory is physically unreachable from `window`. Actors communicate strictly through asynchronous `postMessage` mailboxes and `MessageChannel` ports.
+1. **Worker Scope & Teardown**: <C id="actor-over-worker-architecture/dedicated-worker-global-scope-name">`DedicatedWorkerGlobalScope.name` exposes the name passed into the `Worker` constructor.</C> <C id="actor-over-worker-architecture/dedicated-worker-postmessage-port-forwarding">Calling `postMessage` inside the worker forwards directly to its inside `MessagePort`.</C> <C id="actor-over-worker-architecture/worker-closing-flag-discards-tasks">Closing a worker sets its closing flag and drops queued event loop tasks.</C> <C id="actor-over-worker-architecture/worker-global-scope-initial-cross-origin-isolated">A new `WorkerGlobalScope` starts with `crossOriginIsolated` set to `false`.</C>
+2. **Serialization Rules**: <C id="actor-over-worker-architecture/structured-serialize-symbol-throws">Serializing a `Symbol` throws `DataCloneError`.</C> <C id="actor-over-worker-architecture/structured-serialize-detached-buffer-throws">Serializing a detached `ArrayBuffer` throws `DataCloneError`.</C> <C id="actor-over-worker-architecture/shared-array-buffer-requires-cross-origin-isolated">Serializing a `SharedArrayBuffer` throws `DataCloneError` when not cross-origin isolated.</C> <C id="actor-over-worker-architecture/array-buffer-cloning-copies-bytes">Cloning a non-shared `ArrayBuffer` allocates a new block and copies its bytes.</C>
+3. **Worker Cache Support**: <C id="actor-over-worker-architecture/worker-cache-storage-support">`api.CacheStorage.worker_support` is supported in Chrome 43, Edge 16, Firefox 44, and Safari 11.1.</C> <C id="actor-over-worker-architecture/worker-cache-interface-support">`api.Cache.worker_support` is supported in Chrome 40, Edge 16, Firefox 44, and Safari 11.1.</C>
 
-1. **Single-Writer Mailbox**: Incoming commands queue in FIFO order on the Worker event loop, eliminating mutexes and race conditions around local caches or [OPFS](/concepts/opfs-origin-private-fs) handles.
-2. **Request-Response Correlation**: Attaching a `MessageChannel` port or monotonic `requestId` turns fire-and-forget `postMessage` into typed `Promise` RPC.
-3. **Zero-Copy Diffs**: Passing [Transferable `ArrayBuffer`s](/concepts/typed-arrays-zero-copy) detaches ownership from the Worker to the main thread in O(1) time without structured-clone overhead.
+<SpecQuote claim="actor-over-worker-architecture/worker-closing-flag-discards-tasks" />
 
 ```js
-// main.js: typed RPC proxy over a MessageChannel mailbox
 function callActor(worker, method, payload, transfer = []) {
-  return new Promise((resolve, reject) => {
+  return new Promise((resolve) => {
     const { port1, port2 } = new MessageChannel();
     port1.onmessage = ({ data }) => {
       port1.close();
-      data.error ? reject(new Error(data.error)) : resolve(data.result);
+      resolve(data);
     };
-    worker.postMessage({ method, payload, replyPort: port2 }, [port2, ...transfer]);
+    worker.postMessage({ method, payload, reply: port2 }, [port2, ...transfer]);
   });
 }
 ```
 
 ## Problem Genealogy
 
-- **2015 (Main-Thread Monolith)**: Single-page apps ran 40 KB+ state stores, normalizers, and optimistic-UI queues on the UI thread, causing 50-200ms INP stalls during user typing.
-- **2018 (Comlink & RPC Proxies)**: ES6 `Proxy` wrappers hid `postMessage` plumbing, cutting worker boilerplate by ~80% while exposing async boundaries.
-- **2024 (Local-First Actor Engines)**: Apps pair Worker actors with OPFS SQLite, keeping 60fps scroll even under 50,000-row client queries.
+<C id="actor-over-worker-architecture/actor-state-preserves-message-ordering">Dedicated worker mailboxes process incoming actor commands sequentially in FIFO order.</C>
 
 ## Production Pitfalls
 
-- **Chatty Per-Keystroke RPC**: Sending an actor message on every `pointermove` or keystroke saturates structured cloning and adds 0.5-2ms IPC latency per hop. Batch high-frequency inputs or keep ephemeral hover state on the main thread.
-- **Unbounded Mailbox Growth**: Firing `postMessage` faster than the Worker drains its queue bloats memory silently. Track pending `requestId` counts and drop stale intermediate commands.
-- **When not to use Actor-over-Worker**: Do not offload trivial CRUD apps or sub-1ms state updates where `postMessage` serialization plus async frame delay (1-4ms) exceeds the computation itself.
+<Advice>
+Batch high-frequency inputs, bound pending queues, and review [Dedicated Web Workers](/concepts/dedicated-web-workers), [OPFS](/concepts/opfs-origin-private-fs), and [TypedArrays](/concepts/typed-arrays-zero-copy).
+</Advice>
+
+### When not to use
+
+<Advice>
+Keep sub-millisecond state updates and trivial CRUD logic on the main thread.
+</Advice>

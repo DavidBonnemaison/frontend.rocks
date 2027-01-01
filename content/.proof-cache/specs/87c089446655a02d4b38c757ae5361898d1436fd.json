@@ -10,16 +10,16 @@
           "fragment": ":~:text=Queue%20an%20element%20task%20on,event%20named%20close%20at%20subject.",
           "fragmentUnique": true,
           "quoteOriginal": "Queue an element task on the user interaction task source given the subject element to fire an event named close at subject.",
-          "recordedOn": "2026-12-06"
+          "recordedOn": "2027-01-01"
         },
         "743957e280eaa175d2eddd48514953f5dd3457d2": {
           "fragment": ":~:text=Remove%20subject's%20open%20attribute.%20If,subject's%20returnValue%20attribute%20to%20result.",
           "fragmentUnique": true,
           "quoteOriginal": "Remove subject's open attribute. If is modal of subject is true, then request an element to be removed from the top layer given subject. Let wasModal be the value of subject's is modal flag. Set is modal of subject to false. If result is not null, then set subject's returnValue attribute to result.",
-          "recordedOn": "2026-12-06"
+          "recordedOn": "2027-01-01"
         }
       },
-      "sectionSha256": "7c89c3ccb0207c22b0dc3edf4bf15aa7bf3b35a48111008d4bf751c5d731ae3c",
+      "sectionSha256": "413125b73c9151e8066f0d72f699c79f41d240939ab70bf94b3156e4a8b69541",
       "sectionTitle": null
     },
     "dom-dialog-returnvalue": {
@@ -29,7 +29,7 @@
           "fragment": ":~:text=The%20returnValue%20IDL%20attribute%2C%20on,set%20to%20the%20empty%20string.",
           "fragmentUnique": true,
           "quoteOriginal": "The returnValue IDL attribute, on getting, must return the last value to which it was set. On setting, it must be set to the new value. When the element is created, it must be set to the empty string.",
-          "recordedOn": "2026-12-06"
+          "recordedOn": "2027-01-01"
         }
       },
       "sectionSha256": "5a82250f574a3f7c518c7d82371f811a779d99025f1daad57071f354e6173d1a",
@@ -42,7 +42,7 @@
           "fragment": ":~:text=%22open%22%2C%20and%20null.-,Add%20an%20open%20attribute%20to,element%20to%20the%20focused%20element.",
           "fragmentUnique": true,
           "quoteOriginal": "Add an open attribute to this, whose value is the empty string. Set this's previously focused element to the focused element.",
-          "recordedOn": "2026-12-06"
+          "recordedOn": "2027-01-01"
         }
       },
       "sectionSha256": "3e0cc612ad8ded0615a4d0f1fbb74b79c3eaf2cf9197763e0307c5dc1c7cd704",
@@ -55,29 +55,59 @@
           "fragment": ":~:text=%22open%22%2C%20and%20source.-,Add%20an%20open%20attribute%20to,by%20the%20modal%20dialog%20subject.",
           "fragmentUnique": true,
           "quoteOriginal": "Add an open attribute to subject, whose value is the empty string. Assert: subject's close watcher is not null. Set is modal of subject to true. Set subject's node document to be blocked by the modal dialog subject.",
-          "recordedOn": "2026-12-06"
+          "recordedOn": "2027-01-01"
         },
         "39c81621d32b4e7d2b75bd61dda8d9d7b779c129": {
           "fragment": ":~:text=If%20subject's%20node%20document's%20top,element%20to%20the%20focused%20element.",
           "fragmentUnique": true,
           "quoteOriginal": "If subject's node document's top layer does not already contain subject, then add an element to the top layer given subject. Set subject's previously focused element to the focused element.",
-          "recordedOn": "2026-12-06"
+          "recordedOn": "2027-01-01"
         }
       },
-      "sectionSha256": "459e4f62f09e98376e07d86fd2d5886229adb03a8b0d062dd07bb8364fa240d9",
+      "sectionSha256": "37fab8c03a43b6da11b68e8178bfe5082b5a990f474fca9ba867e63b5a101d0c",
       "sectionTitle": null
     },
     "the-dialog-element": {
       "blockKind": "heading-section",
       "quotes": {
+        "2846c027e8447cf3fd6fc18c0c9b11b1b47a8de0": {
+          "fragment": ":~:text=The%20closedby%20content%20attribute%20is,actions%20automatically%20close%20the%20dialog.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The closedby content attribute is an enumerated attribute with the following keywords and states: Keyword State Brief description any Any Close requests or clicks outside close the dialog. closerequest Close Request Close requests close the dialog. none None No user actions automatically close the dialog.",
+          "recordedOn": "2027-01-01"
+        },
+        "72d5330364c3a93671a5791a3b3b7a64c2ddbe4d": {
+          "fragment": ":~:text=A%20dialog%20element%20without%20an,be%20shown%20to%20the%20user.",
+          "fragmentUnique": true,
+          "quoteOriginal": "A dialog element without an open attribute specified should not be shown to the user.",
+          "recordedOn": "2027-01-01"
+        },
+        "7c3d6d57d7cffb860a352b953e885041762dbefa": {
+          "fragment": "",
+          "fragmentUnique": false,
+          "quoteOriginal": "If this has an open attribute, then throw an \"InvalidStateError\" DOMException.",
+          "recordedOn": "2027-01-01"
+        },
         "b3b7123fb60c34395ddfc2dc7fa3e35bb08a03d4": {
           "fragment": ":~:text=The%20dialog%20element%20represents%20a,manually%20closed%20by%20the%20user.",
           "fragmentUnique": true,
           "quoteOriginal": "The dialog element represents a transitory part of an application, in the form of a small window (\"dialog box\"), which the user interacts with to perform a task or gather information. Once the user is done, the dialog can be automatically closed by the application, or manually closed by the user.",
-          "recordedOn": "2026-12-06"
+          "recordedOn": "2027-01-01"
+        },
+        "ba6da5fcb27963cc53d8c8f480a4ee5c746d7332": {
+          "fragment": ":~:text=The%20dialog%20element%20represents%20a,a%20task%20or%20gather%20information.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The dialog element represents a transitory part of an application, in the form of a small window (\"dialog box\"), which the user interacts with to perform a task or gather information.",
+          "recordedOn": "2027-01-01"
+        },
+        "f341a0bf6d03976b62b80f32654b44436b43091e": {
+          "fragment": ":~:text=The%20tabindex%20attribute%20must%20not%20be%20specified%20on%20dialog%20elements.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The tabindex attribute must not be specified on dialog elements.",
+          "recordedOn": "2027-01-01"
         }
       },
-      "sectionSha256": "812d13aff9d47de95d5e836a2f9885676e7913370cd391b41705a9fea1a5e65b",
+      "sectionSha256": "ecce9d14ba5c7df04e731a98ecbfe8bd4154085b52da6157e0e3bd8291efcf30",
       "sectionTitle": "The dialog element"
     }
   },

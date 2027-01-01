@@ -2,14 +2,133 @@
   "pageId": "actor-over-worker-architecture",
   "claims": [
     {
-      "id": "actor-over-worker-architecture/spec-10-1-2-processing-model-1",
+      "id": "actor-over-worker-architecture/dedicated-worker-global-scope-name",
       "type": "normative",
-      "statement": "Each worker has its own event loop, global scope, and task queues, executing independently from the Window event loop.",
+      "statement": "DedicatedWorkerGlobalScope exposes a name attribute that returns the name assigned to the worker via the Worker constructor.",
       "proof": {
         "kind": "spec-quote",
         "url": "https://html.spec.whatwg.org/multipage/workers.html",
-        "anchor": "__unanchored__",
-        "quote": "Each worker has its own event loop, global scope, and task queues, executing independently from the Window event loop."
+        "anchor": "dedicated-workers-and-the-dedicatedworkerglobalscope-interface",
+        "quote": "The name getter steps are to return this's name. Its value represents the name given to the worker using the Worker constructor, used primarily for debugging purposes."
+      }
+    },
+    {
+      "id": "actor-over-worker-architecture/dedicated-worker-postmessage-port-forwarding",
+      "type": "normative",
+      "statement": "DedicatedWorkerGlobalScope postMessage behaves as if forwarding arguments directly to its associated inside MessagePort.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/workers.html",
+        "anchor": "dedicated-workers-and-the-dedicatedworkerglobalscope-interface",
+        "quote": "The postMessage(message, transfer) and postMessage(message, options) methods on DedicatedWorkerGlobalScope objects act as if, when invoked, it immediately invoked the respective postMessage(message, transfer) and postMessage(message, options) on the port, with the same arguments, and returned the same return value."
+      }
+    },
+    {
+      "id": "actor-over-worker-architecture/worker-closing-flag-discards-tasks",
+      "type": "normative",
+      "statement": "Closing a worker discards queued event loop tasks and sets its closing flag to true to prevent additional tasks from being queued.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/workers.html",
+        "anchor": "dedicated-workers-and-the-dedicatedworkerglobalscope-interface",
+        "quote": "To close a worker, given workerGlobal: Discard any tasks that have been added to workerGlobal's relevant agent's event loop's task queues. Set workerGlobal's closing flag to true. (This prevents any further tasks from being queued.)"
+      }
+    },
+    {
+      "id": "actor-over-worker-architecture/structured-serialize-symbol-throws",
+      "type": "normative",
+      "statement": "Serializing a Symbol across realms via StructuredSerializeInternal throws a DataCloneError DOMException.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/structured-data.html",
+        "anchor": "structuredserializeinternal",
+        "quote": "If value is a Symbol, then throw a \"DataCloneError\" DOMException."
+      }
+    },
+    {
+      "id": "actor-over-worker-architecture/structured-serialize-detached-buffer-throws",
+      "type": "normative",
+      "statement": "Attempting to serialize a detached ArrayBuffer causes StructuredSerializeInternal to throw a DataCloneError DOMException.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/structured-data.html",
+        "anchor": "structuredserializeinternal",
+        "quote": "If IsDetachedBuffer(value) is true, then throw a \"DataCloneError\" DOMException."
+      }
+    },
+    {
+      "id": "actor-over-worker-architecture/shared-array-buffer-requires-cross-origin-isolated",
+      "type": "normative",
+      "statement": "Serializing a SharedArrayBuffer throws a DataCloneError DOMException if cross-origin isolated capability is false.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/structured-data.html",
+        "anchor": "structuredserializeinternal",
+        "quote": "If IsSharedArrayBuffer(value) is true: If the current settings object's cross-origin isolated capability is false, then throw a \"DataCloneError\" DOMException."
+      }
+    },
+    {
+      "id": "actor-over-worker-architecture/array-buffer-cloning-copies-bytes",
+      "type": "normative",
+      "statement": "Serializing a non-shared ArrayBuffer allocates a new byte block and performs a memory copy of the source bytes.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/structured-data.html",
+        "anchor": "structuredserializeinternal",
+        "quote": "Let size be value.[[ArrayBufferByteLength]]. Let dataCopy be ? CreateByteDataBlock(size). Perform CopyDataBlockBytes(dataCopy, 0, value.[[ArrayBufferData]], 0, size)."
+      }
+    },
+    {
+      "id": "actor-over-worker-architecture/worker-global-scope-initial-cross-origin-isolated",
+      "type": "normative",
+      "statement": "A WorkerGlobalScope object is initialized with its cross-origin isolated capability boolean set to false.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/workers.html",
+        "anchor": "the-workerglobalscope-common-interface:dom-worker-navigator",
+        "quote": "A WorkerGlobalScope object has an associated cross-origin isolated capability boolean. It is initially false."
+      }
+    },
+    {
+      "id": "actor-over-worker-architecture/worker-cache-storage-support",
+      "type": "support",
+      "statement": "`api.CacheStorage.worker_support` is supported in Chrome 43, Chrome Android 43, Edge 16, Firefox 44, Firefox Android 44, Safari 11.1 and Safari iOS 11.3.",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "api.CacheStorage.worker_support"
+      }
+    },
+    {
+      "id": "actor-over-worker-architecture/worker-cache-interface-support",
+      "type": "support",
+      "statement": "`api.Cache.worker_support` is supported in Chrome 40, Chrome Android 40, Edge 16, Firefox 44, Firefox Android 44, Safari 11.1 and Safari iOS 11.3.",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "api.Cache.worker_support"
+      }
+    },
+    {
+      "id": "actor-over-worker-architecture/actor-state-preserves-message-ordering",
+      "type": "observable",
+      "statement": "Posting sequential mutation commands to a DedicatedWorker actor processes state transitions in strict FIFO order.",
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "worker-message-fifo-order",
+        "expectKeys": [
+          "fifo-order-maintained"
+        ]
+      }
+    },
+    {
+      "id": "actor-over-worker-architecture/non-transferred-buffer-copy-overhead",
+      "type": "derived",
+      "statement": "Passing non-transferred ArrayBuffers to a worker actor induces byte copy overhead rather than shared memory zero-copy transfer.",
+      "proof": {
+        "kind": "derived",
+        "from": [
+          "actor-over-worker-architecture/array-buffer-cloning-copies-bytes"
+        ],
+        "reasoning": "Because StructuredSerializeInternal allocates a new byte block and executes CopyDataBlockBytes for non-shared ArrayBuffers, passing them without transfer forces full memory duplication."
       }
     }
   ]

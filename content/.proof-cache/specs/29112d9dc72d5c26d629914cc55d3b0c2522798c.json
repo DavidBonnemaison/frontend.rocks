@@ -1,0 +1,36 @@
+{
+  "family": "whatwg",
+  "maturity": "living-standard",
+  "schemaVersion": 2,
+  "sections": {
+    "ref-for-document-top-layer②": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "9e7a60054b2f49cb4dfdbcb9a711cae5f045bfab": {
+          "fragment": ":~:text=Unfullscreen%20elements%20whose%20fullscreen%20flag,except%20for%20document%E2%80%99s%20fullscreen%20element.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Unfullscreen elements whose fullscreen flag is set, within document’s top layer, except for document’s fullscreen element.",
+          "recordedOn": "2027-01-01"
+        }
+      },
+      "sectionSha256": "3f03c1edf73c7dbf3653c317728bf57a3daec3be79f93324cd085229cb68b4dc",
+      "sectionTitle": null
+    },
+    "ref-for-document-top-layer③": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "0769bcd335ad7308f4225a2b7c1a7bfa4d2fd385": {
+          "fragment": ":~:text=If%20document%E2%80%99s%20top%20layer%20contains,top%20layer%20immediately%20given%20node.",
+          "fragmentUnique": true,
+          "quoteOriginal": "If document’s top layer contains node, remove from the top layer immediately given node.",
+          "recordedOn": "2027-01-01"
+        }
+      },
+      "sectionSha256": "0f0962f90369e26f233c7972a3621345f988c7540adf5be071b6b681b7854f31",
+      "sectionTitle": null
+    }
+  },
+  "specTitle": "Fullscreen API",
+  "statusText": null,
+  "url": "https://fullscreen.spec.whatwg.org/"
+}

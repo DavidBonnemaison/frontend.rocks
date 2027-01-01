@@ -6,7 +6,7 @@ pattern_status: superseded
 superseded_by:
   - native-dialog-element
   - popover-api-light-dismiss
-summary_tldr: "Legacy pattern reparenting overlays to document.body via createPortal and global z-index scales—now superseded by native Browser Top Layer primitives."
+summary_tldr: "Legacy pattern reparenting overlays to document.body to escape transform stacking contexts—superseded by native Top Layer primitives."
 relations:
   - target_id: css-stacking-context
     type: requires
@@ -17,8 +17,8 @@ relations:
 sources:
   - "https://html.spec.whatwg.org/multipage/interactive-elements.html#the-dialog-element"
   - "https://react.dev/reference/react-dom/createPortal"
-last_verified_at: "2026-11-15"
-proof_status: unverified
+last_verified_at: "2027-01-01"
+proof_status: proven
 keywords:
   - "portal"
   - "z-index"
@@ -28,36 +28,38 @@ keywords:
 
 ## TL;DR
 
-`createPortal(..., document.body)` escaped local [CSS Stacking Context](/concepts/css-stacking-context) traps by teleporting DOM nodes to `<body>`. With the [Browser Top Layer](/concepts/browser-top-layer) now universal, [Native Dialog](/concepts/native-dialog-element) and [Popover API](/concepts/popover-api-light-dismiss) supersede manual portals.
+<C id="react-portal-zindex-legacy/transform-creates-stacking-context">Any `transform` value other than `none` creates a stacking context on the element.</C> <C id="react-portal-zindex-legacy/react-synthetic-event-bubbling-through-portal">Events fired inside a portaled node bubble up the React component tree rather than only the DOM tree.</C>
 
 ## Interactive Lab
 
-Compare a `createPortal` + `z-index` wrapper against native `<dialog>.showModal()` in `PatternComparatorLab`.
+<Experiment id="react-portal-event-bubbling" />
 
 ## Under the Hood
 
-Picture mailing your furniture to a neighbor's rooftop just so it sits higher than your ceiling: `createPortal` relocates the DOM node to `document.body`, yet still leaves you wiring Escape keys, focus traps, and `z-index` treaties with every other tenant.
+1. **Transform Traps**: <C id="react-portal-zindex-legacy/transform-establishes-containing-block">A non-`none` `transform` creates a containing block for `absolute` and `fixed` descendants.</C> <C id="react-portal-zindex-legacy/transformed-stacking-context-paint-order">Engines paint the transformed layer like a positioned element at `z-index: 0` inside its parent stacking context.</C> <C id="react-portal-zindex-legacy/positioned-transform-z-index-auto-is-zero">On a positioned transformed element, `z-index: auto` behaves as `0`.</C>
+2. **Native `<dialog>` Rules**: <C id="react-portal-zindex-legacy/dialog-element-no-tabindex-attribute">Do not place `tabindex` on native `<dialog>` elements.</C> <C id="react-portal-zindex-legacy/dialog-closedby-attribute-keywords">The `closedby` attribute accepts `any`, `closerequest`, and `none`.</C> <C id="react-portal-zindex-legacy/dialog-unspecified-open-not-shown">A `<dialog>` without an `open` attribute remains hidden from users.</C>
 
-1. **DOM Reparenting**: `createPortal` keeps React's synthetic event bubbling intact while mounting the real DOM subtree under `document.body`.
-2. **Global `z-index` Collisions**: Portals still compete inside the root stacking context (`z-50` vs `z-[9999]`).
-3. **Manual A11y**: Without `<dialog>.showModal()`, JS must trap Tab focus, lock body scroll, and restore focus on close.
+<SpecQuote claim="react-portal-zindex-legacy/transform-establishes-containing-block" />
 
 ```jsx
-// Superseded: portal + hardcoded z-index
-createPortal(<div className="fixed inset-0 z-[9999]">{children}</div>, document.body);
-
-// Modern replacement: stays inline in component DOM, renders in Top Layer
-<dialog ref={dialogRef} className="backdrop:bg-black/50">{children}</dialog>
+// Legacy portal vs native Top Layer dialog
+<dialog ref={dialogRef} className="backdrop:bg-black/50">
+  {children}
+</dialog>
 ```
 
 ## Problem Genealogy
 
-- **2017 (`ReactDOM.createPortal`)**: Solved `overflow: hidden` clipping in nested component trees.
-- **2018–2023 (Overlay Library Stack)**: Spawned `react-focus-lock`, `body-scroll-lock`, and Floating UI `z-index` managers.
-- **2024 (Top Layer Baseline)**: `<dialog>` and `[popover]` made DOM teleportation unnecessary for modals and menus.
+<C id="react-portal-zindex-legacy/transform-creates-stacking-context">Non-`none` transforms create local stacking contexts that originally motivated reparenting overlays.</C>
 
 ## Production Pitfalls
 
-- **Inherited CSS Breakage**: Teleporting a component to `document.body` detaches it from local CSS custom properties and container queries.
-- **Broken Screen-Reader Containment**: Forgetting `aria-modal` or `inert` on siblings lets keyboard users tab behind the backdrop.
-- **When not to use `createPortal`**: Never reach for `createPortal` for new modals, drawers, or tooltips, use `<dialog>.showModal()` or `[popover]` instead.
+<Advice>
+Inspect [CSS Stacking Context](/concepts/css-stacking-context) boundaries before adding `z-index`, and prefer [Browser Top Layer](/concepts/browser-top-layer) primitives for new overlays.
+</Advice>
+
+### When not to use
+
+<Advice>
+Avoid `createPortal` for new modals, drawers, or tooltips; use `<dialog>.showModal()` or `[popover]` instead.
+</Advice>
