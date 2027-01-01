@@ -1,0 +1,35 @@
+{
+  "family": "whatwg",
+  "maturity": "living-standard",
+  "schemaVersion": 2,
+  "sections": {
+    "structuredserializeinternal": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "1bef483d3929bbeca8a7ca0769caffe392fa2a89": {
+          "fragment": ":~:text=If%20IsDetachedBuffer(value)%20is%20true%2C%20then%20throw%20a%20%22DataCloneError%22%20DOMException.",
+          "fragmentUnique": true,
+          "quoteOriginal": "If IsDetachedBuffer(value) is true, then throw a \"DataCloneError\" DOMException.",
+          "recordedOn": "2027-01-01"
+        },
+        "4c9e28f579f301b64496e267e87afaeaf482adeb": {
+          "fragment": ":~:text=If%20IsArrayBufferViewOutOfBounds(value)%20is%20true%2C%20then%20throw%20a%20%22DataCloneError%22%20DOMException.",
+          "fragmentUnique": true,
+          "quoteOriginal": "If IsArrayBufferViewOutOfBounds(value) is true, then throw a \"DataCloneError\" DOMException.",
+          "recordedOn": "2027-01-01"
+        },
+        "4d152ebdb37add7cedb29ed7ac16847c4235fc0d": {
+          "fragment": ":~:text=Let%20size%20be%20value.%5B%5BArrayBufferByteLength%5D%5D.%20Let,CopyDataBlockBytes(dataCopy%2C%200%2C%20value.%5B%5BArrayBufferData%5D%5D%2C%200%2C%20size).",
+          "fragmentUnique": true,
+          "quoteOriginal": "Let size be value.[[ArrayBufferByteLength]]. Let dataCopy be ? CreateByteDataBlock(size). Perform CopyDataBlockBytes(dataCopy, 0, value.[[ArrayBufferData]], 0, size).",
+          "recordedOn": "2027-01-01"
+        }
+      },
+      "sectionSha256": "1944c287825bc92c444a68a6ff835d7e36d8a7085f83d5e1e188886ab9802922",
+      "sectionTitle": "StructuredSerializeInternal ( value, forStorage [ , memory ] )"
+    }
+  },
+  "specTitle": "HTML",
+  "statusText": null,
+  "url": "https://html.spec.whatwg.org/multipage/structured-data.html"
+}

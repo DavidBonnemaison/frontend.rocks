@@ -1,0 +1,59 @@
+{
+  "family": "w3c-tr",
+  "maturity": "w3c-tr",
+  "schemaVersion": 2,
+  "sections": {
+    "memories": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "1ec519218d72b76cf4f83c7b831c2b0a2709d6fe": {
+          "fragment": ":~:text=the%20following%20steps%3A-,If%20descriptor%5B%22address%22%5D%20exists%2C%20let%20addrtype,otherwise%2C%20let%20addrtype%20be%20i32.",
+          "fragmentUnique": true,
+          "quoteOriginal": "If descriptor[\"address\"] exists, let addrtype be ToValueType(descriptor[\"address\"]); otherwise, let addrtype be i32.",
+          "recordedOn": "2027-01-01"
+        },
+        "2317ed3aec83cdb51b9811c7245e5ea7bdece81f": {
+          "fragment": ":~:text=Each%20Memory%20object%20has%20the,with%20the%20above%20memory%20address",
+          "fragmentUnique": true,
+          "quoteOriginal": "Each Memory object has the following internal slots: [[Memory]] : a memory address [[BufferObject]] : an ArrayBuffer whose Data Block is identified with the above memory address",
+          "recordedOn": "2027-01-01"
+        },
+        "98590a7c7e37110ad062c0ac4cfe3e2e0a02d86e": {
+          "fragment": "",
+          "fragmentUnique": false,
+          "quoteOriginal": "readonly attribute ArrayBuffer buffer;",
+          "recordedOn": "2027-01-01"
+        },
+        "9c6587a7e66eb58f7cc19d3645d9f0ea96b8c46e": {
+          "fragment": ":~:text=If%20IsFixedLengthArrayBuffer(buffer)%20is%20true%2C%20Perform%20!%20DetachArrayBuffer(buffer%2C%20%22WebAssembly.Memory%22).",
+          "fragmentUnique": true,
+          "quoteOriginal": "If IsFixedLengthArrayBuffer(buffer) is true, Perform ! DetachArrayBuffer(buffer, \"WebAssembly.Memory\").",
+          "recordedOn": "2027-01-01"
+        },
+        "d24b60c100a4fcaaa43749df29df722c7dd6b192": {
+          "fragment": ":~:text=If%20memtype%20is%20not%20valid%2C%20throw%20a%20RangeError%20exception.",
+          "fragmentUnique": true,
+          "quoteOriginal": "If memtype is not valid, throw a RangeError exception.",
+          "recordedOn": "2027-01-01"
+        },
+        "db64ffcebde039e711279ee1235f3147f585da0f": {
+          "fragment": ":~:text=length%20of%20block.-,Set%20buffer.%5B%5BArrayBufferDetachKey%5D%5D%20to%20%22WebAssembly.Memory%22.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Set buffer.[[ArrayBufferDetachKey]] to \"WebAssembly.Memory\".",
+          "recordedOn": "2027-01-01"
+        },
+        "e141ea43452a9bff4a311aac2a3a0ddee6db0c7b": {
+          "fragment": ":~:text=A%20Memory%20object%20represents%20a,referenced%20by%20multiple%20Instance%20objects.",
+          "fragmentUnique": true,
+          "quoteOriginal": "A Memory object represents a single memory instance which can be simultaneously referenced by multiple Instance objects.",
+          "recordedOn": "2027-01-01"
+        }
+      },
+      "sectionSha256": "f03d9fe06aae64da4dd9b982429c0ec47858fabd54e3c0259222e2a1b4dc8a80",
+      "sectionTitle": "Memories"
+    }
+  },
+  "specTitle": "WebAssembly JavaScript Interface",
+  "statusText": "W3C Candidate Recommendation Draft",
+  "url": "https://www.w3.org/TR/wasm-js-api-2/"
+}
