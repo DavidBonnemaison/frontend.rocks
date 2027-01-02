@@ -161,6 +161,79 @@
       "sectionSha256": "2e88462a01bbeaa2e7ff4839ba66715b5de790f50c0f2416bca795f81f0b1651",
       "sectionTitle": "Processing model"
     },
+    "import-maps": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "180caa2423e5c7d4729142b4a5423f1a432745d2": {
+          "fragment": ":~:text=module%20specifier%20map.-,The%20value%20corresponding%20to%20the,are%20valid%20module%20specifier%20maps.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The value corresponding to the \"scopes\" key, if present, must be a JSON object, whose keys are valid URL strings and whose values are valid module specifier maps.",
+          "recordedOn": "2027-01-02"
+        },
+        "2ab2bd605c09d112699dcc5b060c299eace6a069": {
+          "fragment": ":~:text=module%20specifier%20maps.-,The%20value%20corresponding%20to%20the,requirements%20of%20the%20integrity%20attribute.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The value corresponding to the \"integrity\" key, if present, must be a JSON object, whose keys are valid URL strings and whose values fit the requirements of the integrity attribute.",
+          "recordedOn": "2027-01-02"
+        },
+        "305d2d4c387e5c1767f304ceb389097ecd1bf9b3": {
+          "fragment": ":~:text=Each%20value%20must%20be%20either,with%20%22%2F%22%2C%20%22.%2F%22%2C%20or%20%22..%2F%22.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Each value must be either a valid absolute URL or a valid URL string that starts with \"/\", \"./\", or \"../\".",
+          "recordedOn": "2027-01-02"
+        },
+        "32f65ce9b55e4b64b016888e5b353fd2da4ab301": {
+          "fragment": ":~:text=Import%20maps%20are%20delivered%20via,representation%20of%20the%20import%20map.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Import maps are delivered via inline script elements with their type attribute set to \"importmap\", and with their child text content containing a JSON representation of the import map.",
+          "recordedOn": "2027-01-02"
+        },
+        "37da24e1789762aa56cbb042b547345222b9b81a": {
+          "fragment": ":~:text=A%20Document%20can%20have%20multiple,type%20attribute%20set%20to%20%22module%22.",
+          "fragmentUnique": true,
+          "quoteOriginal": "A Document can have multiple import maps processed, which can happen either before or after any modules have been imported, e.g., via import() expressions or script elements with their type attribute set to \"module\".",
+          "recordedOn": "2027-01-02"
+        },
+        "3d7a72cce778995fcfea3af41cf5db1826e79380": {
+          "fragment": ":~:text=If%20a%20given%20key%20ends,the%20corresponding%20value%20must%20also.",
+          "fragmentUnique": true,
+          "quoteOriginal": "If a given key ends with \"/\", then the corresponding value must also.",
+          "recordedOn": "2027-01-02"
+        },
+        "6c039a7b501e0ad5cdd3d16e858cd1979071f50a": {
+          "fragment": ":~:text=The%20merge%20existing%20and%20new,ones%20that%20were%20already%20resolved.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The merge existing and new import maps algorithm ensures that new import maps cannot define the module resolution for modules that were already defined by past import maps, or for ones that were already resolved.",
+          "recordedOn": "2027-01-02"
+        },
+        "8cb297aa00d4b31fea8e1d3d0dac1ef9a5b0b34d": {
+          "fragment": ":~:text=be%20JSON%20objects.-,The%20value%20corresponding%20to%20the,a%20valid%20module%20specifier%20map.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The value corresponding to the \"imports\" key, if present, must be a valid module specifier map.",
+          "recordedOn": "2027-01-02"
+        },
+        "aaa828b125e6636bcf23f716f0a32e11c3d5a4a0": {
+          "fragment": ":~:text=The%20JSON%20must%20represent%20a,keys%20%22imports%22%2C%20%22scopes%22%2C%20and%20%22integrity%22.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The JSON must represent a JSON object, with at most the three keys \"imports\", \"scopes\", and \"integrity\".",
+          "recordedOn": "2027-01-02"
+        },
+        "d8dac0cbb4462e5bfbad489e706ee9b691bfd1ce": {
+          "fragment": ":~:text=The%20values%20corresponding%20to%20the,must%20themselves%20be%20JSON%20objects.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The values corresponding to the \"imports\", \"scopes\", and \"integrity\" keys, if present, must themselves be JSON objects.",
+          "recordedOn": "2027-01-02"
+        },
+        "f51cc1da59b19e95e4aef8735b277ceff820c392": {
+          "fragment": ":~:text=All%20of%20its%20keys%20must,its%20values%20must%20be%20strings.",
+          "fragmentUnique": true,
+          "quoteOriginal": "All of its keys must be nonempty. All of its values must be strings.",
+          "recordedOn": "2027-01-02"
+        }
+      },
+      "sectionSha256": "257f3eb9720ae00669e3fb4738f052c37c7e01957cc374b2e883509e5bde6b12",
+      "sectionTitle": "Import maps"
+    },
     "incumbent:environment-settings-object": {
       "blockKind": "algorithm",
       "quotes": {

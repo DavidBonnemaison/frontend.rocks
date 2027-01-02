@@ -2,14 +2,168 @@
   "pageId": "import-maps-runtime-graphs",
   "claims": [
     {
-      "id": "import-maps-runtime-graphs/spec-8-1-6-5-import-maps-1",
+      "id": "import-maps-runtime-graphs/import-maps-inline-script-json",
       "type": "normative",
-      "statement": "An import map is a JSON object that allows authors to control how module specifiers are resolved when imported by JavaScript modules.",
+      "statement": "Import maps are delivered via inline script elements with type set to 'importmap' and JSON child text content.",
       "proof": {
         "kind": "spec-quote",
         "url": "https://html.spec.whatwg.org/multipage/webappapis.html",
         "anchor": "import-maps",
-        "quote": "An import map is a JSON object that allows authors to control how module specifiers are resolved when imported by JavaScript modules."
+        "quote": "Import maps are delivered via inline script elements with their type attribute set to \"importmap\", and with their child text content containing a JSON representation of the import map."
+      }
+    },
+    {
+      "id": "import-maps-runtime-graphs/import-maps-allowed-top-level-keys",
+      "type": "normative",
+      "statement": "The import map JSON object must contain at most the three keys 'imports', 'scopes', and 'integrity'.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/webappapis.html",
+        "anchor": "import-maps",
+        "quote": "The JSON must represent a JSON object, with at most the three keys \"imports\", \"scopes\", and \"integrity\"."
+      }
+    },
+    {
+      "id": "import-maps-runtime-graphs/import-maps-keys-values-json-objects",
+      "type": "normative",
+      "statement": "When present in an import map, the values corresponding to imports, scopes, and integrity must be JSON objects.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/webappapis.html",
+        "anchor": "import-maps",
+        "quote": "The values corresponding to the \"imports\", \"scopes\", and \"integrity\" keys, if present, must themselves be JSON objects."
+      }
+    },
+    {
+      "id": "import-maps-runtime-graphs/import-maps-imports-specifier-map",
+      "type": "normative",
+      "statement": "The value corresponding to the imports key in an import map must be a valid module specifier map.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/webappapis.html",
+        "anchor": "import-maps",
+        "quote": "The value corresponding to the \"imports\" key, if present, must be a valid module specifier map."
+      }
+    },
+    {
+      "id": "import-maps-runtime-graphs/import-maps-scopes-keys-urls",
+      "type": "normative",
+      "statement": "The value for scopes must be a JSON object whose keys are valid URL strings and values are valid module specifier maps.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/webappapis.html",
+        "anchor": "import-maps",
+        "quote": "The value corresponding to the \"scopes\" key, if present, must be a JSON object, whose keys are valid URL strings and whose values are valid module specifier maps."
+      }
+    },
+    {
+      "id": "import-maps-runtime-graphs/import-maps-integrity-specifier",
+      "type": "normative",
+      "statement": "The value for integrity must be a JSON object with valid URL string keys and values fitting the integrity attribute.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/webappapis.html",
+        "anchor": "import-maps",
+        "quote": "The value corresponding to the \"integrity\" key, if present, must be a JSON object, whose keys are valid URL strings and whose values fit the requirements of the integrity attribute."
+      }
+    },
+    {
+      "id": "import-maps-runtime-graphs/import-maps-specifier-map-requirements",
+      "type": "normative",
+      "statement": "In a module specifier map, all keys must be nonempty strings and all values must be strings.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/webappapis.html",
+        "anchor": "import-maps",
+        "quote": "All of its keys must be nonempty. All of its values must be strings."
+      }
+    },
+    {
+      "id": "import-maps-runtime-graphs/import-maps-specifier-map-value-urls",
+      "type": "normative",
+      "statement": "Each specifier map value must be a valid absolute URL or a valid URL string starting with '/', './', or '../'.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/webappapis.html",
+        "anchor": "import-maps",
+        "quote": "Each value must be either a valid absolute URL or a valid URL string that starts with \"/\", \"./\", or \"../\"."
+      }
+    },
+    {
+      "id": "import-maps-runtime-graphs/import-maps-trailing-slash-matching",
+      "type": "normative",
+      "statement": "If a module specifier map key ends with a forward slash, its corresponding value must also end with a forward slash.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/webappapis.html",
+        "anchor": "import-maps",
+        "quote": "If a given key ends with \"/\", then the corresponding value must also."
+      }
+    },
+    {
+      "id": "import-maps-runtime-graphs/import-maps-merge-existing-immutable",
+      "type": "normative",
+      "statement": "New import maps cannot override module specifier resolutions already defined or previously resolved.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/webappapis.html",
+        "anchor": "import-maps",
+        "quote": "The merge existing and new import maps algorithm ensures that new import maps cannot define the module resolution for modules that were already defined by past import maps, or for ones that were already resolved."
+      }
+    },
+    {
+      "id": "import-maps-runtime-graphs/import-maps-multiple-timing",
+      "type": "normative",
+      "statement": "A Document can process multiple import maps either before or after modules have already been imported.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/webappapis.html",
+        "anchor": "import-maps",
+        "quote": "A Document can have multiple import maps processed, which can happen either before or after any modules have been imported, e.g., via import() expressions or script elements with their type attribute set to \"module\"."
+      }
+    },
+    {
+      "id": "import-maps-runtime-graphs/import-maps-basic-support",
+      "type": "support",
+      "statement": "Import maps is Baseline Widely available (since 2025-09-27).",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "html.elements.script.type.importmap",
+        "webFeatureId": "import-maps"
+      }
+    },
+    {
+      "id": "import-maps-runtime-graphs/import-maps-multiple-support",
+      "type": "support",
+      "statement": "`html.elements.script.type.importmap.multiple_import_maps` is supported in Chrome 133, Chrome Android 133, Edge 133, Firefox 162, Firefox Android 162, Safari 18.4 and Safari iOS 18.4.",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "html.elements.script.type.importmap.multiple_import_maps"
+      }
+    },
+    {
+      "id": "import-maps-runtime-graphs/importmap-script-type-supported-observable",
+      "type": "observable",
+      "statement": "HTMLScriptElement.supports() returns true for the importmap script type and false for an unrecognized script type string.",
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "import-map-supports-check",
+        "expectKeys": [
+          "importmap-script-type-supported"
+        ]
+      }
+    },
+    {
+      "id": "import-maps-runtime-graphs/import-maps-prefix-remapping-resolution",
+      "type": "derived",
+      "statement": "A trailing slash key in an import map maps subpaths by appending remaining specifier text to the mapped URL.",
+      "proof": {
+        "kind": "derived",
+        "from": [
+          "import-maps-runtime-graphs/import-maps-trailing-slash-matching",
+          "import-maps-runtime-graphs/import-maps-specifier-map-value-urls"
+        ],
+        "reasoning": "Because keys and values must both terminate with '/' for path prefix keys, subpaths under that prefix are mapped to URL paths under the corresponding base prefix."
       }
     }
   ]

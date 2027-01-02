@@ -1,0 +1,97 @@
+{
+  "family": "w3c-ed",
+  "maturity": "editors-draft",
+  "schemaVersion": 2,
+  "sections": {
+    "dictdef-intersectionobserverentryinit": {
+      "blockKind": "enclosing-section",
+      "quotes": {
+        "2f27c07b300ef007356a5b2ce970a4d81c8140e2": {
+          "fragment": ":~:text=This%20flag%20makes%20it%20possible,the%20boundingClientRect%20has%20zero%20area).",
+          "fragmentUnique": true,
+          "quoteOriginal": "This flag makes it possible to distinguish between an IntersectionObserverEntry signalling the transition from intersecting to not-intersecting; and an IntersectionObserverEntry signalling a transition from not-intersecting to intersecting with a zero-area intersection rect (as will happen with edge-adjacent intersections, or when the boundingClientRect has zero area).",
+          "recordedOn": "2027-01-02"
+        },
+        "773126179afb59def5307e9f29fdcd2c914d3881": {
+          "fragment": ":~:text=If%20the%20boundingClientRect%20has%20non%2Dzero,true%2C%20and%200%20if%20not.",
+          "fragmentUnique": true,
+          "quoteOriginal": "If the boundingClientRect has non-zero area, this will be the ratio of intersectionRect area to boundingClientRect area. Otherwise, this will be 1 if the isIntersecting is true, and 0 if not.",
+          "recordedOn": "2027-01-02"
+        },
+        "ef29b3838b9b9ae7352f47cb1b4517c902e3843e": {
+          "fragment": ":~:text=For%20a%20same%2Dorigin%2Ddomain%20target%2C%20this,Otherwise%2C%20this%20will%20be%20null.",
+          "fragmentUnique": true,
+          "quoteOriginal": "For a same-origin-domain target, this will be the root intersection rectangle. Otherwise, this will be null.",
+          "recordedOn": "2027-01-02"
+        }
+      },
+      "sectionSha256": "38ae026ea67590304ebef9251e3d2561cd3e18ce53c67d42879715ba3bb83bc2",
+      "sectionTitle": "The IntersectionObserverEntry interface"
+    },
+    "dictdef-intersectionobserverinit": {
+      "blockKind": "enclosing-section",
+      "quotes": {
+        "16e7ae6d9f438c458b5b6161dab051536384da43": {
+          "fragment": ":~:text=to%20trigger%20callback.-,callback%20will%20be%20invoked%20when,that%20threshold%2C%20and%20vice%20versa.",
+          "fragmentUnique": true,
+          "quoteOriginal": "callback will be invoked when intersectionRect’s area changes from greater than or equal to any threshold to less than that threshold, and vice versa.",
+          "recordedOn": "2027-01-02"
+        },
+        "759c41687467594485b7dc92fc2d3741fd1e650d": {
+          "fragment": ":~:text=Note%20that%20tracking%20visibility%20is,be%20used%20only%20when%20necessary.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Note that tracking visibility is likely to be a more expensive operation than tracking intersections. It is recommended that this option be used only when necessary.",
+          "recordedOn": "2027-01-02"
+        }
+      },
+      "sectionSha256": "b41f06be164ebad504bcf8e47a4e5389162edb92a64640cfea71ca73767b9271",
+      "sectionTitle": "The IntersectionObserverInit dictionary"
+    },
+    "dom-intersectionobserver-delay": {
+      "blockKind": "enclosing-section",
+      "quotes": {
+        "049e923a4ce78a9df7134032773f764c31316412": {
+          "fragment": ":~:text=The%20intersection%20root%20for%20an,to%20as%20the%20implicit%20root.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The intersection root for an IntersectionObserver is the value of its root attribute if the attribute is non-null; otherwise, it is the top-level browsing context’s document node, referred to as the implicit root.",
+          "recordedOn": "2027-01-02"
+        },
+        "2c149e0fb70d633def514eab5cc85c487da9e4ca": {
+          "fragment": ":~:text=to%20calculate%20intersections.-,These%20offsets%20are%20only%20applied,cross%2Dorigin%2Ddomain%20targets%20they%20are%20ignored.",
+          "fragmentUnique": true,
+          "quoteOriginal": "These offsets are only applied when handling same-origin-domain targets; for cross-origin-domain targets they are ignored.",
+          "recordedOn": "2027-01-02"
+        },
+        "5516d6748315d104d3dfbb9f356d889386bc097b": {
+          "fragment": ":~:text=%5B%5BObservationTargets%5D%5D%20slot.%20takeRecords()-,Let%20queue%20be%20a%20copy,internal%20%5B%5BQueuedEntries%5D%5D%20slot.%20Return%20queue.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Let queue be a copy of this’s internal [[QueuedEntries]] slot. Clear this’s internal [[QueuedEntries]] slot. Return queue.",
+          "recordedOn": "2027-01-02"
+        },
+        "82de75bf96d31b27215070282d199d5171a50330": {
+          "fragment": ":~:text=If%20no%20rootMargin%20was%20passed,is%20%220px%200px%200px%200px%22.",
+          "fragmentUnique": true,
+          "quoteOriginal": "If no rootMargin was passed to the IntersectionObserver constructor, the value of this attribute is \"0px 0px 0px 0px\".",
+          "recordedOn": "2027-01-02"
+        },
+        "85a8fbc91ceb2aa406ff13b525592b2c281199e2": {
+          "fragment": ":~:text=An%20IntersectionObserver%20with%20a%20non%2Dnull,in%20the%20containing%20block%20chain.",
+          "fragmentUnique": true,
+          "quoteOriginal": "An IntersectionObserver with a non-null root is referred to as an explicit root observer, and it can observe any target Element that is a descendant of the root in the containing block chain.",
+          "recordedOn": "2027-01-02"
+        },
+        "e588eff91a36a331f0fea333375cc5e6c4ae51d9": {
+          "fragment": ":~:text=Offsets%20are%20applied%20to%20scrollports,rects%20used%20to%20calculate%20intersections.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Offsets are applied to scrollports on the path from intersection root to target, effectively growing or shrinking the clip rects used to calculate intersections.",
+          "recordedOn": "2027-01-02"
+        }
+      },
+      "sectionSha256": "f1a00df86728f507542e02580e227ae9d98cfd7cb763781beac7070c592e5214",
+      "sectionTitle": "The IntersectionObserver interface"
+    }
+  },
+  "specTitle": "Intersection Observer",
+  "statusText": null,
+  "url": "https://w3c.github.io/IntersectionObserver/"
+}

@@ -2,14 +2,94 @@
   "pageId": "isr-swr-edge-invalidation",
   "claims": [
     {
-      "id": "isr-swr-edge-invalidation/spec-5-2-2-10-s-maxage-1",
+      "id": "isr-swr-edge-invalidation/rfc5861-stale-while-revalidate-serving",
       "type": "normative",
-      "statement": "The s-maxage response directive indicates that, in shared caches, the maximum age specified by this directive overrides the maximum age specified by either the max-age directive or the Expires header field.",
+      "statement": "The stale-while-revalidate extension permits HTTP caches to serve responses after becoming stale up to an indicated delta-seconds.",
       "proof": {
         "kind": "spec-quote",
-        "url": "https://datatracker.ietf.org/doc/html/rfc9111",
-        "anchor": "__unanchored__",
-        "quote": "The s-maxage response directive indicates that, in shared caches, the maximum age specified by this directive overrides the maximum age specified by either the max-age directive or the Expires header field."
+        "url": "https://www.rfc-editor.org/rfc/rfc5861.html",
+        "anchor": "section-3",
+        "quote": "When present in an HTTP response, the stale-while-revalidate Cache- Control extension indicates that caches MAY serve the response in which it appears after it becomes stale, up to the indicated number of seconds."
+      }
+    },
+    {
+      "id": "isr-swr-edge-invalidation/rfc5861-asynchronous-revalidation-attempt",
+      "type": "normative",
+      "statement": "When a stale response is served under stale-while-revalidate, the cache should attempt to revalidate without blocking the consumer.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://www.rfc-editor.org/rfc/rfc5861.html",
+        "anchor": "section-3",
+        "quote": "If a cached response is served stale due to the presence of this extension, the cache SHOULD attempt to revalidate it while still serving stale responses (i.e., without blocking)."
+      }
+    },
+    {
+      "id": "isr-swr-edge-invalidation/rfc5861-stale-expiry-blocks-subsequent-requests",
+      "type": "normative",
+      "statement": "If delta-seconds passes without revalidation, stale-while-revalidate ceases and the response is treated as truly stale.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://www.rfc-editor.org/rfc/rfc5861.html",
+        "anchor": "section-3",
+        "quote": "If delta-seconds passes without the cached entity being revalidated, it SHOULD NOT continue to be served stale, absent other information."
+      }
+    },
+    {
+      "id": "isr-swr-edge-invalidation/rfc5861-stale-if-error-fallback",
+      "type": "normative",
+      "statement": "The stale-if-error directive allows cached stale responses to satisfy requests when revalidation encounters 5xx server errors.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://www.rfc-editor.org/rfc/rfc5861.html",
+        "anchor": "section-4",
+        "quote": "The stale-if-error Cache-Control extension indicates that when an error is encountered, a cached stale response MAY be used to satisfy the request, regardless of other freshness information."
+      }
+    },
+    {
+      "id": "isr-swr-edge-invalidation/cache-key-match-requires-vary-headers-to-match",
+      "type": "normative",
+      "statement": "When reusing a stored response containing a Vary field, a cache must not use it without revalidation unless all nominated request headers match the original request.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://www.rfc-editor.org/rfc/rfc9111.html",
+        "anchor": "name-calculating-cache-keys-with",
+        "quote": "When a cache receives a request that can be satisfied by a stored response and that stored response contains a Vary header field (Section 12.5.5 of [HTTP]), the cache MUST NOT use that stored response without revalidation unless all the presented request header fields nominated by that Vary field value match those fields in the original request (i.e., the request that caused the cached response to be stored)."
+      }
+    },
+    {
+      "id": "isr-swr-edge-invalidation/cache-status-header-structured-list",
+      "type": "normative",
+      "statement": "The Cache-Status response header conforms to Structured Fields syntax as a List where each member represents a cache handling the request.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://www.rfc-editor.org/rfc/rfc9211.html",
+        "anchor": "authors-addresses",
+        "quote": "The Cache-Status HTTP response header field indicates how caches have handled that response and its corresponding request. The syntax of this header field conforms to [STRUCTURED-FIELDS]. Its value is a List. Each member of the List represents a cache that has handled the request."
+      }
+    },
+    {
+      "id": "isr-swr-edge-invalidation/swr-serves-stale-within-window-observable",
+      "type": "observable",
+      "statement": "Adding stale-while-revalidate allows a shared cache entry past s-maxage to return STALE with background revalidation instead of MISS.",
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "swr-freshness-window-decision",
+        "expectKeys": [
+          "swr-serves-stale-within-window"
+        ]
+      }
+    },
+    {
+      "id": "isr-swr-edge-invalidation/swr-edge-non-blocking-regeneration",
+      "type": "derived",
+      "statement": "Pairing s-maxage with stale-while-revalidate avoids blocking edge visitors during background regeneration within the stale window.",
+      "proof": {
+        "kind": "derived",
+        "from": [
+          "isr-swr-edge-invalidation/rfc5861-stale-while-revalidate-serving",
+          "isr-swr-edge-invalidation/rfc5861-asynchronous-revalidation-attempt"
+        ],
+        "reasoning": "Because stale-while-revalidate allows serving a stale entry up to delta-seconds while triggering asynchronous revalidation, concurrent visitors avoid blocking on origin rebuilds."
       }
     }
   ]
