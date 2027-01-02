@@ -2,25 +2,213 @@
   "pageId": "compression-brotli-dictionaries",
   "claims": [
     {
-      "id": "compression-brotli-dictionaries/spec-rfc-7932-brotli-compressed-data-format-1",
+      "id": "compression-brotli-dictionaries/brotli-purpose-lossless-format",
       "type": "normative",
-      "statement": "Brotli is a generic-purpose lossless compression algorithm that compresses data using a combination of a modern variant of the LZ77 algorithm, Huffman coding and 2nd order context modeling.",
+      "statement": "Brotli is specified as a lossless compressed data format independent of CPU type, operating system, file system, and character set.",
       "proof": {
         "kind": "spec-quote",
-        "url": "https://www.rfc-editor.org/rfc/rfc7932",
-        "anchor": "__unanchored__",
-        "quote": "Brotli is a generic-purpose lossless compression algorithm that compresses data using a combination of a modern variant of the LZ77 algorithm, Huffman coding and 2nd order context modeling."
+        "url": "https://www.rfc-editor.org/rfc/rfc7932.html",
+        "anchor": "section-1.1",
+        "quote": "The purpose of this specification is to define a lossless compressed data format that: * is independent of CPU type, operating system, file system, and character set; hence, it can be used for interchange."
       }
     },
     {
-      "id": "compression-brotli-dictionaries/spec-rfc-9842-compression-dictionary-transpor-2",
+      "id": "compression-brotli-dictionaries/brotli-bounded-intermediate-storage",
       "type": "normative",
-      "statement": "Compression Dictionary Transport defines a mechanism for using designated HTTP responses as an external dictionary for compressing future HTTP responses.",
+      "statement": "Brotli streams can be produced and consumed for arbitrarily long sequential inputs using an a priori bounded amount of intermediate storage.",
       "proof": {
         "kind": "spec-quote",
-        "url": "https://www.rfc-editor.org/rfc/rfc9842",
-        "anchor": "__unanchored__",
-        "quote": "Compression Dictionary Transport defines a mechanism for using designated HTTP responses as an external dictionary for compressing future HTTP responses."
+        "url": "https://www.rfc-editor.org/rfc/rfc7932.html",
+        "anchor": "section-1.1",
+        "quote": "can be produced or consumed, even for an arbitrarily long, sequentially presented input data stream, using only an a priori bounded amount of intermediate storage; hence, it can be used in data communications or similar structures, such as Unix filters."
+      }
+    },
+    {
+      "id": "compression-brotli-dictionaries/brotli-ratio-better-than-gzip",
+      "type": "normative",
+      "statement": "Brotli is specified to compress data with a compression ratio considerably better than gzip while decompressing faster than LZMA.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://www.rfc-editor.org/rfc/rfc7932.html",
+        "anchor": "section-1.1",
+        "quote": "compresses data with a compression ratio comparable to the best currently available general-purpose compression methods, in particular, considerably better than the gzip program. * decompresses much faster than current LZMA implementations."
+      }
+    },
+    {
+      "id": "compression-brotli-dictionaries/brotli-no-random-access",
+      "type": "normative",
+      "statement": "The Brotli data format is not designed to support random access to compressed data streams.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://www.rfc-editor.org/rfc/rfc7932.html",
+        "anchor": "section-1.1",
+        "quote": "The data format defined by this specification does not attempt to: * allow random access to compressed data."
+      }
+    },
+    {
+      "id": "compression-brotli-dictionaries/brotli-canonical-prefix-code-rules",
+      "type": "normative",
+      "statement": "Prefix codes in Brotli are canonical prefix codes where shorter codes lexicographically precede longer codes.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://www.rfc-editor.org/rfc/rfc7932.html",
+        "anchor": "section-3.2",
+        "quote": "The prefix codes used for each alphabet in the brotli format are canonical prefix codes, which have two additional rules: * All codes of a given bit length have lexicographically consecutive values, in the same order as the symbols they represent; * Shorter codes lexicographically precede longer codes."
+      }
+    },
+    {
+      "id": "compression-brotli-dictionaries/brotli-canonical-prefix-code-definition",
+      "type": "normative",
+      "statement": "A Brotli canonical prefix code is fully determined by the sequence of code bit lengths assigned to each symbol in order.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://www.rfc-editor.org/rfc/rfc7932.html",
+        "anchor": "section-3.2",
+        "quote": "Given this rule, we can define the canonical prefix code for an alphabet just by giving the bit lengths of the codes for each symbol of the alphabet in order; this is sufficient to determine the actual codes."
+      }
+    },
+    {
+      "id": "compression-brotli-dictionaries/brotli-byte-definition-eight-bits",
+      "type": "normative",
+      "statement": "In the Brotli specification, a byte is defined as exactly 8 bits regardless of underlying machine architecture.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://www.rfc-editor.org/rfc/rfc7932.html",
+        "anchor": "section-1",
+        "quote": "Byte: 8 bits stored or transmitted as a unit (same as an octet). For this specification, a byte is exactly 8 bits, even on machines that store a character on a number of bits different from eight."
+      }
+    },
+    {
+      "id": "compression-brotli-dictionaries/brotli-multi-byte-little-endian",
+      "type": "normative",
+      "statement": "All multi-byte numeric values defined in the Brotli format are stored with the least significant byte first.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://www.rfc-editor.org/rfc/rfc7932.html",
+        "anchor": "section-1",
+        "quote": "All multi- byte numbers in the format described here are stored with the least significant byte first (at the lower memory address)."
+      }
+    },
+    {
+      "id": "compression-brotli-dictionaries/brotli-differential-transfer-utility",
+      "type": "normative",
+      "statement": "Independent compression of uncompressed byte sequences enables cheap differential transfer of unchanged segments.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://www.rfc-editor.org/rfc/rfc7932.html",
+        "anchor": "section-11.3",
+        "quote": "Second, it is useful when doing differential transfer of compressed data. If a sequence of uncompressed bytes is unchanged and compressed independently from previous data, then the compressed representation may also be unchanged and can therefore be transferred very cheaply."
+      }
+    },
+    {
+      "id": "compression-brotli-dictionaries/brotli-decompressor-bounds-checking",
+      "type": "normative",
+      "statement": "Decompressors should perform bounds-checking on memory accesses from decoded values to prevent buffer overflow attacks.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://www.rfc-editor.org/rfc/rfc7932.html",
+        "anchor": "section-12",
+        "quote": "Therefore, decompressor implementations should perform bounds-checking for each memory access that result from values decoded from the compressed stream and derivatives thereof."
+      }
+    },
+    {
+      "id": "compression-brotli-dictionaries/brotli-decompressor-resource-limits",
+      "type": "normative",
+      "statement": "Decompressors in constrained systems should check uncompressed meta-block size and sliding window size to avoid resource exhaustion.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://www.rfc-editor.org/rfc/rfc7932.html",
+        "anchor": "section-12",
+        "quote": "In addition to the size of the compressed data, the amount of CPU, memory, and storage required to decompress a single compressed meta-block within a brotli stream is controlled by the following two parameters: the size of the uncompressed meta-block, which is encoded at the start of the compressed meta-block, and the size of the sliding window, which is encoded at the start of the brotli stream. Decompressor implementations in systems where memory or storage is constrained should perform a sanity-check on these two parameters."
+      }
+    },
+    {
+      "id": "compression-brotli-dictionaries/brotli-accept-encoding-br-support",
+      "type": "support",
+      "statement": "`http.headers.Accept-Encoding.br` is supported in Chrome 50, Chrome Android 51, Edge 15, Firefox 44, Firefox Android 44, Safari 11 and Safari iOS 11.",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "http.headers.Accept-Encoding.br"
+      }
+    },
+    {
+      "id": "compression-brotli-dictionaries/brotli-content-encoding-br-support",
+      "type": "support",
+      "statement": "`http.headers.Content-Encoding.br` is supported in Chrome 50, Chrome Android 51, Edge 15, Firefox 44, Firefox Android 44, Safari 11 and Safari iOS 11.",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "http.headers.Content-Encoding.br"
+      }
+    },
+    {
+      "id": "compression-brotli-dictionaries/compression-dictionary-use-as-dictionary-support",
+      "type": "support",
+      "statement": "`http.headers.Use-As-Dictionary` is supported in Chrome 130, Chrome Android 130 and Edge 130; not supported in Firefox, Firefox Android, Safari and Safari iOS.",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "http.headers.Use-As-Dictionary"
+      }
+    },
+    {
+      "id": "compression-brotli-dictionaries/compression-dictionary-available-dictionary-support",
+      "type": "support",
+      "statement": "`http.headers.Available-Dictionary` is supported in Chrome 130, Chrome Android 130 and Edge 130; not supported in Firefox, Firefox Android, Safari and Safari iOS.",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "http.headers.Available-Dictionary"
+      }
+    },
+    {
+      "id": "compression-brotli-dictionaries/compression-dictionary-content-encoding-dcb-support",
+      "type": "support",
+      "statement": "`http.headers.Content-Encoding.dcb` is supported in Chrome 130, Chrome Android 130 and Edge 130; not supported in Firefox, Firefox Android, Safari and Safari iOS.",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "http.headers.Content-Encoding.dcb"
+      }
+    },
+    {
+      "id": "compression-brotli-dictionaries/compression-dictionary-content-encoding-dcz-support",
+      "type": "support",
+      "statement": "`http.headers.Content-Encoding.dcz` is supported in Chrome 130, Chrome Android 130 and Edge 130; not supported in Firefox, Firefox Android, Safari and Safari iOS.",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "http.headers.Content-Encoding.dcz"
+      }
+    },
+    {
+      "id": "compression-brotli-dictionaries/compression-dictionary-link-rel-support",
+      "type": "support",
+      "statement": "`html.elements.link.rel.compression-dictionary` is supported in Chrome 130, Chrome Android 130 and Edge 130; not supported in Firefox, Firefox Android, Safari and Safari iOS.",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "html.elements.link.rel.compression-dictionary"
+      }
+    },
+    {
+      "id": "compression-brotli-dictionaries/compression-stream-shrinks-repetitive-payload",
+      "type": "observable",
+      "statement": "Streaming repetitive JavaScript-like text through CompressionStream('deflate') compresses the payload to less than one quarter of the raw UTF-8 byte length.",
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "compression-stream-shrinks-repetitive-text",
+        "expectKeys": [
+          "repetitive-text-compresses-below-quarter"
+        ]
+      }
+    },
+    {
+      "id": "compression-brotli-dictionaries/differential-compression-size-reduction",
+      "type": "derived",
+      "statement": "Employing cached previous application bundles as external dictionaries enables substantially smaller transfer sizes for minor updates.",
+      "proof": {
+        "kind": "derived",
+        "from": [
+          "compression-brotli-dictionaries/brotli-differential-transfer-utility",
+          "compression-brotli-dictionaries/compression-dictionary-use-as-dictionary-support",
+          "compression-brotli-dictionaries/compression-dictionary-content-encoding-dcb-support"
+        ],
+        "reasoning": "When differential transfer is supported by the format and external dictionary headers (Use-As-Dictionary and Content-Encoding: dcb) negotiate pre-shared data, unchanged parts need not be retransmitted."
       }
     }
   ]

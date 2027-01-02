@@ -1,0 +1,111 @@
+{
+  "family": "rfc",
+  "maturity": "rfc",
+  "schemaVersion": 2,
+  "sections": {
+    "section-1": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "7b813859810eb38f59085b675023e6404ab395a0": {
+          "fragment": ":~:text=Byte%3A%208%20bits%20stored%20or,of%20bits%20different%20from%20eight.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Byte: 8 bits stored or transmitted as a unit (same as an octet). For this specification, a byte is exactly 8 bits, even on machines that store a character on a number of bits different from eight.",
+          "recordedOn": "2027-01-02"
+        },
+        "d69b8a763792855d69c38b29fc01294404e6c6ef": {
+          "fragment": ":~:text=All%20multi%2D%20byte%20numbers%20in,(at%20the%20lower%20memory%20address).",
+          "fragmentUnique": true,
+          "quoteOriginal": "All multi- byte numbers in the format described here are stored with the least significant byte first (at the lower memory address).",
+          "recordedOn": "2027-01-02"
+        }
+      },
+      "sectionSha256": "7e69de461cf5fb6581c722c237bdbf66d3ec2d292a2f4fa0e53b66a91389133b",
+      "sectionTitle": "Introduction"
+    },
+    "section-1.1": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "22a579d6d7c3f5adb36d5be79e186e3be8850972": {
+          "fragment": ":~:text=can%20be%20produced%20or%20consumed%2C,structures%2C%20such%20as%20Unix%20filters.",
+          "fragmentUnique": true,
+          "quoteOriginal": "can be produced or consumed, even for an arbitrarily long, sequentially presented input data stream, using only an a priori bounded amount of intermediate storage; hence, it can be used in data communications or similar structures, such as Unix filters.",
+          "recordedOn": "2027-01-02"
+        },
+        "30d53cdfa78fb89bd726fd8c5e2c8f7095d493c3": {
+          "fragment": ":~:text=The%20data%20format%20defined%20by,random%20access%20to%20compressed%20data.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The data format defined by this specification does not attempt to: * allow random access to compressed data.",
+          "recordedOn": "2027-01-02"
+        },
+        "785c9e25c0aa5d65ca82f6a64663e866509663fc": {
+          "fragment": ":~:text=compresses%20data%20with%20a%20compression,faster%20than%20current%20LZMA%20implementations.",
+          "fragmentUnique": true,
+          "quoteOriginal": "compresses data with a compression ratio comparable to the best currently available general-purpose compression methods, in particular, considerably better than the gzip program. * decompresses much faster than current LZMA implementations.",
+          "recordedOn": "2027-01-02"
+        },
+        "9fae2092777fc00363e4b1975b89d3cdfae9124b": {
+          "fragment": "",
+          "fragmentUnique": false,
+          "quoteOriginal": "The purpose of this specification is to define a lossless compressed data format that: * is independent of CPU type, operating system, file system, and character set; hence, it can be used for interchange.",
+          "recordedOn": "2027-01-02"
+        }
+      },
+      "sectionSha256": "41ea6848bd7cc16155534f4cee78a3e74ae9485c921fa937cf647c4165b49071",
+      "sectionTitle": "Purpose"
+    },
+    "section-11.3": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "53c08b9d95b5746d41d2564aae13a9925c40d175": {
+          "fragment": ":~:text=Second%2C%20it%20is%20useful%20when,therefore%20be%20transferred%20very%20cheaply.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Second, it is useful when doing differential transfer of compressed data. If a sequence of uncompressed bytes is unchanged and compressed independently from previous data, then the compressed representation may also be unchanged and can therefore be transferred very cheaply.",
+          "recordedOn": "2027-01-02"
+        }
+      },
+      "sectionSha256": "97bbc87bfc0b27dfdd2fe25cc3ec7f88c3eba6af6f21fad7bca9ef43236bb378",
+      "sectionTitle": "Creating Self-Contained Parts within the Compressed Data"
+    },
+    "section-12": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "42cec7115359c1f0f481fdba21ffb9018c50f71a": {
+          "fragment": ":~:text=In%20addition%20to%20the%20size,sanity%2Dcheck%20on%20these%20two%20parameters.",
+          "fragmentUnique": true,
+          "quoteOriginal": "In addition to the size of the compressed data, the amount of CPU, memory, and storage required to decompress a single compressed meta-block within a brotli stream is controlled by the following two parameters: the size of the uncompressed meta-block, which is encoded at the start of the compressed meta-block, and the size of the sliding window, which is encoded at the start of the brotli stream. Decompressor implementations in systems where memory or storage is constrained should perform a sanity-check on these two parameters.",
+          "recordedOn": "2027-01-02"
+        },
+        "5a64fd0999659c1a7ca6ca97d68c137743f95362": {
+          "fragment": ":~:text=Therefore%2C%20decompressor%20implementations%20should%20perform,compressed%20stream%20and%20derivatives%20thereof.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Therefore, decompressor implementations should perform bounds-checking for each memory access that result from values decoded from the compressed stream and derivatives thereof.",
+          "recordedOn": "2027-01-02"
+        }
+      },
+      "sectionSha256": "590904cbb07993a11f449f16856e3cd35b211a798aeb3d5cd5cdcfdf2d146f61",
+      "sectionTitle": "Security Considerations"
+    },
+    "section-3.2": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "8aede9c6330909b9b51be92689b8b390f7e592fb": {
+          "fragment": ":~:text=Given%20this%20rule%2C%20we%20can,to%20determine%20the%20actual%20codes.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Given this rule, we can define the canonical prefix code for an alphabet just by giving the bit lengths of the codes for each symbol of the alphabet in order; this is sufficient to determine the actual codes.",
+          "recordedOn": "2027-01-02"
+        },
+        "8b33db0ef54ecd7d468aff4d171bc9279c87bb7b": {
+          "fragment": ":~:text=The%20prefix%20codes%20used%20for,codes%20lexicographically%20precede%20longer%20codes.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The prefix codes used for each alphabet in the brotli format are canonical prefix codes, which have two additional rules: * All codes of a given bit length have lexicographically consecutive values, in the same order as the symbols they represent; * Shorter codes lexicographically precede longer codes.",
+          "recordedOn": "2027-01-02"
+        }
+      },
+      "sectionSha256": "11f15bb7f135d1cf819a35412afa0ff76f71b1b8ec2ed9bec05bf1b9a26607db",
+      "sectionTitle": "Use of Prefix Coding in the Brotli Format"
+    }
+  },
+  "specTitle": null,
+  "statusText": null,
+  "url": "https://www.rfc-editor.org/rfc/rfc7932.html"
+}

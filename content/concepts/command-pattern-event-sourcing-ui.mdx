@@ -14,8 +14,8 @@ sources:
   - "https://redux.js.org/understanding/thinking-in-redux/three-principles"
   - "https://developer.mozilla.org/en-US/docs/Web/API/Structured_clone_algorithm"
   - "https://martinfowler.com/eaaDev/EventSourcing.html"
-last_verified_at: "2026-11-16"
-proof_status: unverified
+last_verified_at: "2027-01-02"
+proof_status: proven
 keywords:
   - "command-pattern"
   - "event-sourcing"
@@ -26,19 +26,19 @@ keywords:
 
 ## TL;DR
 
-In-place state mutations erase the causal history that triggered a UI bug, making production corruption irreproducible. Recording every user intent as a serializable command in an append-only log enables deterministic replay, [Undo/Redo](/concepts/undo-redo-structural-sharing), and bug-report time-travel debugging.
+<C id="command-pattern-event-sourcing-ui/command-log-replay-order-determinism">Replaying cloned command logs through a pure reducer yields identical state on repeated runs, while reordering non-commutative commands changes the final state.</C>
 
 ## Interactive Lab
 
-Trace command capture, pure reducer replay, and cursor scrubbing in `StepMachineLab`.
+<Experiment id="command-log-replay-determinism" />
 
 ## Under the Hood
 
-Event sourcing treats current UI state as a pure left-fold (`reduce`) over an ordered log of immutable commands starting from `initialState`. Replaying the exact sequence on another machine produces bit-identical state only if reducers remain deterministic.
+1. **Snapshot Serialization Constraints**: <C id="command-pattern-event-sourcing-ui/structured-serialize-symbol-throws">Serializing a `Symbol` via `StructuredSerializeInternal` throws a `DataCloneError` `DOMException`, preventing non-serializable values in command snapshots.</C> <C id="command-pattern-event-sourcing-ui/structured-serialize-detached-buffer-throws">Attempting to serialize a detached `ArrayBuffer` causes `StructuredSerializeInternal` to throw a `DataCloneError` `DOMException`.</C> <C id="command-pattern-event-sourcing-ui/array-buffer-cloning-copies-bytes">Serializing a non-shared `ArrayBuffer` allocates a new byte block and copies the source bytes, isolating command snapshots from later mutation.</C>
+2. **JSON Command Persistence**: <C id="command-pattern-event-sourcing-ui/json-stringify-omits-undefined-properties">`SerializeJSONObject` omits any object property whose `SerializeJSONProperty` result is `undefined`.</C> <C id="command-pattern-event-sourcing-ui/json-parse-realizes-plain-values">`JSON.parse` realizes JSON values as ordinary ECMAScript objects, `Array` instances, Strings, Numbers, Booleans, and `null`.</C>
+3. **Aliasing Isolation**: <C id="command-pattern-event-sourcing-ui/snapshot-isolation-prevents-aliasing">Cloning binary payloads via `structuredClone` isolates archived commands from subsequent mutations because non-shared `ArrayBuffer` instances are copied into new byte blocks.</C>
 
-1. **Pure command objects**: Serialize `{ type, payload, timestamp, seq }` without class instances, functions, or DOM nodes.
-2. **Deterministic reducers**: Read `Date.now()` or `crypto.randomUUID()` at command creation time, never inside the reducer, so replay never diverges.
-3. **Checkpoint snapshots**: Pair the log with periodic [CRDT](/concepts/local-first-sync-crdt) or structural-sharing checkpoints every $N$ commands so scrubbing to index 10,000 skips replaying from zero.
+<SpecQuote claim="command-pattern-event-sourcing-ui/array-buffer-cloning-copies-bytes" />
 
 ```ts
 type Cmd = { type: 'ADD'; delta: number } | { type: 'SET'; value: number };
@@ -55,11 +55,16 @@ function replay(commands: Cmd[], targetIndex: number, initial = 0): number {
 
 ## Problem Genealogy
 
-- **2014–2016 (Elm Architecture & Redux DevTools)**: Introduced time-travel debugging by keeping actions pure and serializable, though storing unbounded action histories leaked hundreds of megabytes in long sessions.
-- **2018+ (Design Tools & Multiplayer Editors)**: Combined bounded command logs with periodic snapshots and inverse patches for sub-millisecond scrubbing.
+<C id="command-pattern-event-sourcing-ui/json-parse-realizes-plain-values">Persisting command logs as JSON turns serialized commands back into plain objects, arrays, strings, numbers, booleans, and `null` during replay.</C>
 
 ## Production Pitfalls
 
-- **Browser tab hits 2 GB OOM after 4 hours in a canvas editor**: Retaining every mouse-move command and full-document snapshot in memory leaks unbounded heap; coalesce continuous gestures and cap log length with periodic checkpoints.
-- **Time-travel replay produces different state than live session**: Calling `Math.random()` or reading `window.innerWidth` inside the reducer breaks determinism on replay.
-- **When not to use client event sourcing**: For simple CRUD forms, ephemeral hover/scroll UI, or high-frequency 120 Hz pointer streams without coalescing, storing an append-only command log wastes heap memory and CPU on replay.
+<Advice>
+Store plain serializable command objects, capture timestamps at creation time, pair long logs with periodic snapshots, and coalesce continuous pointer gestures. See also [Undo/Redo](/concepts/undo-redo-structural-sharing) and [Local-First Sync](/concepts/local-first-sync-crdt).
+</Advice>
+
+### When not to use
+
+<Advice>
+Skip append-only command logs for simple CRUD forms or high-frequency input streams without coalescing.
+</Advice>

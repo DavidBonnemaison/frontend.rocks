@@ -36,7 +36,7 @@
           "fragment": ":~:text=After%20parsing%2C%20JSON%20objects%20are,Strings%2C%20Numbers%2C%20Booleans%2C%20and%20null.",
           "fragmentUnique": true,
           "quoteOriginal": "After parsing, JSON objects are realized as ECMAScript objects. JSON arrays are realized as ECMAScript Array instances. JSON strings, numbers, booleans, and null are realized as ECMAScript Strings, Numbers, Booleans, and null.",
-          "recordedOn": "2027-01-01"
+          "recordedOn": "2027-01-02"
         },
         "b4d3709f9f31da469502b6a33a1b31f248eabfe4": {
           "fragment": ":~:text=The%20optional%20reviver%20parameter%20is,value%2C%20and%20a%20context%20object).",
@@ -61,7 +61,7 @@
           "fragment": ":~:text=For%20each%20element%20propertyKey%20of,then%20Let%20member%20be%20QuoteJSONString(propertyKey).",
           "fragmentUnique": true,
           "quoteOriginal": "For each element propertyKey of keys, do Let stringP be ? SerializeJSONProperty(state, propertyKey, value). If stringP is not undefined, then Let member be QuoteJSONString(propertyKey).",
-          "recordedOn": "2027-01-01"
+          "recordedOn": "2027-01-02"
         }
       },
       "sectionSha256": "691ccdcb5745f5c1e99254ede75dfb4b7eb1d61f2567c0598df8772f003b88d9",

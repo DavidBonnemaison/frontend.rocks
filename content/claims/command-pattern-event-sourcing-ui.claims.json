@@ -2,25 +2,83 @@
   "pageId": "command-pattern-event-sourcing-ui",
   "claims": [
     {
-      "id": "command-pattern-event-sourcing-ui/spec-event-sourcing-pattern-1",
+      "id": "command-pattern-event-sourcing-ui/structured-serialize-symbol-throws",
       "type": "normative",
-      "statement": "Capture all changes to an application state as a sequence of events, allowing current state to be rebuilt deterministically by replaying the log.",
+      "statement": "Serializing a Symbol via StructuredSerializeInternal throws a DataCloneError DOMException, preventing non-serializable values in command snapshots.",
       "proof": {
         "kind": "spec-quote",
-        "url": "https://martinfowler.com/eaaDev/EventSourcing.html",
-        "anchor": "__unanchored__",
-        "quote": "Capture all changes to an application state as a sequence of events, allowing current state to be rebuilt deterministically by replaying the log."
+        "url": "https://html.spec.whatwg.org/multipage/structured-data.html",
+        "anchor": "structuredserializeinternal",
+        "quote": "If value is a Symbol, then throw a \"DataCloneError\" DOMException."
       }
     },
     {
-      "id": "command-pattern-event-sourcing-ui/spec-pure-reducers-serializable-actions-2",
+      "id": "command-pattern-event-sourcing-ui/structured-serialize-detached-buffer-throws",
       "type": "normative",
-      "statement": "Changes are made with pure functions that take the previous state and an action and return the next state without side effects.",
+      "statement": "Attempting to serialize a detached ArrayBuffer causes StructuredSerializeInternal to throw a DataCloneError DOMException.",
       "proof": {
         "kind": "spec-quote",
-        "url": "https://redux.js.org/understanding/thinking-in-redux/three-principles",
-        "anchor": "__unanchored__",
-        "quote": "Changes are made with pure functions that take the previous state and an action and return the next state without side effects."
+        "url": "https://html.spec.whatwg.org/multipage/structured-data.html",
+        "anchor": "structuredserializeinternal",
+        "quote": "If IsDetachedBuffer(value) is true, then throw a \"DataCloneError\" DOMException."
+      }
+    },
+    {
+      "id": "command-pattern-event-sourcing-ui/array-buffer-cloning-copies-bytes",
+      "type": "normative",
+      "statement": "Serializing a non-shared ArrayBuffer allocates a new byte block and copies the source bytes, isolating command snapshots from later mutation.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/structured-data.html",
+        "anchor": "structuredserializeinternal",
+        "quote": "Let size be value.[[ArrayBufferByteLength]]. Let dataCopy be ? CreateByteDataBlock(size). Perform CopyDataBlockBytes(dataCopy, 0, value.[[ArrayBufferData]], 0, size)."
+      }
+    },
+    {
+      "id": "command-pattern-event-sourcing-ui/json-stringify-omits-undefined-properties",
+      "type": "normative",
+      "statement": "SerializeJSONObject omits any object property whose SerializeJSONProperty result is undefined.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://tc39.es/ecma262/multipage/structured-data.html",
+        "anchor": "sec-serializejsonobject",
+        "quote": "For each element propertyKey of keys, do Let stringP be ? SerializeJSONProperty(state, propertyKey, value). If stringP is not undefined, then Let member be QuoteJSONString(propertyKey)."
+      }
+    },
+    {
+      "id": "command-pattern-event-sourcing-ui/json-parse-realizes-plain-values",
+      "type": "normative",
+      "statement": "JSON.parse realizes JSON values as ordinary ECMAScript objects, Array instances, Strings, Numbers, Booleans, and null.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://tc39.es/ecma262/multipage/structured-data.html",
+        "anchor": "sec-json.parse",
+        "quote": "After parsing, JSON objects are realized as ECMAScript objects. JSON arrays are realized as ECMAScript Array instances. JSON strings, numbers, booleans, and null are realized as ECMAScript Strings, Numbers, Booleans, and null."
+      }
+    },
+    {
+      "id": "command-pattern-event-sourcing-ui/command-log-replay-order-determinism",
+      "type": "observable",
+      "statement": "Replaying cloned command logs through a pure reducer yields identical state on repeated runs, while reordering non-commutative commands changes the final state.",
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "command-log-replay-determinism",
+        "expectKeys": [
+          "command-order-determines-state"
+        ]
+      }
+    },
+    {
+      "id": "command-pattern-event-sourcing-ui/snapshot-isolation-prevents-aliasing",
+      "type": "derived",
+      "statement": "Cloning binary payloads via structuredClone isolates archived commands from subsequent mutations because non-shared ArrayBuffers are copied into new byte blocks.",
+      "proof": {
+        "kind": "derived",
+        "from": [
+          "command-pattern-event-sourcing-ui/array-buffer-cloning-copies-bytes",
+          "command-pattern-event-sourcing-ui/command-log-replay-order-determinism"
+        ],
+        "reasoning": "Because structured serialization allocates a fresh byte block and copies source bytes rather than sharing references, mutating an original buffer after logging cannot corrupt replay."
       }
     }
   ]
