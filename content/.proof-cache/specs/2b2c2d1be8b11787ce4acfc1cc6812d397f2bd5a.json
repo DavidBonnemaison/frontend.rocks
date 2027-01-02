@@ -307,6 +307,12 @@
     "dom-element-attachshadow": {
       "blockKind": "algorithm",
       "quotes": {
+        "1bcf0008d5c3e4417677827f7f25cfd78e405854": {
+          "fragment": ":~:text=registry%20to%20it.-,If%20registry%20is%20non%2Dnull%2C%20registry%E2%80%99s,then%20throw%20a%20%22NotSupportedError%22%20DOMException.",
+          "fragmentUnique": true,
+          "quoteOriginal": "If registry is non-null, registry’s is scoped is false, and registry is not this’s node document’s custom element registry, then throw a \"NotSupportedError\" DOMException.",
+          "recordedOn": "2027-01-02"
+        },
         "71c398278bc3a49e9dedf4d8230fe0118aaf0d32": {
           "fragment": ":~:text=Run%20attach%20a%20shadow%20root,registry.%20Return%20this%E2%80%99s%20shadow%20root.",
           "fragmentUnique": true,
@@ -507,17 +513,41 @@
     "interface-shadowroot": {
       "blockKind": "heading-section",
       "quotes": {
+        "1224c16d5bdf30a2f2b4ca88449f2ce12b33695d": {
+          "fragment": ":~:text=(%22manual%22%20or%20%22named%22).-,Shadow%20roots%20have%20an%20associated,is%20initially%20set%20to%20false.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Shadow roots have an associated clonable (a boolean). It is initially set to false.",
+          "recordedOn": "2027-01-02"
+        },
         "3433d4a8765278fd04ae3e9746b1ccb9a8afaf01": {
           "fragment": ":~:text=A%20shadow%20root%E2%80%99s%20get%20the,target%3B%20otherwise%20shadow%20root%E2%80%99s%20host.",
           "fragmentUnique": true,
           "quoteOriginal": "A shadow root’s get the parent algorithm, given event, returns null if event’s composed flag is unset and shadow root is the root of event’s path’s first event path item’s invocation target; otherwise shadow root’s host.",
           "recordedOn": "2027-01-01"
         },
+        "3e7bd6e9e9470b5028146ec3840418ca3f322320": {
+          "fragment": "",
+          "fragmentUnique": false,
+          "quoteOriginal": "enum ShadowRootMode { \"open\", \"closed\" };",
+          "recordedOn": "2027-01-02"
+        },
         "514217e2cd8cc902bd5b1efcf5da4d1bfebb6f61": {
           "fragment": ":~:text=A%20shadow%20root%E2%80%99s%20get%20the,target%3B%20otherwise%20shadow%20root%E2%80%99s%20host.",
           "fragmentUnique": true,
           "quoteOriginal": "A shadow root’s get the parent algorithm, given an event, returns null if event’s composed flag is unset and shadow root is the root of event’s path’s first event path item’s invocation target; otherwise shadow root’s host.",
           "recordedOn": "2026-12-06"
+        },
+        "b55cfe077231038f283f0a986a2c06f81b6ebdf3": {
+          "fragment": ":~:text=Shadow%20roots%E2%80%99s%20associated%20host%20is%20never%20null.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Shadow roots’s associated host is never null.",
+          "recordedOn": "2027-01-02"
+        },
+        "d7477714fcd008b78056ca6459b9557ee9a6cf5b": {
+          "fragment": ":~:text=(%22open%22%20or%20%22closed%22).-,Shadow%20roots%20have%20an%20associated,is%20initially%20set%20to%20false.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Shadow roots have an associated delegates focus (a boolean). It is initially set to false.",
+          "recordedOn": "2027-01-02"
         }
       },
       "sectionSha256": "f654c51ee4bdb498d0d069b035ce913d3c5488ef9cf1e74996800e5538ec693c",

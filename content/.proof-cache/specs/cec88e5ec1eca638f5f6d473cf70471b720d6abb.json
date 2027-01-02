@@ -1,0 +1,86 @@
+{
+  "family": "csswg",
+  "maturity": "editors-draft",
+  "schemaVersion": 2,
+  "sections": {
+    "algorithms": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "717ed53801fc798542b8bf6f0500555579b18d40": {
+          "fragment": ":~:text=Let%20targetDepth%20be%20result%20of,Else%20add%20observation%20to%20%5B%5BskippedTargets%5D%5D.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Let targetDepth be result of calculate depth for node for observation.target. If targetDepth is greater than depth then add observation to [[activeTargets]]. Else add observation to [[skippedTargets]].",
+          "recordedOn": "2027-01-02"
+        },
+        "d0d37aafed420b903dc79e4f93976066c30abc97": {
+          "fragment": ":~:text=Let%20event%20be%20a%20new,notifications.%22.%20Report%20the%20exception%20event.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Let event be a new ErrorEvent. Initialize event’s message slot to \"ResizeObserver loop completed with undelivered notifications.\". Report the exception event.",
+          "recordedOn": "2027-01-02"
+        }
+      },
+      "sectionSha256": "b4450355ee856cf289962a52c6f7227c5005bea19b25e5bc15dd6b508370b89d",
+      "sectionTitle": "Algorithms"
+    },
+    "callbackdef-resizeobservercallback": {
+      "blockKind": "enclosing-section",
+      "quotes": {
+        "9146d415d351ed86e90ad8d86931a6618a70a561": {
+          "fragment": ":~:text=ResizeObserverCallback-,callback%20ResizeObserverCallback%20%3D%20undefined%20(sequence%3CResizeObserverEntry%3E%20entries%2C%20ResizeObserver%20observer)%3B",
+          "fragmentUnique": true,
+          "quoteOriginal": "callback ResizeObserverCallback = undefined (sequence<ResizeObserverEntry> entries, ResizeObserver observer);",
+          "recordedOn": "2027-01-02"
+        }
+      },
+      "sectionSha256": "e2b9a778e20c0ff913acf3f151e5091cadd6f086af514221e54786430cee0cd0",
+      "sectionTitle": "ResizeObserverCallback"
+    },
+    "create-and-populate-a-resizeobserverentry": {
+      "blockKind": "enclosing-section",
+      "quotes": {
+        "9c8e3e618f0f4d504311259dab476628e0721e3d": {
+          "fragment": ":~:text=Set%20this.borderBoxSize%20slot%20to%20result,target%20and%20observedBox%20of%20%22device%2Dpixel%2Dcontent%2Dbox%22.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Set this.borderBoxSize slot to result of calculating box size given target and observedBox of \"border-box\". Set this.contentBoxSize slot to result of calculating box size given target and observedBox of \"content-box\". Set this.devicePixelContentBoxSize slot to result of calculating box size given target and observedBox of \"device-pixel-content-box\".",
+          "recordedOn": "2027-01-02"
+        }
+      },
+      "sectionSha256": "e33912a796e5ed2b69475bdbf5ba4cb7b9dcbfe111c86024b981f470ed26760e",
+      "sectionTitle": "Create and populate a ResizeObserverEntry"
+    },
+    "dictdef-resizeobserveroptions": {
+      "blockKind": "enclosing-section",
+      "quotes": {
+        "30b259b5afae6e48f96a294bcea8c9de68932e03": {
+          "fragment": ":~:text=disconnect()%20Clear%20the%20%5B%5BobservationTargets%5D%5D%20list.%20Clear%20the%20%5B%5BactiveTargets%5D%5D%20list.",
+          "fragmentUnique": true,
+          "quoteOriginal": "disconnect() Clear the [[observationTargets]] list. Clear the [[activeTargets]] list.",
+          "recordedOn": "2027-01-02"
+        },
+        "7627254b2c5346cdca511c6c468474c85620cda5": {
+          "fragment": ":~:text=If%20target%20is%20in%20%5B%5BobservationTargets%5D%5D,call%20unobserve()%20with%20argument%20target.",
+          "fragmentUnique": true,
+          "quoteOriginal": "If target is in [[observationTargets]] slot, call unobserve() with argument target.",
+          "recordedOn": "2027-01-02"
+        },
+        "7de66ea752b9ffa4abb0c9a96c33a6ccfcd49dc9": {
+          "fragment": ":~:text=the%20other%20sizes.-,dictionary%20ResizeObserverOptions%20%7B%20ResizeObserverBoxOptions%20box%20%3D%20%22content%2Dbox%22%3B%20%7D%3B",
+          "fragmentUnique": true,
+          "quoteOriginal": "dictionary ResizeObserverOptions { ResizeObserverBoxOptions box = \"content-box\"; };",
+          "recordedOn": "2027-01-02"
+        },
+        "f71eb73f4077ed50662f8ec525ce11b917767bdb": {
+          "fragment": ":~:text=MutationObserver%20and%20IntersectionObserver.-,enum%20ResizeObserverBoxOptions%20%7B%20%22border%2Dbox%22%2C%20%22content%2Dbox%22%2C%20%22device%2Dpixel%2Dcontent%2Dbox%22%20%7D%3B",
+          "fragmentUnique": true,
+          "quoteOriginal": "enum ResizeObserverBoxOptions { \"border-box\", \"content-box\", \"device-pixel-content-box\" };",
+          "recordedOn": "2027-01-02"
+        }
+      },
+      "sectionSha256": "de740c3677602261ef798ef9d2e5445eba9ba5f9b7cedcebd0d39277e262857e",
+      "sectionTitle": "ResizeObserver interface"
+    }
+  },
+  "specTitle": "Resize Observer Module Level 1",
+  "statusText": null,
+  "url": "https://drafts.csswg.org/resize-observer/"
+}
