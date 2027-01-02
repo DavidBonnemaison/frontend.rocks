@@ -2,14 +2,125 @@
   "pageId": "roving-tabindex-focus-order",
   "claims": [
     {
-      "id": "roving-tabindex-focus-order/spec-wai-aria-authoring-practices-guide-rovin-1",
+      "id": "roving-tabindex-focus-order/sequential-focus-omission-unreachable",
       "type": "normative",
-      "statement": "A composite widget places tabindex='0' on only its currently active descendant and tabindex='-1' on all other items, moving focus via Arrow keys so Tab exits the widget in one step.",
+      "statement": "If a focusable area is omitted from the sequential focus navigation order of its Document, it cannot be reached via sequential navigation.",
       "proof": {
         "kind": "spec-quote",
-        "url": "https://www.w3.org/WAI/ARIA/apg/practices/keyboard-interface/",
-        "anchor": "kbd_roving_tabindex",
-        "quote": "A composite widget places tabindex='0' on only its currently active descendant and tabindex='-1' on all other items, moving focus via Arrow keys so Tab exits the widget in one step."
+        "url": "https://html.spec.whatwg.org/multipage/interaction.html",
+        "anchor": "sequential-focus-navigation",
+        "quote": "If a focusable area is omitted from the sequential focus navigation order of its Document, then it is unreachable via sequential focus navigation."
+      }
+    },
+    {
+      "id": "roving-tabindex-focus-order/negative-tabindex-removes-from-sequential-navigation",
+      "type": "normative",
+      "statement": "Setting a negative integer tabindex keeps an element as a focusable area but directs user agents to omit it from sequential focus scopes.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/interaction.html",
+        "anchor": "the-tabindex-attribute:hidden-state-(type=hidden)",
+        "quote": "If the value is a negative integer The user agent must consider the element as a focusable area, but should omit the element from any tabindex-ordered focus navigation scope."
+      }
+    },
+    {
+      "id": "roving-tabindex-focus-order/zero-tabindex-enables-sequential-focus-in-tree-order",
+      "type": "normative",
+      "statement": "A tabindex value of zero allows an element to be sequentially focusable in shadow-including tree order alongside other zero-value elements.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/interaction.html",
+        "anchor": "the-tabindex-attribute:hidden-state-(type=hidden)",
+        "quote": "If the value is a zero The user agent must allow the element to be considered as a focusable area and should allow the element and any focusable areas that have the element as their DOM anchor to be sequentially focusable. The relative ordering within a tabindex-ordered focus navigation scope for elements and focusable areas that belong to the same focus navigation scope and whose tabindex value is zero should be in shadow-including tree order."
+      }
+    },
+    {
+      "id": "roving-tabindex-focus-order/positive-tabindex-orders-before-zero-and-unspecified",
+      "type": "normative",
+      "statement": "Elements with positive tabindex values are ordered ahead of focusable elements whose tabindex is omitted, invalid, or zero or less.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/interaction.html",
+        "anchor": "the-tabindex-attribute:hidden-state-(type=hidden)",
+        "quote": "before any focusable area whose DOM anchor is an element whose tabindex attribute has been omitted or whose value, when parsed, returns an error, before any focusable area whose DOM anchor is an element whose tabindex attribute has a value less than or equal to zero"
+      }
+    },
+    {
+      "id": "roving-tabindex-focus-order/focus-options-prevent-scroll-default-false",
+      "type": "normative",
+      "statement": "Calling the programmatic focus method without preventScroll scrolls the target element into view by default.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/interaction.html",
+        "anchor": "focus-management-apis:dom-focusoptions-focusvisible",
+        "quote": "If focusUpdated is true and options[\"preventScroll\"] is false, then scroll a target into view given this, \"auto\", \"center\", and \"center\"."
+      }
+    },
+    {
+      "id": "roving-tabindex-focus-order/tabindex-global-attribute-support",
+      "type": "support",
+      "statement": "`html.global_attributes.tabindex` is supported in Chrome 1, Chrome Android 18, Edge 12, Firefox 1.5, Firefox Android 4, Safari 3.1 and Safari iOS 2.",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "html.global_attributes.tabindex"
+      }
+    },
+    {
+      "id": "roving-tabindex-focus-order/htmlelement-tabindex-idl-support",
+      "type": "support",
+      "statement": "`api.HTMLElement.tabIndex` is supported in Chrome 1, Chrome Android 18, Edge 18, Firefox 1, Firefox Android 4, Safari 3.1 and Safari iOS 2.",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "api.HTMLElement.tabIndex"
+      }
+    },
+    {
+      "id": "roving-tabindex-focus-order/arrow-key-focus-movement-behavior",
+      "type": "observable",
+      "statement": "Moving focus across siblings via programmatic focus on Arrow key presses updates document.activeElement without triggering native tab stops.",
+      "scope": {
+        "engines": [
+          "firefox"
+        ]
+      },
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "roving-tabindex-arrow-navigation",
+        "expectKeys": [
+          "arrow-press-one-step",
+          "arrow-press-two-steps"
+        ]
+      }
+    },
+    {
+      "id": "roving-tabindex-focus-order/all-zero-tabindex-creates-multiple-tab-stops",
+      "type": "observable",
+      "statement": "Configuring every child item with tabindex='0' forces sequential Tab navigation through each individual child rather than skipping them.",
+      "scope": {
+        "engines": [
+          "firefox"
+        ]
+      },
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "tabindex-sequential-navigation",
+        "expectKeys": [
+          "visits-every-child"
+        ]
+      }
+    },
+    {
+      "id": "roving-tabindex-focus-order/roving-tabindex-reduces-composite-to-single-tab-stop",
+      "type": "derived",
+      "statement": "Assigning tabindex='0' to exactly one active item while giving all sibling items tabindex='-1' collapses a composite widget into a single Tab stop.",
+      "proof": {
+        "kind": "derived",
+        "from": [
+          "roving-tabindex-focus-order/sequential-focus-omission-unreachable",
+          "roving-tabindex-focus-order/negative-tabindex-removes-from-sequential-navigation",
+          "roving-tabindex-focus-order/zero-tabindex-enables-sequential-focus-in-tree-order"
+        ],
+        "reasoning": "Since negative tabindex omits elements from sequential focus order while zero includes them, keeping one item at 0 and siblings at -1 ensures only the active item is reachable via Tab."
       }
     }
   ]

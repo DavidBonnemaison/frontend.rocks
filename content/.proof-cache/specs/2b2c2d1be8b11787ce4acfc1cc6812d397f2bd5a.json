@@ -304,6 +304,19 @@
       "sectionSha256": "7420ddd29a5f0fe85dcb87ba545ce5c783a8fe82f5337140b5d76013c86a3953",
       "sectionTitle": null
     },
+    "dom-element-attachshadow": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "71c398278bc3a49e9dedf4d8230fe0118aaf0d32": {
+          "fragment": ":~:text=Run%20attach%20a%20shadow%20root,registry.%20Return%20this%E2%80%99s%20shadow%20root.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Run attach a shadow root with this, init[\"mode\"], init[\"delegatesFocus\"], init[\"serializable\"], init[\"slotAssignment\"], init[\"clonable\"], and registry. Return this’s shadow root.",
+          "recordedOn": "2027-01-01"
+        }
+      },
+      "sectionSha256": "2061f863320edd2922f3356ca7cc488e854487e615c357957faa89f903624adf",
+      "sectionTitle": null
+    },
     "dom-element-closest": {
       "blockKind": "algorithm",
       "quotes": {
@@ -594,6 +607,55 @@
       "sectionSha256": "2db7fedfff738dd5fad00bf215f1abc969d0ad451d6caf46db09e78c17de8ced",
       "sectionTitle": null
     },
+    "retarget": {
+      "blockKind": "enclosing-section",
+      "quotes": {
+        "03eac2e75939d0bd59229088b4d89ebf18554cc2": {
+          "fragment": ":~:text=To%20retarget%20A%20(an%20object),A%20to%20A%E2%80%99s%20root%E2%80%99s%20host.",
+          "fragmentUnique": true,
+          "quoteOriginal": "To retarget A (an object) against B (an object), repeat these steps until they return an object: If one of the following is true A is not a node A’s root is not a shadow root B is a node and A’s root is a shadow-including inclusive ancestor of B then return A. Set A to A’s root’s host.",
+          "recordedOn": "2027-01-01"
+        },
+        "07c568f1fea7ca45146c7607cfeb665dd55c0f94": {
+          "fragment": ":~:text=Shadow%20roots%20have%20an%20associated%20mode%20(%22open%22%20or%20%22closed%22).",
+          "fragmentUnique": true,
+          "quoteOriginal": "Shadow roots have an associated mode (\"open\" or \"closed\").",
+          "recordedOn": "2027-01-01"
+        },
+        "1224c16d5bdf30a2f2b4ca88449f2ce12b33695d": {
+          "fragment": ":~:text=(%22manual%22%20or%20%22named%22).-,Shadow%20roots%20have%20an%20associated,is%20initially%20set%20to%20false.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Shadow roots have an associated clonable (a boolean). It is initially set to false.",
+          "recordedOn": "2027-01-01"
+        },
+        "3433d4a8765278fd04ae3e9746b1ccb9a8afaf01": {
+          "fragment": ":~:text=A%20shadow%20root%E2%80%99s%20get%20the,target%3B%20otherwise%20shadow%20root%E2%80%99s%20host.",
+          "fragmentUnique": true,
+          "quoteOriginal": "A shadow root’s get the parent algorithm, given event, returns null if event’s composed flag is unset and shadow root is the root of event’s path’s first event path item’s invocation target; otherwise shadow root’s host.",
+          "recordedOn": "2027-01-01"
+        },
+        "4fae01d9e449b76d9bf5011b9ca1e764291ad739": {
+          "fragment": "",
+          "fragmentUnique": false,
+          "quoteOriginal": "Shadow roots have an associated serializable (a boolean). It is initially set to false.",
+          "recordedOn": "2027-01-01"
+        },
+        "b55cfe077231038f283f0a986a2c06f81b6ebdf3": {
+          "fragment": ":~:text=Shadow%20roots%E2%80%99s%20associated%20host%20is%20never%20null.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Shadow roots’s associated host is never null.",
+          "recordedOn": "2027-01-01"
+        },
+        "d7477714fcd008b78056ca6459b9557ee9a6cf5b": {
+          "fragment": ":~:text=(%22open%22%20or%20%22closed%22).-,Shadow%20roots%20have%20an%20associated,is%20initially%20set%20to%20false.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Shadow roots have an associated delegates focus (a boolean). It is initially set to false.",
+          "recordedOn": "2027-01-01"
+        }
+      },
+      "sectionSha256": "f654c51ee4bdb498d0d069b035ce913d3c5488ef9cf1e74996800e5538ec693c",
+      "sectionTitle": "Interface ShadowRoot"
+    },
     "set-the-canceled-flag": {
       "blockKind": "enclosing-section",
       "quotes": {
@@ -612,6 +674,31 @@
       },
       "sectionSha256": "729fd859762af852444cbf3007050f870f290cc0e7c206ea78379ec7bd633feb",
       "sectionTitle": "Interface Event"
+    },
+    "shadow-trees": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "223c534e1a6ff58722ca158a0a090e1916ed8f26": {
+          "fragment": ":~:text=A%20shadow%20tree%20is%20a,tree%20is%20therefore%20never%20alone.",
+          "fragmentUnique": true,
+          "quoteOriginal": "A shadow tree is a node tree whose root is a shadow root. A shadow root is always attached to another node tree through its host. A shadow tree is therefore never alone.",
+          "recordedOn": "2027-01-01"
+        },
+        "c89371261b6efe6f9566e5d685774311967cd1db": {
+          "fragment": "",
+          "fragmentUnique": false,
+          "quoteOriginal": "A slot has an associated name (a string). Unless stated otherwise it is the empty string.",
+          "recordedOn": "2027-01-01"
+        },
+        "cb10305103f9383a325a4921cd7b69dd26b7ebbb": {
+          "fragment": ":~:text=Element%20and%20Text%20nodes%20are%20slottables.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Element and Text nodes are slottables.",
+          "recordedOn": "2027-01-01"
+        }
+      },
+      "sectionSha256": "0d5fe6c0b7cad5ba111448fa1f2151a48798b1c79f33dfae9545b41f68ad8ee0",
+      "sectionTitle": "Shadow tree"
     }
   },
   "specTitle": "DOM",

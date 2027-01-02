@@ -2,14 +2,157 @@
   "pageId": "requestanimationframe-vsync",
   "claims": [
     {
-      "id": "requestanimationframe-vsync/spec-8-12-animation-frames-1",
+      "id": "requestanimationframe-vsync/raf-callback-identifier-increments-per-registration",
       "type": "normative",
-      "statement": "Animation frame callbacks are invoked during the update the rendering step of the event loop, receiving a high-resolution DOMHighResTimeStamp.",
+      "statement": "Calling requestAnimationFrame increments the target object's animation frame callback identifier by one and stores the callback under that handle in its callbacks map.",
       "proof": {
         "kind": "spec-quote",
         "url": "https://html.spec.whatwg.org/multipage/imagebitmap-and-animations.html",
         "anchor": "animation-frames",
-        "quote": "Animation frame callbacks are invoked during the update the rendering step of the event loop, receiving a high-resolution DOMHighResTimeStamp."
+        "quote": "Increment target's animation frame callback identifier by one, and let handle be the result. Let callbacks be target's map of animation frame callbacks. Set callbacks[handle] to callback. Return handle."
+      }
+    },
+    {
+      "id": "requestanimationframe-vsync/raf-target-object-resolution",
+      "type": "normative",
+      "statement": "For a Window, the AnimationFrameProvider target object storing the callbacks map is the Window's associated Document, while for a DedicatedWorkerGlobalScope it is the worker scope itself.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/imagebitmap-and-animations.html",
+        "anchor": "animation-frames",
+        "quote": "If the AnimationFrameProvider is a Window The Window's associated Document If the AnimationFrameProvider is a DedicatedWorkerGlobalScope The DedicatedWorkerGlobalScope"
+      }
+    },
+    {
+      "id": "requestanimationframe-vsync/cancel-animation-frame-removes-handle",
+      "type": "normative",
+      "statement": "Calling cancelAnimationFrame removes the callback associated with the given handle from the target object's map of animation frame callbacks.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/imagebitmap-and-animations.html",
+        "anchor": "animation-frames",
+        "quote": "Let callbacks be this's target object's map of animation frame callbacks. Remove callbacks[handle]."
+      }
+    },
+    {
+      "id": "requestanimationframe-vsync/raf-callbacks-removed-prior-to-invocation",
+      "type": "normative",
+      "statement": "When running animation frame callbacks, each callback is removed from the callbacks map immediately before being invoked with the timestamp.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/imagebitmap-and-animations.html",
+        "anchor": "animation-frames",
+        "quote": "For each handle in callbackHandles, if handle exists in callbacks: Let callback be callbacks[handle]. Remove callbacks[handle]. Invoke callback with « now » and \"report\"."
+      }
+    },
+    {
+      "id": "requestanimationframe-vsync/raf-callbacks-snapshot-handles",
+      "type": "normative",
+      "statement": "Animation frame callback execution snapshots the list of registered callback handles before iterating, ensuring callbacks scheduled during execution run in a subsequent frame.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/imagebitmap-and-animations.html",
+        "anchor": "animation-frames",
+        "quote": "Let callbacks be target's map of animation frame callbacks. Let callbackHandles be the result of getting the keys of callbacks. For each handle in callbackHandles, if handle exists in callbacks:"
+      }
+    },
+    {
+      "id": "requestanimationframe-vsync/raf-renders-idle-deadline-calculation",
+      "type": "normative",
+      "statement": "If a window has pending renders or non-empty animation frame callbacks, idle period deadline calculation factors in the render deadline computed from the refresh rate.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/webappapis.html",
+        "anchor": "event-loop-processing-model",
+        "quote": "If windowInSameLoop's map of animation frame callbacks is not empty, or if the user agent believes that the windowInSameLoop might have pending rendering updates, set hasPendingRenders to true."
+      }
+    },
+    {
+      "id": "requestanimationframe-vsync/dedicated-worker-raf-updates-rendering",
+      "type": "normative",
+      "statement": "In a worker event loop for a DedicatedWorkerGlobalScope with rendering updates, the user agent passes high resolution time to the animation frame callbacks and updates worker rendering.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/webappapis.html",
+        "anchor": "event-loop-processing-model",
+        "quote": "Run the animation frame callbacks for that DedicatedWorkerGlobalScope, passing in now as the timestamp. Update the rendering of that dedicated worker to reflect the current state."
+      }
+    },
+    {
+      "id": "requestanimationframe-vsync/window-request-animation-frame-support",
+      "type": "support",
+      "statement": "requestAnimationFrame() is Baseline Widely available (since 2018-01-29).",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "api.Window.requestAnimationFrame",
+        "webFeatureId": "request-animation-frame"
+      }
+    },
+    {
+      "id": "requestanimationframe-vsync/window-cancel-animation-frame-support",
+      "type": "support",
+      "statement": "`api.Window.cancelAnimationFrame` is supported in Chrome 24, Chrome Android 25, Edge 12, Firefox 23, Firefox Android 23, Safari 7 and Safari iOS 7.",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "api.Window.cancelAnimationFrame"
+      }
+    },
+    {
+      "id": "requestanimationframe-vsync/dedicated-worker-request-animation-frame-support",
+      "type": "support",
+      "statement": "`api.DedicatedWorkerGlobalScope.requestAnimationFrame` is supported in Chrome 69, Chrome Android 69, Edge 79, Firefox 99, Firefox Android 99, Safari 16.4 and Safari iOS 16.4.",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "api.DedicatedWorkerGlobalScope.requestAnimationFrame"
+      }
+    },
+    {
+      "id": "requestanimationframe-vsync/raf-shared-timestamp-across-same-frame-callbacks",
+      "type": "observable",
+      "statement": "Multiple requestAnimationFrame callbacks queued within the same frame cycle receive the exact same timestamp argument regardless of elapsed execution time.",
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "raf-timestamp-same-frame",
+        "expectKeys": [
+          "same-frame-timestamp-identical"
+        ]
+      }
+    },
+    {
+      "id": "requestanimationframe-vsync/background-tab-throttles-raf-execution",
+      "type": "observable",
+      "statement": "Switching the browser tab to the background pauses or severely throttles the execution of requestAnimationFrame loops.",
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "raf-throttling-when-hidden",
+        "expectKeys": [
+          "hidden-state-throttles-raf"
+        ]
+      }
+    },
+    {
+      "id": "requestanimationframe-vsync/timer-vs-raf-rate-decoupling",
+      "type": "observable",
+      "statement": "A high-frequency setInterval or setTimeout loop can fire multiple times between consecutive requestAnimationFrame executions within a single frame interval.",
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "interval-ticks-per-animation-frame",
+        "expectKeys": [
+          "multiple-timer-ticks-per-frame"
+        ]
+      }
+    },
+    {
+      "id": "requestanimationframe-vsync/raf-self-scheduling-does-not-recurse-infinitely-in-same-frame",
+      "type": "derived",
+      "statement": "Scheduling requestAnimationFrame from inside a running callback cannot trigger an infinite synchronous loop in the current frame because execution operates over a key snapshot and drops each handle before invoking it.",
+      "proof": {
+        "kind": "derived",
+        "from": [
+          "requestanimationframe-vsync/raf-callbacks-removed-prior-to-invocation",
+          "requestanimationframe-vsync/raf-callbacks-snapshot-handles"
+        ],
+        "reasoning": "Because handles are snapshotted beforehand and newly added handles were not part of callbackHandles, callbacks registered during execution will not be visited until a future run."
       }
     }
   ]

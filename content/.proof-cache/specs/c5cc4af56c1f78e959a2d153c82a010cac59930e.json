@@ -10,7 +10,7 @@
           "fragment": ":~:text=Remove%20settings's%20realm%20execution%20context,empty%2C%20perform%20a%20microtask%20checkpoint.",
           "fragmentUnique": true,
           "quoteOriginal": "Remove settings's realm execution context from the JavaScript execution context stack. If the JavaScript execution context stack is now empty, perform a microtask checkpoint.",
-          "recordedOn": "2027-01-01"
+          "recordedOn": "2027-01-02"
         }
       },
       "sectionSha256": "e53d04df94c402cfed085a3f03b1816abcaf19120a69a2ff93ac71335253f8af",
@@ -23,13 +23,13 @@
           "fragment": ":~:text=to%20handle%20reentrancy.-,Each%20event%20loop%20has%20a,the%20queue%20a%20microtask%20algorithm.",
           "fragmentUnique": true,
           "quoteOriginal": "Each event loop has a microtask queue, which is a queue of microtasks, initially empty. A microtask is a colloquial way of referring to a task that was created via the queue a microtask algorithm.",
-          "recordedOn": "2027-01-01"
+          "recordedOn": "2027-01-02"
         },
         "cdcb23860cf2d36cd952101ef7a19bdc73db10f1": {
           "fragment": ":~:text=Per%20its%20source%20field%2C%20each,with%20a%20specific%20task%20queue.",
           "fragmentUnique": true,
           "quoteOriginal": "Per its source field, each task is defined as coming from a specific task source. For each event loop, every task source must be associated with a specific task queue.",
-          "recordedOn": "2027-01-01"
+          "recordedOn": "2027-01-02"
         }
       },
       "sectionSha256": "924a32ffeb63fc0547be7eea78cc9ae00bddcefdb4cf6b67b8e076a7bae84fcc",
@@ -42,7 +42,7 @@
           "fragment": ":~:text=The%20crossOriginIsolated%20getter%20steps%20are,settings%20object's%20cross%2Dorigin%20isolated%20capability.",
           "fragmentUnique": true,
           "quoteOriginal": "The crossOriginIsolated getter steps are to return this's relevant settings object's cross-origin isolated capability.",
-          "recordedOn": "2027-01-01"
+          "recordedOn": "2027-01-02"
         }
       },
       "sectionSha256": "4ea00fa32b5d6ac2a17ad080b49cfa80aacd5aaf3eb2b17fdec7f38e1315cf02",
@@ -55,25 +55,25 @@
           "fragment": ":~:text=When%20we%20run%20a%20classic,script%20in%20question%20is%20pushed.",
           "fragmentUnique": true,
           "quoteOriginal": "When we run a classic script or run a module script, this execution context becomes the top of the JavaScript execution context stack, on top of which another execution context specific to the script in question is pushed.",
-          "recordedOn": "2027-01-01"
+          "recordedOn": "2027-01-02"
         },
         "b848ee640fa94f8bee2eaf1fa1d8bac9fa081a7f": {
           "fragment": ":~:text=A%20module%20map%20A%20module,used%20when%20importing%20JavaScript%20modules.",
           "fragmentUnique": true,
           "quoteOriginal": "A module map A module map that is used when importing JavaScript modules.",
-          "recordedOn": "2027-01-01"
+          "recordedOn": "2027-01-02"
         },
         "f1e78a181dd7e8cdece55a5cac770ad0618de9bd": {
           "fragment": ":~:text=A%20realm%20execution%20context%20A,scripts%20in%20a%20given%20realm.",
           "fragmentUnique": true,
           "quoteOriginal": "A realm execution context A JavaScript execution context shared by all scripts that use this settings object, i.e., all scripts in a given realm.",
-          "recordedOn": "2027-01-01"
+          "recordedOn": "2027-01-02"
         },
         "f61078bbc3aa64ea6a8a0f25489c9ae166cf475b": {
           "fragment": ":~:text=When%20we%20run%20a%20classic,knows%20which%20realm%20to%20use.)",
           "fragmentUnique": true,
           "quoteOriginal": "When we run a classic script or run a module script, this execution context becomes the top of the JavaScript execution context stack, on top of which another execution context specific to the script in question is pushed. (This setup ensures Source Text Module Record's Evaluate knows which realm to use.)",
-          "recordedOn": "2027-01-01"
+          "recordedOn": "2027-01-02"
         }
       },
       "sectionSha256": "5ffa7fa9f4b847e8b6d7adbe7710ef1707c8c674144828ec720517426e066bf3",
@@ -86,11 +86,24 @@
           "fragment": ":~:text=A%20cross%2Dorigin%20isolated%20capability%20A,APIs%20that%20require%20cross%2Dorigin%20isolation.",
           "fragmentUnique": true,
           "quoteOriginal": "A cross-origin isolated capability A boolean representing whether scripts that use this environment settings object are allowed to use APIs that require cross-origin isolation.",
-          "recordedOn": "2027-01-01"
+          "recordedOn": "2027-01-02"
         }
       },
       "sectionSha256": "5ffa7fa9f4b847e8b6d7adbe7710ef1707c8c674144828ec720517426e066bf3",
       "sectionTitle": "Environment settings objects"
+    },
+    "errorevent": {
+      "blockKind": "enclosing-section",
+      "quotes": {
+        "565488b27dd660b17172c514c7eb7fecc6496c00": {
+          "fragment": ":~:text=If%20global%20implements%20EventTarget%2C%20then,attributes%20initialized%20according%20to%20errorInfo.",
+          "fragmentUnique": true,
+          "quoteOriginal": "If global implements EventTarget, then set notHandled to the result of firing an event named error at global, using ErrorEvent, with the cancelable attribute initialized to true, and additional attributes initialized according to errorInfo.",
+          "recordedOn": "2027-01-02"
+        }
+      },
+      "sectionSha256": "b3f1d39d96de321ee595dcd9a419d28bb129129a1958a7a938b4369d492e9060",
+      "sectionTitle": "Runtime script errors"
     },
     "event-handler-attributes:event-3": {
       "blockKind": "enclosing-section",
@@ -99,7 +112,7 @@
           "fragment": ":~:text=Event%20handler%20content%20attributes%2C%20when,production%20after%20automatic%20semicolon%20insertion.",
           "fragmentUnique": true,
           "quoteOriginal": "Event handler content attributes, when specified, must contain valid JavaScript code which, when parsed, would match the FunctionBody production after automatic semicolon insertion.",
-          "recordedOn": "2027-01-01"
+          "recordedOn": "2027-01-02"
         }
       },
       "sectionSha256": "2a6dc63cfa8b50a86581c8e77df6f29df1ba1862634726be444baf568b72f5ad",
@@ -112,25 +125,37 @@
           "fragment": ":~:text=Set%20oldestTask%20to%20the%20first,null.%20Perform%20a%20microtask%20checkpoint.",
           "fragmentUnique": true,
           "quoteOriginal": "Set oldestTask to the first runnable task in taskQueue, and remove it from taskQueue. If oldestTask's document is not null, then record task start time given taskStartTime and oldestTask's document. Set the event loop's currently running task to oldestTask. Perform oldestTask's steps. Set the event loop's currently running task back to null. Perform a microtask checkpoint.",
-          "recordedOn": "2027-01-01"
+          "recordedOn": "2027-01-02"
         },
         "a15685c9922ee95dccccca601e98f48ea6cc4955": {
           "fragment": ":~:text=Set%20taskStartTime%20to%20the%20unsafe,null.%20Perform%20a%20microtask%20checkpoint.",
           "fragmentUnique": true,
           "quoteOriginal": "Set taskStartTime to the unsafe shared current time. Set oldestTask to the first runnable task in taskQueue, and remove it from taskQueue. If oldestTask's document is not null, then record task start time given taskStartTime and oldestTask's document. Set the event loop's currently running task to oldestTask. Perform oldestTask's steps. Set the event loop's currently running task back to null. Perform a microtask checkpoint.",
-          "recordedOn": "2027-01-01"
+          "recordedOn": "2027-01-02"
+        },
+        "aefe8ecf9b43c9a0e009e2d195b927b367089558": {
+          "fragment": ":~:text=If%20windowInSameLoop's%20map%20of%20animation,updates%2C%20set%20hasPendingRenders%20to%20true.",
+          "fragmentUnique": true,
+          "quoteOriginal": "If windowInSameLoop's map of animation frame callbacks is not empty, or if the user agent believes that the windowInSameLoop might have pending rendering updates, set hasPendingRenders to true.",
+          "recordedOn": "2027-01-02"
         },
         "bbc34985af109781f2789bc3eff5e89ca0673974": {
           "fragment": ":~:text=If%20the%20event%20loop%20has,chosen%20in%20an%20implementation%2Ddefined%20manner.",
           "fragmentUnique": true,
           "quoteOriginal": "If the event loop has a task queue with at least one runnable task: Let taskQueue be one such task queue, chosen in an implementation-defined manner.",
-          "recordedOn": "2027-01-01"
+          "recordedOn": "2027-01-02"
         },
         "c7a9856cf97d847557192fa4d9027dafb27ee7b0": {
           "fragment": ":~:text=Perform%20oldestTask's%20steps.%20Set%20the,null.%20Perform%20a%20microtask%20checkpoint.",
           "fragmentUnique": true,
           "quoteOriginal": "Perform oldestTask's steps. Set the event loop's currently running task back to null. Perform a microtask checkpoint.",
-          "recordedOn": "2027-01-01"
+          "recordedOn": "2027-01-02"
+        },
+        "e3f819785ea162a9457c2c3da564e23f49688da5": {
+          "fragment": ":~:text=the%20DedicatedWorkerGlobalScope.%20%5BHRT%5D-,Run%20the%20animation%20frame%20callbacks,to%20reflect%20the%20current%20state.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Run the animation frame callbacks for that DedicatedWorkerGlobalScope, passing in now as the timestamp. Update the rendering of that dedicated worker to reflect the current state.",
+          "recordedOn": "2027-01-02"
         }
       },
       "sectionSha256": "2e88462a01bbeaa2e7ff4839ba66715b5de790f50c0f2416bca795f81f0b1651",
@@ -143,7 +168,7 @@
           "fragment": ":~:text=settings%20object%20stack.-,Let%20context%20be%20the%20topmost,null%2C%20increment%20context's%20skip%2Dwhen%2Ddetermining%2Dincumbent%20counter.",
           "fragmentUnique": true,
           "quoteOriginal": "Let context be the topmost script-having execution context. If context is not null, increment context's skip-when-determining-incumbent counter.",
-          "recordedOn": "2027-01-01"
+          "recordedOn": "2027-01-02"
         }
       },
       "sectionSha256": "a8d6101603d81c06e750751bbcbe2cb195393b9028f915dcc3b7f762ddb4ebfb",
@@ -156,7 +181,7 @@
           "fragment": ":~:text=If%20the%20event%20loop's%20performing,task%20to%20oldestMicrotask.%20Run%20oldestMicrotask.",
           "fragmentUnique": true,
           "quoteOriginal": "If the event loop's performing a microtask checkpoint is true, then return. Set the event loop's performing a microtask checkpoint to true. While the event loop's microtask queue is not empty: Let oldestMicrotask be the result of dequeuing from the event loop's microtask queue. Set the event loop's currently running task to oldestMicrotask. Run oldestMicrotask.",
-          "recordedOn": "2027-01-01"
+          "recordedOn": "2027-01-02"
         }
       },
       "sectionSha256": "e8f3d74574a9b621bb4bc8fd6a1bcd33eaec7749115fe5251f1dddc887cd5c95",
@@ -169,7 +194,7 @@
           "fragment": ":~:text=Let%20eventLoop%20be%20the%20surrounding,microtask%20on%20eventLoop's%20microtask%20queue.",
           "fragmentUnique": true,
           "quoteOriginal": "Let eventLoop be the surrounding agent's event loop. If document was not given, set document to the implied document. Let microtask be a new task. Set microtask's steps to steps. Set microtask's source to the microtask task source. Set microtask's document to document. Set microtask's script evaluation environment settings object set to an empty set. Enqueue microtask on eventLoop's microtask queue.",
-          "recordedOn": "2027-01-01"
+          "recordedOn": "2027-01-02"
         }
       },
       "sectionSha256": "67be70a8461928751c25127759b370e76b9763600b8e3f6558e68f0079c29837",
@@ -182,7 +207,7 @@
           "fragment": ":~:text=An%20event%20loop%20has%20one,is%20a%20set%20of%20tasks.",
           "fragmentUnique": true,
           "quoteOriginal": "An event loop has one or more task queues. A task queue is a set of tasks.",
-          "recordedOn": "2027-01-01"
+          "recordedOn": "2027-01-02"
         }
       },
       "sectionSha256": "924a32ffeb63fc0547be7eea78cc9ae00bddcefdb4cf6b67b8e076a7bae84fcc",
@@ -195,7 +220,7 @@
           "fragment": ":~:text=Per%20its%20source%20field%2C%20each,with%20a%20specific%20task%20queue.",
           "fragmentUnique": true,
           "quoteOriginal": "Per its source field, each task is defined as coming from a specific task source. For each event loop, every task source must be associated with a specific task queue.",
-          "recordedOn": "2027-01-01"
+          "recordedOn": "2027-01-02"
         }
       },
       "sectionSha256": "924a32ffeb63fc0547be7eea78cc9ae00bddcefdb4cf6b67b8e076a7bae84fcc",
@@ -208,67 +233,67 @@
           "fragment": ":~:text=a%20top%2Dlevel%20traversable.-,For%20each%20doc%20of%20docs%2C,fullscreen%20steps%20for%20doc.%20%5BFULLSCREEN%5D",
           "fragmentUnique": true,
           "quoteOriginal": "For each doc of docs, run the resize steps for doc. [CSSOMVIEW] For each doc of docs, run the scroll steps for doc. [CSSOMVIEW] For each doc of docs, evaluate media queries and report changes for doc. [CSSOMVIEW] For each doc of docs, update animations and send events for doc, passing in relative high resolution time given frameTimestamp and doc's relevant global object as the timestamp. [WEBANIMATIONS] For each doc of docs, run the fullscreen steps for doc. [FULLSCREEN]",
-          "recordedOn": "2027-01-01"
+          "recordedOn": "2027-01-02"
         },
         "1581f9297c14f921471cd745b1d805b5222ebd3e": {
           "fragment": ":~:text=Wait%20until%20at%20least%20one,window%20to%20update%20the%20rendering%3A",
           "fragmentUnique": true,
           "quoteOriginal": "Wait until at least one navigable whose active document's relevant agent's event loop is eventLoop might have a rendering opportunity. Set eventLoop's last render opportunity time to the unsafe shared current time. For each navigable that has a rendering opportunity, queue a global task on the rendering task source given navigable's active window to update the rendering:",
-          "recordedOn": "2027-01-01"
+          "recordedOn": "2027-01-02"
         },
         "31effdc424b7ff2c596420cdbb09b251f6d89425": {
           "fragment": ":~:text=Filter%20non%2Drenderable%20documents%3A%20Remove%20from,currently%20have%20a%20rendering%20opportunity.",
           "fragmentUnique": true,
           "quoteOriginal": "Filter non-renderable documents: Remove from docs any Document object doc for which any of the following are true: doc is render-blocked; doc's visibility state is \"hidden\"; doc's rendering is suppressed for view transitions; or doc's node navigable doesn't currently have a rendering opportunity.",
-          "recordedOn": "2027-01-01"
+          "recordedOn": "2027-01-02"
         },
         "348d1116d77d56f0c3fd617c5376647856172014": {
           "fragment": ":~:text=doc%20given%20unsafeStyleAndLayoutStartTime.-,For%20each%20doc%20of%20docs%2C,to%20reflect%20the%20current%20state.",
           "fragmentUnique": true,
           "quoteOriginal": "For each doc of docs, mark paint timing for doc. For each doc of docs, update the rendering or user interface of doc and its node navigable to reflect the current state.",
-          "recordedOn": "2027-01-01"
+          "recordedOn": "2027-01-02"
         },
         "4702dd94d23c8c81fd5d907751804d33122845be": {
           "fragment": ":~:text=If%20checkForInitialDetermination%20is%20true%20and,hadInitialVisibleContentVisibilityDetermination%20is%20true%2C%20then%20continue.",
           "fragmentUnique": true,
           "quoteOriginal": "If checkForInitialDetermination is true and element is now relevant to the user, then set hadInitialVisibleContentVisibilityDetermination to true. If hadInitialVisibleContentVisibilityDetermination is true, then continue.",
-          "recordedOn": "2027-01-01"
+          "recordedOn": "2027-01-02"
         },
         "63efa9fc34d9d2c487ca1dbc20e59c7dff97bbbc": {
           "fragment": ":~:text=Gather%20active%20resize%20observations%20at,resize%20loop%20error%20given%20doc.",
           "fragmentUnique": true,
           "quoteOriginal": "Gather active resize observations at depth resizeObserverDepth for doc. If doc has active resize observations: Set resizeObserverDepth to the result of broadcasting active resize observations given doc. Continue. Otherwise, break. If doc has skipped resize observations, then deliver resize loop error given doc.",
-          "recordedOn": "2027-01-01"
+          "recordedOn": "2027-01-02"
         },
         "721e5d38b0151b44139d92b2330b8c73d75c8dfc": {
           "fragment": ":~:text=For%20each%20navigable%20that%20has,window%20to%20update%20the%20rendering%3A",
           "fragmentUnique": true,
           "quoteOriginal": "For each navigable that has a rendering opportunity, queue a global task on the rendering task source given navigable's active window to update the rendering:",
-          "recordedOn": "2027-01-01"
+          "recordedOn": "2027-01-02"
         },
         "73aa9f60c78a6df5b3468980dcc5c9ba0e184ea7": {
           "fragment": ":~:text=for%20doc.%20%5BCSSVIEWTRANSITIONS%5D-,For%20each%20doc%20of%20docs%2C,to%20reflect%20the%20current%20state.",
           "fragmentUnique": true,
           "quoteOriginal": "For each doc of docs, run the update intersection observations steps for doc, passing in the relative high resolution time given now and doc's relevant global object as the timestamp. [INTERSECTIONOBSERVER] For each doc of docs, record rendering time for doc given unsafeStyleAndLayoutStartTime. For each doc of docs, mark paint timing for doc. For each doc of docs, update the rendering or user interface of doc and its node navigable to reflect the current state.",
-          "recordedOn": "2027-01-01"
+          "recordedOn": "2027-01-02"
         },
         "79305aa057127bacf86f09bed1276600ceb89da7": {
           "fragment": ":~:text=Any%20Document%20B%20whose%20container,containers%20in%20C's%20node%20tree.",
           "fragmentUnique": true,
           "quoteOriginal": "Any Document B whose container document is A must be listed after A in the list. If there are two documents A and B that both have the same non-null container document C, then the order of A and B in the list must match the shadow-including tree order of their respective navigable containers in C's node tree.",
-          "recordedOn": "2027-01-01"
+          "recordedOn": "2027-01-02"
         },
         "9dffa995f25ff160c0126023356c4393292802f6": {
           "fragment": ":~:text=Unnecessary%20rendering%3A%20Remove%20from%20docs,animation%20frame%20callbacks%20is%20empty.",
           "fragmentUnique": true,
           "quoteOriginal": "Unnecessary rendering: Remove from docs any Document object doc for which all of the following are true: the user agent believes that updating the rendering of doc's node navigable would have no visible effect; and doc's map of animation frame callbacks is empty.",
-          "recordedOn": "2027-01-01"
+          "recordedOn": "2027-01-02"
         },
         "f878a86a306a6b85dd58f75db5d903d2bac094a2": {
           "fragment": ":~:text=contextrestored%20at%20canvas.-,For%20each%20doc%20of%20docs%2C,and%20update%20layout%20for%20doc.",
           "fragmentUnique": true,
           "quoteOriginal": "For each doc of docs, run the animation frame callbacks for doc, passing in the relative high resolution time given frameTimestamp and doc's relevant global object as the timestamp. Let unsafeStyleAndLayoutStartTime be the unsafe shared current time. For each doc of docs: Let resizeObserverDepth be 0. While true: Recalculate styles and update layout for doc.",
-          "recordedOn": "2027-01-01"
+          "recordedOn": "2027-01-02"
         }
       },
       "sectionSha256": "40e9541405c3c4b2657cf81d9e8e8a2628621c30da0a2e5ff89d69c2a137c4d6",
@@ -281,7 +306,7 @@
           "fragment": ":~:text=Events%20sent%20in%20response%20to,the%20user%20interaction%20task%20source.",
           "fragmentUnique": true,
           "quoteOriginal": "Events sent in response to user input (e.g., click events) must be fired using tasks queued with the user interaction task source.",
-          "recordedOn": "2027-01-01"
+          "recordedOn": "2027-01-02"
         }
       },
       "sectionSha256": "c0c3c89d3964457f1fdff7a9b44ca23a14d58a70f255af83bbaf7f343f1b22ee",

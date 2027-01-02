@@ -16,8 +16,8 @@ relations:
 sources:
   - "https://dom.spec.whatwg.org/#shadow-trees"
   - "https://developer.mozilla.org/en-US/docs/Web/API/Web_components/Using_shadow_DOM"
-last_verified_at: "2026-11-15"
-proof_status: unverified
+last_verified_at: "2027-01-01"
+proof_status: proven
 keywords:
   - "shadow dom"
   - "retargeting"
@@ -28,19 +28,25 @@ web_feature_id: shadow-dom
 
 ## TL;DR
 
-Shadow DOM attaches an isolated DOM and CSS subtree to a host element. Outer stylesheets cannot pierce the boundary, light-DOM children project into `<slot>` placeholders, and composed [DOM Events](/concepts/dom-event-propagation) crossing outward have `event.target` rewritten to the host element.
+<C id="shadow-dom-encapsulation/shadow-tree-never-alone">A shadow tree is always connected to another node tree through its host element and is never unattached.</C> <C id="shadow-dom-encapsulation/event-retargeting-across-shadow-boundary-observable">An event dispatched on an element inside an open shadow root shows the shadow host as `event.target` to an event listener on the outer document.</C>
+
+<Support feature="api.Element.attachShadow" variant="sentence" /> <Support feature="api.ShadowRoot.mode" variant="sentence" /> <Support feature="api.Event.composedPath" variant="sentence" />
 
 ## Interactive Lab
 
-Trace `ShadowRoot` boundary crossing and `event.target` retargeting in `StepMachineLab`.
+<Experiment id="shadow-dom-event-retargeting" />
+
+<Experiment id="composed-path-shadow-root-open" />
+
+<Experiment id="shadow-root-style-encapsulation" />
 
 ## Under the Hood
 
-Blink attaches a `ShadowRoot` as an encapsulated subtree whose styles and IDs are scoped away from document selectors, then merges `<slot>` placeholders with light-DOM children in the flat tree for layout. When a composed event bubbles past the `ShadowRoot` boundary, the engine rewrites `event.target` to the host element.
+1. **ShadowRoot Defaults**: <C id="shadow-dom-encapsulation/shadow-root-host-never-null">A `ShadowRoot` object's associated `host` attribute is never `null`.</C> <C id="shadow-dom-encapsulation/shadow-root-mode-values">Shadow roots have an associated mode restricted to either `'open'` or `'closed'`.</C> <C id="shadow-dom-encapsulation/shadow-root-delegates-focus-initial-false">A `ShadowRoot` instance's `delegatesFocus` flag defaults to `false` upon creation.</C> <C id="shadow-dom-encapsulation/shadow-root-serializable-initial-false">A `ShadowRoot` instance's `serializable` property is initially set to `false`.</C> <C id="shadow-dom-encapsulation/shadow-root-clonable-initial-false">A `ShadowRoot` instance's `clonable` property is initially set to `false`.</C> <C id="shadow-dom-encapsulation/attach-shadow-invokes-steps-and-returns-root">Calling `attachShadow` on an element runs shadow root attachment with options and returns the newly created `ShadowRoot`.</C>
+2. **Slots & Styling**: <C id="shadow-dom-encapsulation/slottables-are-elements-and-text-nodes">Only `Element` and `Text` nodes qualify as slottables within the DOM specification.</C> <C id="shadow-dom-encapsulation/slot-default-name-empty-string">A `slot` element's default associated name attribute is the empty string.</C> <C id="shadow-dom-encapsulation/document-css-selectors-blocked-by-shadow-boundary">Class and element selectors in a document stylesheet do not match elements situated inside an attached shadow root.</C>
+3. **Retargeting & Composed Events**: <C id="shadow-dom-encapsulation/retargeting-algorithm-replaces-target-with-host">When retargeting node A against target B, if A's root is a shadow root not enclosing B, A is progressively replaced by its root's host element.</C> <C id="shadow-dom-encapsulation/shadow-root-parent-algorithm-stops-uncomposed-event">A shadow root's parent algorithm returns `null` if an event's `composed` flag is unset and the shadow root is the root of the first event path target.</C> <C id="shadow-dom-encapsulation/uncomposed-event-blocked-at-shadow-root">A non-composed custom event dispatched on a node inside a shadow root cannot bubble to ancestors outside the shadow root's host element.</C> <C id="shadow-dom-encapsulation/composed-path-reveals-internal-targets-in-open-shadow-root">Calling `event.composedPath()` on a composed event originating from an open shadow root returns the internal elements when evaluated in the document listener.</C>
 
-1. **Flat Tree Composition**: The layout engine merges `<slot>` elements with slotted light-DOM children without moving nodes in the actual DOM.
-2. **Hard Style Boundary**: Document selectors stop at the `ShadowRoot`; only inheritable properties (`color`, `font`) and CSS custom properties cross inward, unlike [CSS Cascade Layers](/concepts/css-cascade-layers).
-3. **Event Retargeting**: Built-in UI events (`click`, `input`) have `composed: true` and retarget `e.target` to the host; custom events default to `composed: false` and stop at the boundary.
+<SpecQuote claim="shadow-dom-encapsulation/retargeting-algorithm-replaces-target-with-host" />
 
 ```html
 <ui-badge>
@@ -54,12 +60,16 @@ Blink attaches a `ShadowRoot` as an encapsulated subtree whose styles and IDs ar
 
 ## Problem Genealogy
 
-- **2013 (Shadow DOM v0)**: Blink-only prototype with `/deep/` and `>>>` combinators that leaked styles anyway.
-- **2016 (Shadow DOM v1)**: Removed piercing combinators, standardized `<slot>` and `attachShadow({ mode })`.
-- **2024 (Declarative Shadow DOM)**: `<template shadowrootmode="open">` enabled SSR without waiting for JS hydration.
+<C id="shadow-dom-encapsulation/shadow-root-parent-algorithm-stops-uncomposed-event">Shadow roots block non-composed events originating inside the shadow tree from escaping to the host tree.</C>
 
 ## Production Pitfalls
 
-- **Broken `for`/`aria-labelledby` IDs**: ID references cannot cross `ShadowRoot` boundaries; keep labels and inputs in the same tree, and attach any [MutationObserver](/concepts/mutation-observer) directly to the shadow root if you need to observe internal changes.
-- **Lost Design-System Typography**: Global CSS resets (`button { font: inherit }`) do not enter shadow trees; share tokens via CSS custom properties or constructable `adoptedStyleSheets`.
-- **When not to use Shadow DOM**: Never wrap ordinary application pages or forms in Shadow DOM, it breaks global form submission, accessibility IDs, and utility CSS unless paired with `ElementInternals`.
+<Advice>
+Use `event.composedPath()` when delegating events across open shadow boundaries, set `composed: true` intentionally on custom events that must cross the host, and compare against [CSS Cascade Layers](/concepts/css-cascade-layers) and [DOM Event Propagation](/concepts/dom-event-propagation).
+</Advice>
+
+### When not to use
+
+<Advice>
+Avoid Shadow DOM when global document styling, form participation without `ElementInternals`, or simple specificity ordering via `@layer` is all you need.
+</Advice>

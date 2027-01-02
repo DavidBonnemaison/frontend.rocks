@@ -10,7 +10,7 @@
           "fragment": ":~:text=A%20device%20pixel%20is%20the,red%2C%20green%2C%20and%20blue%20subpixel.",
           "fragmentUnique": true,
           "quoteOriginal": "A device pixel is the smallest unit of area on the device output capable of displaying its full range of colors. For typical color screens, it’s a square or somewhat rectangular region containing a red, green, and blue subpixel.",
-          "recordedOn": "2026-12-06"
+          "recordedOn": "2027-01-02"
         }
       },
       "sectionSha256": "9d3749d3749599061194beeb28c8d2a6ae18ab7bb0ecf72e78c36d247762aa1e",
@@ -23,11 +23,30 @@
           "fragment": ":~:text=The%20precision%20and%20supported%20range,%22closest%22%20is%20implementation%2Ddefined%20as%20well.",
           "fragmentUnique": true,
           "quoteOriginal": "The precision and supported range of numeric values in CSS is implementation-defined, and can vary based on the property or other context a value is used in. However, within the CSS specifications, infinite precision and range is assumed. When a value cannot be explicitly supported due to range/precision limitations, it must be converted to the closest value supported by the implementation, but how the implementation defines \"closest\" is implementation-defined as well.",
-          "recordedOn": "2026-12-06"
+          "recordedOn": "2027-01-02"
         }
       },
-      "sectionSha256": "eb2a60f4fb48a59503927ef60a4069dacec2198de2f7c7b33c4acb333b28d150",
+      "sectionSha256": "28342ce9e0296731b5b25fbcc821bc04e45b71136d37c3030cedffc1948c3e01",
       "sectionTitle": "Numeric Data Types"
+    },
+    "ref-for-dynamic-viewport-size": {
+      "blockKind": "enclosing-section",
+      "quotes": {
+        "106afb59685bb9cebba7b261d76443e62c6c0149": {
+          "fragment": ":~:text=vh%20svh%20lvh%20dvh%20Equal,and%20dynamic%20viewport%20size%2C%20respectively.",
+          "fragmentUnique": true,
+          "quoteOriginal": "vh svh lvh dvh Equal to 1% of the height of the large viewport size, small viewport size, large viewport size, and dynamic viewport size, respectively.",
+          "recordedOn": "2027-01-02"
+        },
+        "7d5c4fdadf431df348ae5701650230eac9855f3c": {
+          "fragment": ":~:text=In%20situations%20where%20there%20is,which%20axis%20they%20correspond%20to.",
+          "fragmentUnique": true,
+          "quoteOriginal": "In situations where there is no element or it hasn’t yet been styled (such as when evaluating media queries), the *vi and *vb units use the initial value of the writing-mode property to determine which axis they correspond to.",
+          "recordedOn": "2027-01-02"
+        }
+      },
+      "sectionSha256": "40eeb8520db885539cfd62ac7741c5ab879453fdcaad20b3e2c6aecffd1bffdf",
+      "sectionTitle": "The Various Viewport-relative Units"
     },
     "reference-pixel": {
       "blockKind": "enclosing-section",
@@ -36,7 +55,7 @@
           "fragment": ":~:text=The%20reference%20pixel%20is%20the,about%200.26%20mm%20(1%2F96%20inch).",
           "fragmentUnique": true,
           "quoteOriginal": "The reference pixel is the visual angle of one pixel on a device with a device pixel density of 96dpi and a distance from the reader of an arm’s length. For a nominal arm’s length of 28 inches, the visual angle is therefore about 0.0213 degrees. For reading at arm’s length, 1px thus corresponds to about 0.26 mm (1/96 inch).",
-          "recordedOn": "2026-12-06"
+          "recordedOn": "2027-01-02"
         }
       },
       "sectionSha256": "9d3749d3749599061194beeb28c8d2a6ae18ab7bb0ecf72e78c36d247762aa1e",
@@ -49,11 +68,84 @@
           "fragment": ":~:text=To%20snap%20a%20length%20as,integer%20number%20of%20device%20pixels.",
           "fragmentUnique": true,
           "quoteOriginal": "To snap a length as a line width given a <length> len: If len is an integer number of device pixels, do nothing. If the absolute value of len is greater than zero, but less than 1 device pixel, round it away from zero to 1 or -1 device pixel. If the absolute value of len is greater than 1 device pixel, round it towards zero to the nearest integer number of device pixels.",
-          "recordedOn": "2026-12-06"
+          "recordedOn": "2027-01-02"
         }
       },
       "sectionSha256": "afd5b1b6c8d2b9f004729c61574b202aaab1cfcac30f8635c5c26129869560e8",
       "sectionTitle": null
+    },
+    "viewport-relative-lengths": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "3f28b17d28ad2292438f998e71451e5ecd53af50": {
+          "fragment": ":~:text=In%20all%20cases%2C%20if%20the,with%20the%20initial%20containing%20block.",
+          "fragmentUnique": true,
+          "quoteOriginal": "In all cases, if the value of overflow or scrollbar-gutter on the root element in either axis would cause scrollbars to appear (or space to be reserved for them) unconditionally (for example, overflow: scroll, but not overflow: auto), the computed values of the viewport-percentage lengths in that axis are reduced in accordance with the initial containing block.",
+          "recordedOn": "2027-01-02"
+        },
+        "43c4314a5744376a504dbc607f2045d3620c0c8d": {
+          "fragment": ":~:text=The%20viewport%2Dpercentage%20lengths%20are%20relative,changed%2C%20they%20are%20scaled%20accordingly.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The viewport-percentage lengths are relative to the size of the initial containing block — which is itself based on the size of either the viewport (for continuous media) or the page area (for paged media). When the height or width of the initial containing block is changed, they are scaled accordingly.",
+          "recordedOn": "2027-01-02"
+        },
+        "573a8ab473f7caa6d1cc13cc7a697b9bdf029239": {
+          "fragment": ":~:text=The%20sizes%20of%20the%20large,the%20viewport%20itself%20is%20resized.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The sizes of the large viewport-percentage units are fixed (and therefore stable) unless the viewport itself is resized.",
+          "recordedOn": "2027-01-02"
+        },
+        "5be3e4955990de6e9ca4231ff590629a3320dbd7": {
+          "fragment": ":~:text=The%20large%20viewport%2Dpercentage%20units%20(lv*),and%20retracted%20to%20be%20retracted.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The large viewport-percentage units (lv*) and default viewport-percentage units (v*) are defined with respect to the large viewport size: the viewport sized assuming any UA interfaces that are dynamically expanded and retracted to be retracted.",
+          "recordedOn": "2027-01-02"
+        },
+        "7875c89cf8c36ed74e7646a07e0f7b98fa5269fa": {
+          "fragment": ":~:text=The%20dynamic%20viewport%2Dpercentage%20units%20(dv*),are%20dynamically%20expanded%20and%20retracted.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The dynamic viewport-percentage units (dv*) are defined with respect to the dynamic viewport size: the viewport sized with dynamic consideration of any UA interfaces that are dynamically expanded and retracted.",
+          "recordedOn": "2027-01-02"
+        },
+        "9487ce7130a2360b29846da14690844532c70021": {
+          "fragment": ":~:text=The%20sizes%20of%20the%20small,the%20viewport%20itself%20is%20resized.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The sizes of the small viewport-percentage units are fixed (and therefore stable) unless the viewport itself is resized.",
+          "recordedOn": "2027-01-02"
+        },
+        "acc3a7c1701853722acff3428a6ebbe7918662d1": {
+          "fragment": ":~:text=The%20small%20viewport%2Dpercentage%20units%20(sv*),and%20retracted%20to%20be%20expanded.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The small viewport-percentage units (sv*) are defined with respect to the small viewport size: the viewport sized assuming any UA interfaces that are dynamically expanded and retracted to be expanded.",
+          "recordedOn": "2027-01-02"
+        },
+        "b4f98a2aec205662a2465b377b403c037a1756e2": {
+          "fragment": ":~:text=largely%20UA%2Ddependent.%20However%3A-,Changes%20in%20interface%20that%20happen,categorized%20as%20the%20latter%20(B).",
+          "fragmentUnique": true,
+          "quoteOriginal": "Changes in interface that happen as a result of scrolling or other frequent page interactions that would disturb the user if they resulted in substantial layout changes must be categorized as the latter (B).",
+          "recordedOn": "2027-01-02"
+        },
+        "b6c62667d22e7de5d993091867ed7da5afb6e0b1": {
+          "fragment": ":~:text=The%20UA%20is%20not%20required,retracted%20during%20the%20UI%20animation.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The UA is not required to animate the dynamic viewport-percentage units while expanding and retracting any relevant interfaces, and may instead calculate the units as if the relevant interface was fully expanded or retracted during the UI animation.",
+          "recordedOn": "2027-01-02"
+        },
+        "fa476cfb1e5bb8606946d3640e49ba4105064cdc": {
+          "fragment": ":~:text=Additionally%2C%20UAs%20may%20have%20some,will%20fit%20into%20this%20category.)",
+          "fragmentUnique": true,
+          "quoteOriginal": "Additionally, UAs may have some dynamically-shown interfaces that intentionally overlay content and do not cause any shifts in layout — and therefore have no effect on any of the viewport-percentage lengths. (Typically on-screen keyboards will fit into this category.)",
+          "recordedOn": "2027-01-02"
+        },
+        "fddc74905ecc8445bd9d588fde141da2fd278fac": {
+          "fragment": ":~:text=The%20sizes%20of%20the%20dynamic,costly%20in%20terms%20of%20performance.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The sizes of the dynamic viewport-percentage units are not stable even while the viewport itself is unchanged. Using these units can cause content to resize e.g. while the user scrolls the page. Depending on usage, this can be disturbing to the user and/or costly in terms of performance.",
+          "recordedOn": "2027-01-02"
+        }
+      },
+      "sectionSha256": "924f3b9f1600e4978c2ca2955380cc2aea3e864aebc16712139318b045414c3a",
+      "sectionTitle": "Viewport-percentage Lengths: the *vw, *vh, *vi, *vb, *vmin, *vmax units"
     }
   },
   "specTitle": "CSS Values and Units Module Level 4",

@@ -1,0 +1,60 @@
+{
+  "family": "w3c-ed",
+  "maturity": "editors-draft",
+  "schemaVersion": 2,
+  "sections": {
+    "dfn-process-pending-pointer-capture": {
+      "blockKind": "enclosing-section",
+      "quotes": {
+        "56471a78cdf161ab87b2c6ac5c90481153111f47": {
+          "fragment": ":~:text=Yes%20No%20None-,Viewport%20manipulations%20(panning%20and%20zooming),a%20region%20of%20the%20document.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Viewport manipulations (panning and zooming) — generally, as a result of a direct manipulation interaction — are intentionally NOT a default action of pointer events, meaning that these behaviors (e.g. panning a page as a result of moving a finger on a touchscreen) cannot be suppressed by canceling a pointer event. Authors must instead use touch-action to explicitly declare the direct manipulation behavior for a region of the document.",
+          "recordedOn": "2027-01-02"
+        },
+        "b4fb8bb6c55a2df46120b192e36a51d21700739e": {
+          "fragment": ":~:text=Note%20that%20when%20an%20element,boundary%20of%20the%20capturing%20element.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Note that when an element receives the pointer capture all the following events for that pointer are considered to be inside the boundary of the capturing element.",
+          "recordedOn": "2027-01-02"
+        },
+        "c908a08bfbc9e13bc6c8c6f2d61a5d2b47496c8a": {
+          "fragment": ":~:text=pointerId%20to%20targetDocument.-,If%20the%20event%20is%20pointerdown%2C,described%20in%20implicit%20pointer%20capture.",
+          "fragmentUnique": true,
+          "quoteOriginal": "If the event is pointerdown, the associated device is a direct manipulation device, and the target is an Element, then set pointer capture for this pointerId to the target element as described in implicit pointer capture.",
+          "recordedOn": "2027-01-02"
+        },
+        "d1501e0bd7f23bbd9d8f5064546963d99f154b93": {
+          "fragment": ":~:text=fired%20as%20follows%3A-,If%20the%20pointer%20capture%20target,object%20returned%20by%20hit%20test.",
+          "fragmentUnique": true,
+          "quoteOriginal": "If the pointer capture target override has been set for the pointer, set the target to pointer capture target override object. Otherwise, set the target to the object returned by hit test.",
+          "recordedOn": "2027-01-02"
+        }
+      },
+      "sectionSha256": "4caddd43dcdadb5a296346d5abfaf7696bb794c35e54e32adef4319d7e62cbb3",
+      "sectionTitle": "Firing events using the PointerEvent interface"
+    },
+    "the-touch-action-css-property": {
+      "blockKind": "section",
+      "quotes": {
+        "778de22199a6921cb25b540c8fda607c5020d4f3": {
+          "fragment": ":~:text=The%20touch%2Daction%20CSS%20property%20Name%3A,grammar%20Animation%20type%3A%20not%20animatable",
+          "fragmentUnique": true,
+          "quoteOriginal": "The touch-action CSS property Name: touch-action Value: auto | none | [ [ pan-x | pan-left | pan-right ] || [ pan-y | pan-up | pan-down ] ] | manipulation Initial: auto Applies to: all elements except: non-replaced inline elements, table rows, row groups, table columns, and column groups Inherited: no Percentages: N/A Media: visual Computed value: same as specified value Canonical order: per grammar Animation type: not animatable",
+          "recordedOn": "2027-01-02"
+        },
+        "78d54dc87049e9d512115c2a4b37505f5847e848": {
+          "fragment": ":~:text=Right%20before%20starting%20to%20pan,been%20sent%20for%20the%20pointer.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Right before starting to pan or zoom, the user agent MUST suppress a pointer event stream if all of the following conditions are true: The user agent has determined (via methods out of scope for this specification) that a direct manipulation interaction is to be consumed for panning or zooming, a pointerdown event has been sent for the pointer, and a pointerup or pointercancel event (following the above mentioned pointerdown) has not yet been sent for the pointer.",
+          "recordedOn": "2027-01-02"
+        }
+      },
+      "sectionSha256": "d9e75b284bf105017a4ce21c314d4d144e64eb3ce52d7a9ff9485b5e08e601d0",
+      "sectionTitle": "The touch-action CSS property"
+    }
+  },
+  "specTitle": "Pointer Events",
+  "statusText": null,
+  "url": "https://w3c.github.io/pointerevents/"
+}

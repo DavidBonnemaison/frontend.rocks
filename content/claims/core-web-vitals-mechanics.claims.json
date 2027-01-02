@@ -2,25 +2,49 @@
   "pageId": "core-web-vitals-mechanics",
   "claims": [
     {
-      "id": "core-web-vitals-mechanics/spec-w3c-largest-contentful-paint-1",
-      "type": "normative",
-      "statement": "The Largest Contentful Paint API reports the render time of the largest image or text block visible within the viewport relative to navigation start.",
+      "id": "core-web-vitals-mechanics/lcp-candidate-updates-on-larger-image-render",
+      "type": "observable",
+      "statement": "Injecting a newly rendered image whose visible content area exceeds prior DOM elements triggers an additional largest-contentful-paint entry in the PerformanceObserver stream.",
+      "scope": {
+        "engines": [
+          "firefox"
+        ]
+      },
       "proof": {
-        "kind": "spec-quote",
-        "url": "https://w3c.github.io/largest-contentful-paint/",
-        "anchor": "__unanchored__",
-        "quote": "The Largest Contentful Paint API reports the render time of the largest image or text block visible within the viewport relative to navigation start."
+        "kind": "experiment",
+        "experimentId": "lcp-dynamic-larger-image-triggers-entry",
+        "expectKeys": [
+          "lcp-updated-on-larger-image"
+        ]
       }
     },
     {
-      "id": "core-web-vitals-mechanics/spec-w3c-event-timing-interaction-to-next-pai-2",
-      "type": "normative",
-      "statement": "Interaction to Next Paint measures the latency from user input until the next frame is presented after all event handlers, layout, and paint complete.",
+      "id": "core-web-vitals-mechanics/layout-shift-unstable-node-score",
+      "type": "observable",
+      "statement": "Modifying margin-top geometry instead of CSS transform on rendered content shifts subsequent sibling boxes and emits layout-shift performance entries.",
+      "scope": {
+        "engines": [
+          "chromium"
+        ]
+      },
       "proof": {
-        "kind": "spec-quote",
-        "url": "https://w3c.github.io/event-timing/",
-        "anchor": "sec-inp",
-        "quote": "Interaction to Next Paint measures the latency from user input until the next frame is presented after all event handlers, layout, and paint complete."
+        "kind": "experiment",
+        "experimentId": "layout-shift-margin-vs-transform",
+        "expectKeys": [
+          "geometry-emits-layout-shift"
+        ]
+      }
+    },
+    {
+      "id": "core-web-vitals-mechanics/web-font-swap-relayout-triggers-layout-shift",
+      "type": "observable",
+      "statement": "Changing font metrics on a heading shifts the vertical position of subsequent lines below it.",
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "font-swap-layout-shift",
+        "expectKeys": [
+          "font-metric-shift-detected"
+        ]
       }
     }
   ]

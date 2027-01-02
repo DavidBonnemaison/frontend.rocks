@@ -2,14 +2,158 @@
   "pageId": "flexbox-intrinsic-sizing",
   "claims": [
     {
-      "id": "flexbox-intrinsic-sizing/spec-4-5-implied-minimum-size-of-flex-items-1",
+      "id": "flexbox-intrinsic-sizing/flex-item-content-based-minimum-size-default",
       "type": "normative",
-      "statement": "To provide a more reasonable default minimum size for flex items, the used value of a main axis automatic minimum size on a flex item that is not a scroll container is a content-based minimum size.",
+      "statement": "On non-scrollable flex items, the main axis automatic minimum size resolves to its content-based minimum size rather than zero.",
       "proof": {
         "kind": "spec-quote",
         "url": "https://drafts.csswg.org/css-flexbox-1/",
         "anchor": "min-size-auto",
-        "quote": "To provide a more reasonable default minimum size for flex items, the used value of a main axis automatic minimum size on a flex item that is not a scroll container is a content-based minimum size."
+        "quote": "To provide a more reasonable default minimum size for flex items, the used value of a main axis automatic minimum size on a flex item whose computed overflow value is non-scrollable is its content-based minimum size; for main-axis scroll containers the automatic minimum size is zero, as usual."
+      }
+    },
+    {
+      "id": "flexbox-intrinsic-sizing/flex-scroll-container-auto-min-size-zero",
+      "type": "normative",
+      "statement": "For main-axis scroll containers, a flex item's automatic minimum size defaults to zero.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-flexbox-1/",
+        "anchor": "min-size-auto",
+        "quote": "for main-axis scroll containers the automatic minimum size is zero, as usual."
+      }
+    },
+    {
+      "id": "flexbox-intrinsic-sizing/replaced-element-content-based-min-size",
+      "type": "normative",
+      "statement": "For replaced flex items, the content-based minimum size chooses the smaller of the content size suggestion and transferred size suggestion.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-flexbox-1/",
+        "anchor": "min-size-auto",
+        "quote": "For replaced elements Use the smaller of the content size suggestion and the transferred size suggestion (if one exists), capped by the specified size suggestion (if one exists)."
+      }
+    },
+    {
+      "id": "flexbox-intrinsic-sizing/non-replaced-element-content-based-min-size",
+      "type": "normative",
+      "statement": "For non-replaced flex items, the content-based minimum size chooses the larger of the content size suggestion and transferred size suggestion.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-flexbox-1/",
+        "anchor": "min-size-auto",
+        "quote": "For non-replaced elements Use the larger of the content size suggestion and the transferred size suggestion (if one exists), capped by the specified size suggestion (if one exists)."
+      }
+    },
+    {
+      "id": "flexbox-intrinsic-sizing/content-based-min-size-indefinite-intrinsic",
+      "type": "normative",
+      "statement": "When computing intrinsic sizes of a box, a content-based minimum size causes the box's size in that axis to become indefinite.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-flexbox-1/",
+        "anchor": "min-size-auto",
+        "quote": "For the purpose of calculating an intrinsic size of the box (e.g. the box's min-content size), a content-based minimum size causes the box's size in that axis to become indefinite (even if e.g. its width property specifies a definite size)."
+      }
+    },
+    {
+      "id": "flexbox-intrinsic-sizing/content-size-suggestion-definition",
+      "type": "normative",
+      "statement": "The content size suggestion is the main-axis min-content size, clamped by definite cross sizes converted via aspect ratio if one exists.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-flexbox-1/",
+        "anchor": "min-size-auto",
+        "quote": "The content size suggestion is the min-content size in the main axis, clamped, if it has a preferred aspect ratio, by any definite minimum and maximum cross sizes converted through the aspect ratio."
+      }
+    },
+    {
+      "id": "flexbox-intrinsic-sizing/compat-algorithm-max-content-sum",
+      "type": "normative",
+      "statement": "In the web-compatible sizing algorithm, flex container max-content size is the sum of all non-collapsed items' max-content contributions.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-flexbox-1/",
+        "anchor": "intrinsic-main-sizes-compat",
+        "quote": "For the max-content size of a flex container, take the sum of the max-content contributions of all the non-collapsed flex items in the flex container."
+      }
+    },
+    {
+      "id": "flexbox-intrinsic-sizing/compat-algorithm-single-line-min-content-sum",
+      "type": "normative",
+      "statement": "Under the web-compatible algorithm, single-line flex container min-content size equals the sum of items' min-content contributions.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-flexbox-1/",
+        "anchor": "intrinsic-main-sizes-compat",
+        "quote": "For the min-content size of a single-line container, take the sum of the min-content contributions of all the non-collapsed flex items in the flex container."
+      }
+    },
+    {
+      "id": "flexbox-intrinsic-sizing/multiline-min-content-largest-item",
+      "type": "normative",
+      "statement": "For a multi-line container, the min-content main size is the largest min-content contribution among non-collapsed flex items.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-flexbox-1/",
+        "anchor": "intrinsic-sizes",
+        "quote": "For a multi-line container, the min-content main size is simply the largest min-content contribution of all the non-collapsed flex items in the flex container."
+      }
+    },
+    {
+      "id": "flexbox-intrinsic-sizing/single-line-cross-size-contributions",
+      "type": "normative",
+      "statement": "The min-content and max-content cross sizes of a single-line flex container equal the largest corresponding contribution among its items.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-flexbox-1/",
+        "anchor": "intrinsic-cross-sizes",
+        "quote": "The min-content/max-content cross size of a single-line flex container is the largest min-content contribution/max-content contribution (respectively) of its flex items."
+      }
+    },
+    {
+      "id": "flexbox-intrinsic-sizing/auto-margins-zero-for-intrinsic-computations",
+      "type": "normative",
+      "statement": "During flex container intrinsic sizing computations, auto margins on flex items are treated as zero.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-flexbox-1/",
+        "anchor": "intrinsic-sizes",
+        "quote": "For these computations, auto margins on flex items are treated as 0."
+      }
+    },
+    {
+      "id": "flexbox-intrinsic-sizing/min-width-zero-enables-shrink-below-content-size",
+      "type": "observable",
+      "statement": "Applying min-width: 0 to a flex item allows its used inline size to shrink below its child's min-content size when space is constrained.",
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "flex-item-min-width-zero",
+        "expectKeys": [
+          "shrinks-below-min-content"
+        ]
+      }
+    },
+    {
+      "id": "flexbox-intrinsic-sizing/align-content-flex-context-support",
+      "type": "support",
+      "statement": "`css.properties.align-content.context_flex` is supported in Chrome 21, Chrome Android 25, Edge 12, Firefox 28, Firefox Android 28, Safari 9 and Safari iOS 9.",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "css.properties.align-content.context_flex"
+      }
+    },
+    {
+      "id": "flexbox-intrinsic-sizing/overflow-hidden-resets-auto-min-size",
+      "type": "derived",
+      "statement": "Setting a non-scrollable flex item to scrollable overflow removes the content-based minimum size floor in the main axis.",
+      "proof": {
+        "kind": "derived",
+        "from": [
+          "flexbox-intrinsic-sizing/flex-item-content-based-minimum-size-default",
+          "flexbox-intrinsic-sizing/flex-scroll-container-auto-min-size-zero"
+        ],
+        "reasoning": "Since content-based minimum size applies only when computed overflow is non-scrollable, and scroll containers default to zero, making an item a scroll container zeroes the automatic floor."
       }
     }
   ]

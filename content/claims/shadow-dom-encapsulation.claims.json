@@ -2,14 +2,206 @@
   "pageId": "shadow-dom-encapsulation",
   "claims": [
     {
-      "id": "shadow-dom-encapsulation/spec-4-8-shadow-trees-1",
+      "id": "shadow-dom-encapsulation/shadow-root-host-never-null",
       "type": "normative",
-      "statement": "When an event is retargeted against a shadow root boundary, its target is adjusted to the shadow host for listeners outside the shadow tree.",
+      "statement": "A ShadowRoot object's associated host attribute is never null.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://dom.spec.whatwg.org/",
+        "anchor": "retarget",
+        "quote": "Shadow roots's associated host is never null."
+      }
+    },
+    {
+      "id": "shadow-dom-encapsulation/shadow-root-mode-values",
+      "type": "normative",
+      "statement": "Shadow roots have an associated mode restricted to either 'open' or 'closed'.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://dom.spec.whatwg.org/",
+        "anchor": "retarget",
+        "quote": "Shadow roots have an associated mode (\"open\" or \"closed\")."
+      }
+    },
+    {
+      "id": "shadow-dom-encapsulation/shadow-root-delegates-focus-initial-false",
+      "type": "normative",
+      "statement": "A ShadowRoot instance's delegatesFocus flag defaults to false upon creation.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://dom.spec.whatwg.org/",
+        "anchor": "retarget",
+        "quote": "Shadow roots have an associated delegates focus (a boolean). It is initially set to false."
+      }
+    },
+    {
+      "id": "shadow-dom-encapsulation/shadow-root-serializable-initial-false",
+      "type": "normative",
+      "statement": "A ShadowRoot instance's serializable property is initially set to false.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://dom.spec.whatwg.org/",
+        "anchor": "retarget",
+        "quote": "Shadow roots have an associated serializable (a boolean). It is initially set to false."
+      }
+    },
+    {
+      "id": "shadow-dom-encapsulation/shadow-root-clonable-initial-false",
+      "type": "normative",
+      "statement": "A ShadowRoot instance's clonable property is initially set to false.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://dom.spec.whatwg.org/",
+        "anchor": "retarget",
+        "quote": "Shadow roots have an associated clonable (a boolean). It is initially set to false."
+      }
+    },
+    {
+      "id": "shadow-dom-encapsulation/shadow-root-parent-algorithm-stops-uncomposed-event",
+      "type": "normative",
+      "statement": "A shadow root's parent algorithm returns null if an event's composed flag is unset and the shadow root is the root of the first event path target.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://dom.spec.whatwg.org/",
+        "anchor": "retarget",
+        "quote": "A shadow root's get the parent algorithm, given event, returns null if event's composed flag is unset and shadow root is the root of event's path's first event path item's invocation target; otherwise shadow root's host."
+      }
+    },
+    {
+      "id": "shadow-dom-encapsulation/retargeting-algorithm-replaces-target-with-host",
+      "type": "normative",
+      "statement": "When retargeting node A against target B, if A's root is a shadow root not enclosing B, A is progressively replaced by its root's host element.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://dom.spec.whatwg.org/",
+        "anchor": "retarget",
+        "quote": "To retarget A (an object) against B (an object), repeat these steps until they return an object: If one of the following is true A is not a node A's root is not a shadow root B is a node and A's root is a shadow-including inclusive ancestor of B then return A. Set A to A's root's host."
+      }
+    },
+    {
+      "id": "shadow-dom-encapsulation/shadow-tree-never-alone",
+      "type": "normative",
+      "statement": "A shadow tree is always connected to another node tree through its host element and is never unattached.",
       "proof": {
         "kind": "spec-quote",
         "url": "https://dom.spec.whatwg.org/",
         "anchor": "shadow-trees",
-        "quote": "When an event is retargeted against a shadow root boundary, its target is adjusted to the shadow host for listeners outside the shadow tree."
+        "quote": "A shadow tree is a node tree whose root is a shadow root. A shadow root is always attached to another node tree through its host. A shadow tree is therefore never alone."
+      }
+    },
+    {
+      "id": "shadow-dom-encapsulation/slottables-are-elements-and-text-nodes",
+      "type": "normative",
+      "statement": "Only Element and Text nodes qualify as slottables within the DOM specification.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://dom.spec.whatwg.org/",
+        "anchor": "shadow-trees",
+        "quote": "Element and Text nodes are slottables."
+      }
+    },
+    {
+      "id": "shadow-dom-encapsulation/slot-default-name-empty-string",
+      "type": "normative",
+      "statement": "A slot element's default associated name attribute is the empty string.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://dom.spec.whatwg.org/",
+        "anchor": "shadow-trees",
+        "quote": "A slot has an associated name (a string). Unless stated otherwise it is the empty string."
+      }
+    },
+    {
+      "id": "shadow-dom-encapsulation/attach-shadow-invokes-steps-and-returns-root",
+      "type": "normative",
+      "statement": "Calling attachShadow on an element runs shadow root attachment with options and returns the newly created ShadowRoot.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://dom.spec.whatwg.org/",
+        "anchor": "dom-element-attachshadow",
+        "quote": "Run attach a shadow root with this, init[\"mode\"], init[\"delegatesFocus\"], init[\"serializable\"], init[\"slotAssignment\"], init[\"clonable\"], and registry. Return this's shadow root."
+      }
+    },
+    {
+      "id": "shadow-dom-encapsulation/attach-shadow-support",
+      "type": "support",
+      "statement": "Shadow DOM is Baseline Widely available (since 2022-07-15).",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "api.Element.attachShadow",
+        "webFeatureId": "shadow-dom"
+      }
+    },
+    {
+      "id": "shadow-dom-encapsulation/shadowroot-mode-support",
+      "type": "support",
+      "statement": "`api.ShadowRoot.mode` is supported in Chrome 53, Chrome Android 53, Edge 79, Firefox 63, Firefox Android 63, Safari 10.1 and Safari iOS 10.3.",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "api.ShadowRoot.mode"
+      }
+    },
+    {
+      "id": "shadow-dom-encapsulation/event-composed-path-support",
+      "type": "support",
+      "statement": "`api.Event.composedPath` is supported in Chrome 53, Chrome Android 53, Edge 79, Firefox 59, Firefox Android 59, Safari 10 and Safari iOS 10.",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "api.Event.composedPath"
+      }
+    },
+    {
+      "id": "shadow-dom-encapsulation/event-retargeting-across-shadow-boundary-observable",
+      "type": "observable",
+      "statement": "An event dispatched on an element inside an open shadow root shows the shadow host as event.target to an event listener on the outer document.",
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "shadow-dom-event-retargeting",
+        "expectKeys": [
+          "retargeted-to-host"
+        ]
+      }
+    },
+    {
+      "id": "shadow-dom-encapsulation/composed-path-reveals-internal-targets-in-open-shadow-root",
+      "type": "observable",
+      "statement": "Calling event.composedPath() on a composed event originating from an open shadow root returns the internal elements when evaluated in the document listener.",
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "composed-path-shadow-root-open",
+        "expectKeys": [
+          "composed-path-includes-inner"
+        ]
+      }
+    },
+    {
+      "id": "shadow-dom-encapsulation/document-css-selectors-blocked-by-shadow-boundary",
+      "type": "observable",
+      "statement": "Class and element selectors in a document stylesheet do not match elements situated inside an attached shadow root.",
+      "scope": {
+        "engines": [
+          "chromium",
+          "firefox"
+        ]
+      },
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "shadow-root-style-encapsulation",
+        "expectKeys": [
+          "document-class-does-not-style-shadow"
+        ]
+      }
+    },
+    {
+      "id": "shadow-dom-encapsulation/uncomposed-event-blocked-at-shadow-root",
+      "type": "derived",
+      "statement": "A non-composed custom event dispatched on a node inside a shadow root cannot bubble to ancestors outside the shadow root's host element.",
+      "proof": {
+        "kind": "derived",
+        "from": [
+          "shadow-dom-encapsulation/shadow-root-parent-algorithm-stops-uncomposed-event"
+        ],
+        "reasoning": "Because a shadow root's get the parent algorithm explicitly returns null when an event's composed flag is unset and it originates in the shadow tree, traversal halts and the host never receives the event."
       }
     }
   ]

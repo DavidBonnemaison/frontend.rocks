@@ -1,0 +1,23 @@
+{
+  "family": "rfc",
+  "maturity": "rfc",
+  "schemaVersion": 2,
+  "sections": {
+    "authors-addresses": {
+      "blockKind": "enclosing-section",
+      "quotes": {
+        "cacd0cba76ffd537317ca95c43355f10c0ccb7db": {
+          "fragment": ":~:text=Response%20Header%20Field-,The%20Cache%2DStatus%20HTTP%20response%20header,that%20has%20handled%20the%20request.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The Cache-Status HTTP response header field indicates how caches have handled that response and its corresponding request. The syntax of this header field conforms to [STRUCTURED-FIELDS]. Its value is a List. Each member of the List represents a cache that has handled the request.",
+          "recordedOn": "2027-01-02"
+        }
+      },
+      "sectionSha256": "2efc46f67d03d1e5f0248541ca8a9d8e8f6609259c7a54f02c1e07c57ae15acf",
+      "sectionTitle": "The Cache-Status HTTP Response Header Field"
+    }
+  },
+  "specTitle": "RFC 9211",
+  "statusText": null,
+  "url": "https://www.rfc-editor.org/rfc/rfc9211.html"
+}

@@ -2,14 +2,130 @@
   "pageId": "pointer-events-touch-action",
   "claims": [
     {
-      "id": "pointer-events-touch-action/spec-9-1-the-touch-action-css-property-1",
+      "id": "pointer-events-touch-action/touch-action-initial-auto-non-animatable",
       "type": "normative",
-      "statement": "The touch-action CSS property determines whether touch input may trigger default behavior supplied by the user agent, such as panning or zooming.",
+      "statement": "The touch-action CSS property has an initial value of auto, does not inherit, and is not animatable according to the specification.",
       "proof": {
         "kind": "spec-quote",
         "url": "https://w3c.github.io/pointerevents/",
         "anchor": "the-touch-action-css-property",
-        "quote": "The touch-action CSS property determines whether touch input may trigger default behavior supplied by the user agent, such as panning or zooming."
+        "quote": "The touch-action CSS property Name: touch-action Value: auto | none | [ [ pan-x | pan-left | pan-right ] || [ pan-y | pan-up | pan-down ] ] | manipulation Initial: auto Applies to: all elements except: non-replaced inline elements, table rows, row groups, table columns, and column groups Inherited: no Percentages: N/A Media: visual Computed value: same as specified value Canonical order: per grammar Animation type: not animatable"
+      }
+    },
+    {
+      "id": "pointer-events-touch-action/pointer-event-stream-suppression-conditions",
+      "type": "normative",
+      "statement": "User agents must suppress a pointer event stream right before panning or zooming if pointerdown was sent and pointerup or pointercancel has not yet fired.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://w3c.github.io/pointerevents/",
+        "anchor": "the-touch-action-css-property",
+        "quote": "Right before starting to pan or zoom, the user agent MUST suppress a pointer event stream if all of the following conditions are true: The user agent has determined (via methods out of scope for this specification) that a direct manipulation interaction is to be consumed for panning or zooming, a pointerdown event has been sent for the pointer, and a pointerup or pointercancel event (following the above mentioned pointerdown) has not yet been sent for the pointer."
+      }
+    },
+    {
+      "id": "pointer-events-touch-action/viewport-manipulations-not-default-action",
+      "type": "normative",
+      "statement": "Panning and zooming are intentionally not default actions of pointer events and cannot be suppressed by canceling pointer events such as pointermove or pointerdown.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://w3c.github.io/pointerevents/",
+        "anchor": "dfn-process-pending-pointer-capture",
+        "quote": "Viewport manipulations (panning and zooming) - generally, as a result of a direct manipulation interaction - are intentionally NOT a default action of pointer events, meaning that these behaviors (e.g. panning a page as a result of moving a finger on a touchscreen) cannot be suppressed by canceling a pointer event. Authors must instead use touch-action to explicitly declare the direct manipulation behavior for a region of the document."
+      }
+    },
+    {
+      "id": "pointer-events-touch-action/implicit-pointer-capture-on-pointerdown",
+      "type": "normative",
+      "statement": "For direct manipulation devices firing pointerdown on an element, the user agent sets pointer capture for the pointerId to the target element implicitly.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://w3c.github.io/pointerevents/",
+        "anchor": "dfn-process-pending-pointer-capture",
+        "quote": "If the event is pointerdown, the associated device is a direct manipulation device, and the target is an Element, then set pointer capture for this pointerId to the target element as described in implicit pointer capture."
+      }
+    },
+    {
+      "id": "pointer-events-touch-action/captured-pointer-events-retargeted-to-boundary",
+      "type": "normative",
+      "statement": "When an element receives pointer capture, all subsequent events for that pointer are treated as occurring inside the capturing element's boundary.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://w3c.github.io/pointerevents/",
+        "anchor": "dfn-process-pending-pointer-capture",
+        "quote": "Note that when an element receives the pointer capture all the following events for that pointer are considered to be inside the boundary of the capturing element."
+      }
+    },
+    {
+      "id": "pointer-events-touch-action/pointer-capture-target-override-dispatch",
+      "type": "normative",
+      "statement": "When firing a pointer event, if a pointer capture target override has been set, the event's target is set to the override object rather than the hit-test result.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://w3c.github.io/pointerevents/",
+        "anchor": "dfn-process-pending-pointer-capture",
+        "quote": "If the pointer capture target override has been set for the pointer, set the target to pointer capture target override object. Otherwise, set the target to the object returned by hit test."
+      }
+    },
+    {
+      "id": "pointer-events-touch-action/touch-action-none-prevents-pointercancel-on-drag",
+      "type": "observable",
+      "statement": "Applying touch-action: none to a draggable element ensures continuous pointermove events during touch drags instead of triggering pointercancel.",
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "touch-action-none-pointermove-stream",
+        "expectKeys": [
+          "drag-event-sequence"
+        ]
+      }
+    },
+    {
+      "id": "pointer-events-touch-action/support-pointer-events",
+      "type": "support",
+      "statement": "pointer-events is Baseline Widely available (since 2018-01-29).",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "css.properties.pointer-events",
+        "webFeatureId": "pointer-events"
+      }
+    },
+    {
+      "id": "pointer-events-touch-action/element-set-pointer-capture-support",
+      "type": "support",
+      "statement": "`api.Element.setPointerCapture` is supported in Chrome 55, Chrome Android 55, Edge 12, Firefox 59, Firefox Android 79, Safari 13 and Safari iOS 13.",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "api.Element.setPointerCapture"
+      }
+    },
+    {
+      "id": "pointer-events-touch-action/element-release-pointer-capture-support",
+      "type": "support",
+      "statement": "`api.Element.releasePointerCapture` is supported in Chrome 55, Chrome Android 55, Edge 12, Firefox 59, Firefox Android 79, Safari 13 and Safari iOS 13.",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "api.Element.releasePointerCapture"
+      }
+    },
+    {
+      "id": "pointer-events-touch-action/element-pointercancel-event-support",
+      "type": "support",
+      "statement": "`api.Element.pointercancel_event` is supported in Chrome 55, Chrome Android 55, Edge 12, Firefox 59, Firefox Android 79, Safari 13 and Safari iOS 13.",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "api.Element.pointercancel_event"
+      }
+    },
+    {
+      "id": "pointer-events-touch-action/prevent-default-pointerdown-fails-to-block-scrolling",
+      "type": "derived",
+      "statement": "Calling event.preventDefault() inside a pointerdown listener cannot prevent native viewport panning because panning is not a default action of pointer events.",
+      "proof": {
+        "kind": "derived",
+        "from": [
+          "pointer-events-touch-action/viewport-manipulations-not-default-action"
+        ],
+        "reasoning": "Since the specification explicitly establishes that panning and zooming are not default actions of pointer events and cannot be suppressed by canceling events, preventDefault() on pointerdown has no effect on browser scrolling."
       }
     }
   ]

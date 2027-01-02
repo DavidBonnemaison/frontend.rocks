@@ -2,14 +2,84 @@
   "pageId": "regexp-backtracking-unicode",
   "claims": [
     {
-      "id": "regexp-backtracking-unicode/spec-22-2-regexp-regular-expression-objects-1",
-      "type": "normative",
-      "statement": "With the u or v flag enabled, patterns match full Unicode code points and support Unicode property escapes.",
+      "id": "regexp-backtracking-unicode/regexp-constructor-support",
+      "type": "support",
+      "statement": "`javascript.builtins.RegExp` is supported in Chrome 1, Chrome Android 18, Edge 12, Firefox 1, Firefox Android 4, Safari 1 and Safari iOS 1.",
       "proof": {
-        "kind": "spec-quote",
-        "url": "https://tc39.es/ecma262/",
-        "anchor": "sec-regexp-regular-expression-objects",
-        "quote": "With the u or v flag enabled, patterns match full Unicode code points and support Unicode property escapes."
+        "kind": "bcd",
+        "bcdKey": "javascript.builtins.RegExp"
+      }
+    },
+    {
+      "id": "regexp-backtracking-unicode/regexp-exec-method-support",
+      "type": "support",
+      "statement": "`javascript.builtins.RegExp.exec` is supported in Chrome 1, Chrome Android 18, Edge 12, Firefox 1, Firefox Android 4, Safari 1 and Safari iOS 1.",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "javascript.builtins.RegExp.exec"
+      }
+    },
+    {
+      "id": "regexp-backtracking-unicode/regexp-flags-property-support",
+      "type": "support",
+      "statement": "`javascript.builtins.RegExp.flags` is supported in Chrome 49, Chrome Android 49, Edge 79, Firefox 37, Firefox Android 37, Safari 9 and Safari iOS 9.",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "javascript.builtins.RegExp.flags"
+      }
+    },
+    {
+      "id": "regexp-backtracking-unicode/regexp-dotall-flag-support",
+      "type": "support",
+      "statement": "`javascript.builtins.RegExp.dotAll` is supported in Chrome 62, Chrome Android 62, Edge 79, Firefox 78, Firefox Android 79, Safari 11.1 and Safari iOS 11.3.",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "javascript.builtins.RegExp.dotAll"
+      }
+    },
+    {
+      "id": "regexp-backtracking-unicode/regexp-last-index-support",
+      "type": "support",
+      "statement": "`javascript.builtins.RegExp.lastIndex` is supported in Chrome 1, Chrome Android 18, Edge 12, Firefox 1, Firefox Android 4, Safari 1 and Safari iOS 1.",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "javascript.builtins.RegExp.lastIndex"
+      }
+    },
+    {
+      "id": "regexp-backtracking-unicode/nested-quantifiers-exponential-backtracking-delay",
+      "type": "observable",
+      "statement": "Testing an input with non-matching terminal characters against nested quantifier regular expressions increases execution duration exponentially relative to input length.",
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "nested-quantifier-catastrophic-backtracking",
+        "expectKeys": [
+          "catastrophic-backtracking-observed"
+        ]
+      }
+    },
+    {
+      "id": "regexp-backtracking-unicode/surrogate-pair-dot-split-without-unicode-flag",
+      "type": "observable",
+      "statement": "Evaluating a wildcard dot pattern without the unicode flag matches individual 16-bit surrogate code units rather than complete astral code points.",
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "regexp-dot-unicode-surrogate-matching",
+        "expectKeys": [
+          "dot-surrogate-vs-astral"
+        ]
+      }
+    },
+    {
+      "id": "regexp-backtracking-unicode/surrogate-pair-quantifier-backtracking-boundary",
+      "type": "observable",
+      "statement": "Backtracking over strings containing surrogate pairs without unicode mode splits code point pairs into unpaired lead and trail surrogates.",
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "regexp-surrogate-pair-backtracking-split",
+        "expectKeys": [
+          "surrogate-pair-split"
+        ]
       }
     }
   ]

@@ -2,14 +2,123 @@
   "pageId": "css-scroll-snap",
   "claims": [
     {
-      "id": "css-scroll-snap/spec-4-scroll-snap-model-1",
+      "id": "css-scroll-snap/scroll-snap-type-requests-landing-bias",
       "type": "normative",
-      "statement": "Scroll snap positions are offsets within the scroll container’s scrollable overflow area where scrolling is encouraged or required to come to rest.",
+      "statement": "Authors use the scroll-snap-type property on a scroll container to request a bias for the scrollport to land on a snap position after scrolling operations.",
       "proof": {
         "kind": "spec-quote",
         "url": "https://drafts.csswg.org/css-scroll-snap-1/",
-        "anchor": "__unanchored__",
-        "quote": "Scroll snap positions are offsets within the scroll container’s scrollable overflow area where scrolling is encouraged or required to come to rest."
+        "anchor": "ref-for-propdef-scroll-snap-align",
+        "quote": "Using the scroll-snap-type property on the relevant scroll container, the author can request a particular bias for the scrollport to land on a snap position after scrolling operations (including programmatic scrolls such as the scrollTo() method)."
+      }
+    },
+    {
+      "id": "css-scroll-snap/snap-positions-align-snap-area-in-snapport",
+      "type": "normative",
+      "statement": "Snap positions represent alignments of an element's scroll snap area within a scroll container's snapport.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-scroll-snap-1/",
+        "anchor": "ref-for-propdef-scroll-snap-align",
+        "quote": "Snap positions are specified as a particular alignment (scroll-snap-align) of an element's scroll snap area (its border bounding box, as modified by scroll-margin) within the scroll container's snapport (its scrollport, as reduced by scroll-padding)."
+      }
+    },
+    {
+      "id": "css-scroll-snap/snapping-definition-and-active-scroll-state",
+      "type": "normative",
+      "statement": "A scroll container snaps to a snap area in each axis only when its scrollport aligns with that area and no active scrolling operation is occurring.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-scroll-snap-1/",
+        "anchor": "ref-for-propdef-scroll-snap-align",
+        "quote": "The act of adjusting the scroll position of a scroll container's scrollport such that it is aligned to a snap area is called snapping, and a scroll container may be snapped to a snap area in each axis if its scrollport is aligned with that snap area in that axis and there is no active scrolling operation."
+      }
+    },
+    {
+      "id": "css-scroll-snap/multiple-snap-areas-selection-per-axis",
+      "type": "normative",
+      "statement": "When multiple valid snap areas exist, a single snap area is chosen for each axis according to an alignment selection algorithm.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-scroll-snap-1/",
+        "anchor": "ref-for-propdef-scroll-snap-align",
+        "quote": "When there are multiple valid snap areas, a single one is chosen for each axis when snapping according to the algorithm for selecting between multiple aligned snap areas."
+      }
+    },
+    {
+      "id": "css-scroll-snap/animation-physics-user-agent-discretion",
+      "type": "normative",
+      "statement": "The CSS Scroll Snap specification intentionally does not mandate precise animations or physics used by user agents to enforce snap positions.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-scroll-snap-1/",
+        "anchor": "ref-for-propdef-scroll-snap-align",
+        "quote": "The CSS Scroll Snap Module intentionally does not specify nor mandate any precise animations or physics used to enforce snap positions; this is left up to the user agent."
+      }
+    },
+    {
+      "id": "css-scroll-snap/snap-positions-affect-nearest-ancestor-scroll-container",
+      "type": "normative",
+      "statement": "Snap positions affect only the nearest ancestor scroll container on the element's containing block chain that is scrollable in the relevant axis.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-scroll-snap-1/",
+        "anchor": "ref-for-propdef-scroll-snap-align",
+        "quote": "Snap positions only affect the nearest ancestor scroll container on the element's containing block chain which is scrollable in the relevant axis."
+      }
+    },
+    {
+      "id": "css-scroll-snap/scroll-margin-support",
+      "type": "support",
+      "statement": "`css.properties.scroll-margin` is supported in Chrome 69, Chrome Android 69, Edge 79, Firefox 90, Firefox Android 90, Safari 14.1 and Safari iOS 14.5.",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "css.properties.scroll-margin"
+      }
+    },
+    {
+      "id": "css-scroll-snap/scroll-padding-support",
+      "type": "support",
+      "statement": "`css.properties.scroll-padding` is supported in Chrome 69, Chrome Android 69, Edge 79, Firefox 68, Firefox Android 68, Safari 14.1 and Safari iOS 14.5.",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "css.properties.scroll-padding"
+      }
+    },
+    {
+      "id": "css-scroll-snap/scroll-margin-alters-rest-position",
+      "type": "observable",
+      "statement": "Adding scroll-margin to snap targets offsets the final settled scroll position relative to the container boundaries.",
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "scroll-margin-snap-target-offset",
+        "expectKeys": [
+          "scroll-margin-offsets-settled-scroll"
+        ]
+      }
+    },
+    {
+      "id": "css-scroll-snap/scroll-padding-alters-container-snapport",
+      "type": "observable",
+      "statement": "Setting scroll-padding on the scroll container offsets the landing alignment position of children.",
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "scroll-padding-offsets-snap-position",
+        "expectKeys": [
+          "scroll-padding-offsets-landing"
+        ]
+      }
+    },
+    {
+      "id": "css-scroll-snap/scroll-snap-type-programmatic-scroll-affected",
+      "type": "derived",
+      "statement": "Programmatic scrolling operations such as scrollTo() are subject to landing biases introduced by scroll-snap-type on the scroll container.",
+      "proof": {
+        "kind": "derived",
+        "from": [
+          "css-scroll-snap/scroll-snap-type-requests-landing-bias"
+        ],
+        "reasoning": "The normative specification explicitly includes programmatic scrolls such as scrollTo() when defining how scroll-snap-type biases landing positions after scrolling operations."
       }
     }
   ]

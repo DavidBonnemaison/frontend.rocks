@@ -1,0 +1,90 @@
+{
+  "family": "rfc",
+  "maturity": "rfc",
+  "schemaVersion": 2,
+  "sections": {
+    "caching.negotiated.responses": {
+      "blockKind": "enclosing-section",
+      "quotes": {
+        "0eb2f5901bbca16b7dceda99e53a99ffd86d02f6": {
+          "fragment": ":~:text=This%20enables%20a%20cache%20to,the%20origin%20server%20and%20network.",
+          "fragmentUnique": true,
+          "quoteOriginal": "This enables a cache to \"collapse requests\" -- or combine multiple incoming requests into a single forward request upon a cache miss -- thereby reducing load on the origin server and network.",
+          "recordedOn": "2027-01-02"
+        },
+        "508743a9c01367f7c3c142cc81ec9f25a2146be4": {
+          "fragment": ":~:text=A%20cache%20MUST%20write%20through,having%20received%20a%20corresponding%20response.",
+          "fragmentUnique": true,
+          "quoteOriginal": "A cache MUST write through requests with methods that are unsafe (Section 9.2.1 of [HTTP]) to the origin server; i.e., a cache is not allowed to generate a reply to such a request before having forwarded the request and having received a corresponding response.",
+          "recordedOn": "2027-01-02"
+        },
+        "f61183979d4f095c5a10560a4f92e3edbdfca9b4": {
+          "fragment": ":~:text=When%20presented%20with%20a%20request%2C,those%20presented%20(see%20Section%204.1)",
+          "fragmentUnique": true,
+          "quoteOriginal": "When presented with a request, a cache MUST NOT reuse a stored response unless: the presented target URI (Section 7.1 of [HTTP]) and that of the stored response match, and the request method associated with the stored response allows it to be used for the presented request, and request header fields nominated by the stored response (if any) match those presented (see Section 4.1)",
+          "recordedOn": "2027-01-02"
+        }
+      },
+      "sectionSha256": "5c5f6bf027f57a45f8c909825086e4dafdb3bc32ae30659f1239d00fe1fe59aa",
+      "sectionTitle": "Constructing Responses from Caches"
+    },
+    "name-calculating-cache-keys-with": {
+      "blockKind": "section",
+      "quotes": {
+        "43f6946aaa7f2894efa0e00597d43ad2e63f34bd": {
+          "fragment": ":~:text=When%20a%20nominated%20request%20header,to%20choose%20a%20preferred%20response.",
+          "fragmentUnique": true,
+          "quoteOriginal": "When a nominated request header field has a known mechanism for ranking preference (e.g., qvalues on Accept and similar request header fields), that mechanism MAY be used to choose a preferred response.",
+          "recordedOn": "2027-01-02"
+        },
+        "763a62554c78d849fd8d6b9e052ec71207b523e8": {
+          "fragment": ":~:text=The%20header%20fields%20from%20two,known%20to%20have%20identical%20semantics",
+          "fragmentUnique": true,
+          "quoteOriginal": "The header fields from two requests are defined to match if and only if those in the first request can be transformed to those in the second request by applying any of the following: adding or removing whitespace, where allowed in the header field's syntax combining multiple header field lines with the same field name (see Section 5.2 of [HTTP]) normalizing both header field values in a way that is known to have identical semantics",
+          "recordedOn": "2027-01-02"
+        },
+        "8b42c3b73e62c24f6338e254ac6a788a5759bce7": {
+          "fragment": ":~:text=If%20such%20a%20mechanism%20is,chosen%2C%20as%20per%20Section%204.",
+          "fragmentUnique": true,
+          "quoteOriginal": "If such a mechanism is not available, or leads to equally preferred responses, the most recent response (as determined by the Date header field) is chosen, as per Section 4.",
+          "recordedOn": "2027-01-02"
+        },
+        "9f1b580cec91fdc3d6720f4525e5b7ff84fdbbe3": {
+          "fragment": ":~:text=A%20stored%20response%20with%20a,%22*%22%20always%20fails%20to%20match.",
+          "fragmentUnique": true,
+          "quoteOriginal": "A stored response with a Vary header field value containing a member \"*\" always fails to match.",
+          "recordedOn": "2027-01-02"
+        },
+        "b4cfaedf4b199fb4ad3787607dd4b2599542db89": {
+          "fragment": ":~:text=If%20no%20stored%20response%20matches%2C,has%20already%20stored%20(Section%204.3).",
+          "fragmentUnique": true,
+          "quoteOriginal": "If no stored response matches, the cache cannot satisfy the presented request. Typically, the request is forwarded to the origin server, potentially with preconditions added to describe what responses the cache has already stored (Section 4.3).",
+          "recordedOn": "2027-01-02"
+        },
+        "d73aa4b01a4b190e667c1486916a205b578f2e5b": {
+          "fragment": ":~:text=If%20(after%20any%20normalization%20that,it%20is%20also%20absent%20there.",
+          "fragmentUnique": true,
+          "quoteOriginal": "If (after any normalization that might take place) a header field is absent from a request, it can only match another request if it is also absent there.",
+          "recordedOn": "2027-01-02"
+        },
+        "e2c17133db5385bc6bf77199a43a85818994640e": {
+          "fragment": ":~:text=Vary%20Header%20Field-,When%20a%20cache%20receives%20a,cached%20response%20to%20be%20stored).",
+          "fragmentUnique": true,
+          "quoteOriginal": "When a cache receives a request that can be satisfied by a stored response and that stored response contains a Vary header field (Section 12.5.5 of [HTTP]), the cache MUST NOT use that stored response without revalidation unless all the presented request header fields nominated by that Vary field value match those fields in the original request (i.e., the request that caused the cached response to be stored).",
+          "recordedOn": "2027-01-02"
+        },
+        "f1f2a4482c5754ee987b696459b14dacc761fbfc": {
+          "fragment": ":~:text=When%20a%20cache%20has%20multiple,a%20valid%20Vary%20field%20value.",
+          "fragmentUnique": true,
+          "quoteOriginal": "When a cache has multiple stored responses for a target URI and one or more omits the Vary header field, the cache SHOULD choose the most recent (see Section 4.2.3) stored response with a valid Vary field value.",
+          "recordedOn": "2027-01-02"
+        }
+      },
+      "sectionSha256": "27bcbeeee1662d56f5291abcd25bc5663b52a81731cf4162c1ab1a0065955785",
+      "sectionTitle": "Calculating Cache Keys with the Vary Header Field"
+    }
+  },
+  "specTitle": "RFC 9111",
+  "statusText": null,
+  "url": "https://www.rfc-editor.org/rfc/rfc9111.html"
+}

@@ -1,0 +1,53 @@
+{
+  "family": "csswg",
+  "maturity": "editors-draft",
+  "schemaVersion": 2,
+  "sections": {
+    "ref-for-propdef-scroll-snap-align": {
+      "blockKind": "enclosing-section",
+      "quotes": {
+        "04bacd29b4d887eadc940fa3292f32bb4761def5": {
+          "fragment": ":~:text=Snap%20positions%20are%20specified%20as,scrollport%2C%20as%20reduced%20by%20scroll%2Dpadding).",
+          "fragmentUnique": true,
+          "quoteOriginal": "Snap positions are specified as a particular alignment (scroll-snap-align) of an element’s scroll snap area (its border bounding box, as modified by scroll-margin) within the scroll container’s snapport (its scrollport, as reduced by scroll-padding).",
+          "recordedOn": "2027-01-02"
+        },
+        "523e340aad7efc97d183fa5abcae7967971c20e5": {
+          "fragment": ":~:text=a%20scroll%20container.-,Using%20the%20scroll%2Dsnap%2Dtype%20property%20on,such%20as%20the%20scrollTo()%20method).",
+          "fragmentUnique": true,
+          "quoteOriginal": "Using the scroll-snap-type property on the relevant scroll container, the author can request a particular bias for the scrollport to land on a snap position after scrolling operations (including programmatic scrolls such as the scrollTo() method).",
+          "recordedOn": "2027-01-02"
+        },
+        "8278cdb2755d0d83e3bed2ad1c5718ea4b5c6db4": {
+          "fragment": ":~:text=When%20there%20are%20multiple%20valid,between%20multiple%20aligned%20snap%20areas.",
+          "fragmentUnique": true,
+          "quoteOriginal": "When there are multiple valid snap areas, a single one is chosen for each axis when snapping according to the algorithm for selecting between multiple aligned snap areas.",
+          "recordedOn": "2027-01-02"
+        },
+        "94570dea39d2205fae63d82579ba2b37b6618f4d": {
+          "fragment": ":~:text=The%20CSS%20Scroll%20Snap%20Module,up%20to%20the%20user%20agent.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The CSS Scroll Snap Module intentionally does not specify nor mandate any precise animations or physics used to enforce snap positions; this is left up to the user agent.",
+          "recordedOn": "2027-01-02"
+        },
+        "b25c6318d30e74bb8e7dad71f88e9da9ba54a89d": {
+          "fragment": ":~:text=Snap%20positions%20only%20affect%20the,scrollable%20in%20the%20relevant%20axis.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Snap positions only affect the nearest ancestor scroll container on the element’s containing block chain which is scrollable in the relevant axis.",
+          "recordedOn": "2027-01-02"
+        },
+        "ea1f3cb4289397e2e86233657e617a843070082d": {
+          "fragment": ":~:text=The%20act%20of%20adjusting%20the,is%20no%20active%20scrolling%20operation.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The act of adjusting the scroll position of a scroll container’s scrollport such that it is aligned to a snap area is called snapping, and a scroll container may be snapped to a snap area in each axis if its scrollport is aligned with that snap area in that axis and there is no active scrolling operation.",
+          "recordedOn": "2027-01-02"
+        }
+      },
+      "sectionSha256": "be5dbb81753ba5f96f7d917add7daedbbdb80dfa8568ca988044c8f41c790bba",
+      "sectionTitle": "Scroll Snap Model"
+    }
+  },
+  "specTitle": "CSS Scroll Snap Module Level 1",
+  "statusText": null,
+  "url": "https://drafts.csswg.org/css-scroll-snap-1/"
+}

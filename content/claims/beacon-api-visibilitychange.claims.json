@@ -2,14 +2,93 @@
   "pageId": "beacon-api-visibilitychange",
   "claims": [
     {
-      "id": "beacon-api-visibilitychange/spec-beacon-api-3-1-sendbeacon-method-1",
+      "id": "beacon-api-visibilitychange/sendbeacon-initiates-fetch-with-keepalive",
       "type": "normative",
-      "statement": "The sendBeacon() method queues an asynchronous HTTP POST transmission that the user agent delivers in the background even after the originating document has unloaded.",
+      "statement": "When navigator.sendBeacon is invoked, the user agent initiates a fetch with the keepalive flag set.",
       "proof": {
         "kind": "spec-quote",
         "url": "https://w3c.github.io/beacon/",
-        "anchor": "sendbeacon-method",
-        "quote": "The sendBeacon() method queues an asynchronous HTTP POST transmission that the user agent delivers in the background even after the originating document has unloaded."
+        "anchor": "beacon",
+        "quote": "The user agent MUST initiate a fetch with keepalive flag set, which restricts the amount of data that can be queued by such requests to ensure that beacon requests are able to complete quickly and in a timely manner."
+      }
+    },
+    {
+      "id": "beacon-api-visibilitychange/beacon-transmits-on-visibilitychange-hidden",
+      "type": "normative",
+      "statement": "The user agent must schedule immediate transmission of all beacon requests when document visibilityState transitions to hidden.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://w3c.github.io/beacon/",
+        "anchor": "beacon",
+        "quote": "The user agent MUST schedule immediate transmission of all beacon requests when the document visibilityState transitions to hidden, and must allow all such requests to run to completion without blocking other time-critical and high-priority work."
+      }
+    },
+    {
+      "id": "beacon-api-visibilitychange/sendbeacon-returns-boolean-status",
+      "type": "normative",
+      "statement": "The sendBeacon method returns true if the user agent successfully queues the data for transfer, and false otherwise.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://w3c.github.io/beacon/",
+        "anchor": "beacon",
+        "quote": "The sendBeacon() method returns true if the user agent is able to successfully queue the data for transfer. Otherwise it returns false."
+      }
+    },
+    {
+      "id": "beacon-api-visibilitychange/fetch-keepalive-quota-64-kibibytes",
+      "type": "normative",
+      "statement": "A fetch request with keepalive set returns a network error if the sum of its content length and inflight keepalive bytes exceeds 64 kibibytes.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://fetch.spec.whatwg.org/",
+        "anchor": "http-network-or-cache-fetch",
+        "quote": "If the sum of contentLength and inflightKeepaliveBytes is greater than 64 kibibytes, then return a network error."
+      }
+    },
+    {
+      "id": "beacon-api-visibilitychange/request-constructor-accepts-keepalive-init",
+      "type": "normative",
+      "statement": "The Request constructor initializes a request's keepalive property directly from the keepalive option in the RequestInit dictionary.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://fetch.spec.whatwg.org/",
+        "anchor": "ref-for-api-base-url",
+        "quote": "If init[\"keepalive\"] exists, then set request's keepalive to it."
+      }
+    },
+    {
+      "id": "beacon-api-visibilitychange/document-visibilitychange-event-support",
+      "type": "support",
+      "statement": "`api.Document.visibilitychange_event` is supported in Chrome 62, Chrome Android 62, Edge 18, Firefox 56, Firefox Android 56, Safari 14.1 and Safari iOS 14.5.",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "api.Document.visibilitychange_event"
+      }
+    },
+    {
+      "id": "beacon-api-visibilitychange/beacon-transmission-during-tab-destruction",
+      "type": "observable",
+      "statement": "Transmitting telemetry via navigator.sendBeacon inside visibilitychange reaches the destination endpoint when the document unloads or closes.",
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "send-beacon-visibilitychange-queue",
+        "expectKeys": [
+          "beacon-queued-on-hidden"
+        ]
+      }
+    },
+    {
+      "id": "beacon-api-visibilitychange/sendbeacon-returns-false-when-quota-exceeded",
+      "type": "derived",
+      "statement": "Calling navigator.sendBeacon with a payload whose total size exceeds the 64 KiB keepalive budget fails to queue and returns false.",
+      "proof": {
+        "kind": "derived",
+        "from": [
+          "beacon-api-visibilitychange/sendbeacon-initiates-fetch-with-keepalive",
+          "beacon-api-visibilitychange/fetch-keepalive-quota-64-kibibytes",
+          "beacon-api-visibilitychange/sendbeacon-returns-boolean-status"
+        ],
+        "reasoning": "Since sendBeacon initiates a fetch with keepalive set, and inflight keepalive fetches exceeding 64 KiB abort with a network error, the user agent fails to queue such transfers and returns false."
       }
     }
   ]

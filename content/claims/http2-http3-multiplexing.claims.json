@@ -2,25 +2,69 @@
   "pageId": "http2-http3-multiplexing",
   "claims": [
     {
-      "id": "http2-http3-multiplexing/spec-rfc-9113-section-5-streams-and-multiplex-1",
+      "id": "http2-http3-multiplexing/http2-multiplexing-reduced-latency",
       "type": "normative",
-      "statement": "A stream is an independent, bidirectional sequence of frames exchanged between the client and server within an HTTP/2 connection.",
+      "statement": "HTTP/2 enables efficient network resource use and lower latency by introducing field compression and concurrent exchanges on the same connection.",
       "proof": {
         "kind": "spec-quote",
-        "url": "https://www.rfc-editor.org/rfc/rfc9113",
-        "anchor": "section-5",
-        "quote": "A stream is an independent, bidirectional sequence of frames exchanged between the client and server within an HTTP/2 connection."
+        "url": "https://www.rfc-editor.org/rfc/rfc9113.html",
+        "anchor": "authors-addresses",
+        "quote": "HTTP/2 enables a more efficient use of network resources and a reduced latency by introducing field compression and allowing multiple concurrent exchanges on the same connection."
       }
     },
     {
-      "id": "http2-http3-multiplexing/spec-rfc-9114-section-4-1-http-3-request-resp-2",
+      "id": "http2-http3-multiplexing/http2-obsoletes-earlier-rfcs",
       "type": "normative",
-      "statement": "HTTP/3 uses QUIC streams, preventing a lost packet on one stream from blocking delivery of data on other streams.",
+      "statement": "RFC 9113 obsoletes earlier HTTP/2 specifications RFC 7540 and RFC 8740.",
       "proof": {
         "kind": "spec-quote",
-        "url": "https://www.rfc-editor.org/rfc/rfc9114",
-        "anchor": "section-4.1",
-        "quote": "HTTP/3 uses QUIC streams, preventing a lost packet on one stream from blocking delivery of data on other streams."
+        "url": "https://www.rfc-editor.org/rfc/rfc9113.html",
+        "anchor": "authors-addresses",
+        "quote": "This document obsoletes RFCs 7540 and 8740."
+      }
+    },
+    {
+      "id": "http2-http3-multiplexing/http2-settings-header-obsoleted",
+      "type": "normative",
+      "statement": "RFC 9113 marks the HTTP2-Settings header field registered by RFC 7540 as obsolete and removes the capability.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://www.rfc-editor.org/rfc/rfc9113.html",
+        "anchor": "name-http2-settings-header-field",
+        "quote": "This section marks the HTTP2-Settings header field registered by Section 11.5 of [RFC7540] in the \"Hypertext Transfer Protocol (HTTP) Field Name Registry\" as obsolete. This capability has been removed: see Section 3.1."
+      }
+    },
+    {
+      "id": "http2-http3-multiplexing/connection-header-support",
+      "type": "support",
+      "statement": "`http.headers.Connection` is supported in Chrome 1, Chrome Android 18, Edge 12, Firefox 1, Firefox Android 4, Safari 1 and Safari iOS 1.",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "http.headers.Connection"
+      }
+    },
+    {
+      "id": "http2-http3-multiplexing/concurrent-dispatch-overlap",
+      "type": "observable",
+      "statement": "Issuing multiple independent requests concurrently with Promise.all dispatches them simultaneously instead of stalling sequentially behind the prior response.",
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "http-parallel-vs-sequential-fetch",
+        "expectKeys": [
+          "concurrent-dispatch-overlap"
+        ]
+      }
+    },
+    {
+      "id": "http2-http3-multiplexing/http2-connection-reuse-interleaving",
+      "type": "derived",
+      "statement": "Because HTTP/2 allows multiple concurrent exchanges on a single connection, client requests can share a single transport connection concurrently without opening distinct TCP sockets.",
+      "proof": {
+        "kind": "derived",
+        "from": [
+          "http2-http3-multiplexing/http2-multiplexing-reduced-latency"
+        ],
+        "reasoning": "Allowing multiple concurrent exchanges on the same connection directly implies that separate client requests can share a single underlying connection concurrently."
       }
     }
   ]

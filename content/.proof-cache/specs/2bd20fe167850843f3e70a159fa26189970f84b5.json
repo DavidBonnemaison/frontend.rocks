@@ -343,6 +343,19 @@
       "sectionSha256": "51754d1ec04cc456224840fcbb596452b91f1dcd9195c4771ba7b47e6b76707d",
       "sectionTitle": "HTTP responses"
     },
+    "http-network-or-cache-fetch": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "ef0c78c62e4d7f6dba618082d87c907c1bf537c1": {
+          "fragment": ":~:text=If%20the%20sum%20of%20contentLength,then%20return%20a%20network%20error.",
+          "fragmentUnique": true,
+          "quoteOriginal": "If the sum of contentLength and inflightKeepaliveBytes is greater than 64 kibibytes, then return a network error.",
+          "recordedOn": "2027-01-01"
+        }
+      },
+      "sectionSha256": "6df038678b7c9cfbe308c5d254a86e106f2a43edaf0a657d5ed3279afa4068c6",
+      "sectionTitle": "HTTP-network-or-cache fetch"
+    },
     "no-cors-safelisted-request-header-name": {
       "blockKind": "enclosing-section",
       "quotes": {
@@ -368,6 +381,19 @@
       },
       "sectionSha256": "017ad5c542914939d9709dcd1ec9839430751e9076f1849f2d80ee854e9b1ea3",
       "sectionTitle": "Statuses"
+    },
+    "ref-for-api-base-url": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "b449c4430bb403296c0375bcf1e7c3cf68aaa13a": {
+          "fragment": ":~:text=If%20init%5B%22keepalive%22%5D%20exists%2C%20then%20set%20request%E2%80%99s%20keepalive%20to%20it.",
+          "fragmentUnique": true,
+          "quoteOriginal": "If init[\"keepalive\"] exists, then set request’s keepalive to it.",
+          "recordedOn": "2027-01-01"
+        }
+      },
+      "sectionSha256": "dead492fe822d24ce3837eb0b50309fb3a0d2185f919369d44252478e40b7218",
+      "sectionTitle": null
     },
     "ref-for-concept-response-cache-state①": {
       "blockKind": "algorithm",

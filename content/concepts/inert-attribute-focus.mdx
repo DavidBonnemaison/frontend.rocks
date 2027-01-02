@@ -1,61 +1,63 @@
 ---
 id: inert-attribute-focus
-title: The inert Attribute and Modal Focus Containment
-domain: dom-events
-summary_tldr: "Boolean HTML attribute that removes an entire subtree from pointer hit-testing, keyboard focus order, text selection, find-in-page, and the accessibility tree."
+title: "The inert Attribute & Subtree Isolation"
+domain: security-a11y
+summary_tldr: "The boolean inert attribute disables hit-testing, text selection, editing, and focus across an entire flat-tree subtree while modal dialogs escape ancestor inertness."
 relations:
-  - target_id: dom-event-propagation
-    type: requires
-    note: "Inert subtrees suppress pointer and keyboard event dispatch during hit-testing before propagation."
   - target_id: browser-top-layer
     type: requires
-    note: "Opening a <dialog> via showModal() automatically marks all non-Top-Layer DOM subtrees inert."
+    note: "Top-layer modal dialogs automatically mark the rest of the connected document inert."
+  - target_id: native-dialog-element
+    type: contrasts_with
+    note: "dialog.showModal() applies document inertness automatically; the inert attribute lets authors isolate custom drawers or shells manually."
 sources:
   - "https://html.spec.whatwg.org/multipage/interaction.html#the-inert-attribute"
   - "https://developer.mozilla.org/en-US/docs/Web/HTML/Global_attributes/inert"
-last_verified_at: "2026-11-15"
-proof_status: unverified
+last_verified_at: "2027-01-02"
+proof_status: proven
 keywords:
   - "inert"
-  - "focus trap"
+  - "focus"
   - "accessibility"
-  - "aria-hidden"
-web_feature_id: inert
+  - "modal"
 ---
 
 ## TL;DR
 
-Adding `inert` to a DOM container disables clicks, keyboard focus, text selection, find-in-page, and screen-reader visibility for every descendant in one attribute. It replaces brittle `aria-hidden="true"` plus `tabindex="-1"` loops and powers [Native Dialog](/concepts/native-dialog-element) modal containment in the [Browser Top Layer](/concepts/browser-top-layer).
+<C id="inert-attribute-focus/inert-attribute-spec-definition">The `inert` attribute is a boolean attribute indicating that an element and its flat tree descendants that do not escape inertness are to be made inert by the user agent.</C> <C id="inert-attribute-focus/programmatic-focus-suppression-inert-subtree">Calling `focus()` on a focusable button inside an inert subtree fails to transfer `document.activeElement` to that button.</C>
+
+<Support feature="html.global_attributes.inert" variant="sentence" /> <Support feature="api.HTMLElement.inert" variant="sentence" /> <Support feature="html.global_attributes.inert.ignores_find_in_page" variant="sentence" />
 
 ## Interactive Lab
 
-Compare manual `aria-hidden` + `tabindex` patching against `el.inert` in `PatternComparatorLab`.
+<Experiment id="inert-focus-prevention" />
 
 ## Under the Hood
 
-Picture flipping the master circuit breaker on one wing of a museum: every interactive kiosk, light switch, and doorway in that wing stops responding to [DOM Event Propagation](/concepts/dom-event-propagation) and vanishes from the floor map until power returns.
+1. **Interaction Blocking**: <C id="inert-attribute-focus/inert-hit-testing-pointer-events-none">When a node is inert, hit-testing must act as if the `pointer-events` CSS property were set to `none`.</C> <C id="inert-attribute-focus/inert-text-selection-user-select-none">When a node is inert, text selection functionality must act as if the `user-select` CSS property were set to `none`.</C> <C id="inert-attribute-focus/inert-editable-behaves-as-non-editable">If an inert node is editable, it behaves as if it were non-editable.</C> <C id="inert-attribute-focus/inert-node-ignored-for-find-in-page">The user agent should ignore an inert node for the purposes of find-in-page.</C> <C id="inert-attribute-focus/inert-subtrees-eliminate-manual-tabindex-and-aria-hidden-scaffol">Because inert subtrees act as `pointer-events: none` and exclude descendants from sequential navigation and accessibility, whole-subtree containment replaces manual combinations of `aria-hidden` and `tabindex` modifications.</C>
+2. **Modal Dialog Interaction**: <C id="inert-attribute-focus/modal-dialog-blocks-connected-nodes-inert">While a document is blocked by a topmost modal dialog, every connected node except the subject element and its flat tree descendants must become inert.</C> <C id="inert-attribute-focus/modal-dialog-escapes-ancestor-inertness">A modal dialog subject escapes the inertness of its ancestors and can only become inert if the `inert` attribute is specified directly on itself.</C>
+3. **Authoring Guidance**: <C id="inert-attribute-focus/inert-author-guidance-visually-obscured">Authors should not specify elements as inert unless the content they represent is also visually obscured in some way.</C> <C id="inert-attribute-focus/inert-author-guidance-form-controls-disabled">Authors should avoid specifying the `inert` attribute on individual form controls, as the `disabled` attribute is generally more appropriate.</C>
 
-1. **Hit-Test Suppression**: The engine ignores pointer events inside an `inert` subtree, as if `pointer-events: none` were set natively.
-2. **Focus & A11y Pruning**: Tab navigation skips every descendant, and the accessibility tree drops the entire inert subtree.
-3. **Automatic Modal Inertness**: `<dialog>.showModal()` applies engine-level inertness to everything outside the active Top Layer dialog.
+<SpecQuote claim="inert-attribute-focus/inert-hit-testing-pointer-events-none" />
 
 ```html
 <main inert>
-  <button>Unreachable while drawer is open</button>
+  <button type="button">Background action</button>
 </main>
-<aside id="drawer">
-  <button onclick="closeDrawer()">Close Drawer</button>
-</aside>
 ```
 
 ## Problem Genealogy
 
-- **2014 (`aria-hidden` + `tabindex="-1"` Hacks)**: Developers wrote fragile recursive DOM walkers that broke on dynamically injected buttons.
-- **2017 (WICG `inert` Polyfill)**: Required MutationObservers to patch `tabindex` across subtrees.
-- **2023 (Baseline `inert` Attribute)**: Native support landed across Chrome, Firefox, and Safari.
+<C id="inert-attribute-focus/modal-dialog-blocks-connected-nodes-inert">Modal dialogs automatically block connected background nodes using the same inertness mechanism.</C>
 
 ## Production Pitfalls
 
-- **Self-Inert Deadlock**: Setting `inert` on a parent wrapper that also contains the active modal locks the user out of the close button.
-- **Forgetting Focus Restoration**: Making the currently focused button `inert` drops focus back to `<body>`; restore focus to the trigger when closing.
-- **When not to use `inert`**: Never use `inert` to disable a single `<button>`, use `disabled` or `aria-disabled` so the control remains discoverable.
+<Advice>
+Use [native `<dialog>`](/concepts/native-dialog-element) for modal overlays whenever possible, apply `inert` only to visually dimmed or off-screen containers, and prefer `disabled` on single form controls.
+</Advice>
+
+### When not to use
+
+<Advice>
+Avoid placing `inert` on visible interactive regions without visual cueing that explains why the region cannot be focused or clicked.
+</Advice>

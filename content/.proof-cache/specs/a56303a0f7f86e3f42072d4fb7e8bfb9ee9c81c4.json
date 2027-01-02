@@ -1,0 +1,59 @@
+{
+  "family": "csswg",
+  "maturity": "editors-draft",
+  "schemaVersion": 2,
+  "sections": {
+    "specificity-rules": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "266e81f8cbb36fadab152ef655c23433d7502412": {
+          "fragment": ":~:text=count%20the%20number%20of%20ID,C)%20ignore%20the%20universal%20selector",
+          "fragmentUnique": true,
+          "quoteOriginal": "count the number of ID selectors in the selector (= A) count the number of class selectors, attributes selectors, and pseudo-classes in the selector (= B) count the number of type selectors and pseudo-elements in the selector (= C) ignore the universal selector",
+          "recordedOn": "2027-01-02"
+        },
+        "7d68cd8cf79ef6ea575f0e38bb379034ffad1812": {
+          "fragment": ":~:text=Due%20to%20storage%20limitations%2C%20implementations,that%20limit%2C%20and%20not%20overflow.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Due to storage limitations, implementations may have limitations on the size of A, B, or C. If so, values higher than the limit must be clamped to that limit, and not overflow.",
+          "recordedOn": "2027-01-02"
+        },
+        "7f3675890c72b3da51e3602444cb05820572ade7": {
+          "fragment": ":~:text=The%20specificity%20of%20an%20%3Ais()%2C,in%20its%20selector%20list%20argument.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The specificity of an :is(), :not(), or :has() pseudo-class is replaced by the specificity of the most specific complex selector in its selector list argument.",
+          "recordedOn": "2027-01-02"
+        },
+        "814d98e35ef8703a531a11aaf523a7e482c72610": {
+          "fragment": ":~:text=The%20specificity%20of%20a%20%3Awhere()%20pseudo%2Dclass%20is%20replaced%20by%20zero.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The specificity of a :where() pseudo-class is replaced by zero.",
+          "recordedOn": "2027-01-02"
+        },
+        "87bad2b813177e29850ca490340074d8d2773793": {
+          "fragment": ":~:text=If%20the%20selector%20is%20a,in%20the%20list%20that%20matches.",
+          "fragmentUnique": true,
+          "quoteOriginal": "If the selector is a selector list, this number is calculated for each selector in the list. For a given matching process against the list, the specificity in effect is that of the most specific selector in the list that matches.",
+          "recordedOn": "2027-01-02"
+        },
+        "aa377983c3c443742be348964986cf9e53c3c7f5": {
+          "fragment": ":~:text=Specificities%20are%20compared%20by%20comparing,the%20two%20specificities%20are%20equal.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Specificities are compared by comparing the three components in order: the specificity with a larger A value is more specific; if the two A values are tied, then the specificity with a larger B value is more specific; if the two B values are also tied, then the specificity with a larger C value is more specific; if all the values are tied, the two specificities are equal.",
+          "recordedOn": "2027-01-02"
+        },
+        "d6749186e2b213c250dfff25e8ed2aef897ea22a": {
+          "fragment": ":~:text=Analogously%2C%20the%20specificity%20of%20an,selector%20list%20argument%20(if%20any).",
+          "fragmentUnique": true,
+          "quoteOriginal": "Analogously, the specificity of an :nth-child() or :nth-last-child() selector is the specificity of the pseudo-class itself (counting as one pseudo-class selector) plus the specificity of the most specific complex selector in its selector list argument (if any).",
+          "recordedOn": "2027-01-02"
+        }
+      },
+      "sectionSha256": "050b4ae7efc832dcd64b07bc35a1bc36752c7f71ce97472fa1ce8ce6885d224d",
+      "sectionTitle": "Calculating a selector's specificity"
+    }
+  },
+  "specTitle": "Selectors Level 4",
+  "statusText": null,
+  "url": "https://drafts.csswg.org/selectors-4/"
+}
