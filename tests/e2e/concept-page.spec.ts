@@ -74,6 +74,7 @@ test.describe('Concept page', () => {
       await expect(page.locator('script[type="application/ld+json"]')).toHaveCount(0);
     }
 
+    await page.locator('[data-experiment-id]').first().scrollIntoViewIfNeeded();
     await expect(page.getByTestId('experiment-lab-stage').first()).toBeVisible();
 
     expect(errors).toEqual([]);

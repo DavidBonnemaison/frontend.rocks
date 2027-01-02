@@ -25,6 +25,7 @@ test.describe('Analytics event instrumentation', () => {
   }) => {
     await page.goto('/concepts/dom-cssom-construction/', { waitUntil: 'networkidle' });
 
+    await page.locator('[data-experiment-id]').first().scrollIntoViewIfNeeded();
     const lab = page.getByTestId('experiment-lab').first();
     await expect(lab).toBeVisible();
     const expId = await lab.getAttribute('data-experiment-id');

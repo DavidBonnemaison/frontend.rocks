@@ -9,13 +9,13 @@ export default defineExperiment({
     html: `
       <div class="grid">
         <article class="card card-a">
-          <header class="card-header">Header A with multiple lines of long text to force extra height</header>
-          <section class="card-body">Body A short</section>
+          <header class="card-header">Header A</header>
+          <section class="card-body">Body A</section>
           <footer class="card-footer">Footer A</footer>
         </article>
         <article class="card card-b">
-          <header class="card-header">Header B short</header>
-          <section class="card-body">Body B with extra content to verify alignment</section>
+          <header class="card-header">Header B</header>
+          <section class="card-body">Body B</section>
           <footer class="card-footer">Footer B</footer>
         </article>
       </div>
@@ -28,35 +28,27 @@ export default defineExperiment({
         grid-template-rows: repeat(3, auto);
         gap: 16px;
         width: 480px;
+        font: 12px/14px monospace;
       }
       .card {
         grid-row: span 3;
         display: grid;
-        padding: var(--card-pad);
         border: 1px solid #ccc;
       }
       .card-header, .card-body, .card-footer {
-        padding: 8px;
+        padding: 4px;
+        overflow: hidden;
       }
       .card-header { background: #e0f2fe; }
       .card-body { background: #fef08a; }
       .card-footer { background: #bbf7d0; }
-      .card-a .card-header { min-height: 90px; }
-      .card-b .card-header { min-height: 24px; }
-      .card-a .card-body { min-height: 24px; }
-      .card-b .card-body { min-height: 60px; }
+      .card-a .card-header { min-height: 120px; }
+      .card-b .card-header { min-height: 30px; }
+      .card-a .card-body { min-height: 30px; }
+      .card-b .card-body { min-height: 30px; }
+      .card-a .card-footer { min-height: 30px; }
+      .card-b .card-footer { min-height: 30px; }
     `,
-  },
-  params: {
-    cardPad: {
-      kind: 'range',
-      label: 'Card padding',
-      min: 0,
-      max: 20,
-      step: 4,
-      default: 0,
-      unit: 'px',
-    },
   },
   variants: {
     treatment: {
@@ -113,7 +105,6 @@ export default defineExperiment({
   },
   expect: {
     'subgrid-aligns-internal-boundaries': {
-      params: { cardPad: 0 },
       treatment: {
         headersAligned: true,
         bodiesAligned: true,
