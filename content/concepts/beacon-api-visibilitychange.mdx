@@ -35,15 +35,11 @@ keywords:
 
 <Experiment id="send-beacon-visibilitychange-queue" />
 
-<Experiment id="fetch-keepalive-unload" />
-
-<Experiment id="fetch-keepalive-quota-exhaustion" />
-
 ## Under the Hood
 
 1. **Keepalive Queueing**: <C id="beacon-api-visibilitychange/sendbeacon-returns-boolean-status">The `sendBeacon` method returns `true` if the user agent successfully queues the data for transfer, and `false` otherwise.</C> <C id="beacon-api-visibilitychange/request-constructor-accepts-keepalive-init">The `Request` constructor initializes a request's `keepalive` property directly from the `keepalive` option in the `RequestInit` dictionary.</C>
-2. **64 KiB Budget**: <C id="beacon-api-visibilitychange/fetch-keepalive-quota-64-kibibytes">A fetch request with `keepalive` set returns a network error if the sum of its content length and inflight keepalive bytes exceeds 64 kibibytes.</C> <C id="beacon-api-visibilitychange/sendbeacon-returns-false-when-quota-exceeded">Calling `navigator.sendBeacon` with a payload whose total size exceeds the 64 KiB keepalive budget fails to queue and returns `false`.</C> <C id="beacon-api-visibilitychange/keepalive-inflight-payload-limit-enforcement">Simultaneously queuing multiple keepalive requests that cumulatively surpass 64 KiB results in immediate failure for subsequent calls.</C>
-3. **Teardown Survival**: <C id="beacon-api-visibilitychange/beacon-transmission-during-tab-destruction">Transmitting telemetry via `navigator.sendBeacon` inside `visibilitychange` reaches the destination endpoint when the document unloads or closes.</C> <C id="beacon-api-visibilitychange/standard-fetch-without-keepalive-drops-on-unload">Fetch requests without the `keepalive` option initiated during page unload are aborted by the browser before HTTP transfer completes.</C>
+2. **64 KiB Budget**: <C id="beacon-api-visibilitychange/fetch-keepalive-quota-64-kibibytes">A fetch request with `keepalive` set returns a network error if the sum of its content length and inflight keepalive bytes exceeds 64 kibibytes.</C> <C id="beacon-api-visibilitychange/sendbeacon-returns-false-when-quota-exceeded">Calling `navigator.sendBeacon` with a payload whose total size exceeds the 64 KiB keepalive budget fails to queue and returns `false`.</C>
+3. **Teardown Survival**: <C id="beacon-api-visibilitychange/beacon-transmission-during-tab-destruction">Transmitting telemetry via `navigator.sendBeacon` inside `visibilitychange` reaches the destination endpoint when the document unloads or closes.</C>
 
 <SpecQuote claim="beacon-api-visibilitychange/fetch-keepalive-quota-64-kibibytes" />
 

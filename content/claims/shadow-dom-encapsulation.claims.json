@@ -125,10 +125,11 @@
     {
       "id": "shadow-dom-encapsulation/attach-shadow-support",
       "type": "support",
-      "statement": "`api.Element.attachShadow` is supported in Chrome 53, Chrome Android 53, Edge 79, Firefox 63, Firefox Android 63, Safari 10 and Safari iOS 10.",
+      "statement": "Shadow DOM is Baseline Widely available (since 2022-07-15).",
       "proof": {
         "kind": "bcd",
-        "bcdKey": "api.Element.attachShadow"
+        "bcdKey": "api.Element.attachShadow",
+        "webFeatureId": "shadow-dom"
       }
     },
     {

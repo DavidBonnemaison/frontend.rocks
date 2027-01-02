@@ -81,10 +81,11 @@
     {
       "id": "requestanimationframe-vsync/window-request-animation-frame-support",
       "type": "support",
-      "statement": "`api.Window.requestAnimationFrame` is supported in Chrome 24, Chrome Android 25, Edge 12, Firefox 23, Firefox Android 23, Safari 7 and Safari iOS 7.",
+      "statement": "requestAnimationFrame() is Baseline Widely available (since 2018-01-29).",
       "proof": {
         "kind": "bcd",
-        "bcdKey": "api.Window.requestAnimationFrame"
+        "bcdKey": "api.Window.requestAnimationFrame",
+        "webFeatureId": "request-animation-frame"
       }
     },
     {

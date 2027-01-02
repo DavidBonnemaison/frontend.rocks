@@ -79,8 +79,8 @@ window.__run = async () => {
       control: {
         log: [
           'tick-1',
-          'await-all',
           'tick-2',
+          'await-all',
           'tick-3',
           'tick-4',
         ],

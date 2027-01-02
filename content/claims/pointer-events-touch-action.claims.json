@@ -80,6 +80,16 @@
       }
     },
     {
+      "id": "pointer-events-touch-action/support-pointer-events",
+      "type": "support",
+      "statement": "pointer-events is Baseline Widely available (since 2018-01-29).",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "css.properties.pointer-events",
+        "webFeatureId": "pointer-events"
+      }
+    },
+    {
       "id": "pointer-events-touch-action/element-set-pointer-capture-support",
       "type": "support",
       "statement": "`api.Element.setPointerCapture` is supported in Chrome 55, Chrome Android 55, Edge 12, Firefox 59, Firefox Android 79, Safari 13 and Safari iOS 13.",

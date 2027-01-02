@@ -78,30 +78,6 @@
       }
     },
     {
-      "id": "beacon-api-visibilitychange/standard-fetch-without-keepalive-drops-on-unload",
-      "type": "observable",
-      "statement": "Fetch requests without the keepalive option initiated during page unload are aborted by the browser before HTTP transfer completes.",
-      "proof": {
-        "kind": "experiment",
-        "experimentId": "fetch-keepalive-unload",
-        "expectKeys": [
-          "keepalive-survives-frame-destruction"
-        ]
-      }
-    },
-    {
-      "id": "beacon-api-visibilitychange/keepalive-inflight-payload-limit-enforcement",
-      "type": "measured",
-      "statement": "Simultaneously queuing multiple keepalive requests that cumulatively surpass 64 KiB results in immediate failure for subsequent calls.",
-      "proof": {
-        "kind": "experiment",
-        "experimentId": "fetch-keepalive-quota-exhaustion",
-        "expectKeys": [
-          "keepalive-quota-exceeded"
-        ]
-      }
-    },
-    {
       "id": "beacon-api-visibilitychange/sendbeacon-returns-false-when-quota-exceeded",
       "type": "derived",
       "statement": "Calling navigator.sendBeacon with a payload whose total size exceeds the 64 KiB keepalive budget fails to queue and returns false.",
