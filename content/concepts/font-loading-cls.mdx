@@ -2,7 +2,7 @@
 id: font-loading-cls
 title: "Font Loading & CLS Mechanics"
 domain: network-perf
-summary_tldr: "Balances Flash of Invisible Text (FOIT) against Cumulative Layout Shift (CLS) using font-display timers, WOFF2 subsetting, and CSS metric overrides."
+summary_tldr: "Balances invisible fallback text against layout shifts using @font-face font-display policies and metric-matching size-adjust overrides."
 relations:
   - target_id: preload-scanner-hints
     type: requires
@@ -11,11 +11,11 @@ relations:
     type: under_the_hood
     note: "Swapping mismatched font metrics forces a synchronous layout recalculation across text nodes."
 sources:
-  - "https://developer.mozilla.org/en-US/docs/Web/CSS/@font-face/font-display"
-  - "https://developer.mozilla.org/en-US/docs/Web/CSS/@font-face/size-adjust"
+  - "https://drafts.csswg.org/css-fonts-4/#font-display-desc"
+  - "https://drafts.csswg.org/css-fonts-5/#size-adjust-desc"
   - "https://web.dev/articles/reduce-web-font-shift"
-last_verified_at: "2026-11-15"
-proof_status: unverified
+last_verified_at: "2027-01-01"
+proof_status: proven
 keywords:
   - "font-display"
   - "size-adjust"
@@ -26,39 +26,42 @@ keywords:
 
 ## TL;DR
 
-Webfonts are not discovered until the engine builds both the DOM and CSSOM, leaving text either invisible (FOIT) or jumping when the font arrives (FOUT/CLS). Combine `font-display: swap` or `optional` with `size-adjust` and `ascent-override` on a local fallback `@font-face` to lock glyph dimensions.
+<C id="font-loading-cls/font-display-descriptor-controls-rendering">When textual content loads prior to downloadable font availability, user agents must render text according to the `font-display` descriptor.</C> <C id="font-loading-cls/optional-eliminates-font-swap-cls">Using `font-display: optional` prevents post-first-paint layout shifts by permanently suppressing late web font rendering on cache misses.</C>
+
+<Support feature="api.FontFace.display" variant="sentence" /> <Support feature="api.FontFace.load" variant="sentence" /> <Support feature="api.Document.fonts" variant="sentence" />
 
 ## Interactive Lab
 
-Compare an unadjusted `font-display: swap` fallback against metric-matched `@font-face` overrides using `PatternComparatorLab`.
+<Experiment id="font-size-adjust-layout-shift" />
 
 ## Under the Hood
 
-Font loading behaves like swapping a theater understudy mid-monologue: if the understudy is three inches shorter than the lead actor, the entire stage lighting rig has to be re-measured on the spot, triggering a full [Layout](/concepts/layout-thrashing) pass.
+1. **Lazy `@font-face` Rules**: <C id="font-loading-cls/lazy-loading-requires-font-usage-in-page">User agents must only download fonts defined in `@font-face` rules that are referred to within the style rules applicable to a given page.</C> <C id="font-loading-cls/unconditional-download-non-conformant">Browsers that download `@font-face` font resources without checking whether they are actually used within a page violate the specification.</C> <C id="font-loading-cls/font-face-descriptor-scope-limited">Descriptors defined within `@font-face` apply strictly to the `@font-face` rule and do not inherit to document elements or their children.</C> <C id="font-loading-cls/font-face-requires-family-and-src">A `@font-face` rule missing either the `font-family` or `src` descriptor must be excluded from CSS font matching algorithms.</C> <C id="font-loading-cls/font-download-failure-fallback-visible">If a downloadable web font fails to download, the user agent must ensure text remains visibly displayed.</C>
+2. **`font-display` Policies**: <C id="font-loading-cls/font-display-feature-values-default">Omitting `font-display` in `@font-face` falls back to the default display policy defined in `@font-feature-values` for that `font-family`, or `auto`.</C> <C id="font-loading-cls/font-display-swap-periods">Under `font-display: swap`, the browser provides an extremely short block period of 100ms or less followed by an infinite swap period.</C> <C id="font-loading-cls/font-display-fallback-periods">The `fallback` `font-display` policy combines an extremely small block period of 100ms or less with a short swap period around 3 seconds.</C> <C id="font-loading-cls/font-display-optional-prevents-layout-jump">A font face configured with `font-display: optional` must never cause page layout to shift or jump once fallback text has painted.</C> <C id="font-loading-cls/font-display-optional-lifetime-freeze-after-paint">Once text renders with a fallback font under `font-display: optional`, the user agent must not swap in the optional font for the page lifetime.</C> <C id="font-loading-cls/swap-policy-allows-mid-session-cls">Because `font-display: swap` allows web fonts to replace fallback text at any time, unadjusted metric differences cause layout shift.</C>
+3. **Metric Scaling (`size-adjust`)**: <C id="font-loading-cls/size-adjust-scales-metrics-and-glyphs">The `size-adjust` descriptor in `@font-face` scales glyph outlines, baseline tables, glyph advances, and font-metric-derived units by a percentage.</C> <C id="font-loading-cls/size-adjust-leaves-computed-font-size-unaffected">Applying `size-adjust` scales font metrics and glyph outlines while leaving the element's computed `font-size` and derived `em` units unaffected.</C> <C id="font-loading-cls/size-adjust-reduces-swap-layout-shift">Calibrating a fallback font face with `size-adjust` alters line-box dimensions and eliminates or dampens layout shift when a web font loads.</C>
 
-1. The browser discovers font URLs only after parsing CSS and matching `@font-face` rules to visible text nodes, unless hinted via the [Preload Scanner](/concepts/preload-scanner-hints).
-2. `font-display` sets two timers: a **block** period (invisible text) and a **swap** period (`swap`: 100 ms block, infinite swap; `optional`: 100 ms block, 0 ms swap).
-3. When the WOFF2 arrives during the swap window, `size-adjust`, `ascent-override`, and `descent-override` ensure the fallback system font occupied the exact same line height and width.
+<SpecQuote claim="font-loading-cls/font-display-optional-lifetime-freeze-after-paint" />
 
 ```css
 @font-face {
   font-family: "InterFallback";
   src: local("Arial");
   size-adjust: 107%;
-  ascent-override: 90%;
-  descent-override: 22%;
-  line-gap-override: 0%;
 }
 ```
 
 ## Problem Genealogy
 
-- **2010 (`@font-face` FOIT)**: Browsers hid text for up to 30 seconds on slow networks, turning articles into blank white rectangles.
-- **2017 (`font-display: swap`)**: Eliminated invisible text, but traded FOIT for violent layout shifts whenever custom fonts were wider than Arial.
-- **2021+ (Metric Overrides & `font-display: optional`)**: Added `size-adjust` and `ascent-override`, letting fallback fonts impersonate webfont geometry down to the pixel.
+<C id="font-loading-cls/font-display-optional-prevents-layout-jump">`font-display: optional` prevents layout shifts once fallback text has painted.</C>
 
 ## Production Pitfalls
 
-- **Preloading 6 font weights**: Preloading every weight and italic variant starves hero images and CSS on the initial connection; preload at most 1–2 primary WOFF2 files.
-- **Missing `unicode-range` subsetting**: Shipping a 400 KB full-Unicode font when visitors only read Latin characters wastes bandwidth; split subsets via `unicode-range`.
-- **When not to use `font-display: swap`**: For body copy where zero visual flash matters more than brand typography on first visit, use `font-display: optional` so slow connections stick with the fallback cleanly.
+<Advice>
+Match fallback font metrics with `size-adjust`, subset critical webfonts, and pair with the [Preload Scanner](/concepts/preload-scanner-hints) to discover fonts early without blocking text visibility.
+</Advice>
+
+### When not to use
+
+<Advice>
+Avoid `font-display: optional` for brand-critical display headlines when showing the custom typeface on a first cold visit matters more than keeping the fallback font.
+</Advice>

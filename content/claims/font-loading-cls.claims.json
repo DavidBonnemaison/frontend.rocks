@@ -2,25 +2,211 @@
   "pageId": "font-loading-cls",
   "claims": [
     {
-      "id": "font-loading-cls/spec-css-fonts-module-level-4-font-display-1",
+      "id": "font-loading-cls/lazy-loading-requires-font-usage-in-page",
       "type": "normative",
-      "statement": "The font-display descriptor determines how a font face is displayed based on whether and when it is downloaded and ready to use.",
+      "statement": "User agents must only download fonts defined in @font-face rules that are referred to within the style rules applicable to a given page.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-fonts-4/",
+        "anchor": "font-face-loading",
+        "quote": "A stylesheet can include @font-face rules for a library of fonts of which only a select set are used; user agents must only download those fonts that are referred to within the style rules applicable to a given page."
+      }
+    },
+    {
+      "id": "font-loading-cls/unconditional-download-non-conformant",
+      "type": "normative",
+      "statement": "Browsers that download @font-face font resources without checking whether they are actually used within a page violate the specification.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-fonts-4/",
+        "anchor": "font-face-loading",
+        "quote": "User agents that download all fonts defined in @font-face rules without considering whether those fonts are in fact used within a page are considered non-conformant."
+      }
+    },
+    {
+      "id": "font-loading-cls/font-display-descriptor-controls-rendering",
+      "type": "normative",
+      "statement": "When textual content loads prior to downloadable font availability, user agents must render text according to the font-display descriptor.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-fonts-4/",
+        "anchor": "font-face-loading",
+        "quote": "In cases where textual content is loaded before downloadable fonts are available, user agents must render text according to the font-display descriptor of that @font-face block."
+      }
+    },
+    {
+      "id": "font-loading-cls/font-download-failure-fallback-visible",
+      "type": "normative",
+      "statement": "If a downloadable web font fails to download, the user agent must ensure text remains visibly displayed.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-fonts-4/",
+        "anchor": "font-face-loading",
+        "quote": "In cases where the font download fails, user agents must display the text visibly."
+      }
+    },
+    {
+      "id": "font-loading-cls/font-display-optional-prevents-layout-jump",
+      "type": "normative",
+      "statement": "A font face configured with font-display: optional must never cause page layout to shift or jump once fallback text has painted.",
       "proof": {
         "kind": "spec-quote",
         "url": "https://drafts.csswg.org/css-fonts-4/",
         "anchor": "font-display-desc",
-        "quote": "The font-display descriptor determines how a font face is displayed based on whether and when it is downloaded and ready to use."
+        "quote": "An optional font must never cause the layout of the page to \"jump\" as it loads in."
       }
     },
     {
-      "id": "font-loading-cls/spec-css-fonts-module-level-5-metric-override-2",
+      "id": "font-loading-cls/font-display-optional-lifetime-freeze-after-paint",
       "type": "normative",
-      "statement": "size-adjust, ascent-override, descent-override, and line-gap-override align fallback system font metrics with the webfont.",
+      "statement": "Once text renders with a fallback font under font-display: optional, the user agent must not swap in the optional font for the page lifetime.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-fonts-4/",
+        "anchor": "font-display-desc",
+        "quote": "once the text has been painted to the screen with a fallback font instead, it must not be rendered with the optional font for the rest of the page's lifetime."
+      }
+    },
+    {
+      "id": "font-loading-cls/font-display-swap-periods",
+      "type": "normative",
+      "statement": "Under font-display: swap, the browser provides an extremely short block period of 100ms or less followed by an infinite swap period.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-fonts-4/",
+        "anchor": "font-display-desc",
+        "quote": "swap Gives the font face an extremely small block period (100ms or less is recommended in most cases) and an infinite swap period."
+      }
+    },
+    {
+      "id": "font-loading-cls/font-display-fallback-periods",
+      "type": "normative",
+      "statement": "The fallback font-display policy combines an extremely small block period of 100ms or less with a short swap period around 3 seconds.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-fonts-4/",
+        "anchor": "font-display-desc",
+        "quote": "fallback Gives the font face an extremely small block period (100ms or less is recommended in most cases) and a short swap period (3s is recommended in most cases)."
+      }
+    },
+    {
+      "id": "font-loading-cls/size-adjust-scales-metrics-and-glyphs",
+      "type": "normative",
+      "statement": "The size-adjust descriptor in @font-face scales glyph outlines, baseline tables, glyph advances, and font-metric-derived units by a percentage.",
       "proof": {
         "kind": "spec-quote",
         "url": "https://drafts.csswg.org/css-fonts-5/",
-        "anchor": "font-size-adjust-desc",
-        "quote": "size-adjust, ascent-override, descent-override, and line-gap-override align fallback system font metrics with the webfont."
+        "anchor": "size-adjust-desc",
+        "quote": "All metrics associated with this font - including glyph advances, baseline tables, and overrides provided by @font-face descriptors - are scaled by the given percentage, as are the rendered glyph images."
+      }
+    },
+    {
+      "id": "font-loading-cls/size-adjust-leaves-computed-font-size-unaffected",
+      "type": "normative",
+      "statement": "Applying size-adjust scales font metrics and glyph outlines while leaving the element's computed font-size and derived em units unaffected.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-fonts-5/",
+        "anchor": "size-adjust-desc",
+        "quote": "However, the computed font-size (and thus any values that derive from it, such as em units, percentages in text-underline-offset, etc.) remains unaffected."
+      }
+    },
+    {
+      "id": "font-loading-cls/font-face-descriptor-scope-limited",
+      "type": "normative",
+      "statement": "Descriptors defined within @font-face apply strictly to the @font-face rule and do not inherit to document elements or their children.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-fonts-4/",
+        "anchor": "at-font-face-rule",
+        "quote": "These descriptors apply solely within the context of the @font-face rule in which they are defined, and do not apply to document language elements. There is no notion of which elements the descriptors apply to or whether the values are inherited by child elements."
+      }
+    },
+    {
+      "id": "font-loading-cls/font-face-requires-family-and-src",
+      "type": "normative",
+      "statement": "A @font-face rule missing either the font-family or src descriptor must be excluded from CSS font matching algorithms.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-fonts-4/",
+        "anchor": "at-font-face-rule",
+        "quote": "@font-face rules require a font-family and src descriptor; if either of these are missing, the @font-face rule must not be considered when performing the font matching algorithm."
+      }
+    },
+    {
+      "id": "font-loading-cls/font-display-feature-values-default",
+      "type": "normative",
+      "statement": "Omitting font-display in @font-face falls back to the default display policy defined in @font-feature-values for that font-family, or auto.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-fonts-4/",
+        "anchor": "font-display-desc",
+        "quote": "When font-display is omitted in an @font-face rule, the user agent uses the font-display value set via @font-feature-values for the relevant font-family if one is set, and otherwise defaults to auto."
+      }
+    },
+    {
+      "id": "font-loading-cls/font-display-support-fontface-api",
+      "type": "support",
+      "statement": "`api.FontFace.display` is supported in Chrome 60, Chrome Android 60, Edge 79, Firefox 58, Firefox Android 58, Safari 11.1 and Safari iOS 11.3.",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "api.FontFace.display"
+      }
+    },
+    {
+      "id": "font-loading-cls/font-face-load-api-support",
+      "type": "support",
+      "statement": "`api.FontFace.load` is supported in Chrome 35, Chrome Android 35, Edge 79, Firefox 41, Firefox Android 41, Safari 10 and Safari iOS 10.",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "api.FontFace.load"
+      }
+    },
+    {
+      "id": "font-loading-cls/document-fonts-set-support",
+      "type": "support",
+      "statement": "`api.Document.fonts` is supported in Chrome 35, Chrome Android 35, Edge 79, Firefox 41, Firefox Android 41, Safari 10 and Safari iOS 10.",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "api.Document.fonts"
+      }
+    },
+    {
+      "id": "font-loading-cls/size-adjust-reduces-swap-layout-shift",
+      "type": "observable",
+      "statement": "Calibrating a fallback font face with size-adjust alters line-box dimensions and eliminates or dampens layout shift when a web font loads.",
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "font-size-adjust-layout-shift",
+        "expectKeys": [
+          "calibrated-size-adjust-reduces-initial-line-height"
+        ]
+      }
+    },
+    {
+      "id": "font-loading-cls/swap-policy-allows-mid-session-cls",
+      "type": "derived",
+      "statement": "Because font-display: swap allows web fonts to replace fallback text at any time, unadjusted metric differences cause layout shift.",
+      "proof": {
+        "kind": "derived",
+        "from": [
+          "font-loading-cls/font-display-swap-periods",
+          "font-loading-cls/size-adjust-scales-metrics-and-glyphs"
+        ],
+        "reasoning": "Since swap permits an infinite swap window and differing font metrics dictate glyph advances and baseline heights, late-swapping a web font inevitably shifts following DOM boxes unless metrics are matched."
+      }
+    },
+    {
+      "id": "font-loading-cls/optional-eliminates-font-swap-cls",
+      "type": "derived",
+      "statement": "Using font-display: optional prevents post-first-paint layout shifts by permanently suppressing late web font rendering on cache misses.",
+      "proof": {
+        "kind": "derived",
+        "from": [
+          "font-loading-cls/font-display-optional-prevents-layout-jump",
+          "font-loading-cls/font-display-optional-lifetime-freeze-after-paint"
+        ],
+        "reasoning": "Because font-display: optional mandates that an unready font must never jump layout and forbids rendering the web font after fallback paint, font swaps cannot cause CLS."
       }
     }
   ]

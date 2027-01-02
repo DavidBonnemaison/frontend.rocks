@@ -1,0 +1,97 @@
+{
+  "family": "csswg",
+  "maturity": "editors-draft",
+  "schemaVersion": 2,
+  "sections": {
+    "at-font-face-rule": {
+      "blockKind": "enclosing-section",
+      "quotes": {
+        "471521c180f2011db620e0397546fe16d9ea22a8": {
+          "fragment": ":~:text=in%20this%20specification.-,These%20descriptors%20apply%20solely%20within,are%20inherited%20by%20child%20elements.",
+          "fragmentUnique": true,
+          "quoteOriginal": "These descriptors apply solely within the context of the @font-face rule in which they are defined, and do not apply to document language elements. There is no notion of which elements the descriptors apply to or whether the values are inherited by child elements.",
+          "recordedOn": "2027-01-02"
+        },
+        "eefa086d22d64fc7175e264505a429f2c4d5d36c": {
+          "fragment": ":~:text=%40font%2Dface%20rules%20require%20a%20font%2Dfamily,performing%20the%20font%20matching%20algorithm.",
+          "fragmentUnique": true,
+          "quoteOriginal": "@font-face rules require a font-family and src descriptor; if either of these are missing, the @font-face rule must not be considered when performing the font matching algorithm.",
+          "recordedOn": "2027-01-02"
+        }
+      },
+      "sectionSha256": "f21e76cc06f1b993fbe2e790f7886ee74d010159a514288d8ed4493e3f4ddb39",
+      "sectionTitle": "Font Resources"
+    },
+    "font-display-desc": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "42fceea52c894fb013bbc829190d9facbf8c52e8": {
+          "fragment": ":~:text=When%20font%2Ddisplay%20is%20omitted%20in,and%20otherwise%20defaults%20to%20auto.",
+          "fragmentUnique": true,
+          "quoteOriginal": "When font-display is omitted in an @font-face rule, the user agent uses the font-display value set via @font-feature-values for the relevant font-family if one is set, and otherwise defaults to auto.",
+          "recordedOn": "2027-01-02"
+        },
+        "62302bbdb49d23b5533169bb323ce92fbda1e1d8": {
+          "fragment": ":~:text=An%20optional%20font%20must%20never,%22jump%22%20as%20it%20loads%20in.",
+          "fragmentUnique": true,
+          "quoteOriginal": "An optional font must never cause the layout of the page to \"jump\" as it loads in.",
+          "recordedOn": "2027-01-02"
+        },
+        "b11c34f6b0e9973a54d6472d7ef8a146c3fa126f": {
+          "fragment": ":~:text=once%20the%20text%20has%20been,rest%20of%20the%20page%E2%80%99s%20lifetime.",
+          "fragmentUnique": true,
+          "quoteOriginal": "once the text has been painted to the screen with a fallback font instead, it must not be rendered with the optional font for the rest of the page’s lifetime.",
+          "recordedOn": "2027-01-02"
+        },
+        "c3b76fa8b1171b30d387ffaba7b5cc2551e5d21d": {
+          "fragment": ":~:text=fallback%20Gives%20the%20font%20face,is%20recommended%20in%20most%20cases).",
+          "fragmentUnique": true,
+          "quoteOriginal": "fallback Gives the font face an extremely small block period (100ms or less is recommended in most cases) and a short swap period (3s is recommended in most cases).",
+          "recordedOn": "2027-01-02"
+        },
+        "dc48edd03aed8162f38b2128f34223acebbb18de": {
+          "fragment": ":~:text=swap%20Gives%20the%20font%20face,and%20an%20infinite%20swap%20period.",
+          "fragmentUnique": true,
+          "quoteOriginal": "swap Gives the font face an extremely small block period (100ms or less is recommended in most cases) and an infinite swap period.",
+          "recordedOn": "2027-01-02"
+        }
+      },
+      "sectionSha256": "a57528a8a50d26539f31bc75e66fc66336ff1abe4b38fa179814ca8665722d33",
+      "sectionTitle": "Controlling Font Display Per Font-Face: the font-display descriptor"
+    },
+    "font-face-loading": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "0d3ca0081c80ca50717f15eb71fdd7a51dc1804f": {
+          "fragment": ":~:text=In%20cases%20where%20textual%20content,descriptor%20of%20that%20%40font%2Dface%20block.",
+          "fragmentUnique": true,
+          "quoteOriginal": "In cases where textual content is loaded before downloadable fonts are available, user agents must render text according to the font-display descriptor of that @font-face block.",
+          "recordedOn": "2027-01-02"
+        },
+        "621725dc5ae5a034b847ac78d4c8c7f4c290f73f": {
+          "fragment": ":~:text=that%20%40font%2Dface%20block.-,In%20cases%20where%20the%20font,must%20display%20the%20text%20visibly.",
+          "fragmentUnique": true,
+          "quoteOriginal": "In cases where the font download fails, user agents must display the text visibly.",
+          "recordedOn": "2027-01-02"
+        },
+        "cae1f8454f502a12e86afd2bcbdcb30907796325": {
+          "fragment": ":~:text=User%20agents%20that%20download%20all,a%20page%20are%20considered%20non%2Dconformant.",
+          "fragmentUnique": true,
+          "quoteOriginal": "User agents that download all fonts defined in @font-face rules without considering whether those fonts are in fact used within a page are considered non-conformant.",
+          "recordedOn": "2027-01-02"
+        },
+        "d592cf73144595ce3975e6b612bebfa303f8be20": {
+          "fragment": ":~:text=A%20stylesheet%20can%20include%20%40font%2Dface,applicable%20to%20a%20given%20page.",
+          "fragmentUnique": true,
+          "quoteOriginal": "A stylesheet can include @font-face rules for a library of fonts of which only a select set are used; user agents must only download those fonts that are referred to within the style rules applicable to a given page.",
+          "recordedOn": "2027-01-02"
+        }
+      },
+      "sectionSha256": "2c91cd4130014177be58eac90fca5382f949db50e6c4337550e4b16341da9b0e",
+      "sectionTitle": "Font loading guidelines"
+    }
+  },
+  "specTitle": "CSS Fonts Module Level 4",
+  "statusText": null,
+  "url": "https://drafts.csswg.org/css-fonts-4/"
+}

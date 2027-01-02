@@ -1,0 +1,29 @@
+{
+  "family": "csswg",
+  "maturity": "editors-draft",
+  "schemaVersion": 2,
+  "sections": {
+    "size-adjust-desc": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "12882a80ac1198963702ef3104308fd6d92153da": {
+          "fragment": ":~:text=However%2C%20the%20computed%20font%2Dsize%20(and,in%20text%2Dunderline%2Doffset%2C%20etc.)%20remains%20unaffected.",
+          "fragmentUnique": true,
+          "quoteOriginal": "However, the computed font-size (and thus any values that derive from it, such as em units, percentages in text-underline-offset, etc.) remains unaffected.",
+          "recordedOn": "2027-01-02"
+        },
+        "5dd922a58ae06cc6df826362f4d84dc8a76b8fc1": {
+          "fragment": ":~:text=All%20metrics%20associated%20with%20this,are%20the%20rendered%20glyph%20images.",
+          "fragmentUnique": true,
+          "quoteOriginal": "All metrics associated with this font — including glyph advances, baseline tables, and overrides provided by @font-face descriptors — are scaled by the given percentage, as are the rendered glyph images.",
+          "recordedOn": "2027-01-02"
+        }
+      },
+      "sectionSha256": "5d10c55c9d8b2deef3d1ce54c6aaa19deb1bc8f20721e3cf727ffa9f10772325",
+      "sectionTitle": "Glyph Size Multiplier: the size-adjust descriptor"
+    }
+  },
+  "specTitle": "CSS Fonts Module Level 5",
+  "statusText": null,
+  "url": "https://drafts.csswg.org/css-fonts-5/"
+}
