@@ -1,0 +1,110 @@
+{
+  "family": "csswg",
+  "maturity": "editors-draft",
+  "schemaVersion": 2,
+  "sections": {
+    "async-scrolling": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "56a6c0015cf4fb546fb5f93e27c0b20f71d0dcf2": {
+          "fragment": ":~:text=Specifically%2C%20this%20specification%20allows%20expressing,such%20effects%20asynchronously%20as%20well.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Specifically, this specification allows expressing scroll-driven effects in a way that does not require script to run each time the effect is sampled. User agents that support asynchronous scrolling are allowed (but not required) to sample such effects asynchronously as well.",
+          "recordedOn": "2026-12-31"
+        }
+      },
+      "sectionSha256": "76e37d320176f2cdc2980e183a6a9739d4df0ca62eb9a1156c94a0cdf27d3cfe",
+      "sectionTitle": "Relationship to asynchronous scrolling"
+    },
+    "funcdef-scroll": {
+      "blockKind": "enclosing-section",
+      "quotes": {
+        "4387f15e21474ba1a9b03fc3f1a5a184d35bd91d": {
+          "fragment": ":~:text=Each%20use%20of%20scroll()%20corresponds,container%20with%20the%20same%20arguments.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Each use of scroll() corresponds to its own instance of ScrollTimeline in the Web Animations API, even if multiple elements use scroll() to refer to the same scroll container with the same arguments.",
+          "recordedOn": "2026-12-31"
+        },
+        "7015d4b3f93cff069645e0f3150568a92cdf7ea8": {
+          "fragment": ":~:text=self%20Specifies%20to%20use%20the,scroll%20progress%20timeline%20is%20inactive.",
+          "fragmentUnique": true,
+          "quoteOriginal": "self Specifies to use the element’s own principal box as the scroll container. If the principal box is not a scroll container in the appropriate axis, then the scroll progress timeline is inactive.",
+          "recordedOn": "2026-12-31"
+        },
+        "8da26cf44931f82a4d84e9e4af4df75f47b183ca": {
+          "fragment": ":~:text=By%20default%2C%20scroll()%20references%20the,nearest%20ancestor%20block%2Daxis%20scroll%20container.",
+          "fragmentUnique": true,
+          "quoteOriginal": "By default, scroll() references the block axis of the nearest ancestor block-axis scroll container.",
+          "recordedOn": "2026-12-31"
+        },
+        "c653c50b50345df020953ec03166dd63557cd0d6": {
+          "fragment": ":~:text=References%20to%20the%20root%20element,functions%20as%20its%20scroll%20container).",
+          "fragmentUnique": true,
+          "quoteOriginal": "References to the root element propagate to the document viewport (which functions as its scroll container).",
+          "recordedOn": "2026-12-31"
+        }
+      },
+      "sectionSha256": "8c3dbb94c99169ab979a19a5f67183f4adcf2e5beeccd2f91cec01c9e81f0272",
+      "sectionTitle": "The scroll() notation"
+    },
+    "ref-for-funcdef-scroll": {
+      "blockKind": "enclosing-section",
+      "quotes": {
+        "132c927411aede2340ebc0738a5a44d8f04ee13f": {
+          "fragment": ":~:text=new%20ScrollTimeline%20object.-,Set%20the%20source%20of%20timeline,is%20the%20current%20global%20object.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Set the source of timeline to: If the source member of options is present, The source member of options. Otherwise, The scrollingElement of the Document associated with the Window that is the current global object.",
+          "recordedOn": "2026-12-31"
+        },
+        "c15545cfeb00e3b3b851d8f534efbe843db3fd03": {
+          "fragment": ":~:text=scroll%20container%20size)-,If%20the%200%25%20position%20and,zero)%2C%20the%20timeline%20is%20inactive.",
+          "fragmentUnique": true,
+          "quoteOriginal": "If the 0% position and 100% position coincide (i.e. the denominator in the current time formula is zero), the timeline is inactive.",
+          "recordedOn": "2026-12-31"
+        },
+        "eb2143f9ba3f048b0a8d04bf64d8f05c4062808b": {
+          "fragment": ":~:text=In%20paged%20media%2C%20scroll%20progress,document%20viewport%20are%20also%20inactive.",
+          "fragmentUnique": true,
+          "quoteOriginal": "In paged media, scroll progress timelines that would otherwise reference the document viewport are also inactive.",
+          "recordedOn": "2026-12-31"
+        },
+        "f6cad61491dfb8a03903b3a03f39e013e4409210": {
+          "fragment": ":~:text=A%20ScrollTimeline%E2%80%99s%20duration%20is%20100%25.",
+          "fragmentUnique": true,
+          "quoteOriginal": "A ScrollTimeline’s duration is 100%.",
+          "recordedOn": "2026-12-31"
+        },
+        "fd0ed56ad7f5a9318452944c6516e34ed844b416": {
+          "fragment": ":~:text=Progress%20(the%20current%20time)%20for,size%20%E2%88%92%20scroll%20container%20size)",
+          "fragmentUnique": true,
+          "quoteOriginal": "Progress (the current time) for a scroll progress timeline is calculated as: scroll offset ÷ (scrollable overflow size − scroll container size)",
+          "recordedOn": "2026-12-31"
+        }
+      },
+      "sectionSha256": "06a3ac382462eb2ebfbefab8779ee796a65807c3be6e8fab36d4607d57055588",
+      "sectionTitle": "Scroll Progress Timelines"
+    },
+    "ref-for-scroll-driven-timelines②": {
+      "blockKind": "enclosing-section",
+      "quotes": {
+        "3704bacdc906cb576aaf5252c121c75c603f295f": {
+          "fragment": ":~:text=If%20the%20specified%20duration%20is,to%20find%20the%20used%20duration.",
+          "fragmentUnique": true,
+          "quoteOriginal": "If the specified duration is auto, then the remaining range is divided by its iteration count (animation-iteration-count) to find the used duration.",
+          "recordedOn": "2026-12-31"
+        },
+        "be11d3e10bee49bff3075c1af96933f772dc0113": {
+          "fragment": ":~:text=In%20case%20of%20a%20name,precedence%20over%20view%20progress%20timelines.",
+          "fragmentUnique": true,
+          "quoteOriginal": "In case of a name conflict, names declared later in the naming property (scroll-timeline-name, view-timeline-name) take precedence, and scroll progress timelines take precedence over view progress timelines.",
+          "recordedOn": "2026-12-31"
+        }
+      },
+      "sectionSha256": "50c2b087fa07d9599deda64bcf97225232b2c986fa326f4dbae06591878de7aa",
+      "sectionTitle": "Attaching Animations to Scroll-driven Timelines"
+    }
+  },
+  "specTitle": "Scroll-driven Animations Module Level 1",
+  "statusText": null,
+  "url": "https://drafts.csswg.org/scroll-animations-1/"
+}

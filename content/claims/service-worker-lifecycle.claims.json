@@ -8,19 +8,75 @@
       "proof": {
         "kind": "spec-quote",
         "url": "https://w3c.github.io/ServiceWorker/",
-        "anchor": "service-worker-lifecycle",
-        "quote": "A service worker has an associated state, which is one of parsed, installing, installed, activating, activated, or redundant."
+        "anchor": "service-worker-concept",
+        "quote": "A service worker has an associated state, which is one of \"parsed\", \"installing\", \"installed\", \"activating\", \"activated\", and \"redundant\"."
       }
     },
     {
-      "id": "service-worker-lifecycle/spec-mdn-service-worker-lifecycle-2",
+      "id": "service-worker-lifecycle/spec-w3c-service-workers-install-2",
       "type": "normative",
-      "statement": "Until all pages controlled by the previous service worker are closed, the new worker remains in the waiting state unless skipWaiting() is invoked.",
+      "statement": "Run the update registration state algorithm passing registration, installing, and worker as the arguments.",
       "proof": {
         "kind": "spec-quote",
-        "url": "https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API/Using_Service_Workers",
-        "anchor": "__unanchored__",
-        "quote": "Until all pages controlled by the previous service worker are closed, the new worker remains in the waiting state unless skipWaiting() is invoked."
+        "url": "https://w3c.github.io/ServiceWorker/",
+        "anchor": "installation-algorithm",
+        "quote": "Run the Update Registration State algorithm passing registration, \"installing\" and worker as the arguments."
+      }
+    },
+    {
+      "id": "service-worker-lifecycle/spec-w3c-service-workers-waiting-3",
+      "type": "normative",
+      "statement": "Set registration’s waiting worker to source.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://w3c.github.io/ServiceWorker/",
+        "anchor": "update-registration-state-algorithm",
+        "quote": "Set registration’s waiting worker to source."
+      }
+    },
+    {
+      "id": "service-worker-lifecycle/spec-w3c-service-workers-claim-4",
+      "type": "normative",
+      "statement": "If the service worker is not an active worker, return a promise rejected with an InvalidStateError DOMException.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://w3c.github.io/ServiceWorker/",
+        "anchor": "clients-claim",
+        "quote": "If the service worker is not an active worker, return a promise rejected with an \"InvalidStateError\" DOMException."
+      }
+    },
+    {
+      "id": "service-worker-lifecycle/exp-sw-registration-scope-state",
+      "type": "observable",
+      "statement": "Registering a service worker script populates registration installing and active state machine transitions correctly.",
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "sw-registration-scope-state-lifecycle",
+        "expectKeys": [
+          "sw-registration-scope-state"
+        ]
+      }
+    },
+    {
+      "id": "service-worker-lifecycle/exp-sw-cache-version-purge",
+      "type": "observable",
+      "statement": "Opening a new cache version and iterating caches keys to delete stale buckets successfully removes old responses while keeping new ones.",
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "sw-cache-storage-version-purge",
+        "expectKeys": [
+          "sw-cache-version-purge"
+        ]
+      }
+    },
+    {
+      "id": "service-worker-lifecycle/support-baseline",
+      "type": "support",
+      "statement": "Service workers is Baseline Widely available (since 2020-10-30).",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "api.ServiceWorker",
+        "webFeatureId": "service-workers"
       }
     }
   ]

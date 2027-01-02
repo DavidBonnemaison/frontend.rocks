@@ -1,0 +1,170 @@
+{
+  "family": "whatwg",
+  "maturity": "living-standard",
+  "schemaVersion": 2,
+  "sections": {
+    "backpressure": {
+      "blockKind": "enclosing-section",
+      "quotes": {
+        "8739536aa4184e57a85ad327e68822dac7e6ea2e": {
+          "fragment": ":~:text=Piping%20locks%20the%20readable%20and,duration%20of%20the%20pipe%20operation.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Piping locks the readable and writable streams, preventing them from being manipulated for the duration of the pipe operation.",
+          "recordedOn": "2026-12-31"
+        },
+        "edd5c206c8e2b72a24ab8c4b174146f0729e1d9d": {
+          "fragment": ":~:text=If%20any%20step%20in%20the,stop%20producing%20chunks%20so%20fast.",
+          "fragmentUnique": true,
+          "quoteOriginal": "If any step in the chain cannot yet accept chunks, it propagates a signal backwards through the pipe chain, until eventually the original source is told to stop producing chunks so fast.",
+          "recordedOn": "2026-12-31"
+        },
+        "eed45421669e8f8e56f5c30ad3a37afc0f7d0a5c": {
+          "fragment": ":~:text=When%20teeing%20a%20readable%20stream%2C,source%20of%20the%20original%20stream.",
+          "fragmentUnique": true,
+          "quoteOriginal": "When teeing a readable stream, the backpressure signals from its two branches will aggregate, such that if neither branch is read from, a backpressure signal will be sent to the underlying source of the original stream.",
+          "recordedOn": "2026-12-31"
+        }
+      },
+      "sectionSha256": "3f394a750b27c6f77666aca4ffa67722bdf0843a110ab5018f11ff9f6a48920d",
+      "sectionTitle": "Pipe chains and backpressure"
+    },
+    "example-rs-push-backpressure": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "11e13393f1b2a56306ae2e6a79f80b72596df004": {
+          "fragment": ":~:text=controller.enqueue(event.data)%3B%20if%20(controller.desiredSize%20%3C%3D%200),the%20underlying%20source.%20socket.readStop()%3B%20%7D",
+          "fragmentUnique": true,
+          "quoteOriginal": "controller.enqueue(event.data); if (controller.desiredSize <= 0) { // The internal queue is full, so propagate // the backpressure signal to the underlying source. socket.readStop(); }",
+          "recordedOn": "2026-12-31"
+        }
+      },
+      "sectionSha256": "998f1e72a2ede5a08c292cf61c5ac0e495c8bf5960007cb2b2e710a35eba7f6f",
+      "sectionTitle": "A readable stream with an underlying push source and backpressure support"
+    },
+    "example-ws-backpressure": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "fa32f4525c94f40672ec14dc2a985c163c480573": {
+          "fragment": ":~:text=makeWritableFileStream%20function%2C%20since-,the%20stream%20implementation%20guarantees%20that,by%20previous%20calls%20have%20fulfilled!",
+          "fragmentUnique": true,
+          "quoteOriginal": "the stream implementation guarantees that the underlying sink’s write() method will not be called until any promises returned by previous calls have fulfilled!",
+          "recordedOn": "2026-12-31"
+        }
+      },
+      "sectionSha256": "dcdd7a09ce67c72366ce89741af3e78faca9823c19920b331981a5c8839bcd51",
+      "sectionTitle": "A writable stream with backpressure and success signals"
+    },
+    "pipe-chains": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "e6195281dff15f1bbfb3e166930c9b0d2fd37f1e": {
+          "fragment": ":~:text=If%20any%20step%20in%20the,process%20chunks%20is%20called%20backpressure.",
+          "fragmentUnique": true,
+          "quoteOriginal": "If any step in the chain cannot yet accept chunks, it propagates a signal backwards through the pipe chain, until eventually the original source is told to stop producing chunks so fast. This process of normalizing flow from the original source according to how fast the chain can process chunks is called backpressure.",
+          "recordedOn": "2026-12-31"
+        },
+        "edd5c206c8e2b72a24ab8c4b174146f0729e1d9d": {
+          "fragment": ":~:text=If%20any%20step%20in%20the,stop%20producing%20chunks%20so%20fast.",
+          "fragmentUnique": true,
+          "quoteOriginal": "If any step in the chain cannot yet accept chunks, it propagates a signal backwards through the pipe chain, until eventually the original source is told to stop producing chunks so fast.",
+          "recordedOn": "2026-12-31"
+        }
+      },
+      "sectionSha256": "3f394a750b27c6f77666aca4ffa67722bdf0843a110ab5018f11ff9f6a48920d",
+      "sectionTitle": "Pipe chains and backpressure"
+    },
+    "qs-api": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "5775858c6c71146aee2a2c527e1d8f49abc62b5b": {
+          "fragment": ":~:text=For%20readable%20streams%2C%20it%20also,source%E2%80%99s%20pull()%20method%20is%20called.",
+          "fragmentUnique": true,
+          "quoteOriginal": "For readable streams, it also governs when the underlying source’s pull() method is called.",
+          "recordedOn": "2026-12-31"
+        },
+        "97726ad6d1e0240de079a946cbe2691b2a12c161": {
+          "fragment": ":~:text=The%20result%20is%20used%20to,queuing%20strategy%20is%20being%20used.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The result is used to determine backpressure, manifesting via the appropriate desiredSize property: either defaultController.desiredSize, byteController.desiredSize, or writer.desiredSize, depending on where the queuing strategy is being used.",
+          "recordedOn": "2026-12-31"
+        }
+      },
+      "sectionSha256": "9c4aaf94959acc298f363e42d24270cdf7e8e0d41c0b17626f96ae640ff4e389",
+      "sectionTitle": "The queuing strategy API"
+    },
+    "readable-stream-default-controller-enqueue": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "3bfd4eb6e2859f62d920d93f47bae158eaaae99b": {
+          "fragment": ":~:text=stream%20be%20controller.%5B%5Bstream%5D%5D.-,If%20!%20IsReadableStreamLocked(stream)%20is%20true,perform%20!%20ReadableStreamFulfillReadRequest(stream%2C%20chunk%2C%20false).",
+          "fragmentUnique": true,
+          "quoteOriginal": "If ! IsReadableStreamLocked(stream) is true and ! ReadableStreamGetNumReadRequests(stream) > 0, perform ! ReadableStreamFulfillReadRequest(stream, chunk, false).",
+          "recordedOn": "2026-12-31"
+        }
+      },
+      "sectionSha256": "19fa80f82b743011c1432b1692ac5d9827b7d430b15c78bff71330e68c8c31b5",
+      "sectionTitle": null
+    },
+    "ref-for-desired-size-to-fill-a-streams-internal-queue": {
+      "blockKind": "enclosing-section",
+      "quotes": {
+        "9e900a860fc36b8f6be61bb4779e6937d970b875": {
+          "fragment": ":~:text=of%20type%20UnderlyingSourcePullCallback-,A%20function%20that%20is%20called,the%20desired%20size%20becomes%20non%2Dpositive).",
+          "fragmentUnique": true,
+          "quoteOriginal": "A function that is called whenever the stream’s internal queue of chunks becomes not full, i.e. whenever the queue’s desired size becomes positive. Generally, it will be called repeatedly until the queue reaches its high water mark (i.e. until the desired size becomes non-positive).",
+          "recordedOn": "2026-12-31"
+        },
+        "b68025c89c8e0f7e96827633b8d8e65b58925e12": {
+          "fragment": ":~:text=Additionally%2C%20it%20will%20only%20be,will%20not%20be%20continually%20called.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Additionally, it will only be called repeatedly if it enqueues at least one chunk or fulfills a BYOB request; a no-op pull() implementation will not be continually called.",
+          "recordedOn": "2026-12-31"
+        }
+      },
+      "sectionSha256": "7a38bf553df423fca40403f9dafee4a014ef3bcd710246e62003c2062a8c2979",
+      "sectionTitle": "The underlying source API"
+    },
+    "ref-for-desired-size-to-fill-a-streams-internal-queue⑤": {
+      "blockKind": "enclosing-section",
+      "quotes": {
+        "16eb225bde19958c21254aa0849efab990aa1387": {
+          "fragment": ":~:text=That%20is%2C%20during%20the%20time,chunks%20once%20the%20write%20succeeds.",
+          "fragmentUnique": true,
+          "quoteOriginal": "That is, during the time it takes the promise to settle, writer.desiredSize will stay at its previous value, only increasing to signal the desire for more chunks once the write succeeds.",
+          "recordedOn": "2026-12-31"
+        }
+      },
+      "sectionSha256": "f6be56cd836e8c864287a91016f8d7d42a3acbd104d25d1baa70428eeae6b329",
+      "sectionTitle": "The underlying sink API"
+    },
+    "rs-model": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "956b59ed1546ee629f3a0a10c279272110c68e4d": {
+          "fragment": ":~:text=Push%20sources%20push%20data%20at,resuming%20the%20flow%20of%20data.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Push sources push data at you, whether or not you are listening for it. They may also provide a mechanism for pausing and resuming the flow of data.",
+          "recordedOn": "2026-12-31"
+        }
+      },
+      "sectionSha256": "2cb624af707d7cadfb09528b9f8b9b975c04cc69debd89d09f3527c5c7c85176",
+      "sectionTitle": "Readable streams"
+    },
+    "set-up-readable-stream-default-reader": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "41634a582335b918c659f0a201eb54eab4665b4a": {
+          "fragment": "",
+          "fragmentUnique": false,
+          "quoteOriginal": "If ! IsReadableStreamLocked(stream) is true, throw a TypeError exception. Perform ! ReadableStreamReaderGenericInitialize(reader, stream).",
+          "recordedOn": "2026-12-31"
+        }
+      },
+      "sectionSha256": "7c883b29441b744c20ab3633e86e0f388709049a7e0811051256da6e58e9cec3",
+      "sectionTitle": null
+    }
+  },
+  "specTitle": "Streams",
+  "statusText": null,
+  "url": "https://streams.spec.whatwg.org/"
+}

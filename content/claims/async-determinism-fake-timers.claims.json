@@ -20,7 +20,7 @@
         "kind": "spec-quote",
         "url": "https://html.spec.whatwg.org/multipage/timers-and-user-prompts.html",
         "anchor": "timer-initialisation-steps",
-        "quote": "If the surrounding agent's event loop's currently running task is a task that was created by this algorithm, then let nestingLevel be the task's timer nesting level. Otherwise, let nestingLevel be 0. If timeout is less than 0, then set timeout to 0. If nestingLevel is greater than 5, and timeout is less than 4, then set timeout to 4."
+        "quote": "If timeout is less than 0, then set timeout to 0. If nestingLevel is greater than 5, and timeout is less than 4, then set timeout to 4."
       }
     },
     {
@@ -31,7 +31,7 @@
         "kind": "spec-quote",
         "url": "https://html.spec.whatwg.org/multipage/timers-and-user-prompts.html",
         "anchor": "timer-initialisation-steps",
-        "quote": "Increment nestingLevel by one. Set task's timer nesting level to nestingLevel. Let completionStep be an algorithm step which queues a global task on the timer task source given global to run task. Set uniqueHandle to the result of running steps after a timeout given global, \"setTimeout/setInterval\", timeout, and completionStep."
+        "quote": "Increment nestingLevel by one. Let completionStep be an algorithm step which queues a global task on the timer task source given global"
       }
     },
     {

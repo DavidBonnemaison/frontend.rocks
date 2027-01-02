@@ -2,14 +2,138 @@
   "pageId": "js-memory-leaks-retainers",
   "claims": [
     {
-      "id": "js-memory-leaks-retainers/spec-reachability-and-retainer-paths-1",
+      "id": "js-memory-leaks-retainers/eventtarget-listener-and-abortsignal",
       "type": "normative",
-      "statement": "An object is considered garbage-collectable if there are zero references pointing to it, or if it is unreachable from the root.",
+      "statement": "DOM's add-an-event-listener steps append a distinct listener to the EventTarget's event listener list and register an abort step to remove it when an AbortSignal is provided.",
       "proof": {
         "kind": "spec-quote",
-        "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Memory_management",
-        "anchor": "__unanchored__",
-        "quote": "An object is considered garbage-collectable if there are zero references pointing to it, or if it is unreachable from the root."
+        "url": "https://dom.spec.whatwg.org/",
+        "anchor": "add-an-event-listener",
+        "quote": "If eventTarget's event listener list does not contain an event listener whose type is listener's type, callback is listener's callback, and capture is listener's capture, then append listener to eventTarget's event listener list. If listener's signal is non-null, then add the following abort steps to it: Remove an event listener with eventTarget and listener."
+      }
+    },
+    {
+      "id": "js-memory-leaks-retainers/remove-event-listener-clears-list",
+      "type": "normative",
+      "statement": "DOM's remove-an-event-listener steps mark the listener's removed flag true and remove it from the EventTarget's event listener list.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://dom.spec.whatwg.org/",
+        "anchor": "remove-an-event-listener",
+        "quote": "Set listener's removed to true and remove listener from eventTarget's event listener list."
+      }
+    },
+    {
+      "id": "js-memory-leaks-retainers/node-remove-detaches-from-parent",
+      "type": "normative",
+      "statement": "DOM's remove algorithm removes the target node from its parent's children list.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://dom.spec.whatwg.org/",
+        "anchor": "concept-node-remove",
+        "quote": "Remove node from its parent's children."
+      }
+    },
+    {
+      "id": "js-memory-leaks-retainers/map-retains-key-value-records",
+      "type": "normative",
+      "statement": "Map.prototype.set() appends a { [[Key]]: key, [[Value]]: value } Record to map.[[MapData]], storing both key and value in the Map's internal list.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://tc39.es/ecma262/multipage/keyed-collections.html",
+        "anchor": "sec-map.prototype.set",
+        "quote": "Let entry be the Record { [[Key]]: key, [[Value]]: value }. Append entry to map.[[MapData]]."
+      }
+    },
+    {
+      "id": "js-memory-leaks-retainers/weakmap-removes-non-live-keys",
+      "type": "normative",
+      "statement": "WeakMap accepts only object or symbol keys, provides no key enumeration, and removes keys that are no longer live.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://tc39.es/ecma262/multipage/keyed-collections.html",
+        "anchor": "sec-weakmap-objects",
+        "quote": "WeakMaps are collections of key/value pairs where the keys are objects and/or symbols and values may be arbitrary ECMAScript language values. A WeakMap may be queried to see if it contains a key/value pair with a specific key, but no mechanism is provided for enumerating the values it holds as keys. In certain conditions, values which are not live are removed as WeakMap keys, as described in 9.9.3."
+      }
+    },
+    {
+      "id": "js-memory-leaks-retainers/setinterval-repeats-until-cleared",
+      "type": "normative",
+      "statement": "Repeating timer tasks abort if id is absent from global's timer ID map; otherwise, when repeat is true, they re-run timer initialization with id.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/timers-and-user-prompts.html",
+        "anchor": "timer-initialisation-steps",
+        "quote": "If id does not exist in global's map of setTimeout and setInterval IDs, then abort these steps. If global's map of setTimeout and setInterval IDs[id] does not equal uniqueHandle, then abort these steps. If repeat is true, then perform the timer initialization steps again, given global, handler, timeout, arguments, true, and id."
+      }
+    },
+    {
+      "id": "js-memory-leaks-retainers/clearinterval-removes-timer-id",
+      "type": "normative",
+      "statement": "clearInterval(id) removes the entry for id from the global scope's map of setTimeout and setInterval IDs.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/timers-and-user-prompts.html",
+        "anchor": "dom-clearinterval",
+        "quote": "The clearTimeout(id) and clearInterval(id) method steps are to remove this's map of setTimeout and setInterval IDs[id]."
+      }
+    },
+    {
+      "id": "js-memory-leaks-retainers/detached-node-still-reachable",
+      "type": "observable",
+      "statement": "Across Chromium, Firefox, and WebKit, calling node.remove() sets isConnected to false while a retained JS reference keeps all detached child nodes reachable until cleared.",
+      "scope": {
+        "engines": [
+          "chromium",
+          "firefox",
+          "webkit"
+        ]
+      },
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "retainer-detached-node-still-reachable",
+        "expectKeys": [
+          "detached-3-children",
+          "detached-6-children"
+        ]
+      }
+    },
+    {
+      "id": "js-memory-leaks-retainers/listener-closure-vs-abort-cleanup",
+      "type": "observable",
+      "statement": "Across Chromium, Firefox, and WebKit, a window listener capturing a detached element keeps firing on dispatch until unregistered via AbortController.abort().",
+      "scope": {
+        "engines": [
+          "chromium",
+          "firefox",
+          "webkit"
+        ]
+      },
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "retainer-listener-closure-vs-abort-cleanup",
+        "expectKeys": [
+          "dispatch-2-events",
+          "dispatch-4-events"
+        ]
+      }
+    },
+    {
+      "id": "js-memory-leaks-retainers/detached-dom-retained-until-cleanup",
+      "type": "derived",
+      "statement": "Detached DOM nodes remain retained and accessible through active window listeners or repeating timers until removeEventListener(), AbortController.abort(), or clearInterval() breaks the registration.",
+      "proof": {
+        "kind": "derived",
+        "from": [
+          "js-memory-leaks-retainers/node-remove-detaches-from-parent",
+          "js-memory-leaks-retainers/eventtarget-listener-and-abortsignal",
+          "js-memory-leaks-retainers/remove-event-listener-clears-list",
+          "js-memory-leaks-retainers/setinterval-repeats-until-cleared",
+          "js-memory-leaks-retainers/clearinterval-removes-timer-id",
+          "js-memory-leaks-retainers/detached-node-still-reachable",
+          "js-memory-leaks-retainers/listener-closure-vs-abort-cleanup"
+        ],
+        "reasoning": "DOM remove() detaches a node from its parent's children without clearing JS references or active registrations. EventTarget keeps listeners in its event listener list until removeEventListener() or AbortSignal abort steps run, and setInterval repeats until clearInterval() removes its ID from the global timer map, keeping captured detached nodes reachable until cleanup."
       }
     }
   ]

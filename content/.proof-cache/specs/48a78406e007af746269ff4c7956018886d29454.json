@@ -1,0 +1,23 @@
+{
+  "family": "w3c-ed",
+  "maturity": "editors-draft",
+  "schemaVersion": 2,
+  "sections": {
+    "default-action": {
+      "blockKind": "enclosing-section",
+      "quotes": {
+        "0ac4fc317c0a8c60e09eedd83f82e9e098064659": {
+          "fragment": ":~:text=A%20default%20action%20MAY%20be,invocation%20of%20the%20preventDefault()%20method.",
+          "fragmentUnique": true,
+          "quoteOriginal": "A default action MAY be cancelled through the invocation of the preventDefault() method.",
+          "recordedOn": "2027-01-01"
+        }
+      },
+      "sectionSha256": "a2ffbdce81c672c32012c7df6b67a143b17a0fd1f1c7c7c6c0c758b4f69180d4",
+      "sectionTitle": "Glossary"
+    }
+  },
+  "specTitle": "UI Events",
+  "statusText": null,
+  "url": "https://w3c.github.io/uievents/"
+}

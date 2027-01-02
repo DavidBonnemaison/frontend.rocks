@@ -2,25 +2,70 @@
   "pageId": "broadcast-channel-web-locks",
   "claims": [
     {
-      "id": "broadcast-channel-web-locks/spec-html-living-standard-9-5-broadcasting-to-1",
+      "id": "broadcast-channel-web-locks/broadcast-channel-origin-scoping",
       "type": "normative",
-      "statement": "A BroadcastChannel object allows scripts from the same origin in different browsing contexts or workers to send and receive messages on a named channel.",
+      "statement": "Pages on a single origin opened by the same user in different unrelated browsing contexts can send notifications to each other via BroadcastChannel.",
       "proof": {
         "kind": "spec-quote",
         "url": "https://html.spec.whatwg.org/multipage/web-messaging.html",
         "anchor": "broadcasting-to-other-browsing-contexts",
-        "quote": "A BroadcastChannel object allows scripts from the same origin in different browsing contexts or workers to send and receive messages on a named channel."
+        "quote": "Pages on a single origin opened by the same user in the same user agent but in different unrelated browsing contexts sometimes need to send notifications to each other"
       }
     },
     {
-      "id": "broadcast-channel-web-locks/spec-web-locks-api-4-lock-managers-2",
+      "id": "broadcast-channel-web-locks/web-locks-exclusive-shared-grant",
       "type": "normative",
-      "statement": "navigator.locks.request() grants an exclusive or shared lock for a named resource and releases it automatically when the callback's returned Promise settles or the tab terminates.",
+      "statement": "A Web Lock is held until the callback function completes and its returned promise settles.",
       "proof": {
         "kind": "spec-quote",
         "url": "https://w3c.github.io/web-locks/",
-        "anchor": "api-lock-manager",
-        "quote": "navigator.locks.request() grants an exclusive or shared lock for a named resource and releases it automatically when the callback's returned Promise settles or the tab terminates."
+        "anchor": "lock-manager-held-lock-set",
+        "quote": "When lock lock’s waiting promise settles (fulfills or rejects), enqueue the following steps on the lock task queue:"
+      }
+    },
+    {
+      "id": "broadcast-channel-web-locks/web-locks-if-available-returns-null",
+      "type": "normative",
+      "statement": "If the ifAvailable option is true, then the lock is only granted if it can be without additional waiting.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://w3c.github.io/web-locks/",
+        "anchor": "request-a-lock",
+        "quote": "If ifAvailable is true and request is not grantable:"
+      }
+    },
+    {
+      "id": "broadcast-channel-web-locks/exp-broadcast-sender-exclusion",
+      "type": "observable",
+      "statement": "Calling postMessage on a BroadcastChannel delivers the message event to other open instances on the same channel while excluding the sender.",
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "broadcast-channel-sender-exclusion",
+        "expectKeys": [
+          "broadcast-sender-exclusion"
+        ]
+      }
+    },
+    {
+      "id": "broadcast-channel-web-locks/exp-web-locks-if-available",
+      "type": "observable",
+      "statement": "Calling navigator.locks.request with ifAvailable: true invokes the callback with null immediately while a held lock queues standard requests until release.",
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "web-locks-if-available-contention",
+        "expectKeys": [
+          "web-locks-if-available"
+        ]
+      }
+    },
+    {
+      "id": "broadcast-channel-web-locks/broadcast-channel-browser-support",
+      "type": "support",
+      "statement": "BroadcastChannel is Baseline Widely available (since 2024-09-14).",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "api.BroadcastChannel",
+        "webFeatureId": "broadcast-channel"
       }
     }
   ]

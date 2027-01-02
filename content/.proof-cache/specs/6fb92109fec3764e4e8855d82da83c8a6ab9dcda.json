@@ -1,0 +1,23 @@
+{
+  "family": "whatwg",
+  "maturity": "living-standard",
+  "schemaVersion": 2,
+  "sections": {
+    "reestablish-the-connection": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "31ec4b7d53d4247fefbc54000a23f82336ade430": {
+          "fragment": ":~:text=Optionally%2C%20wait%20some%20more.%20In,a%20potentially%20already%20overloaded%20server.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Optionally, wait some more. In particular, if the previous attempt failed, then user agents might introduce an exponential backoff delay to avoid overloading a potentially already overloaded server.",
+          "recordedOn": "2026-12-31"
+        }
+      },
+      "sectionSha256": "20957cc0cb799e96bd9607c494820a18ca500373700a744abd8484db0ef836b0",
+      "sectionTitle": null
+    }
+  },
+  "specTitle": "HTML",
+  "statusText": null,
+  "url": "https://html.spec.whatwg.org/multipage/server-sent-events.html"
+}

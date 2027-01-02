@@ -2,14 +2,136 @@
   "pageId": "client-side-router-internals",
   "claims": [
     {
-      "id": "client-side-router-internals/spec-7-2-7-the-navigation-api-1",
+      "id": "client-side-router-internals/history-pushstate-shared-steps",
       "type": "normative",
-      "statement": "The Navigation API provides a centralized navigate event with intercept() and an AbortSignal that aborts when a subsequent navigation supersedes the current one.",
+      "statement": "history.pushState(data, unused, url) runs the shared history push/replace state steps with historyHandling set to \"push\".",
       "proof": {
         "kind": "spec-quote",
         "url": "https://html.spec.whatwg.org/multipage/nav-history-apis.html",
-        "anchor": "navigation-api",
-        "quote": "The Navigation API provides a centralized navigate event with intercept() and an AbortSignal that aborts when a subsequent navigation supersedes the current one."
+        "anchor": "dom-history-pushstate",
+        "quote": "The pushState(data, unused, url) method steps are to run the shared history push/replace state steps given this, data, url, and \"push\"."
+      }
+    },
+    {
+      "id": "client-side-router-internals/history-replacestate-shared-steps",
+      "type": "normative",
+      "statement": "history.replaceState(data, unused, url) runs the shared history push/replace state steps with historyHandling set to \"replace\".",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/nav-history-apis.html",
+        "anchor": "dom-history-replacestate",
+        "quote": "The replaceState(data, unused, url) method steps are to run the shared history push/replace state steps given this, data, url, and \"replace\"."
+      }
+    },
+    {
+      "id": "client-side-router-internals/history-rewrite-throws-security-error",
+      "type": "normative",
+      "statement": "pushState() and replaceState() throw a \"SecurityError\" DOMException if parsing the target URL fails or the document cannot have its URL rewritten to it.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/nav-history-apis.html",
+        "anchor": "shared-history-push/replace-state-steps",
+        "quote": "If newURL is failure, then throw a \"SecurityError\" DOMException. If document cannot have its URL rewritten to newURL, then throw a \"SecurityError\" DOMException."
+      }
+    },
+    {
+      "id": "client-side-router-internals/url-rewrite-requires-same-origin",
+      "type": "normative",
+      "statement": "A Document cannot have its URL rewritten to a target URL if the target URL differs from document's URL in scheme, username, password, host, or port.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/nav-history-apis.html",
+        "anchor": "can-have-its-url-rewritten",
+        "quote": "A Document document can have its URL rewritten to a URL targetURL if the following algorithm returns true: Let documentURL be document's URL. If targetURL and documentURL differ in their scheme, username, password, host, or port components, then return false."
+      }
+    },
+    {
+      "id": "client-side-router-internals/history-scroll-restoration-mode",
+      "type": "normative",
+      "statement": "history.scrollRestoration reads the active session history entry's scroll restoration mode and throws \"SecurityError\" if the Document is not fully active.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/nav-history-apis.html",
+        "anchor": "dom-history-scroll-restoration",
+        "quote": "The scrollRestoration getter steps are: If this's relevant global object's associated Document is not fully active, then throw a \"SecurityError\" DOMException. Return this's relevant global object's navigable's active session history entry's scroll restoration mode."
+      }
+    },
+    {
+      "id": "client-side-router-internals/popstate-event-carries-state",
+      "type": "normative",
+      "statement": "PopStateEvent.state returns the context state initialized on the event, or null when representing the Document's initial state.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/nav-history-apis.html",
+        "anchor": "dom-popstateevent-state",
+        "quote": "The state attribute must return the value it was initialized to. It represents the context information for the event, or null, if the state represented is the initial state of the Document."
+      }
+    },
+    {
+      "id": "client-side-router-internals/url-constructor-parses-against-base",
+      "type": "normative",
+      "statement": "new URL(url, base) resolves url against the base URL via the API URL parser and throws a TypeError if parsing fails.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://url.spec.whatwg.org/",
+        "anchor": "dom-url-url",
+        "quote": "The new URL(url, base) constructor steps are: Let parsedURL be the result of running the API URL parser on url with base, if given. If parsedURL is failure, then throw a TypeError. Initialize this with parsedURL."
+      }
+    },
+    {
+      "id": "client-side-router-internals/router-click-guard-skips-modified-clicks",
+      "type": "observable",
+      "statement": "Across Chromium, Firefox, and WebKit, checking button === 0 and modifier flags skips preventDefault() on metaKey and ctrlKey anchor clicks while intercepting unmodified primary clicks.",
+      "scope": {
+        "engines": [
+          "chromium",
+          "firefox",
+          "webkit"
+        ]
+      },
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "router-click-guard-skips-modified-clicks",
+        "expectKeys": [
+          "meta-click",
+          "ctrl-click"
+        ]
+      }
+    },
+    {
+      "id": "client-side-router-internals/router-url-origin-check-blocks-external-hijack",
+      "type": "observable",
+      "statement": "Across Chromium, Firefox, and WebKit, resolving an anchor href with new URL(href, base) and comparing resolved.origin to baseOrigin blocks cross-origin interception while routing relative links.",
+      "scope": {
+        "engines": [
+          "chromium",
+          "firefox",
+          "webkit"
+        ]
+      },
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "router-url-origin-check-blocks-external-hijack",
+        "expectKeys": [
+          "external-cross-origin",
+          "relative-same-origin"
+        ]
+      }
+    },
+    {
+      "id": "client-side-router-internals/router-origin-guard-prevents-security-error",
+      "type": "derived",
+      "statement": "Because pushState() and replaceState() throw a \"SecurityError\" DOMException when the target URL differs in scheme, host, or port from the document URL, routers must resolve links with new URL(url, base) first and skip interception on cross-origin URLs.",
+      "proof": {
+        "kind": "derived",
+        "from": [
+          "client-side-router-internals/url-constructor-parses-against-base",
+          "client-side-router-internals/url-rewrite-requires-same-origin",
+          "client-side-router-internals/history-rewrite-throws-security-error",
+          "client-side-router-internals/history-pushstate-shared-steps",
+          "client-side-router-internals/history-replacestate-shared-steps"
+        ],
+        "reasoning": "history.pushState() and history.replaceState() run the shared history push/replace state steps, throwing a SecurityError DOMException if URL rewriting fails because scheme, username, password, host, or port differ. Resolving links with new URL(url, base) detects origin mismatches before calling pushState()."
       }
     }
   ]

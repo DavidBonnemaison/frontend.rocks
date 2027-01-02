@@ -2,7 +2,7 @@
 id: render-tree-layout
 title: "Render Tree & Layout"
 domain: rendering-pipeline
-summary_tldr: "Cut layout thrashing and oversized DOM reflow costs—the Render Tree prunes display: none subtrees before Layout computes exact box geometry."
+summary_tldr: "Stop paying layout cost for hidden DOM: display: none skips box generation while box-sizing locks box edges."
 relations:
   - target_id: dom-cssom-construction
     type: requires
@@ -15,9 +15,9 @@ relations:
     note: "Full-list DOM rendering forces layout over thousands of off-screen boxes, whereas virtualization caps active layout nodes to the viewport."
 sources:
   - "https://drafts.csswg.org/css-display-3/"
-  - "https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/Critical_rendering_path"
-last_verified_at: "2026-11-15"
-proof_status: unverified
+  - "https://drafts.csswg.org/css-sizing-3/"
+last_verified_at: "2026-12-06"
+proof_status: proven
 keywords:
   - "render tree"
   - "layout"
@@ -28,37 +28,41 @@ keywords:
 
 ## TL;DR
 
-The Render Tree combines visible DOM nodes with their resolved CSSOM styles, omitting `display: none` subtrees while keeping `visibility: hidden` boxes. The Layout phase then computes the exact width, height, and `(x, y)` coordinates of every remaining box.
+<C id="display-none-collapses-geometry">Across Chromium, Firefox, and WebKit, `display: none` collapses element height to zero and shifts following siblings up, whereas `visibility: hidden` keeps the full box height in layout.</C> <C id="box-generation-determines-layout-tree">Layout solves geometry only for generated element and anonymous boxes, skipping `display: none` subtrees and `display: contents` wrappers.</C>
 
 ## Interactive Lab
 
-Trace how `display: none` and `visibility: hidden` diverge during Render Tree pruning in `StepMachineLab`.
+<Experiment id="render-tree-display-none-vs-visibility-hidden" />
 
 ## Under the Hood
 
-Blink constructs the Render Tree by pairing visible DOM nodes with resolved `ComputedStyle` structs, omitting `display: none` subtrees while keeping `visibility: hidden` boxes in flow. Like a carpenter's cut-list, anything marked `display: none` is crossed off before Layout measures widths, heights, and coordinates.
+1. **Principal and Anonymous Boxes**: <C id="principal-box-represents-element">An element typically generates a single principal box representing itself and containing its contents in the box tree, while `none` and `contents` suppress box generation.</C> <C id="anonymous-box-fixes-tree-structure">When element-generated boxes lack a required parent-child structure, CSS inserts anonymous boxes not associated with any element to fix up the box tree.</C>
+2. **Pruning with `display: none` and `display: contents`**: <C id="display-none-suppresses-boxes">With `display: none`, an element and its descendants generate no boxes or text sequences.</C> <C id="display-contents-replaces-element">With `display: contents`, the element generates no box itself and is treated as replaced by its children and pseudo-elements for box generation and layout.</C>
+3. **Box Edges (`box-sizing`)**: <C id="box-sizing-content-vs-border">Under `box-sizing: content-box`, padding and border are laid out outside the specified width and height, whereas `border-box` draws padding and border inside the used width and height.</C>
+4. **Extrinsic vs. Intrinsic Sizing**: <C id="extrinsic-sizing-uses-context">Extrinsic sizing determines dimensions from an element's surrounding context without regard for its contents.</C> <C id="intrinsic-sizing-uses-contents">Intrinsic sizing determines dimensions from an element's contents without regard for its context.</C>
 
-1. **Style Recalc**: The engine resolves cascade rules for every DOM element into a `ComputedStyle` struct.
-2. **Box Generation**: Visible elements generate one or more layout boxes (including anonymous boxes for bare text runs and `::before` pseudo-elements).
-3. **Geometry Solving**: Layout traverses the box tree to compute intrinsic sizes, line breaks, and viewport-relative coordinates.
+<SpecQuote claim="display-none-suppresses-boxes" />
+
+<Experiment id="render-tree-display-contents-omits-self-box" />
 
 ```css
-/* Omitted from Render Tree: 0 layout cost, no box generated */
-.collapsed-panel { display: none; }
-
-/* Kept in Render Tree: reserves space and participates in Layout */
-.invisible-placeholder { visibility: hidden; }
+.panel-removed { display: none; }          /* 0 boxes in subtree */
+.panel-hidden  { visibility: hidden; }     /* box stays in layout */
+.grid-unwrapped { display: contents; }     /* children join parent grid */
+.card-bounded  { box-sizing: border-box; } /* padding + border inside width */
 ```
-
-Once [DOM & CSSOM Construction](/concepts/dom-cssom-construction) finishes, reading geometry properties like `offsetWidth` prematurely triggers [Layout Thrashing](/concepts/layout-thrashing).
 
 ## Problem Genealogy
 
-- **1999–2015**: Legacy layout engines mixed inline, block, and table state in mutable trees, causing O(n^2) reflow bugs.
-- **2019+ (Blink LayoutNG / Gecko)**: Engines moved to immutable fragment trees, isolating layout inputs from outputs for predictable caching.
+<C id="display-none-collapses-geometry">Replacing `display: none` with `visibility: hidden` keeps the hidden element's box height in flow and leaves downstream siblings displaced across Chromium, Firefox, and WebKit.</C> <C id="display-contents-joins-parent-grid">Wrapping grid items in a `display: block` container traps them inside a single grid track instead of placing them across the parent grid columns as `display: contents` does.</C>
 
 ## Production Pitfalls
 
-- **Toggling `display: none` on complex widgets**: Destroying and rebuilding layout boxes discards cached line-breaking and intrinsic-size state.
-- **Unbounded DOM depth**: Deeply nested flex or grid containers multiply layout passes when parent and child constraints depend on each other; cap long feeds with [Virtualized Lists & Windowing](/concepts/virtualized-lists-windowing).
-- **When not to use `display: none`**: Avoid `display: none` for elements toggled every frame or holding measured scroll positions; use `visibility: hidden` or `content-visibility: hidden` instead.
+- **Ghost Layout Space**: <C id="display-none-collapses-geometry">`visibility: hidden` keeps the box height and sibling offset across Chromium, Firefox, and WebKit.</C>
+- **Trapped Grid Children**: <C id="display-contents-joins-parent-grid">A `display: block` wrapper occupies one grid track instead of promoting children into parent columns.</C>
+
+### When not to use
+
+<Advice>
+Avoid `display: contents` on elements requiring a layout box. Check [DOM & CSSOM Construction](/concepts/dom-cssom-construction), [Browser Rendering Pipeline](/concepts/browser-rendering-pipeline), and [Virtualized Lists & Windowing](/concepts/virtualized-lists-windowing).
+</Advice>

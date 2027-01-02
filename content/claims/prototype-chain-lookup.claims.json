@@ -2,14 +2,130 @@
   "pageId": "prototype-chain-lookup",
   "claims": [
     {
-      "id": "prototype-chain-lookup/spec-10-1-8-1-ordinaryget-o-p-receiver-1",
-      "type": "normative",
-      "statement": "Let parent be ? O.[[GetPrototypeOf]](). If parent is null, return undefined. Return ? parent.[[Get]](P, Receiver).",
+      "id": "prototype-chain-lookup/own-property-shadows-prototype",
+      "type": "observable",
+      "statement": "Defining an own property on an object shadows an identically named property inherited from its prototype without mutating that prototype.",
       "proof": {
-        "kind": "spec-quote",
-        "url": "https://tc39.es/ecma262/",
-        "anchor": "sec-ordinaryget",
-        "quote": "Let parent be ? O.[[GetPrototypeOf]](). If parent is null, return undefined. Return ? parent.[[Get]](P, Receiver)."
+        "kind": "experiment",
+        "experimentId": "prototype-shadowing-isolation",
+        "expectKeys": [
+          "shadows-without-mutating-proto"
+        ]
+      }
+    },
+    {
+      "id": "prototype-chain-lookup/prototype-chain-walk-exhaustion",
+      "type": "observable",
+      "statement": "Accessing a non-existent property traverses up the prototype chain until the terminal link null is reached, evaluating to undefined.",
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "prototype-chain-nonexistent-property",
+        "expectKeys": [
+          "resolves-to-undefined-at-terminal-null"
+        ]
+      }
+    },
+    {
+      "id": "prototype-chain-lookup/object-create-null-lookup",
+      "type": "observable",
+      "statement": "Objects created with Object.create(null) do not inherit standard methods such as toString or hasOwnProperty from Object.prototype.",
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "object-create-null-prototype",
+        "expectKeys": [
+          "lacks-prototype-methods"
+        ]
+      }
+    },
+    {
+      "id": "prototype-chain-lookup/runtime-prototype-mutation-lookup",
+      "type": "observable",
+      "statement": "Modifying properties on a shared prototype object is immediately observed by existing child instances during subsequent property lookups.",
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "prototype-mutation-live-lookup",
+        "expectKeys": [
+          "proto-mutation-visible"
+        ]
+      }
+    },
+    {
+      "id": "prototype-chain-lookup/hasown-differentiates-shadow-and-inherited",
+      "type": "observable",
+      "statement": "Object.hasOwn distinguishes between own properties defined on an instance and properties inherited through its prototype chain.",
+      "scope": {
+        "engines": [
+          "chromium",
+          "firefox"
+        ]
+      },
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "object-has-own-prototype-chain",
+        "expectKeys": [
+          "own-vs-inherited-detection"
+        ]
+      }
+    },
+    {
+      "id": "prototype-chain-lookup/prototype-getter-invocation-receiver",
+      "type": "observable",
+      "statement": "Invoking an inherited getter defined on a prototype binds its this context to the receiving instance rather than the prototype object.",
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "prototype-getter-this-binding",
+        "expectKeys": [
+          "getter-binds-to-receiver"
+        ]
+      }
+    },
+    {
+      "id": "prototype-chain-lookup/in-operator-checks-prototype-chain",
+      "type": "observable",
+      "statement": "The in operator returns true for properties present either directly as own properties or inherited along the prototype chain.",
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "in-operator-prototype-chain",
+        "expectKeys": [
+          "inherited-property-detection"
+        ]
+      }
+    },
+    {
+      "id": "prototype-chain-lookup/set-prototype-of-performance-impact",
+      "type": "observable",
+      "statement": "Mutating an object's prototype via Object.setPrototypeOf alters its internal prototype link and affects subsequent property access behavior.",
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "prototype-mutation-setprototypeof",
+        "expectKeys": [
+          "prototype-mutation-alters-properties"
+        ]
+      }
+    },
+    {
+      "id": "prototype-chain-lookup/for-in-enumerates-enumerable-prototype-keys",
+      "type": "observable",
+      "statement": "A for...in loop iterates over enumerable inherited properties along the prototype chain in addition to own enumerable properties.",
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "for-in-inherited-enumerable-properties",
+        "expectKeys": [
+          "iterates-inherited-properties"
+        ]
+      }
+    },
+    {
+      "id": "prototype-chain-lookup/prototype-pollution-fallthrough",
+      "type": "derived",
+      "statement": "Polluting Object.prototype causes every plain object to inherit unexpected keys unless explicitly shielded or shadowed.",
+      "proof": {
+        "kind": "derived",
+        "from": [
+          "prototype-chain-lookup/prototype-chain-walk-exhaustion",
+          "prototype-chain-lookup/runtime-prototype-mutation-lookup"
+        ],
+        "reasoning": "Since plain objects delegate up to Object.prototype and prototype mutations are immediately visible to delegating instances, mutating Object.prototype causes property reads on plain objects to resolve the injected key."
       }
     }
   ]

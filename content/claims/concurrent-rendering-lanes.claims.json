@@ -2,14 +2,136 @@
   "pageId": "concurrent-rendering-lanes",
   "claims": [
     {
-      "id": "concurrent-rendering-lanes/spec-section-4-the-prioritized-task-schedulin-1",
+      "id": "concurrent-rendering-lanes/event-loop-multiple-task-queues",
       "type": "normative",
-      "statement": "scheduler.yield() allows a long-running task to yield control to the event loop so higher-priority user input and rendering tasks can execute before resuming.",
+      "statement": "An event loop maintains one or more task queues, each defined as a set of tasks.",
       "proof": {
         "kind": "spec-quote",
-        "url": "https://wicg.github.io/scheduling-apis/",
-        "anchor": "__unanchored__",
-        "quote": "scheduler.yield() allows a long-running task to yield control to the event loop so higher-priority user input and rendering tasks can execute before resuming."
+        "url": "https://html.spec.whatwg.org/multipage/webappapis.html",
+        "anchor": "task-queue",
+        "quote": "An event loop has one or more task queues. A task queue is a set of tasks."
+      }
+    },
+    {
+      "id": "concurrent-rendering-lanes/task-source-maps-to-queue",
+      "type": "normative",
+      "statement": "Each task originates from a task source, and every task source on an event loop maps to a specific task queue.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/webappapis.html",
+        "anchor": "task-source",
+        "quote": "Per its source field, each task is defined as coming from a specific task source. For each event loop, every task source must be associated with a specific task queue."
+      }
+    },
+    {
+      "id": "concurrent-rendering-lanes/event-loop-chooses-queue-implementation-defined",
+      "type": "normative",
+      "statement": "On each turn with runnable tasks, the event loop selects which task queue to run from in an implementation-defined manner.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/webappapis.html",
+        "anchor": "event-loop-processing-model",
+        "quote": "If the event loop has a task queue with at least one runnable task: Let taskQueue be one such task queue, chosen in an implementation-defined manner."
+      }
+    },
+    {
+      "id": "concurrent-rendering-lanes/task-completes-before-microtask-checkpoint",
+      "type": "normative",
+      "statement": "The event loop executes a selected task's steps, clears the currently running task, and runs a microtask checkpoint before picking another task.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/webappapis.html",
+        "anchor": "event-loop-processing-model",
+        "quote": "Perform oldestTask's steps. Set the event loop's currently running task back to null. Perform a microtask checkpoint."
+      }
+    },
+    {
+      "id": "concurrent-rendering-lanes/user-interaction-task-source",
+      "type": "normative",
+      "statement": "Events dispatched in response to user input such as click events must be fired via tasks queued with the user interaction task source.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/webappapis.html",
+        "anchor": "user-interaction-task-source",
+        "quote": "Events sent in response to user input (e.g., click events) must be fired using tasks queued with the user interaction task source."
+      }
+    },
+    {
+      "id": "concurrent-rendering-lanes/rendering-opportunity-queues-update",
+      "type": "normative",
+      "statement": "When a navigable has a rendering opportunity, the window event loop queues a global task on the rendering task source to update the rendering.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/webappapis.html",
+        "anchor": "update-the-rendering",
+        "quote": "Wait until at least one navigable whose active document's relevant agent's event loop is eventLoop might have a rendering opportunity. Set eventLoop's last render opportunity time to the unsafe shared current time. For each navigable that has a rendering opportunity, queue a global task on the rendering task source given navigable's active window to update the rendering:"
+      }
+    },
+    {
+      "id": "concurrent-rendering-lanes/timer-nesting-clamps-to-4ms",
+      "type": "normative",
+      "statement": "When timer nestingLevel exceeds 5, setTimeout and setInterval clamp any timeout below 4 ms to 4 ms.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/timers-and-user-prompts.html",
+        "anchor": "timer-nesting-level",
+        "quote": "If timeout is less than 0, then set timeout to 0. If nestingLevel is greater than 5, and timeout is less than 4, then set timeout to 4."
+      }
+    },
+    {
+      "id": "concurrent-rendering-lanes/priority-lane-preempts-low-work",
+      "type": "observable",
+      "statement": "Yielding between low-priority chunks over MessageChannel allows an urgent task to commit after chunk 1, whereas synchronous execution delays the urgent task until all low chunks finish.",
+      "scope": {
+        "engines": [
+          "chromium",
+          "firefox",
+          "webkit"
+        ]
+      },
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "concurrent-priority-lane-preempts-low-work",
+        "expectKeys": [
+          "low-chunks-3",
+          "low-chunks-5"
+        ]
+      }
+    },
+    {
+      "id": "concurrent-rendering-lanes/stale-transition-aborted-on-newer-input",
+      "type": "observable",
+      "statement": "Guarding yielded transition continuations with a monotonic version aborts stale work when newer urgent input commits, whereas omitting the guard overwrites newer DOM state with the stale transition.",
+      "scope": {
+        "engines": [
+          "chromium",
+          "firefox",
+          "webkit"
+        ]
+      },
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "concurrent-stale-transition-aborted-on-newer-input",
+        "expectKeys": [
+          "transition-chunks-3",
+          "transition-chunks-5"
+        ]
+      }
+    },
+    {
+      "id": "concurrent-rendering-lanes/cooperative-yielding-prevents-input-starvation",
+      "type": "derived",
+      "statement": "Splitting low-priority work into separate macrotasks lets the event loop select user-interaction or rendering tasks between chunks, while MessageChannel avoids the 4 ms timer clamp after nesting level 5.",
+      "proof": {
+        "kind": "derived",
+        "from": [
+          "concurrent-rendering-lanes/event-loop-chooses-queue-implementation-defined",
+          "concurrent-rendering-lanes/task-completes-before-microtask-checkpoint",
+          "concurrent-rendering-lanes/user-interaction-task-source",
+          "concurrent-rendering-lanes/rendering-opportunity-queues-update",
+          "concurrent-rendering-lanes/timer-nesting-clamps-to-4ms"
+        ],
+        "reasoning": "Because the event loop executes each selected task to completion before choosing the next task queue, yielding between chunks lets the loop service pending user-interaction and rendering tasks; scheduling resumed chunks without nested timers avoids the 4 ms clamp imposed above nesting level 5."
       }
     }
   ]

@@ -2,14 +2,185 @@
   "pageId": "scroll-driven-animations",
   "claims": [
     {
-      "id": "scroll-driven-animations/spec-3-scroll-progress-timelines-1",
+      "id": "scroll-driven-animations/scroll-notation-syntax-defaults",
       "type": "normative",
-      "statement": "A scroll progress timeline maps the scroll offset of a scroll container along a specified axis to a percentage progress value from 0% to 100%.",
+      "statement": "By default, scroll() references the block axis of the nearest ancestor block-axis scroll container.",
       "proof": {
         "kind": "spec-quote",
         "url": "https://drafts.csswg.org/scroll-animations-1/",
-        "anchor": "__unanchored__",
-        "quote": "A scroll progress timeline maps the scroll offset of a scroll container along a specified axis to a percentage progress value from 0% to 100%."
+        "anchor": "funcdef-scroll",
+        "quote": "By default, scroll() references the block axis of the nearest ancestor block-axis scroll container."
+      }
+    },
+    {
+      "id": "scroll-driven-animations/async-scrolling-no-script-sampling",
+      "type": "normative",
+      "statement": "The scroll-driven animations specification allows expressing effects without requiring script execution on each sampled frame.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/scroll-animations-1/",
+        "anchor": "async-scrolling",
+        "quote": "Specifically, this specification allows expressing scroll-driven effects in a way that does not require script to run each time the effect is sampled. User agents that support asynchronous scrolling are allowed (but not required) to sample such effects asynchronously as well."
+      }
+    },
+    {
+      "id": "scroll-driven-animations/progress-calculation-formula",
+      "type": "normative",
+      "statement": "Current time progress for a scroll progress timeline is calculated as scroll offset divided by the difference between scrollable overflow and container size.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/scroll-animations-1/",
+        "anchor": "ref-for-funcdef-scroll",
+        "quote": "Progress (the current time) for a scroll progress timeline is calculated as: scroll offset ÷ (scrollable overflow size - scroll container size)"
+      }
+    },
+    {
+      "id": "scroll-driven-animations/zero-denominator-inactive-timeline",
+      "type": "normative",
+      "statement": "If the 0% and 100% scroll positions coincide, making the denominator zero, the scroll progress timeline is inactive.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/scroll-animations-1/",
+        "anchor": "ref-for-funcdef-scroll",
+        "quote": "If the 0% position and 100% position coincide (i.e. the denominator in the current time formula is zero), the timeline is inactive."
+      }
+    },
+    {
+      "id": "scroll-driven-animations/scroll-self-inactive-condition",
+      "type": "normative",
+      "statement": "Using scroll(self) results in an inactive timeline if the element's principal box is not a scroll container in the target axis.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/scroll-animations-1/",
+        "anchor": "funcdef-scroll",
+        "quote": "self Specifies to use the element's own principal box as the scroll container. If the principal box is not a scroll container in the appropriate axis, then the scroll progress timeline is inactive."
+      }
+    },
+    {
+      "id": "scroll-driven-animations/finite-timeline-auto-duration-division",
+      "type": "normative",
+      "statement": "When an animation attached to a finite scroll timeline specifies a duration of auto, the used duration divides the remaining range by iteration count.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/scroll-animations-1/",
+        "anchor": "ref-for-scroll-driven-timelines②",
+        "quote": "If the specified duration is auto, then the remaining range is divided by its iteration count (animation-iteration-count) to find the used duration."
+      }
+    },
+    {
+      "id": "scroll-driven-animations/named-timeline-precedence-rule",
+      "type": "normative",
+      "statement": "In the event of a name conflict, declarations made later take precedence, and scroll progress timelines take precedence over view progress timelines.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/scroll-animations-1/",
+        "anchor": "ref-for-scroll-driven-timelines②",
+        "quote": "In case of a name conflict, names declared later in the naming property (scroll-timeline-name, view-timeline-name) take precedence, and scroll progress timelines take precedence over view progress timelines."
+      }
+    },
+    {
+      "id": "scroll-driven-animations/scroll-timeline-duration-hundred-percent",
+      "type": "normative",
+      "statement": "A ScrollTimeline instance in the Web Animations API has a defined duration of 100%.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/scroll-animations-1/",
+        "anchor": "ref-for-funcdef-scroll",
+        "quote": "A ScrollTimeline's duration is 100%."
+      }
+    },
+    {
+      "id": "scroll-driven-animations/scroll-timeline-default-source-scrolling-element",
+      "type": "normative",
+      "statement": "Constructing a ScrollTimeline without an explicit source defaults its source to the document's scrollingElement.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/scroll-animations-1/",
+        "anchor": "ref-for-funcdef-scroll",
+        "quote": "Set the source of timeline to: If the source member of options is present, The source member of options. Otherwise, The scrollingElement of the Document associated with the Window that is the current global object."
+      }
+    },
+    {
+      "id": "scroll-driven-animations/scroll-function-instance-uniqueness",
+      "type": "normative",
+      "statement": "Each invocation of the scroll() function corresponds to its own distinct ScrollTimeline instance in the Web Animations API.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/scroll-animations-1/",
+        "anchor": "funcdef-scroll",
+        "quote": "Each use of scroll() corresponds to its own instance of ScrollTimeline in the Web Animations API, even if multiple elements use scroll() to refer to the same scroll container with the same arguments."
+      }
+    },
+    {
+      "id": "scroll-driven-animations/root-element-viewport-propagation",
+      "type": "normative",
+      "statement": "References to the root element propagate to the document viewport to function as its scroll container.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/scroll-animations-1/",
+        "anchor": "funcdef-scroll",
+        "quote": "References to the root element propagate to the document viewport (which functions as its scroll container)."
+      }
+    },
+    {
+      "id": "scroll-driven-animations/paged-media-timeline-inactivity",
+      "type": "normative",
+      "statement": "Scroll progress timelines referencing the document viewport are inactive when rendered in paged media.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/scroll-animations-1/",
+        "anchor": "ref-for-funcdef-scroll",
+        "quote": "In paged media, scroll progress timelines that would otherwise reference the document viewport are also inactive."
+      }
+    },
+    {
+      "id": "scroll-driven-animations/bcd-animation-timeline-scroll-support",
+      "type": "support",
+      "statement": "Scroll-driven animations is Baseline Newly available (since 2026-10-27).",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "css.properties.animation-timeline.scroll",
+        "webFeatureId": "scroll-driven-animations"
+      }
+    },
+    {
+      "id": "scroll-driven-animations/bcd-scroll-timeline-interface-support",
+      "type": "support",
+      "statement": "`api.ScrollTimeline` is supported in Chrome 115, Chrome Android 115, Edge 115, Firefox 159, Firefox Android 159, Safari 26 and Safari iOS 26.",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "api.ScrollTimeline"
+      }
+    },
+    {
+      "id": "scroll-driven-animations/zero-overflow-halts-animation-updates",
+      "type": "derived",
+      "statement": "When a scroll container loses scrollable overflow, animations driven by its scroll timeline cease progressing because the timeline becomes inactive.",
+      "proof": {
+        "kind": "derived",
+        "from": [
+          "scroll-driven-animations/zero-denominator-inactive-timeline"
+        ],
+        "reasoning": "When scrollable overflow matches container size, the progress denominator is zero, rendering the timeline inactive and halting progress evaluation."
+      }
+    },
+    {
+      "id": "scroll-driven-animations/scroll-progress-maps-to-animation-time",
+      "type": "observable",
+      "statement": "Across Chromium, Firefox, and WebKit, mapping scrollTop / (scrollHeight - clientHeight) to a paused animation currentTime drives opacity to 0.5 at midpoint (500ms of 1000ms) versus 0 at scrollTop 0.",
+      "scope": {
+        "engines": [
+          "chromium",
+          "firefox",
+          "webkit"
+        ]
+      },
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "scroll-progress-animation-scrub",
+        "expectKeys": [
+          "scroll-progress-midpoint"
+        ]
       }
     }
   ]

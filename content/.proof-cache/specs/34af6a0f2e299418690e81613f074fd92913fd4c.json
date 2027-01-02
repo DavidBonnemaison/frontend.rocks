@@ -1,0 +1,75 @@
+{
+  "family": "csswg",
+  "maturity": "editors-draft",
+  "schemaVersion": 2,
+  "sections": {
+    "defining-variables": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "9b1b3d19649a871d75bc1da7ad351fc247a07754": {
+          "fragment": ":~:text=Custom%20properties%20are%20ordinary%20properties%2C,set%20using%20the%20CSSOM%2C%20etc.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Custom properties are ordinary properties, so they can be declared on any element, are resolved with the normal inheritance and cascade rules, can be made conditional with @media and other conditional rules, can be used in HTML’s style attribute, can be read or set using the CSSOM, etc.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "13e01167fa608b53662e3e1c5dacfb514a32f5a5664492ce0c88e07b08b36a42",
+      "sectionTitle": "Defining Custom Properties: the --* family of properties"
+    },
+    "guaranteed-invalid": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "20af431f040110f0ed0c8e035c451837ae91c95f": {
+          "fragment": ":~:text=The%20guaranteed%2Dinvalid%20value%20is%2C%20well%2C,becomes%20invalid%20at%20computed%2Dvalue%20time.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The guaranteed-invalid value is, well, guaranteed to be invalid. If it ever appears in a property value, then at computed value time that property becomes invalid at computed-value time.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "6b8fa92125570c2471457bdf3c04d2cdd1a754427ca349f5e6458e6198fdf8d3",
+      "sectionTitle": "Guaranteed-Invalid Values"
+    },
+    "replace-a-var-function": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "a835e50a29cbc10b1efe4fac67cb459ef97e2dd9": {
+          "fragment": ":~:text=Substitute%20arbitrary%20substitution%20functions%20in,result%20be%20the%20guaranteed%2Dinvalid%20value.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Substitute arbitrary substitution functions in first arg, then parse it as a <custom-property-name>. If parsing returned a <custom-property-name>, let result be the computed value of the corresponding custom property on el. Otherwise, let result be the guaranteed-invalid value.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "2f783fc3df872c1d6d9654d53e9b294a67dd926c21f94c4cad3b49c5ea1ccf80",
+      "sectionTitle": null
+    },
+    "syntax": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "95d3e302ab1d4d21ea732a4998de1a15463413f7": {
+          "fragment": ":~:text=In%20addition%2C%20if%20the%20value,invalid%20and%20must%20be%20ignored.",
+          "fragmentUnique": true,
+          "quoteOriginal": "In addition, if the value of a custom property contains a var() reference, the var() reference must be valid according to the specified var() grammar. If not, the custom property is invalid and must be ignored.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "834f7b442583d955d939ee6e29ef7e41511d5586133eca93e8a5a5130b063446",
+      "sectionTitle": "Custom Property Value Syntax"
+    },
+    "using-variables": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "8a39db2dde286ae264abc71b7feb1d6199ec173b": {
+          "fragment": ":~:text=The%20first%20argument%20to%20the,property%20is%20the%20guaranteed%2Dinvalid%20value.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The first argument to the function is the name of the custom property to be substituted. The second argument to the function, if provided, is a fallback value, which is used as the substitution value when the value of the referenced custom property is the guaranteed-invalid value.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "a25c2ec4b43cf0f87b93862ea5d6dc894d1999e865870e341bb5cf91b4667eb2",
+      "sectionTitle": "Using Cascading Variables: the var() notation"
+    }
+  },
+  "specTitle": "CSS Custom Properties for Cascading Variables Module Level 1",
+  "statusText": null,
+  "url": "https://drafts.csswg.org/css-variables-1/"
+}

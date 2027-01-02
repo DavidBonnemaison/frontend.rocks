@@ -2,25 +2,89 @@
   "pageId": "local-first-sync-crdt",
   "claims": [
     {
-      "id": "local-first-sync-crdt/spec-crdt-specification-strong-eventual-consi-1",
+      "id": "local-first-sync-crdt/idb-atomic-commit",
       "type": "normative",
-      "statement": "Conflict-free Replicated Data Types guarantee that any two replicas that have received the same set of updates converge deterministically to identical state without central coordination.",
+      "statement": "When committing an IndexedDB transaction, the implementation sets its state to committing and atomically writes every request change to the database.",
       "proof": {
         "kind": "spec-quote",
-        "url": "https://crdt.tech/papers.html",
-        "anchor": "__unanchored__",
-        "quote": "Conflict-free Replicated Data Types guarantee that any two replicas that have received the same set of updates converge deterministically to identical state without central coordination."
+        "url": "https://w3c.github.io/IndexedDB/",
+        "anchor": "transaction-lifecycle",
+        "quote": "When committing, the transaction state is set to committing. The implementation must atomically write any changes to the database made by requests placed against the transaction."
       }
     },
     {
-      "id": "local-first-sync-crdt/spec-mdn-indexeddb-api-2",
+      "id": "local-first-sync-crdt/storage-quota-estimate",
       "type": "normative",
-      "statement": "IndexedDB is a transactional, asynchronous key-value and object store persisted locally in the browser for offline-capable applications.",
+      "statement": "A storage shelf's quota is an implementation-defined conservative estimate of the total bytes it can hold, bounded below the total storage space on the device.",
       "proof": {
         "kind": "spec-quote",
-        "url": "https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API",
-        "anchor": "__unanchored__",
-        "quote": "IndexedDB is a transactional, asynchronous key-value and object store persisted locally in the browser for offline-capable applications."
+        "url": "https://storage.spec.whatwg.org/",
+        "anchor": "storage-quota",
+        "quote": "The storage quota of a storage shelf is an implementation-defined conservative estimate of the total amount of bytes it can hold. This amount should be less than the total storage space on the device."
+      }
+    },
+    {
+      "id": "local-first-sync-crdt/storage-persistent-bucket",
+      "type": "normative",
+      "statement": "A local storage bucket can change its mode from best-effort to persistent only after the user or user agent grants the persistent-storage permission.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://storage.spec.whatwg.org/",
+        "anchor": "persistence",
+        "quote": "A local storage bucket can only have its mode change to \"persistent\" if the user (or user agent on behalf of the user) has granted permission to use the \"persistent-storage\" powerful feature."
+      }
+    },
+    {
+      "id": "local-first-sync-crdt/lww-register-commutativity",
+      "type": "observable",
+      "statement": "Across Chromium, Firefox, and WebKit, merging A(ts=10, replica='r1') and B(ts=20, replica='r2') via LWW-Register CRDT converges to (ts=20, replica='r2') in both orders, whereas naive overwrite diverges.",
+      "scope": {
+        "engines": [
+          "chromium",
+          "firefox",
+          "webkit"
+        ]
+      },
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "crdt-lww-register-commutativity",
+        "expectKeys": [
+          "out-of-order-concurrent"
+        ]
+      }
+    },
+    {
+      "id": "local-first-sync-crdt/gcounter-vector-idempotence",
+      "type": "observable",
+      "statement": "Across Chromium, Firefox, and WebKit, merging G-Counter vectors { r1: 3, r2: 1 } and { r1: 2, r2: 4 } with Math.max converges to { r1: 3, r2: 4 } (total 7) and stays 7 on re-merge, whereas naive addition inflates from 10 to 16.",
+      "scope": {
+        "engines": [
+          "chromium",
+          "firefox",
+          "webkit"
+        ]
+      },
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "crdt-gcounter-vector-merge",
+        "expectKeys": [
+          "remerge-idempotence"
+        ]
+      }
+    },
+    {
+      "id": "local-first-sync-crdt/local-first-convergence-with-quota-bounds",
+      "type": "derived",
+      "statement": "Combining atomic IndexedDB transactions with commutative LWW-Register and idempotent Math.max G-Counter merges yields order-independent peer convergence locally within browser-enforced storage shelf quotas.",
+      "proof": {
+        "kind": "derived",
+        "from": [
+          "local-first-sync-crdt/idb-atomic-commit",
+          "local-first-sync-crdt/storage-quota-estimate",
+          "local-first-sync-crdt/lww-register-commutativity",
+          "local-first-sync-crdt/gcounter-vector-idempotence"
+        ],
+        "reasoning": "IndexedDB commits transaction writes atomically, while LWW-Register and Math.max G-Counter merges converge identically across Chromium, Firefox, and WebKit regardless of arrival order or duplicate delivery, all bounded by the origin's storage shelf quota."
       }
     }
   ]

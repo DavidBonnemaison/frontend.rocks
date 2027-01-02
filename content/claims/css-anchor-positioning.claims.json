@@ -2,14 +2,171 @@
   "pageId": "css-anchor-positioning",
   "claims": [
     {
-      "id": "css-anchor-positioning/spec-3-anchor-positioning-1",
+      "id": "css-anchor-positioning/anchor-box-post-layout-determination",
       "type": "normative",
-      "statement": "The anchor() function resolves to a length representing the position of a specified edge of the anchor element, evaluated during layout.",
+      "statement": "The position and size of an anchor box is determined after layout, including zoom, relative or sticky adjustments, and transforms.",
       "proof": {
         "kind": "spec-quote",
         "url": "https://drafts.csswg.org/css-anchor-position-1/",
-        "anchor": "__unanchored__",
-        "quote": "The anchor() function resolves to a length representing the position of a specified edge of the anchor element, evaluated during layout."
+        "anchor": "anchor-box",
+        "quote": "The anchor box's position and size is determined after layout. This position and size includes zoom and position-based adjustments (such as position: relative or position: sticky) as well as transforms (such as transform or offset-path)."
+      }
+    },
+    {
+      "id": "css-anchor-positioning/anchor-name-post-layout-support",
+      "type": "support",
+      "statement": "`css.properties.anchor-name.position_after_layout` is supported in Chrome 144, Chrome Android 144, Edge 144, Safari 27 and Safari iOS 27; not supported in Firefox and Firefox Android.",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "css.properties.anchor-name.position_after_layout"
+      }
+    },
+    {
+      "id": "css-anchor-positioning/anchor-transforms-async-delay-warning",
+      "type": "normative",
+      "statement": "Because transforms can be optimized onto a separate thread, updates to an anchor box's position driven by transforms may lag by a few frames.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-anchor-position-1/",
+        "anchor": "anchor-box",
+        "quote": "Transforms are often optimized onto a different thread, so transform-based updates to an anchor box's position may be delayed by a few frames. Authors can avoid this delay by using absolute or relative positioning instead where practical."
+      }
+    },
+    {
+      "id": "css-anchor-positioning/anchor-name-not-scoped-by-containment",
+      "type": "normative",
+      "statement": "Anchor names are not scoped by containment by default; style or layout containment on an element does not hide descendant anchor names.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-anchor-position-1/",
+        "anchor": "anchor-box",
+        "quote": "Anchor names are not scoped by containment by default; even if an element has style or layout containment (or any similar sort of containment), the anchor names of its descendants are visible to elements elsewhere in the page."
+      }
+    },
+    {
+      "id": "css-anchor-positioning/anchor-scope-all-scoping-behavior",
+      "type": "normative",
+      "statement": "The property value anchor-scope: all restricts all descendant anchor names to match only targets within that element's subtree.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-anchor-position-1/",
+        "anchor": "anchor-box",
+        "quote": "all Specifies that all anchor names defined by this element or its descendants - whose scope is not already limited by a descendant using anchor-scope - to be in scope only for this element's descendants; and limits descendants to only match anchor names to anchor elements within this subtree."
+      }
+    },
+    {
+      "id": "css-anchor-positioning/anchor-function-property-restriction",
+      "type": "normative",
+      "statement": "The anchor() function resolves to a length and is only permitted as a value in inset properties.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-anchor-position-1/",
+        "anchor": "anchor-pos",
+        "quote": "The anchor() function resolves to a <length>. It is only allowed in the inset properties (and is otherwise invalid)."
+      }
+    },
+    {
+      "id": "css-anchor-positioning/anchor-function-resolvability-conditions",
+      "type": "normative",
+      "statement": "An anchor() function is resolvable only when applied to an absolutely positioned box with a matching target anchor element and axis-valid side.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-anchor-position-1/",
+        "anchor": "anchor-pos",
+        "quote": "An anchor() function is a resolvable anchor function only if all the following conditions are true:\nIt's applied to an absolutely positioned box.\nIf its <anchor-side> specifies a physical keyword, it's specified in an inset property applicable to that axis. (For example, left can only be used in left, right, or a logical inset property in the horizontal axis.)\nThere is a target anchor element for the box it's used on, and the <anchor-name> value specified in the function."
+      }
+    },
+    {
+      "id": "css-anchor-positioning/anchor-function-invalid-computed-fallback",
+      "type": "normative",
+      "statement": "An unresolvable anchor() function without an explicit fallback value causes the referencing declaration to become invalid at computed-value time.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-anchor-position-1/",
+        "anchor": "anchor-pos",
+        "quote": "If any of these conditions are false, the anchor() function computes to its specified fallback value. If no fallback value is specified, it makes the declaration referencing it invalid at computed-value time."
+      }
+    },
+    {
+      "id": "css-anchor-positioning/anchor-center-alignment-zeroes-auto-insets",
+      "type": "normative",
+      "statement": "When anchor-center alignment is applied, used values of auto inset and auto margin properties resolve to zero.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-anchor-position-1/",
+        "anchor": "anchor-center",
+        "quote": "Additionally:\nThe used value of any auto inset properties and auto margin properties resolves to 0."
+      }
+    },
+    {
+      "id": "css-anchor-positioning/anchor-center-non-abspos-fallback",
+      "type": "normative",
+      "statement": "If a box is not absolutely positioned or lacks a default anchor box, anchor-center behaves identically to center alignment.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-anchor-position-1/",
+        "anchor": "anchor-center",
+        "quote": "If the box is not absolutely positioned, or does not have a default anchor box, this value behaves as center and has no additional effect on how inset properties resolve."
+      }
+    },
+    {
+      "id": "css-anchor-positioning/anchor-recalculation-point-triggers",
+      "type": "normative",
+      "statement": "An anchor recalculation point triggers when an absolutely positioned element begins generating boxes or changes position fallback styles.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-anchor-position-1/",
+        "anchor": "anchor-recalculation-point",
+        "quote": "An anchor recalculation point occurs for an absolutely positioned element whenever that element begins generating boxes (aka switches from display:none or display:contents to any other display value), identical to when it starts running CSS animations. An anchor recalculation point also occurs for an element when determining position fallback styles for that element; if it changes fallback styles as a result, it uses the result of the anchor recalculation point associated with the chosen set of fallback styles."
+      }
+    },
+    {
+      "id": "css-anchor-positioning/remembered-scroll-offset-calculation",
+      "type": "normative",
+      "statement": "Anchor references are calculated from scroll containers at their initial positions, adjusted by the remembered scroll offset sum up to containing block.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-anchor-position-1/",
+        "anchor": "anchor-recalculation-point",
+        "quote": "All anchor references are calculated as if all scroll containers were at their initial scroll position, and then have their associated remembered scroll offset added to them."
+      }
+    },
+    {
+      "id": "css-anchor-positioning/position-visibility-anchors-valid-support",
+      "type": "support",
+      "statement": "Anchor positioning is not Baseline: it is not yet supported in Firefox and Firefox Android.",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "api.CSSPositionTryDescriptors",
+        "webFeatureId": "anchor-positioning"
+      }
+    },
+    {
+      "id": "css-anchor-positioning/position-visibility-anchors-visible-support",
+      "type": "support",
+      "statement": "`css.properties.position-visibility.anchors-visible` is supported in Chrome 125, Chrome Android 125, Edge 125, Firefox 147, Firefox Android 147, Safari 26.2 and Safari iOS 26.2.",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "css.properties.position-visibility.anchors-visible"
+      }
+    },
+    {
+      "id": "css-anchor-positioning/anchor-tethers-fixed-element",
+      "type": "observable",
+      "statement": "Across Chromium, Firefox, and WebKit, setting position-anchor: --trigger with left: anchor(right) and top: anchor(top) places a fixed element at (140, 50) next to a (40, 50, 100x40) anchor, versus (0, 0) when untethered.",
+      "scope": {
+        "engines": [
+          "chromium",
+          "firefox",
+          "webkit"
+        ]
+      },
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "css-anchor-position-tether-offset",
+        "expectKeys": [
+          "anchor-tether-edge"
+        ]
       }
     }
   ]

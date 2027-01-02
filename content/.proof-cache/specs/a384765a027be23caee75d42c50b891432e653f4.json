@@ -1,0 +1,54 @@
+{
+  "family": "rfc",
+  "maturity": "rfc",
+  "schemaVersion": 2,
+  "sections": {
+    "section-3": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "1278dc96faea922f74de510068e0011e12ed1f04": {
+          "fragment": ":~:text=When%20present%20in%20an%20HTTP,the%20indicated%20number%20of%20seconds.",
+          "fragmentUnique": true,
+          "quoteOriginal": "When present in an HTTP response, the stale-while-revalidate Cache- Control extension indicates that caches MAY serve the response in which it appears after it becomes stale, up to the indicated number of seconds.",
+          "recordedOn": "2026-12-31"
+        },
+        "4c7897cc3db11c93ecf59c0d2f4c2ee709d47508": {
+          "fragment": ":~:text=If%20delta%2Dseconds%20passes%20without%20the,served%20stale%2C%20absent%20other%20information.",
+          "fragmentUnique": true,
+          "quoteOriginal": "If delta-seconds passes without the cached entity being revalidated, it SHOULD NOT continue to be served stale, absent other information.",
+          "recordedOn": "2026-12-31"
+        },
+        "dcad9bb9ecbc83489f758b043edefb851010de27": {
+          "fragment": ":~:text=If%20a%20cached%20response%20is,stale%20responses%20(i.e.%2C%20without%20blocking).",
+          "fragmentUnique": true,
+          "quoteOriginal": "If a cached response is served stale due to the presence of this extension, the cache SHOULD attempt to revalidate it while still serving stale responses (i.e., without blocking).",
+          "recordedOn": "2026-12-31"
+        }
+      },
+      "sectionSha256": "5149be90343e3a5e658692b57e0789a5330fb56cc2ae4b16ff8d8d3dbc28ec92",
+      "sectionTitle": "The stale-while-revalidate Cache-Control Extension"
+    },
+    "section-4": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "a639eb0433279f0997970ed6a5f4235f71565916": {
+          "fragment": ":~:text=The%20stale%2Dif%2Derror%20Cache%2DControl%20extension%20indicates,regardless%20of%20other%20freshness%20information.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The stale-if-error Cache-Control extension indicates that when an error is encountered, a cached stale response MAY be used to satisfy the request, regardless of other freshness information.",
+          "recordedOn": "2026-12-31"
+        },
+        "f28f6a0fb244ef8006a1f25340a923a494930673": {
+          "fragment": ":~:text=In%20this%20context%2C%20an%20error,response%20status%20code%20being%20returned.",
+          "fragmentUnique": true,
+          "quoteOriginal": "In this context, an error is any situation that would result in a 500, 502, 503, or 504 HTTP response status code being returned.",
+          "recordedOn": "2026-12-31"
+        }
+      },
+      "sectionSha256": "cc2611c53a347cda284971c1752df3e42295c4c5b7490de2ec3fe1de9c1b4994",
+      "sectionTitle": "The stale-if-error Cache-Control Extension"
+    }
+  },
+  "specTitle": null,
+  "statusText": null,
+  "url": "https://www.rfc-editor.org/rfc/rfc5861.html"
+}

@@ -1,0 +1,84 @@
+{
+  "family": "whatwg",
+  "maturity": "living-standard",
+  "schemaVersion": 2,
+  "sections": {
+    "filesystemsyncaccesshandle": {
+      "blockKind": "enclosing-section",
+      "quotes": {
+        "1e697cc890d20305b4a9c0cbf26e9b8643f6bfac": {
+          "fragment": "",
+          "fragmentUnique": false,
+          "quoteOriginal": "[Exposed=DedicatedWorker, SecureContext] interface FileSystemSyncAccessHandle",
+          "recordedOn": "2027-01-01"
+        },
+        "3ac02b09d20b794255c0671953ed1c85770a6559": {
+          "fragment": "",
+          "fragmentUnique": false,
+          "quoteOriginal": "If this’s [[state]] is \"closed\", throw an \"InvalidStateError\" DOMException.",
+          "recordedOn": "2027-01-01"
+        },
+        "588fdf43d58d1e13a656bc96ab795379f03910a0": {
+          "fragment": ":~:text=buffer%E2%80%99s%20byte%20length.-,If%20writePosition%20is%20larger%20than,to%20the%20end%20of%20fileContents.",
+          "fragmentUnique": true,
+          "quoteOriginal": "If writePosition is larger than oldSize, append writePosition − oldSize 0x00 (NUL) bytes to the end of fileContents.",
+          "recordedOn": "2027-01-01"
+        },
+        "63edce585fc62bfee20f5c472763b4839de57f45": {
+          "fragment": ":~:text=%2B%20tail%E2%80%99s%20length.-,If%20newSize%20%E2%88%92%20oldSize%20exceeds,storage%20quota%2C%20throw%20a%20QuotaExceededError.",
+          "fragmentUnique": true,
+          "quoteOriginal": "If newSize − oldSize exceeds the available storage quota, throw a QuotaExceededError.",
+          "recordedOn": "2027-01-01"
+        },
+        "af7eb09024a4f7a7f35ce44f6e323ea20e8eaec8": {
+          "fragment": ":~:text=A%20FileSystemSyncAccessHandle%20has%20a%20file,the%20top%20of%20the%20file.",
+          "fragmentUnique": true,
+          "quoteOriginal": "A FileSystemSyncAccessHandle has a file position cursor initialized at byte offset 0 from the top of the file.",
+          "recordedOn": "2027-01-01"
+        },
+        "c8592925744e78610e8f42e5e0019b313c63914e": {
+          "fragment": ":~:text=Set%20handle%E2%80%99s%20%5B%5Bstate%5D%5D%20to%20%22open%22.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Set handle’s [[state]] to \"open\".",
+          "recordedOn": "2027-01-01"
+        },
+        "e483c90fc307b07addf56a610509068f164714aa": {
+          "fragment": ":~:text=If%20readStart%20is%20larger%20than,cursor%20to%20fileSize.%20Return%200.",
+          "fragmentUnique": true,
+          "quoteOriginal": "If readStart is larger than fileSize: Set this’s file position cursor to fileSize. Return 0.",
+          "recordedOn": "2027-01-01"
+        }
+      },
+      "sectionSha256": "096ed1bef50faa424f6a5270577fac4cce653f79d9cd67f42dae73d0424aa545",
+      "sectionTitle": "The FileSystemSyncAccessHandle interface"
+    },
+    "ref-for-origin-private-file-system③": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "6ee0a16eb89ca3ff9af0d88f7cbef51cc4acf4f9": {
+          "fragment": ":~:text=Otherwise%2C%20if%20command%20is%20%22truncate%22%3A,TypeError%20and%20abort%20these%20steps.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Otherwise, if command is \"truncate\": Assert: chunk is a dictionary. If chunk[\"size\"] does not exist, reject p with a TypeError and abort these steps.",
+          "recordedOn": "2027-01-01"
+        },
+        "77d43f43b3393509c15432b7dcdca97064c37bd9": {
+          "fragment": ":~:text=If%20the%20operation%20in%20the,steps%2C%20leaving%20stream%E2%80%99s%20%5B%5Bbuffer%5D%5D%20unmodified.",
+          "fragmentUnique": true,
+          "quoteOriginal": "If the operation in the previous step failed due to exceeding the storage quota, reject p with a QuotaExceededError and abort these steps, leaving stream’s [[buffer]] unmodified.",
+          "recordedOn": "2027-01-01"
+        },
+        "f7084068c3a18387f02e6f6642c92a51d548b4b9": {
+          "fragment": ":~:text=UTF%2D8%20encoding%20data.-,If%20writePosition%20is%20larger%20than,the%20end%20of%20stream%E2%80%99s%20%5B%5Bbuffer%5D%5D.",
+          "fragmentUnique": true,
+          "quoteOriginal": "If writePosition is larger than oldSize, append writePosition - oldSize 0x00 (NUL) bytes to the end of stream’s [[buffer]].",
+          "recordedOn": "2027-01-01"
+        }
+      },
+      "sectionSha256": "05e241e229df8b77e4fc39fef6d6114f2272051c9e87a51a7fafde70bfba5559",
+      "sectionTitle": null
+    }
+  },
+  "specTitle": "File System",
+  "statusText": null,
+  "url": "https://fs.spec.whatwg.org/"
+}

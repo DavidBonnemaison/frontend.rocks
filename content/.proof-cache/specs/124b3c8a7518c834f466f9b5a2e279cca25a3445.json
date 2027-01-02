@@ -1,0 +1,49 @@
+{
+  "family": "csswg",
+  "maturity": "editors-draft",
+  "schemaVersion": 2,
+  "sections": {
+    "box-sizing": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "23c76ff20d03a716a81c0504a7454ee44a8213be": {
+          "fragment": ":~:text=content%2Dbox%20Sizes%20specified%20on%20sizing,the%20used%20width%20and%20height",
+          "fragmentUnique": true,
+          "quoteOriginal": "content-box Sizes specified on sizing properties as <length-percentage> represent the box’s inner sizes, excluding the margins/border/padding: they are applied to the content box. The padding and border of the box are laid out and drawn outside the specified width and height. border-box Any <length-percentage> values in the sizing properties are applied to the border box, thus representing the box’s visually-apparent sizes: the padding and border of the box (but not its margins) are essentially laid out and drawn inside the used width and height",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "f91cd3d17b8f51bc269e6870e6d842a497ec66d96e16df293625399c1e40c4a0",
+      "sectionTitle": "Box Edges for Sizing: the box-sizing property"
+    },
+    "extrinsic": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "a9ea36c36eb1285ca257bb0fa5eda141973321de": {
+          "fragment": ":~:text=Extrinsic%20sizing%20determines%20sizes%20based,without%20regard%20for%20its%20contents.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Extrinsic sizing determines sizes based on the context of an element, without regard for its contents.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "0d5a1d5e66ab8d38a3059214551d13a9674decafc55d48f0485ab0d1b8d2e5ec",
+      "sectionTitle": "Extrinsic Size Determination"
+    },
+    "intrinsic": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "ac28e4014101acaecd8134b055b7c8089d462af1": {
+          "fragment": ":~:text=Intrinsic%20sizing%20determines%20sizes%20based,without%20regard%20for%20its%20context.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Intrinsic sizing determines sizes based on the contents of an element, without regard for its context.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "d618d3c2ff01eba831b01c7893756e17a53d0190af8d691c60d741ae5ad86b5f",
+      "sectionTitle": "Intrinsic Size Determination"
+    }
+  },
+  "specTitle": "CSS Box Sizing Module Level 3",
+  "statusText": null,
+  "url": "https://drafts.csswg.org/css-sizing-3/"
+}

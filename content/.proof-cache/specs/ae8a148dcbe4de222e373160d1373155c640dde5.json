@@ -1,0 +1,104 @@
+{
+  "family": "csswg",
+  "maturity": "editors-draft",
+  "schemaVersion": 2,
+  "sections": {
+    "anchor-box": {
+      "blockKind": "enclosing-section",
+      "quotes": {
+        "69e9455a745a0ad19d271868c7a9404ff6bf5672": {
+          "fragment": ":~:text=Anchor%20names%20are%20not%20scoped,elements%20elsewhere%20in%20the%20page.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Anchor names are not scoped by containment by default; even if an element has style or layout containment (or any similar sort of containment), the anchor names of its descendants are visible to elements elsewhere in the page.",
+          "recordedOn": "2027-01-01"
+        },
+        "7aabf481f12502f87199e60faf9968e486896396": {
+          "fragment": ":~:text=Transforms%20are%20often%20optimized%20onto,relative%20positioning%20instead%20where%20practical.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Transforms are often optimized onto a different thread, so transform-based updates to an anchor box’s position may be delayed by a few frames. Authors can avoid this delay by using absolute or relative positioning instead where practical.",
+          "recordedOn": "2027-01-01"
+        },
+        "9a24593b6e4a224e4b3a41dbd8e551a5ca77c018": {
+          "fragment": ":~:text=The%20anchor%20box%E2%80%99s%20position%20and,(such%20as%20transform%20or%20offset%2Dpath).",
+          "fragmentUnique": true,
+          "quoteOriginal": "The anchor box’s position and size is determined after layout. This position and size includes zoom and position-based adjustments (such as position: relative or position: sticky) as well as transforms (such as transform or offset-path).",
+          "recordedOn": "2027-01-01"
+        },
+        "a0c0558c332178687f6f32e79e26de994972cd1b": {
+          "fragment": ":~:text=all%20Specifies%20that%20all%20anchor,anchor%20elements%20within%20this%20subtree.",
+          "fragmentUnique": true,
+          "quoteOriginal": "all Specifies that all anchor names defined by this element or its descendants — whose scope is not already limited by a descendant using anchor-scope — to be in scope only for this element’s descendants; and limits descendants to only match anchor names to anchor elements within this subtree.",
+          "recordedOn": "2027-01-01"
+        }
+      },
+      "sectionSha256": "b0eaf0d9d23cfce7f3c413fbd1af26ad9c4bd1f836070ba7e5bbc6cad96addb6",
+      "sectionTitle": "Determining the Anchor"
+    },
+    "anchor-center": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "25a73a2677c337e5f3dd54db709bf7f94497aa1b": {
+          "fragment": ":~:text=Additionally%3A%20The%20used%20value%20of,margin%20properties%20resolves%20to%200.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Additionally: The used value of any auto inset properties and auto margin properties resolves to 0.",
+          "recordedOn": "2027-01-01"
+        },
+        "8d36787c1d0a81bc09b0dd72811a0cf2ece2cf73": {
+          "fragment": ":~:text=If%20the%20box%20is%20not,on%20how%20inset%20properties%20resolve.",
+          "fragmentUnique": true,
+          "quoteOriginal": "If the box is not absolutely positioned, or does not have a default anchor box, this value behaves as center and has no additional effect on how inset properties resolve.",
+          "recordedOn": "2027-01-01"
+        }
+      },
+      "sectionSha256": "45f0a4d7d3fb8beac1121a699b807eb08943bad46dd64fb9ccfcd369e8ab32db",
+      "sectionTitle": "Centering on the Anchor: the anchor-center alignment value"
+    },
+    "anchor-pos": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "5007c361a40ce9abfcf713338aa54f39be3f35e9": {
+          "fragment": ":~:text=more%20anchor%20boxes.-,The%20anchor()%20function%20resolves%20to,properties%20(and%20is%20otherwise%20invalid).",
+          "fragmentUnique": true,
+          "quoteOriginal": "The anchor() function resolves to a <length>. It is only allowed in the inset properties (and is otherwise invalid).",
+          "recordedOn": "2027-01-01"
+        },
+        "5d0fdf5260e28ea0c814553553f38e046a782537": {
+          "fragment": "",
+          "fragmentUnique": false,
+          "quoteOriginal": "If any of these conditions are false, the anchor() function computes to its specified fallback value. If no fallback value is specified, it makes the declaration referencing it invalid at computed-value time.",
+          "recordedOn": "2027-01-01"
+        },
+        "82697fde235eb254769b22ec0f9eae1074ad02c8": {
+          "fragment": ":~:text=An%20anchor()%20function%20is%20a,value%20specified%20in%20the%20function.",
+          "fragmentUnique": true,
+          "quoteOriginal": "An anchor() function is a resolvable anchor function only if all the following conditions are true: It’s applied to an absolutely positioned box. If its <anchor-side> specifies a physical keyword, it’s specified in an inset property applicable to that axis. (For example, left can only be used in left, right, or a logical inset property in the horizontal axis.) There is a target anchor element for the box it’s used on, and the <anchor-name> value specified in the function.",
+          "recordedOn": "2027-01-01"
+        }
+      },
+      "sectionSha256": "f03cc4f56f4faa0adc513a1cb14fd978ce7274bcf5c6229ecb425a22c9c709c3",
+      "sectionTitle": "Anchor-relative Insets: the anchor() function"
+    },
+    "anchor-recalculation-point": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "624ba0f82b613e6a91089f0a575cda7c48e771a7": {
+          "fragment": "",
+          "fragmentUnique": false,
+          "quoteOriginal": "An anchor recalculation point occurs for an absolutely positioned element whenever that element begins generating boxes (aka switches from display:none or display:contents to any other display value), identical to when it starts running CSS animations. An anchor recalculation point also occurs for an element when determining position fallback styles for that element; if it changes fallback styles as a result, it uses the result of the anchor recalculation point associated with the chosen set of fallback styles.",
+          "recordedOn": "2027-01-01"
+        },
+        "ec2b62b48f51faf9d7f26e678433444e47ed34a7": {
+          "fragment": ":~:text=All%20anchor%20references%20are%20calculated,scroll%20offset%20added%20to%20them.",
+          "fragmentUnique": true,
+          "quoteOriginal": "All anchor references are calculated as if all scroll containers were at their initial scroll position, and then have their associated remembered scroll offset added to them.",
+          "recordedOn": "2027-01-01"
+        }
+      },
+      "sectionSha256": "bb85c6664958ed2f62b195d475b8e231db508cc060ab636207b0a50f135db7bb",
+      "sectionTitle": null
+    }
+  },
+  "specTitle": "CSS Anchor Positioning Module Level 1",
+  "statusText": null,
+  "url": "https://drafts.csswg.org/css-anchor-position-1/"
+}

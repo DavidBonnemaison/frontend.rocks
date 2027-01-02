@@ -2,14 +2,181 @@
   "pageId": "opfs-origin-private-fs",
   "claims": [
     {
-      "id": "opfs-origin-private-fs/spec-file-system-living-standard-5-origin-pri-1",
+      "id": "opfs-origin-private-fs/sync-access-handle-dedicated-worker-only",
       "type": "normative",
-      "statement": "The origin private file system is a storage endpoint private to the origin of the page, optimized for performance, with synchronous access handles available inside dedicated workers.",
+      "statement": "FileSystemSyncAccessHandle is exclusively exposed to DedicatedWorker environments in secure contexts.",
       "proof": {
         "kind": "spec-quote",
         "url": "https://fs.spec.whatwg.org/",
-        "anchor": "origin-private-file-system",
-        "quote": "The origin private file system is a storage endpoint private to the origin of the page, optimized for performance, with synchronous access handles available inside dedicated workers."
+        "anchor": "filesystemsyncaccesshandle",
+        "quote": "[Exposed=DedicatedWorker, SecureContext] interface FileSystemSyncAccessHandle"
+      }
+    },
+    {
+      "id": "opfs-origin-private-fs/sync-access-handle-cursor-initialization",
+      "type": "normative",
+      "statement": "A FileSystemSyncAccessHandle initializes its internal file position cursor to byte offset 0.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://fs.spec.whatwg.org/",
+        "anchor": "filesystemsyncaccesshandle",
+        "quote": "A FileSystemSyncAccessHandle has a file position cursor initialized at byte offset 0 from the top of the file."
+      }
+    },
+    {
+      "id": "opfs-origin-private-fs/sync-access-handle-initial-state-open",
+      "type": "normative",
+      "statement": "When created, a FileSystemSyncAccessHandle sets its internal state to open.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://fs.spec.whatwg.org/",
+        "anchor": "filesystemsyncaccesshandle",
+        "quote": "Set handle's [[state]] to \"open\"."
+      }
+    },
+    {
+      "id": "opfs-origin-private-fs/sync-access-handle-closed-throws-invalid-state",
+      "type": "normative",
+      "statement": "Calling read on a closed FileSystemSyncAccessHandle throws an InvalidStateError DOMException.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://fs.spec.whatwg.org/",
+        "anchor": "filesystemsyncaccesshandle",
+        "quote": "If this's [[state]] is \"closed\", throw an \"InvalidStateError\" DOMException."
+      }
+    },
+    {
+      "id": "opfs-origin-private-fs/sync-access-handle-read-beyond-size-returns-zero",
+      "type": "normative",
+      "statement": "Reading at an offset larger than the file size sets the file position cursor to the file size and returns 0.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://fs.spec.whatwg.org/",
+        "anchor": "filesystemsyncaccesshandle",
+        "quote": "If readStart is larger than fileSize: Set this's file position cursor to fileSize. Return 0."
+      }
+    },
+    {
+      "id": "opfs-origin-private-fs/sync-access-handle-write-extends-with-null-bytes",
+      "type": "normative",
+      "statement": "Writing past the existing file length pads the gap between old size and write position with 0x00 NUL bytes.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://fs.spec.whatwg.org/",
+        "anchor": "filesystemsyncaccesshandle",
+        "quote": "If writePosition is larger than oldSize, append writePosition - oldSize 0x00 (NUL) bytes to the end of fileContents."
+      }
+    },
+    {
+      "id": "opfs-origin-private-fs/sync-access-handle-write-quota-exceeded-throws",
+      "type": "normative",
+      "statement": "Writing to a FileSystemSyncAccessHandle throws a QuotaExceededError if the new file size exceeds available storage quota.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://fs.spec.whatwg.org/",
+        "anchor": "filesystemsyncaccesshandle",
+        "quote": "If newSize - oldSize exceeds the available storage quota, throw a QuotaExceededError."
+      }
+    },
+    {
+      "id": "opfs-origin-private-fs/writable-stream-write-null-padding",
+      "type": "normative",
+      "statement": "Writing to FileSystemWritableFileStream at an offset larger than the buffer appends 0x00 NUL bytes to fill the gap.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://fs.spec.whatwg.org/",
+        "anchor": "ref-for-origin-private-file-system③",
+        "quote": "If writePosition is larger than oldSize, append writePosition - oldSize 0x00 (NUL) bytes to the end of stream's [[buffer]]."
+      }
+    },
+    {
+      "id": "opfs-origin-private-fs/writable-stream-truncate-requires-size",
+      "type": "normative",
+      "statement": "Executing a truncate command on FileSystemWritableFileStream without a size property rejects with a TypeError.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://fs.spec.whatwg.org/",
+        "anchor": "ref-for-origin-private-file-system③",
+        "quote": "Otherwise, if command is \"truncate\": Assert: chunk is a dictionary. If chunk[\"size\"] does not exist, reject p with a TypeError and abort these steps."
+      }
+    },
+    {
+      "id": "opfs-origin-private-fs/writable-stream-truncate-quota-exceeded-unmodified",
+      "type": "normative",
+      "statement": "Enlarging a FileSystemWritableFileStream via truncate fails with QuotaExceededError leaving buffer unmodified if quota is exceeded.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://fs.spec.whatwg.org/",
+        "anchor": "ref-for-origin-private-file-system③",
+        "quote": "If the operation in the previous step failed due to exceeding the storage quota, reject p with a QuotaExceededError and abort these steps, leaving stream's [[buffer]] unmodified."
+      }
+    },
+    {
+      "id": "opfs-origin-private-fs/support-sync-access-handle",
+      "type": "support",
+      "statement": "Origin private file system is Baseline Widely available (since 2025-09-27).",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "api.FileSystemSyncAccessHandle",
+        "webFeatureId": "origin-private-file-system"
+      }
+    },
+    {
+      "id": "opfs-origin-private-fs/support-create-sync-access-handle",
+      "type": "support",
+      "statement": "`api.FileSystemFileHandle.createSyncAccessHandle` is supported in Chrome 102, Chrome Android 109, Edge 102, Firefox 111, Firefox Android 111, Safari 15.2 and Safari iOS 15.2.",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "api.FileSystemFileHandle.createSyncAccessHandle"
+      }
+    },
+    {
+      "id": "opfs-origin-private-fs/support-sync-access-handle-flush",
+      "type": "support",
+      "statement": "`api.FileSystemSyncAccessHandle.flush.sync_version` is supported in Chrome 108, Chrome Android 109, Edge 108, Firefox 111, Firefox Android 111, Safari 16.4 and Safari iOS 16.4.",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "api.FileSystemSyncAccessHandle.flush.sync_version"
+      }
+    },
+    {
+      "id": "opfs-origin-private-fs/support-sync-access-handle-close",
+      "type": "support",
+      "statement": "`api.FileSystemSyncAccessHandle.close.sync_version` is supported in Chrome 108, Chrome Android 109, Edge 108, Firefox 111, Firefox Android 111, Safari 16.4 and Safari iOS 16.4.",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "api.FileSystemSyncAccessHandle.close.sync_version"
+      }
+    },
+    {
+      "id": "opfs-origin-private-fs/sync-access-handle-advances-cursor-on-write",
+      "type": "derived",
+      "statement": "Repeated synchronous writes without explicit offset options sequentially append by tracking cursor offset state.",
+      "proof": {
+        "kind": "derived",
+        "from": [
+          "opfs-origin-private-fs/sync-access-handle-cursor-initialization"
+        ],
+        "reasoning": "Since the cursor initializes at offset 0 and successive reads/writes fall back to the cursor position, sequential operations without 'at' naturally chain from the previous operation end."
+      }
+    },
+    {
+      "id": "opfs-origin-private-fs/worker-sync-access-handle-rw",
+      "type": "observable",
+      "statement": "Across Chromium, Firefox, and WebKit, FileSystemSyncAccessHandle and FileSystemFileHandle.prototype.createSyncAccessHandle are exposed in DedicatedWorkerGlobalScope and absent on Window.",
+      "scope": {
+        "engines": [
+          "chromium",
+          "firefox",
+          "webkit"
+        ]
+      },
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "opfs-worker-sync-access-handle",
+        "expectKeys": [
+          "opfs-sync-worker-only"
+        ]
       }
     }
   ]

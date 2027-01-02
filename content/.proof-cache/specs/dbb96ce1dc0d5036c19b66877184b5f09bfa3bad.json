@@ -1,0 +1,127 @@
+{
+  "family": "tc39",
+  "maturity": "ecmascript",
+  "schemaVersion": 2,
+  "sections": {
+    "sec-clear-kept-objects": {
+      "blockKind": "section",
+      "quotes": {
+        "457ab5fa1f7ce79383b5841ff85181a7dca33ed9": {
+          "fragment": ":~:text=ECMAScript%20implementations%20are%20expected%20to,to%20a%20new%20empty%20List.",
+          "fragmentUnique": true,
+          "quoteOriginal": "ECMAScript implementations are expected to call ClearKeptObjects when a synchronous sequence of ECMAScript executions completes. It performs the following steps when called: Let agentRecord be the surrounding agent's Agent Record. Set agentRecord.[[KeptAlive]] to a new empty List.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "5364d3177262e9c3c48a82e8ce5518c212b1299c3e9dd30fd42c2545eabe0a50",
+      "sectionTitle": "ClearKeptObjects ( )"
+    },
+    "sec-declarative-environment-records-createimmutablebinding-n-s": {
+      "blockKind": "section",
+      "quotes": {
+        "9c82e91b608817ceaa6cb4d8191ef0a8a5d862f5": {
+          "fragment": ":~:text=completion%20containing%20unused.-,It%20creates%20a%20new%20immutable,marked%20as%20a%20strict%20binding.",
+          "fragmentUnique": true,
+          "quoteOriginal": "It creates a new immutable binding for the name name that is uninitialized. A binding must not already exist in this Environment Record for name. If strict is true, the new binding is marked as a strict binding.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "119dc028078b02030a6cb91da2238eed7d95c3006057ce0865a89dce06c4c774",
+      "sectionTitle": "CreateImmutableBinding ( name, strict )"
+    },
+    "sec-declarative-environment-records-createmutablebinding-n-d": {
+      "blockKind": "section",
+      "quotes": {
+        "4c73ded0038a10cfc1bf717faaf342dfb2575067": {
+          "fragment": ":~:text=completion%20containing%20unused.-,It%20creates%20a%20new%20mutable,as%20being%20subject%20to%20deletion.",
+          "fragmentUnique": true,
+          "quoteOriginal": "It creates a new mutable binding for the name name that is uninitialized. A binding must not already exist in this Environment Record for name. If deletable is true, the new binding is marked as being subject to deletion.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "b31a6511506151b9fdd1a92d960de5cc71b05713fab53e292273f631160083b7",
+      "sectionTitle": "CreateMutableBinding ( name, deletable )"
+    },
+    "sec-declarative-environment-records-setmutablebinding-n-v-s": {
+      "blockKind": "section",
+      "quotes": {
+        "3854cc1110f49135ddfbbc1d563e651bb57d112c": {
+          "fragment": "",
+          "fragmentUnique": false,
+          "quoteOriginal": "It attempts to change the bound value of the current binding of the identifier whose name is name to the value value. A binding for name normally already exists, but in rare cases it may not. If the binding is an immutable binding, a TypeError is thrown if strict is true.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "d02a2f86776e161167c523e1c4aea0672cd9ef536c2845df69b4307642331b36",
+      "sectionTitle": "SetMutableBinding ( name, value, strict )"
+    },
+    "sec-environment-records": {
+      "blockKind": "section",
+      "quotes": {
+        "66c06e61aa86071a2f475f6082c0dea84cd61229": {
+          "fragment": ":~:text=Each%20time%20such%20code%20is,to%20an%20outer%20Environment%20Record.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Each time such code is evaluated, a new Environment Record is created to record the identifier bindings that are created by that code. Every Environment Record has an [[OuterEnv]] field, which is either null or a reference to an outer Environment Record.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "68ecce4b29ce685a425ec570e909af1138f76fd600d18695585ee1adaac155b9",
+      "sectionTitle": "Environment Records"
+    },
+    "sec-execution-contexts": {
+      "blockKind": "section",
+      "quotes": {
+        "9dd5ff9b444f387198715e9833a23eebd85ec29c": {
+          "fragment": ":~:text=LexicalEnvironment%20Identifies%20the%20Environment%20Record,code%20within%20this%20execution%20context.",
+          "fragmentUnique": true,
+          "quoteOriginal": "LexicalEnvironment Identifies the Environment Record used to resolve identifier references made by code within this execution context.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "ae940e7296c441c78c8d7f341e74bc744abc88df9ec2bb5854f44d17977adb45",
+      "sectionTitle": "Execution Contexts"
+    },
+    "sec-getidentifierreference": {
+      "blockKind": "section",
+      "quotes": {
+        "ed41b5f879148930bdfcac885c1ebd930ef372b4": {
+          "fragment": ":~:text=Let%20exists%20be%20%3F%20envRecord.HasBinding(name).,Return%20%3F%20GetIdentifierReference(outer%2C%20name%2C%20strict).",
+          "fragmentUnique": true,
+          "quoteOriginal": "Let exists be ? envRecord.HasBinding(name). If exists is true, then Return the Reference Record { [[Base]]: envRecord, [[ReferencedName]]: name, [[Strict]]: strict, [[ThisValue]]: empty }. Let outer be envRecord.[[OuterEnv]]. Return ? GetIdentifierReference(outer, name, strict).",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "ebbfeb51932195a9607f20504f8259304bd3814e08b5774b8a68e973c1beaa97",
+      "sectionTitle": "GetIdentifierReference ( envRecord, name, strict )"
+    },
+    "sec-newfunctionenvironment": {
+      "blockKind": "section",
+      "quotes": {
+        "fba318276e713df2b49d6ca3ac40609d49f2fd84": {
+          "fragment": "",
+          "fragmentUnique": false,
+          "quoteOriginal": "Let envRecord be a new Function Environment Record containing no bindings. Set envRecord.[[FunctionObject]] to func. If func.[[ThisMode]] is lexical, set envRecord.[[ThisBindingStatus]] to lexical. Else, set envRecord.[[ThisBindingStatus]] to uninitialized. Set envRecord.[[NewTarget]] to newTarget. Set envRecord.[[OuterEnv]] to func.[[Environment]].",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "6dc5eedf4c4520d835f51dbc0018d1af70b794d7d532d2ad0ae58ecd0e89fc4a",
+      "sectionTitle": "NewFunctionEnvironment ( func, newTarget )"
+    },
+    "sec-weakref-invariants": {
+      "blockKind": "section",
+      "quotes": {
+        "21bdb005f37d074b5df4f27e9312db4ac8853e63": {
+          "fragment": ":~:text=This%20specification%20does%20not%20make,time%2C%20or%20never%20at%20all.",
+          "fragmentUnique": true,
+          "quoteOriginal": "This specification does not make any guarantees that any object or symbol will be garbage collected. Objects or symbols which are not live may be released after long periods of time, or never at all.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "ddc8b8ee6d1e6a5b6be32dec33ac7646ef81c2a9d20cbcc884627fb1290ffae4",
+      "sectionTitle": "Objectives"
+    }
+  },
+  "specTitle": "Executable Code and Execution Contexts",
+  "statusText": null,
+  "url": "https://tc39.es/ecma262/multipage/executable-code-and-execution-contexts.html"
+}

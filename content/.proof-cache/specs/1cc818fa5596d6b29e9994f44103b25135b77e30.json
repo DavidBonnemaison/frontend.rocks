@@ -1,0 +1,120 @@
+{
+  "family": "w3c-ed",
+  "maturity": "editors-draft",
+  "schemaVersion": 2,
+  "sections": {
+    "sec-compute-interaction-id": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "f7795907931acc7ba135723396b9c956a75eb3b8": {
+          "fragment": ":~:text=To%20compute%20interactionId%20given%20an,considered%20for%20interactionId%2C%20return%200.",
+          "fragmentUnique": true,
+          "quoteOriginal": "To compute interactionId given an Event event and a PerformanceEventTiming timingEntry: If event should not be considered for interactionId, return 0.",
+          "recordedOn": "2027-01-01"
+        }
+      },
+      "sectionSha256": "c4ae8ebe029f9e29664c9fe5b1471e6d5b6b64a0f1ae6d80287779edcb5cc3f4",
+      "sectionTitle": "Compute interactionId"
+    },
+    "sec-computing-interactionid": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "36f20d1d5cd104cacfe337242276ebc624e41b44": {
+          "fragment": ":~:text=When%20asked%20to%20compute%20interactionId,click%2C%20or%20contextmenu%2C%20return%200.",
+          "fragmentUnique": true,
+          "quoteOriginal": "When asked to compute interactionId with event as input, run the following steps: If event’s isTrusted attribute value is false, return 0. Let type be event’s type attribute value. If type is not one among keyup, compositionstart, input, pointercancel, pointerup, click, or contextmenu, return 0.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "3dcf19092c79671767814894fc43143ef1f875e32e48ef4b4b57c86b351d546a",
+      "sectionTitle": "Computing interactionId"
+    },
+    "sec-dispatch-pending": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "2d87fa3be68f0c77084a0813fe16631f65d0cec6": {
+          "fragment": ":~:text=Let%20start%20be%20timingEntry%E2%80%99s%20startTime,granularity%20of%208ms%20or%20less.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Let start be timingEntry’s startTime attribute value. Set timingEntry’s duration to a DOMHighResTimeStamp resulting from renderingTimestamp - start, with granularity of 8ms or less.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "87e5373636ba88abb66bf2704d53f7af1e8c4656f386f66d29f73005659037d8",
+      "sectionTitle": "Dispatch pending Event Timing entries"
+    },
+    "sec-fin-event-timing": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "6d078b3f80569c6cae969d043ffa05eaaef7869e": {
+          "fragment": ":~:text=When%20asked%20to%20finalize%20event,Set%20timingEntry%E2%80%99s%20processingEnd%20to%20processingEnd.",
+          "fragmentUnique": true,
+          "quoteOriginal": "When asked to finalize event timing, with timingEntry, event, target, and processingEnd as inputs, run the following steps: If timingEntry is null, then return. Let relevantGlobal be target’s relevant global object. If relevantGlobal does not implement Window, return. Set timingEntry’s processingEnd to processingEnd.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "23d2a09443c1a493e29380ff2a4fa0e88d0085ee716f8fc724763f07fdde376f",
+      "sectionTitle": "Finalize event timing"
+    },
+    "sec-flush-entries": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "fa4b7da5db030d19ef34357a00ad6f62da4e1a1d": {
+          "fragment": ":~:text=If%20timingEntry%E2%80%99s%20duration%20is%20greater,to%2016%2C%20then%20queue%20timingEntry.",
+          "fragmentUnique": true,
+          "quoteOriginal": "If timingEntry’s duration is greater than or equal to 16, then queue timingEntry.",
+          "recordedOn": "2027-01-01"
+        }
+      },
+      "sectionSha256": "b188216575578a69167187c7c3b8d556e1aea991494ef0bd258b9ae356feeeb3",
+      "sectionTitle": "Flush Event Timing entries"
+    },
+    "sec-init-event-timing": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "42ca218dbadaa8aa1061a52b290f85337a47e835": {
+          "fragment": ":~:text=Let%20timingEntry%20be%20a%20new,Set%20timingEntry%E2%80%99s%20processingStart%20to%20processingStart.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Let timingEntry be a new PerformanceEventTiming object with event’s relevant realm. Set timingEntry’s name to event’s type attribute value. Set timingEntry’s entryType to \"event\". Set timingEntry’s startTime to event’s timeStamp attribute value. Set timingEntry’s processingStart to processingStart.",
+          "recordedOn": "2026-12-06"
+        },
+        "963a64e67718b9061079a2f86e649e02db535734": {
+          "fragment": ":~:text=Let%20timingEntry%20be%20a%20new,timingEntry%E2%80%99s%20entry%20type%20to%20%22event%22.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Let timingEntry be a new PerformanceEventTiming object with event’s relevant realm. Set timingEntry’s associated event to event. Set timingEntry’s entry type to \"event\".",
+          "recordedOn": "2027-01-01"
+        }
+      },
+      "sectionSha256": "504c3bba2503deddbf82873ff3f5a2f904513185a37e2089ac25c7b5e06d6a10",
+      "sectionTitle": "Initialize and record event timing processing start"
+    },
+    "sec-record-processing-end": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "655d6a465fad17fd24546aeb143ab435ee3d789f": {
+          "fragment": ":~:text=To%20record%20event%20timing%20processing,timingEntry%20is%20null%2C%20then%20return.",
+          "fragmentUnique": true,
+          "quoteOriginal": "To record event timing processing end given a PerformanceEventTiming or null timingEntry, an EventTarget target, and a DOMHighResTimeStamp processingEndTimestamp: If timingEntry is null, then return.",
+          "recordedOn": "2027-01-01"
+        }
+      },
+      "sectionSha256": "f6ee7747239da7de78e370fc4709fe74a9db163c9e92749ded66cc5dbe0a6962",
+      "sectionTitle": "Record event timing processing end"
+    },
+    "sec-should-add-performanceeventtiming": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "f8ca578c5a56b07ce392ab481cfa5df7326fdbfa": {
+          "fragment": ":~:text=If%20options%20is%20not%20present,equal%20to%20minDuration%2C%20return%20true.",
+          "fragmentUnique": true,
+          "quoteOriginal": "If options is not present or if options’s durationThreshold is not present, let minDuration be 104. Otherwise, let minDuration be the maximum between 16 and options’s durationThreshold value. If entry’s duration attribute value is greater than or equal to minDuration, return true.",
+          "recordedOn": "2027-01-01"
+        }
+      },
+      "sectionSha256": "414aab21a0f7805a4ac9cccad1342a86be80bb89ced81c17e50ccd623f74792e",
+      "sectionTitle": "Should add PerformanceEventTiming"
+    }
+  },
+  "specTitle": "Event Timing API",
+  "statusText": null,
+  "url": "https://w3c.github.io/event-timing/"
+}

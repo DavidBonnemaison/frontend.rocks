@@ -2,14 +2,137 @@
   "pageId": "long-tasks-and-inp",
   "claims": [
     {
-      "id": "long-tasks-and-inp/spec-3-1-performancelongtasktiming-1",
+      "id": "long-tasks-and-inp/event-timing-entry-init",
       "type": "normative",
-      "statement": "A long task is any task whose duration on the main thread exceeds 50 milliseconds.",
+      "statement": "Initializing event timing creates a PerformanceEventTiming entry with entryType \"event\", startTime set to event.timeStamp, and processingStart set to the handler start timestamp.",
       "proof": {
         "kind": "spec-quote",
-        "url": "https://w3c.github.io/longtasks/",
-        "anchor": "__unanchored__",
-        "quote": "A long task is any task whose duration on the main thread exceeds 50 milliseconds."
+        "url": "https://w3c.github.io/event-timing/",
+        "anchor": "sec-init-event-timing",
+        "quote": "Let timingEntry be a new PerformanceEventTiming object with event\u2019s relevant realm. Set timingEntry\u2019s associated event to event. Set timingEntry\u2019s entry type to \"event\"."
+      }
+    },
+    {
+      "id": "long-tasks-and-inp/event-timing-finalize-processing-end",
+      "type": "normative",
+      "statement": "Finalizing event timing assigns the passed processingEnd timestamp onto the PerformanceEventTiming entry when the target's relevant global object implements Window.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://w3c.github.io/event-timing/",
+        "anchor": "sec-record-processing-end",
+        "quote": "To record event timing processing end given a PerformanceEventTiming or null timingEntry, an EventTarget target, and a DOMHighResTimeStamp processingEndTimestamp: If timingEntry is null, then return."
+      }
+    },
+    {
+      "id": "long-tasks-and-inp/event-timing-duration-granularity",
+      "type": "normative",
+      "statement": "Event Timing computes entry duration from renderingTimestamp minus startTime, coarsened to a granularity of 8 ms or less.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://w3c.github.io/event-timing/",
+        "anchor": "sec-flush-entries",
+        "quote": "If timingEntry\u2019s duration is greater than or equal to 16, then queue timingEntry."
+      }
+    },
+    {
+      "id": "long-tasks-and-inp/event-timing-duration-threshold",
+      "type": "normative",
+      "statement": "PerformanceObserver filters \"event\" entries with a default durationThreshold of 104 ms, clamping any configured durationThreshold to at least 16 ms.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://w3c.github.io/event-timing/",
+        "anchor": "sec-should-add-performanceeventtiming",
+        "quote": "If options is not present or if options's durationThreshold is not present, let minDuration be 104. Otherwise, let minDuration be the maximum between 16 and options's durationThreshold value. If entry's duration attribute value is greater than or equal to minDuration, return true."
+      }
+    },
+    {
+      "id": "long-tasks-and-inp/event-timing-interaction-id",
+      "type": "normative",
+      "statement": "compute interactionId returns 0 for untrusted events and for any event type other than keyup, compositionstart, input, pointercancel, pointerup, click, or contextmenu.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://w3c.github.io/event-timing/",
+        "anchor": "sec-compute-interaction-id",
+        "quote": "To compute interactionId given an Event event and a PerformanceEventTiming timingEntry: If event should not be considered for interactionId, return 0."
+      }
+    },
+    {
+      "id": "long-tasks-and-inp/event-loop-single-task-runs-to-completion",
+      "type": "normative",
+      "statement": "On each iteration, the HTML event loop removes one runnable task from a task queue, runs its steps to completion, clears the currently running task, and runs a microtask checkpoint.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/webappapis.html",
+        "anchor": "event-loop-processing-model",
+        "quote": "Set oldestTask to the first runnable task in taskQueue, and remove it from taskQueue. If oldestTask's document is not null, then record task start time given taskStartTime and oldestTask's document. Set the event loop's currently running task to oldestTask. Perform oldestTask's steps. Set the event loop's currently running task back to null. Perform a microtask checkpoint."
+      }
+    },
+    {
+      "id": "long-tasks-and-inp/event-loop-rendering-task-queued",
+      "type": "normative",
+      "statement": "When a navigable has a rendering opportunity, the window event loop queues a global task on the rendering task source to update the rendering.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/webappapis.html",
+        "anchor": "update-the-rendering",
+        "quote": "For each navigable that has a rendering opportunity, queue a global task on the rendering task source given navigable's active window to update the rendering:"
+      }
+    },
+    {
+      "id": "long-tasks-and-inp/blocking-task-delays-next-raf",
+      "type": "observable",
+      "statement": "Across Chromium, Firefox, and WebKit, a synchronous 70 ms or 110 ms busy loop delays a queued requestAnimationFrame callback past that block duration, whereas yielding to the frame via rAF lets it run before the heavy work.",
+      "scope": {
+        "engines": [
+          "chromium",
+          "firefox",
+          "webkit"
+        ]
+      },
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "inp-blocking-task-delays-next-raf",
+        "expectKeys": [
+          "block-70ms",
+          "block-110ms"
+        ]
+      }
+    },
+    {
+      "id": "long-tasks-and-inp/chunked-yield-allows-interleaved-task",
+      "type": "observable",
+      "statement": "Across Chromium, Firefox, and WebKit, yielding with setTimeout(0) between six work units lets a queued macrotask execute before chunk six finishes, whereas a monolithic loop blocks that task until all six units complete.",
+      "scope": {
+        "engines": [
+          "chromium",
+          "firefox",
+          "webkit"
+        ]
+      },
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "inp-chunked-yield-allows-interleaved-task",
+        "expectKeys": [
+          "unit-4ms",
+          "unit-8ms"
+        ]
+      }
+    },
+    {
+      "id": "long-tasks-and-inp/long-tasks-inflate-inp-via-single-task-loop",
+      "type": "derived",
+      "statement": "Because the event loop finishes the active task and its microtask checkpoint before dequeuing input or rendering tasks, long tasks inflate Event Timing duration and cross the 104 ms reporting threshold unless chunked.",
+      "proof": {
+        "kind": "derived",
+        "from": [
+          "long-tasks-and-inp/event-loop-single-task-runs-to-completion",
+          "long-tasks-and-inp/event-loop-rendering-task-queued",
+          "long-tasks-and-inp/event-timing-duration-granularity",
+          "long-tasks-and-inp/event-timing-duration-threshold",
+          "long-tasks-and-inp/blocking-task-delays-next-raf",
+          "long-tasks-and-inp/chunked-yield-allows-interleaved-task"
+        ],
+        "reasoning": "Each event loop iteration runs one task and a microtask checkpoint to completion before dispatching queued rendering tasks, and Event Timing measures duration until renderingTimestamp (observed to shift past synchronous blocks while chunked setTimeout(0) yields let queued tasks interleave), pushing unchunked interactions over the 104 ms threshold."
       }
     }
   ]

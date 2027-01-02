@@ -2,14 +2,101 @@
   "pageId": "typed-arrays-zero-copy",
   "claims": [
     {
-      "id": "typed-arrays-zero-copy/spec-23-2-typedarray-objects-1",
+      "id": "typed-arrays-zero-copy/structured-serialize-detached-buffer-throws",
       "type": "normative",
-      "statement": "A TypedArray presents an array-like view of an underlying binary data buffer (ArrayBuffer) with a fixed numeric element type.",
+      "statement": "Serializing an ArrayBuffer that is already detached throws a DataCloneError DOMException during structured cloning.",
       "proof": {
         "kind": "spec-quote",
-        "url": "https://tc39.es/ecma262/",
-        "anchor": "sec-typedarray-objects",
-        "quote": "A TypedArray presents an array-like view of an underlying binary data buffer (ArrayBuffer) with a fixed numeric element type."
+        "url": "https://html.spec.whatwg.org/multipage/structured-data.html",
+        "anchor": "structuredserializeinternal",
+        "quote": "If IsDetachedBuffer(value) is true, then throw a \"DataCloneError\" DOMException."
+      }
+    },
+    {
+      "id": "typed-arrays-zero-copy/structured-serialize-array-buffer-copies-data-block",
+      "type": "normative",
+      "statement": "Structured serialization of a standard non-shared ArrayBuffer allocates a new byte data block and copies the source buffer bytes.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/structured-data.html",
+        "anchor": "structuredserializeinternal",
+        "quote": "Let size be value.[[ArrayBufferByteLength]]. Let dataCopy be ? CreateByteDataBlock(size). Perform CopyDataBlockBytes(dataCopy, 0, value.[[ArrayBufferData]], 0, size)."
+      }
+    },
+    {
+      "id": "typed-arrays-zero-copy/structured-serialize-out-of-bounds-view-throws",
+      "type": "normative",
+      "statement": "Serializing an ArrayBufferView that is out of bounds throws a DataCloneError DOMException.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/structured-data.html",
+        "anchor": "structuredserializeinternal",
+        "quote": "If IsArrayBufferViewOutOfBounds(value) is true, then throw a \"DataCloneError\" DOMException."
+      }
+    },
+    {
+      "id": "typed-arrays-zero-copy/arraybuffer-support",
+      "type": "support",
+      "statement": "Typed arrays (initial support) is Baseline Widely available (since 2018-01-29).",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "javascript.builtins.ArrayBuffer",
+        "webFeatureId": "typed-arrays"
+      }
+    },
+    {
+      "id": "typed-arrays-zero-copy/arraybuffer-bytelength-support",
+      "type": "support",
+      "statement": "`javascript.builtins.ArrayBuffer.byteLength` is supported in Chrome 7, Chrome Android 18, Edge 12, Firefox 4, Firefox Android 4, Safari 5.1 and Safari iOS 4.2.",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "javascript.builtins.ArrayBuffer.byteLength"
+      }
+    },
+    {
+      "id": "typed-arrays-zero-copy/arraybuffer-slice-support",
+      "type": "support",
+      "statement": "`javascript.builtins.ArrayBuffer.slice` is supported in Chrome 17, Chrome Android 18, Edge 12, Firefox 12, Firefox Android 14, Safari 5.1 and Safari iOS 6.",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "javascript.builtins.ArrayBuffer.slice"
+      }
+    },
+    {
+      "id": "typed-arrays-zero-copy/arraybuffer-isview-support",
+      "type": "support",
+      "statement": "`javascript.builtins.ArrayBuffer.isView` is supported in Chrome 32, Chrome Android 32, Edge 12, Firefox 29, Firefox Android 29, Safari 7 and Safari iOS 7.",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "javascript.builtins.ArrayBuffer.isView"
+      }
+    },
+    {
+      "id": "typed-arrays-zero-copy/dataview-support",
+      "type": "support",
+      "statement": "`javascript.builtins.DataView` is supported in Chrome 9, Chrome Android 18, Edge 12, Firefox 15, Firefox Android 15, Safari 5.1 and Safari iOS 5.",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "javascript.builtins.DataView"
+      }
+    },
+    {
+      "id": "typed-arrays-zero-copy/subarray-shares-underlying-buffer",
+      "type": "observable",
+      "statement": "Across Chromium, Firefox, and WebKit, mutating a Uint8Array subarray updates the original buffer view because both share the same ArrayBuffer, whereas slice copies into an independent buffer.",
+      "scope": {
+        "engines": [
+          "chromium",
+          "firefox",
+          "webkit"
+        ]
+      },
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "typedarray-shared-buffer-aliasing",
+        "expectKeys": [
+          "subarray-aliases-buffer"
+        ]
       }
     }
   ]

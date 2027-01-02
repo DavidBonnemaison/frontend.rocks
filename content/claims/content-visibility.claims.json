@@ -2,14 +2,95 @@
   "pageId": "content-visibility",
   "claims": [
     {
-      "id": "content-visibility/spec-4-suppressing-an-element-s-contents-the-1",
+      "id": "content-visibility/hidden-skips-and-hides-contents",
       "type": "normative",
-      "statement": "When content-visibility is auto, the user agent skips the element’s contents when it is not relevant to the user, applying size, layout, and paint containment.",
+      "statement": "With content-visibility: hidden, the element skips its contents, and skipped contents must not be accessible to find-in-page, tab-order navigation, selection, or focus.",
       "proof": {
         "kind": "spec-quote",
         "url": "https://drafts.csswg.org/css-contain-2/",
         "anchor": "content-visibility",
-        "quote": "When content-visibility is auto, the user agent skips the element’s contents when it is not relevant to the user, applying size, layout, and paint containment."
+        "quote": "The element skips its contents. The skipped contents must not be accessible to user-agent features, such as find-in-page, tab-order navigation, etc., nor be selectable or focusable."
+      }
+    },
+    {
+      "id": "content-visibility/auto-activates-containment-and-skips-irrelevant",
+      "type": "normative",
+      "statement": "content-visibility: auto activates layout, style, and paint containment on the element and skips its contents when it is not relevant to the user.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-contain-2/",
+        "anchor": "content-visibility",
+        "quote": "Changes the used value of the contain property so as to turn on layout containment, style containment, and paint containment for the element. If the element is not relevant to the user, it also skips its contents."
+      }
+    },
+    {
+      "id": "content-visibility/skipping-turns-on-four-containments",
+      "type": "normative",
+      "statement": "When an element skips its contents, the user agent changes the used contain value to enable layout, style, paint, and size containment.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-contain-2/",
+        "anchor": "skips-its-contents",
+        "quote": "When an element skips its contents, the user agent must change the used value of the contain property so as to turn on layout containment, style containment, paint containment, and size containment."
+      }
+    },
+    {
+      "id": "content-visibility/size-containment-sizes-as-empty",
+      "type": "normative",
+      "statement": "Size containment determines a size containment box's intrinsic sizes as if the element had no content, following the sizing-as-if-empty rules.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-contain-2/",
+        "anchor": "containment-size",
+        "quote": "The intrinsic sizes of the size containment box are determined as if the element had no content, following the same logic as when sizing as if empty."
+      }
+    },
+    {
+      "id": "content-visibility/hidden-collapses-height-keeps-dom",
+      "type": "observable",
+      "statement": "Across Chromium, Firefox, and WebKit, content-visibility: hidden collapses an unsized container with a 120px child to 0px height and shifts the sibling top to 0px while keeping the child DOM node intact.",
+      "scope": {
+        "engines": [
+          "chromium",
+          "firefox",
+          "webkit"
+        ]
+      },
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "content-visibility-hidden-skips-layout",
+        "expectKeys": [
+          "hidden-skips-layout-keeps-dom"
+        ]
+      }
+    },
+    {
+      "id": "content-visibility/intrinsic-size-reserves-hidden-height",
+      "type": "observable",
+      "statement": "Across Chromium, Firefox, and WebKit, setting contain-intrinsic-size: 240px on a content-visibility: hidden container reserves 240px of layout height and pushes the sibling top to 240px, whereas contain-intrinsic-size: none collapses to 0px.",
+      "scope": {
+        "engines": [
+          "chromium",
+          "firefox",
+          "webkit"
+        ]
+      },
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "content-visibility-intrinsic-size-placeholder",
+        "expectKeys": [
+          "intrinsic-size-reserves-height"
+        ]
+      }
+    },
+    {
+      "id": "content-visibility/content-visibility-browser-support",
+      "type": "support",
+      "statement": "content-visibility is Baseline Newly available (since 2025-09-15).",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "css.properties.content-visibility",
+        "webFeatureId": "content-visibility"
       }
     }
   ]

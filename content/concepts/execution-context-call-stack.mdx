@@ -2,7 +2,7 @@
 id: execution-context-call-stack
 title: Execution Context, Lexical Environment, and Call Stack
 domain: js-runtime
-summary_tldr: "Understand stack overflows, Temporal Dead Zone errors, and closure heap promotion—every call pushes an Execution Context frame onto V8's single-threaded Call Stack."
+summary_tldr: "Every invocation pushes a LIFO execution context onto the call stack with lexical bindings, TDZ checks, and outer closure links."
 relations:
   - target_id: event-loop-tasks-microtasks
     type: under_the_hood
@@ -14,10 +14,10 @@ relations:
     type: contrasts_with
     note: "Function lexical environments allocate per-call bindings, whereas ES Modules expose read-only live bindings across module records."
 sources:
-  - "https://tc39.es/ecma262/#sec-execution-contexts"
+  - "https://tc39.es/ecma262/multipage/executable-code-and-execution-contexts.html"
   - "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Errors/Too_much_recursion"
-last_verified_at: "2026-11-15"
-proof_status: unverified
+last_verified_at: "2026-12-31"
+proof_status: proven
 keywords:
   - "call stack"
   - "lexical environment"
@@ -27,38 +27,44 @@ keywords:
 
 ## TL;DR
 
-Every function call pushes a fresh Execution Context onto the Call Stack. Each frame pairs a local LexicalEnvironment with an outer scope pointer, initializes `let`/`const` bindings in a Temporal Dead Zone before evaluation, and blocks the [Event Loop](/concepts/event-loop-tasks-microtasks) until the stack unwinds.
+<C id="execution-context-call-stack/call-stack-lifo-execution-order">Nested function calls push and pop frames in LIFO order, restoring outer lexical bindings on return.</C> <C id="execution-context-call-stack/stack-depth-limit-throws-range-error">Unbounded synchronous recursion overflows the call stack (`RangeError` in Chromium/WebKit, `InternalError` in Firefox).</C>
 
 ## Interactive Lab
 
-Step through frame creation, Temporal Dead Zone initialization, and scope-chain resolution in `StepMachineLab`.
+<Experiment id="nested-lexical-call-stack-lifo" />
+
+<Experiment id="unbounded-recursion-range-error" />
+
+<Experiment id="temporal-dead-zone-reference-error" />
 
 ## Under the Hood
 
-V8 executes JavaScript on a single Call Stack where each invocation pushes a fresh Execution Context frame containing a `LexicalEnvironment`, `this` binding, and `[[OuterEnv]]` pointer. Only the top frame is active, and the [Event Loop](/concepts/event-loop-tasks-microtasks) cannot dequeue the next task until the entire stack unwinds.
+1. **Realm & Script Contexts**: <C id="execution-context-call-stack/realm-execution-context-shared-across-scripts">Scripts sharing an environment settings object also share its realm execution context.</C> <C id="execution-context-call-stack/script-push-onto-execution-context-stack">Running a classic or module script pushes a script execution context above that realm context.</C> <C id="execution-context-call-stack/script-execution-stack-relationship">Each script execution context evaluates against its realm execution context on the stack.</C>
+2. **Callbacks & Handlers**: <C id="execution-context-call-stack/incumbent-counter-increments-topmost-script-context">Preparing a callback increments the skip-when-determining-incumbent counter on the topmost script-having context.</C> <C id="execution-context-call-stack/event-handler-content-attribute-function-body-parsing">Event handler content attributes must parse as valid `FunctionBody` JavaScript after automatic semicolon insertion.</C>
+3. **TDZ, Closures & Iteration**: <C id="execution-context-call-stack/temporal-dead-zone-uninitialized-lexical-binding">Reading a `let` or `const` binding before its declaration runs throws `ReferenceError`.</C> <C id="execution-context-call-stack/closure-lexical-environment-retention">Closures keep reading outer lexical variables even after the outer frame pops off the stack.</C> <C id="execution-context-call-stack/recursion-stack-overflow-versus-iteration">Iterative loops reuse a single execution context instead of growing the stack through recursion.</C>
 
-1. **Creation Phase**: The engine allocates a `LexicalEnvironment`, registers `function` declarations with full values, and marks `let`/`const` bindings as `<uninitialized>` (TDZ).
-2. **Stack Push**: Invoking a function pushes a new frame with its own `this` binding and an `[[OuterEnv]]` reference pointing to the defining scope.
-3. **Closure Promotion**: Variables captured by inner functions move off the native stack into heap-allocated Context objects, shaped by [V8 Hidden Classes](/concepts/v8-hidden-classes-ic).
-4. **Unwind**: Returning or throwing pops the frame; an uncaught exception walks down the stack until a `try/catch` handler intercepts it.
+<SpecQuote claim="execution-context-call-stack/script-push-onto-execution-context-stack" />
 
 ```js
-const multiplier = 2;
 function makeScaler(factor) {
-  return (value) => value * factor * multiplier;
+  return (value) => value * factor;
 }
-const doubleScale = makeScaler(3);
-console.log(doubleScale(4)); // 24
+const triple = makeScaler(3);
+console.log(triple(4)); // 12
 ```
 
 ## Problem Genealogy
 
-- **1995 (ES1 Activation Objects)**: Function-only `var` hoisting with no block scope and silent `undefined` reads before assignment.
-- **2015 (ES6 Lexical Environments)**: Block-scoped `let`/`const` and Temporal Dead Zone checks catch premature reads with `ReferenceError`.
-- **2020+ (V8 Sparkplug & Maglev)**: Baseline compilers keep hot stack frames in registers and inline shallow lexical lookups.
+<C id="execution-context-call-stack/closure-lexical-environment-retention">Lexical environments let closures retain outer variables after their defining frame exits.</C>
 
 ## Production Pitfalls
 
-- **Stack Overflow on Deep Trees**: Recursive DOM or JSON traversals blow past V8's ~10,000-frame limit because browsers do not ship general tail-call optimization.
-- **TDZ ReferenceError in Circular Imports**: Reading a `const` export before its module finishes evaluating throws `ReferenceError` instead of returning `undefined` (see [ES Modules Live Bindings](/concepts/es-modules-live-bindings)).
-- **When not to use recursion**: Never recurse over user-supplied nested payloads; convert the traversal to an explicit array-backed `while` loop on the heap.
+<Advice>
+Review [Event Loop](/concepts/event-loop-tasks-microtasks), [V8 Hidden Classes](/concepts/v8-hidden-classes-ic), and [ES Modules Live Bindings](/concepts/es-modules-live-bindings) when debugging stack unwinds or circular TDZ errors.
+</Advice>
+
+### When not to use
+
+<Advice>
+Replace recursion over arbitrary nested inputs with an explicit heap-allocated loop.
+</Advice>

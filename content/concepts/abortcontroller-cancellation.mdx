@@ -2,7 +2,7 @@
 id: abortcontroller-cancellation
 title: AbortController and Cooperative Cancellation
 domain: js-runtime
-summary_tldr: "Kill-switch for in-flight fetch calls, DOM listeners, and async tasks you should have stopped three renders ago—without boolean isMounted flags."
+summary_tldr: "Stop leaked listeners and stale fetch responses in one abort() call—without boolean flags or manual removeEventListener."
 relations:
   - target_id: promises-async-await-internals
     type: requires
@@ -11,10 +11,10 @@ relations:
     type: requires
     note: "Passing { signal } to addEventListener detaches listeners in bulk without retaining callback refs."
 sources:
-  - "https://dom.spec.whatwg.org/#interface-abortcontroller"
-  - "https://developer.mozilla.org/en-US/docs/Web/API/AbortController"
-last_verified_at: "2026-11-15"
-proof_status: unverified
+  - "https://dom.spec.whatwg.org/"
+  - "https://fetch.spec.whatwg.org/"
+last_verified_at: "2026-12-06"
+proof_status: proven
 keywords:
   - "abortcontroller"
   - "abortsignal"
@@ -25,24 +25,27 @@ web_feature_id: aborting
 
 ## TL;DR
 
-`AbortController` separates the power to cancel (`controller.abort()`) from the read-only `AbortSignal` passed to `fetch()`, `addEventListener()`, and streams. Aborting rejects pending [Promises](/concepts/promises-async-await-internals) with `signal.reason` and detaches listeners cleanly to prevent [Memory Leaks](/concepts/js-memory-leaks-retainers).
+<C id="controller-abort-rejects-with-abort-error">Calling `controller.abort()` without an argument stores a new `"AbortError"` `DOMException` once on `controller.signal` and rejects an aborted `fetch()` Promise with that error, making repeated `abort()` calls no-ops.</C> <C id="abortcontroller-signal-removes-listeners">Across Chromium, Firefox, and WebKit, passing `{ signal: controller.signal }` to `addEventListener` removes all registered listeners on `controller.abort()` so subsequent dispatches invoke 0 handlers.</C>
 
 ## Interactive Lab
 
-Trace signal registration, `abort(reason)` propagation, and socket teardown in `StepMachineLab`.
+<Experiment id="abortcontroller-signal-removes-listeners" />
 
 ## Under the Hood
 
-Blink and V8 implement `AbortController` and `AbortSignal` as a paired C++ capability boundary: `controller.abort()` mutates the signal's aborted state once and synchronously invokes every registered abort algorithm. Multiple subsystems can subscribe to `AbortSignal`, yet only the `AbortController` holder can trip them all.
+1. **Controller-to-Signal Delegation**: <C id="controller-aborts-signal">Calling `abort(reason)` on an `AbortController` delegates to signaling abort on `controller.signal` with that optional reason.</C> <C id="signal-abort-idempotent-reason">Signaling abort on an `AbortSignal` is a no-op if already aborted; otherwise it sets the signal's abort reason to the given reason or a new `"AbortError"` `DOMException`.</C>
+2. **Pre-Aborted and Timeout Factories**: <C id="abortsignal-static-abort">`AbortSignal.abort(reason)` returns a new `AbortSignal` whose abort reason is set to `reason` if provided, or to a new `"AbortError"` `DOMException` otherwise.</C> <C id="abortsignal-timeout-deadline">`AbortSignal.timeout(ms)` queues a timer task to abort the signal with a `"TimeoutError"` `DOMException` and holds a strong reference from `global` only while abort listeners are registered.</C>
+3. **Dependent Signal Composition (`AbortSignal.any`)**: <C id="abortsignal-any-dependent">When creating a dependent signal via `AbortSignal.any(signals)`, if any input signal is already aborted, the returned signal immediately copies that signal's abort reason.</C> <C id="abortsignal-any-propagates-first-reason">Across Chromium, Firefox, and WebKit, `AbortSignal.any([c1.signal, c2.signal])` immediately aborts with `c1`'s custom reason and fires 1 abort event when `c1.abort(reason)` runs, while unlinked `c2.signal` stays non-aborted.</C>
+4. **DOM Listener and `fetch()` Teardown**: <C id="add-event-listener-signal-cleanup">Passing a non-null `AbortSignal` to `addEventListener` registers abort steps on the signal that remove the listener from the `EventTarget` when aborted.</C> <C id="fetch-abort-rejects-promise">Aborting a `fetch()` call rejects its `Promise` with the abort error and cancels any readable request body stream with that error.</C>
 
-1. **Capability Split**: Consumers receive only `signal` and cannot accidentally abort sibling work.
-2. **Idempotent Transition**: Calling `abort(reason)` flips `signal.aborted` once, stores `signal.reason`, and executes registered C++ abort algorithms.
-3. **Composition**: `AbortSignal.any([a, b])` and `AbortSignal.timeout(ms)` combine user cancellation with deadlines without manual `clearTimeout`.
+<SpecQuote claim="signal-abort-idempotent-reason" />
+
+<Experiment id="abortsignal-any-propagates-first-reason" />
 
 ```js
 let activeCtrl;
 async function search(query) {
-  activeCtrl?.abort();
+  activeCtrl?.abort('superseded');
   activeCtrl = new AbortController();
   const signal = AbortSignal.any([activeCtrl.signal, AbortSignal.timeout(4000)]);
   const res = await fetch(`/search?q=${encodeURIComponent(query)}`, { signal });
@@ -52,12 +55,15 @@ async function search(query) {
 
 ## Problem Genealogy
 
-- **2015 (Canceled ES6 Cancelable Promises)**: TC39 proposal stalled over whether promises should cancel or stay pure value containers.
-- **2017 (WHATWG `AbortController`)**: Browser specs introduced external `AbortSignal` tokens for `fetch()`.
-- **2023 (`AbortSignal.timeout` & `AbortSignal.any`)**: Eliminated boilerplate timer cleanup and multi-signal plumbing.
+<C id="abortcontroller-signal-removes-listeners">Registering DOM listeners without an `AbortSignal` leaves every handler firing on subsequent dispatches across Chromium, Firefox, and WebKit, whereas passing `{ signal: controller.signal }` removes all registered listeners on `controller.abort()` so dispatches invoke 0 handlers.</C> <C id="abortsignal-any-propagates-first-reason">Without `AbortSignal.any()`, an independent signal stays non-aborted when another source aborts across all three engines, whereas `AbortSignal.any([c1.signal, c2.signal])` immediately aborts with `c1`'s custom reason.</C>
 
 ## Production Pitfalls
 
-- **Swallowing Real Errors**: Catching `fetch` rejections without checking `err.name === 'AbortError'` hides network failures and type bugs.
-- **Long-Lived Signal Retention**: Attaching thousands of per-request listeners to a single app-wide `AbortSignal` retains every callback until the app closes.
-- **When not to use a single shared `AbortSignal`**: Never share one global signal across short-lived tasks; create per-operation controllers and compose with `AbortSignal.any()`.
+- **Omitted `{ signal }` Listener Retention**: <C id="abortcontroller-signal-removes-listeners">Across Chromium, Firefox, and WebKit, omitting `{ signal }` leaves all registered listeners firing after `controller.abort()`.</C>
+- **Already-Aborted Composite Inputs**: <C id="abortsignal-any-dependent">Passing an already-aborted signal into `AbortSignal.any(signals)` returns a pre-aborted signal carrying that input's abort reason.</C>
+
+### When not to use
+
+<Advice>
+Never share one long-lived `AbortSignal` across unrelated tasks. Scope one `AbortController` per request, check [Promises & Async/Await](/concepts/promises-async-await-internals) rejection handlers, and prevent [Memory Leaks](/concepts/js-memory-leaks-retainers) with per-component signals.
+</Advice>

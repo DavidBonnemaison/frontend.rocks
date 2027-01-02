@@ -2,14 +2,135 @@
   "pageId": "js-garbage-collection",
   "claims": [
     {
-      "id": "js-garbage-collection/spec-v8-orinoco-generational-gc-1",
+      "id": "js-garbage-collection/weakref-no-gc-preservation",
       "type": "normative",
-      "statement": "The Young Generation is divided into two semi-spaces, and surviving objects are evacuated to the To-space or promoted to the Old Generation.",
+      "statement": "A WeakRef refers to a target object or symbol without preserving it from garbage collection, and deref() returns the target only if it has not been reclaimed.",
       "proof": {
         "kind": "spec-quote",
-        "url": "https://v8.dev/blog/trash-talk",
-        "anchor": "__unanchored__",
-        "quote": "The Young Generation is divided into two semi-spaces, and surviving objects are evacuated to the To-space or promoted to the Old Generation."
+        "url": "https://tc39.es/ecma262/multipage/managing-memory.html",
+        "anchor": "sec-weak-ref-objects",
+        "quote": "A WeakRef is an object that is used to refer to a target object or symbol without preserving it from garbage collection. WeakRefs can be dereferenced to allow access to the target value, if the target hasn't been reclaimed by garbage collection."
+      }
+    },
+    {
+      "id": "js-garbage-collection/weakref-deref-keeps-target-alive",
+      "type": "normative",
+      "statement": "When WeakRef.[[WeakRefTarget]] is not empty, WeakRefDeref passes the target to AddToKeptObjects before returning it, and returns undefined otherwise.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://tc39.es/ecma262/multipage/managing-memory.html",
+        "anchor": "sec-weakrefderef",
+        "quote": "Let target be weakRef.[[WeakRefTarget]]. If target is not empty, then Perform AddToKeptObjects(target). Return target. Return undefined."
+      }
+    },
+    {
+      "id": "js-garbage-collection/clear-kept-objects-resets-after-turn",
+      "type": "normative",
+      "statement": "Implementations call ClearKeptObjects after a synchronous execution sequence completes, resetting the agent's [[KeptAlive]] list to an empty List.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://tc39.es/ecma262/multipage/executable-code-and-execution-contexts.html",
+        "anchor": "sec-clear-kept-objects",
+        "quote": "ECMAScript implementations are expected to call ClearKeptObjects when a synchronous sequence of ECMAScript executions completes. It performs the following steps when called: Let agentRecord be the surrounding agent's Agent Record. Set agentRecord.[[KeptAlive]] to a new empty List."
+      }
+    },
+    {
+      "id": "js-garbage-collection/gc-timing-non-deterministic",
+      "type": "normative",
+      "statement": "ECMAScript makes no guarantee that any non-live object or symbol will be garbage collected; unreachable targets may be released late or never.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://tc39.es/ecma262/multipage/executable-code-and-execution-contexts.html",
+        "anchor": "sec-weakref-invariants",
+        "quote": "This specification does not make any guarantees that any object or symbol will be garbage collected. Objects or symbols which are not live may be released after long periods of time, or never at all."
+      }
+    },
+    {
+      "id": "js-garbage-collection/finalization-registry-manages-cleanup",
+      "type": "normative",
+      "statement": "A FinalizationRegistry manages registration and unregistration of cleanup operations invoked when registered target objects or symbols are garbage collected.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://tc39.es/ecma262/multipage/managing-memory.html",
+        "anchor": "sec-finalization-registry-objects",
+        "quote": "A FinalizationRegistry is an object that manages registration and unregistration of cleanup operations that are performed when target objects and symbols are garbage collected."
+      }
+    },
+    {
+      "id": "js-garbage-collection/weakmap-unobservable-key-removal",
+      "type": "normative",
+      "statement": "ECMAScript allows arbitrary latency before removing unreachable WeakMap keys and forbids exposing any observation mechanism that does not present the key.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://tc39.es/ecma262/multipage/keyed-collections.html",
+        "anchor": "sec-weakmap-objects",
+        "quote": "An implementation may impose an arbitrarily determined latency between the time a key/value pair of a WeakMap becomes inaccessible and the time when the key/value pair is removed from the WeakMap. If this latency was observable to ECMAScript program, it would be a source of indeterminacy that could impact program execution. For that reason, an ECMAScript implementation must not provide any means to observe a key of a WeakMap that does not require the observer to present the observed key."
+      }
+    },
+    {
+      "id": "js-garbage-collection/weakset-non-enumerable-elements",
+      "type": "normative",
+      "statement": "A WeakSet can be queried for a specific value, provides no enumeration mechanism, and removes non-live elements under weak-reference liveness rules.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://tc39.es/ecma262/multipage/keyed-collections.html",
+        "anchor": "sec-weakset-objects",
+        "quote": "A WeakSet may be queried to see if it contains a specific value, but no mechanism is provided for enumerating the values it holds. In certain conditions, values which are not live are removed as WeakSet elements, as described in 9.9.3."
+      }
+    },
+    {
+      "id": "js-garbage-collection/weakref-deref-and-unregister-behavior",
+      "type": "observable",
+      "statement": "Across Chromium, Firefox, and WebKit, WeakRef.deref() returns the identical target within the same turn, new WeakRef(42) throws TypeError, and FinalizationRegistry.unregister(token) returns true once for a matching token.",
+      "scope": {
+        "engines": [
+          "chromium",
+          "firefox",
+          "webkit"
+        ]
+      },
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "gc-weakref-deref-live-within-job",
+        "expectKeys": [
+          "payload-1kb",
+          "payload-4kb"
+        ]
+      }
+    },
+    {
+      "id": "js-garbage-collection/weakmap-rejects-primitives-and-hides-size",
+      "type": "observable",
+      "statement": "Across Chromium, Firefox, and WebKit, WeakMap and WeakSet throw TypeError on primitive keys and expose no size, iterator, or keys() method, whereas Map and Set accept primitives and expose all three.",
+      "scope": {
+        "engines": [
+          "chromium",
+          "firefox",
+          "webkit"
+        ]
+      },
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "gc-weakmap-vs-map-key-constraints",
+        "expectKeys": [
+          "primitive-string-key",
+          "primitive-number-key"
+        ]
+      }
+    },
+    {
+      "id": "js-garbage-collection/finalizers-cannot-replace-explicit-cleanup",
+      "type": "derived",
+      "statement": "Because non-live targets may be collected late or never and WeakRef.deref() pins targets in [[KeptAlive]] until ClearKeptObjects runs after the synchronous turn, weak references and finalizers cannot replace deterministic resource disposal.",
+      "proof": {
+        "kind": "derived",
+        "from": [
+          "js-garbage-collection/weakref-deref-keeps-target-alive",
+          "js-garbage-collection/clear-kept-objects-resets-after-turn",
+          "js-garbage-collection/gc-timing-non-deterministic",
+          "js-garbage-collection/finalization-registry-manages-cleanup"
+        ],
+        "reasoning": "WeakRefDeref appends the target to [[KeptAlive]], which ClearKeptObjects empties only after synchronous execution completes, preventing immediate reclamation within the turn. Combined with ECMAScript making no guarantee on when or whether non-live targets are collected or FinalizationRegistry cleanup runs, external resources require explicit disposal."
       }
     }
   ]

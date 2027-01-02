@@ -2,25 +2,134 @@
   "pageId": "client-storage-schema-migrations",
   "claims": [
     {
-      "id": "client-storage-schema-migrations/spec-w3c-indexeddb-3-0-upgrade-transaction-1",
+      "id": "client-storage-schema-migrations/versionchange-exclusive-schema",
       "type": "normative",
-      "statement": "An upgrade transaction cannot start until all other open connections to the same database are closed; if any remain open, a blocked event is fired.",
+      "statement": "A \"versionchange\" transaction is the only IndexedDB transaction mode allowed to create or remove object stores and indexes, and it is created automatically when an upgradeneeded event fires.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://w3c.github.io/IndexedDB/",
+        "anchor": "transaction-construct",
+        "quote": "The transaction is allowed to read, modify and delete data from existing object stores, and can also create and remove object stores and indexes. It is the only type of transaction that can do so. This type of transaction can't be manually created, but instead is created automatically when an upgradeneeded event is fired."
+      }
+    },
+    {
+      "id": "client-storage-schema-migrations/upgradeneeded-fires-with-versions",
+      "type": "normative",
+      "statement": "During an upgrade transaction, IndexedDB fires an upgradeneeded version change event at the open request with the database's previous version and target version.",
       "proof": {
         "kind": "spec-quote",
         "url": "https://w3c.github.io/IndexedDB/",
         "anchor": "upgrade-transaction-steps",
-        "quote": "An upgrade transaction cannot start until all other open connections to the same database are closed; if any remain open, a blocked event is fired."
+        "quote": "Let didThrow be the result of firing a version change event named upgradeneeded at request with old version and version."
       }
     },
     {
-      "id": "client-storage-schema-migrations/spec-idbdatabase-versionchange-event-2",
+      "id": "client-storage-schema-migrations/versionchange-event-old-new-version",
       "type": "normative",
-      "statement": "The versionchange event is fired on open database connections when a new connection attempts to upgrade the database version.",
+      "statement": "On IDBVersionChangeEvent, oldVersion returns the previous database version and newVersion returns the new database version (or null when deleting the database).",
       "proof": {
         "kind": "spec-quote",
-        "url": "https://developer.mozilla.org/en-US/docs/Web/API/IDBDatabase/versionchange_event",
-        "anchor": "__unanchored__",
-        "quote": "The versionchange event is fired on open database connections when a new connection attempts to upgrade the database version."
+        "url": "https://w3c.github.io/IndexedDB/",
+        "anchor": "dom-idbversionchangeevent-oldversion",
+        "quote": "The oldVersion getter steps are to return the value it was initialized to. It represents the previous version of the database. The newVersion getter steps are to return the value it was initialized to. It represents the new version of the database, or null if the database is being deleted."
+      }
+    },
+    {
+      "id": "client-storage-schema-migrations/open-lower-version-throws-versionerror",
+      "type": "normative",
+      "statement": "Opening a database with a version lower than the stored database version fails with a \"VersionError\" DOMException and aborts the open steps.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://w3c.github.io/IndexedDB/",
+        "anchor": "open-a-database-connection",
+        "quote": "If db's version is greater than version, return a newly created \"VersionError\" DOMException and abort these steps."
+      }
+    },
+    {
+      "id": "client-storage-schema-migrations/blocked-event-waits-for-close",
+      "type": "normative",
+      "statement": "If existing open connections remain unclosed during an upgrade, IndexedDB queues a \"blocked\" event at the open request and waits until all openConnections are closed.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://w3c.github.io/IndexedDB/",
+        "anchor": "open-a-database-connection",
+        "quote": "If any of the connections in openConnections are still not closed, queue a database task to fire a version change event named blocked at request with db's version and version. Wait until all connections in openConnections are closed."
+      }
+    },
+    {
+      "id": "client-storage-schema-migrations/versionchange-signals-open-connections",
+      "type": "normative",
+      "statement": "IndexedDB fires a \"versionchange\" event at each open connection when an upgrade or deletion is attempted, giving it the opportunity to close so the upgrade can proceed.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://w3c.github.io/IndexedDB/",
+        "anchor": "eventdef-idbdatabase-versionchange",
+        "quote": "An event with type versionchange will be fired at an open connection if an attempt is made to upgrade or delete the database. This gives the connection the opportunity to close to allow the upgrade or delete to proceed."
+      }
+    },
+    {
+      "id": "client-storage-schema-migrations/db-close-runs-close-algorithm",
+      "type": "normative",
+      "statement": "Calling IDBDatabase.close() runs the close a database connection steps on that connection.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://w3c.github.io/IndexedDB/",
+        "anchor": "dom-idbdatabase-close",
+        "quote": "The close() method steps are: Run close a database connection with this connection."
+      }
+    },
+    {
+      "id": "client-storage-schema-migrations/migration-chain-steps-v1-to-v3",
+      "type": "observable",
+      "statement": "Across Chromium, Firefox, and WebKit, running every sequential oldVersion-gated migration step upgrades both v1 and v2 payloads to a valid v3 shape, whereas gating on oldVersion === 2 leaves v1 records in a broken shape.",
+      "scope": {
+        "engines": [
+          "chromium",
+          "firefox",
+          "webkit"
+        ]
+      },
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "storage-migration-chain-steps-v1-to-v3",
+        "expectKeys": [
+          "from-v1",
+          "from-v2"
+        ]
+      }
+    },
+    {
+      "id": "client-storage-schema-migrations/schema-downgrade-rejected",
+      "type": "observable",
+      "statement": "Across Chromium, Firefox, and WebKit, checking schemaVersion <= appVersion rejects loading v3 or v4 payloads on a v2 reader and preserves newer fields, whereas unversioned parsing overwrites and drops them.",
+      "scope": {
+        "engines": [
+          "chromium",
+          "firefox",
+          "webkit"
+        ]
+      },
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "storage-schema-downgrade-rejected",
+        "expectKeys": [
+          "payload-v3-on-app-v2",
+          "payload-v4-on-app-v2"
+        ]
+      }
+    },
+    {
+      "id": "client-storage-schema-migrations/unhandled-versionchange-hangs-upgrade",
+      "type": "derived",
+      "statement": "Because an upgrade fires versionchange at open connections, queues blocked if any remain open, and waits until all openConnections close, omitting close() inside the versionchange handler leaves the upgrade blocked indefinitely.",
+      "proof": {
+        "kind": "derived",
+        "from": [
+          "client-storage-schema-migrations/blocked-event-waits-for-close",
+          "client-storage-schema-migrations/versionchange-signals-open-connections",
+          "client-storage-schema-migrations/db-close-runs-close-algorithm"
+        ],
+        "reasoning": "When opening a higher version, IndexedDB fires versionchange at open connections so they can close, queues blocked if any remain unclosed, and waits until all openConnections are closed. Since IDBDatabase.close() closes the connection, omitting close() in versionchange leaves the upgrade waiting indefinitely."
       }
     }
   ]

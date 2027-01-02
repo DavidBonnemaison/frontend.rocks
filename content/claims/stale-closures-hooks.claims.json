@@ -2,25 +2,137 @@
   "pageId": "stale-closures-hooks",
   "claims": [
     {
-      "id": "stale-closures-hooks/spec-react-docs-reactive-dependencies-closure-1",
+      "id": "stale-closures-hooks/env-record-created-per-evaluation",
       "type": "normative",
-      "statement": "Every render has its own props, state, and event handlers. Functions created during a render capture the values from that specific render snapshot.",
+      "statement": "ECMAScript creates a new Environment Record each time a syntactic construct like a function or block is evaluated, with an [[OuterEnv]] reference to its surrounding Environment Record.",
       "proof": {
         "kind": "spec-quote",
-        "url": "https://react.dev/reference/react/useEffect",
-        "anchor": "specifying-reactive-dependencies",
-        "quote": "Every render has its own props, state, and event handlers. Functions created during a render capture the values from that specific render snapshot."
+        "url": "https://tc39.es/ecma262/multipage/executable-code-and-execution-contexts.html",
+        "anchor": "sec-environment-records",
+        "quote": "Each time such code is evaluated, a new Environment Record is created to record the identifier bindings that are created by that code. Every Environment Record has an [[OuterEnv]] field, which is either null or a reference to an outer Environment Record."
       }
     },
     {
-      "id": "stale-closures-hooks/spec-mdn-javascript-closures-2",
+      "id": "stale-closures-hooks/execution-context-lexical-env",
       "type": "normative",
-      "statement": "A closure gives a function access to its outer lexical environment from the time the function was created.",
+      "statement": "Each ECMAScript code execution context carries a LexicalEnvironment identifying the Environment Record used to resolve identifier references inside that context.",
       "proof": {
         "kind": "spec-quote",
-        "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Closures",
-        "anchor": "__unanchored__",
-        "quote": "A closure gives a function access to its outer lexical environment from the time the function was created."
+        "url": "https://tc39.es/ecma262/multipage/executable-code-and-execution-contexts.html",
+        "anchor": "sec-execution-contexts",
+        "quote": "LexicalEnvironment Identifies the Environment Record used to resolve identifier references made by code within this execution context."
+      }
+    },
+    {
+      "id": "stale-closures-hooks/outer-env-chain-resolution",
+      "type": "normative",
+      "statement": "GetIdentifierReference checks envRecord.HasBinding(name) and, if absent, recurses along envRecord.[[OuterEnv]] until it finds a binding or reaches null.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://tc39.es/ecma262/multipage/executable-code-and-execution-contexts.html",
+        "anchor": "sec-getidentifierreference",
+        "quote": "Let exists be ? envRecord.HasBinding(name). If exists is true, then Return the Reference Record { [[Base]]: envRecord, [[ReferencedName]]: name, [[Strict]]: strict, [[ThisValue]]: empty }. Let outer be envRecord.[[OuterEnv]]. Return ? GetIdentifierReference(outer, name, strict)."
+      }
+    },
+    {
+      "id": "stale-closures-hooks/function-env-links-outer-env",
+      "type": "normative",
+      "statement": "Invoking a function runs NewFunctionEnvironment, which creates a fresh Function Environment Record and sets its [[OuterEnv]] to func.[[Environment]].",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://tc39.es/ecma262/multipage/executable-code-and-execution-contexts.html",
+        "anchor": "sec-newfunctionenvironment",
+        "quote": "Let envRecord be a new Function Environment Record containing no bindings. Set envRecord.[[FunctionObject]] to func. If func.[[ThisMode]] is lexical, set envRecord.[[ThisBindingStatus]] to lexical. Else, set envRecord.[[ThisBindingStatus]] to uninitialized. Set envRecord.[[NewTarget]] to newTarget. Set envRecord.[[OuterEnv]] to func.[[Environment]]."
+      }
+    },
+    {
+      "id": "stale-closures-hooks/immutable-binding-creation",
+      "type": "normative",
+      "statement": "CreateImmutableBinding records a new uninitialized immutable binding in a Declarative Environment Record for the given identifier name.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://tc39.es/ecma262/multipage/executable-code-and-execution-contexts.html",
+        "anchor": "sec-declarative-environment-records-createimmutablebinding-n-s",
+        "quote": "It creates a new immutable binding for the name name that is uninitialized. A binding must not already exist in this Environment Record for name. If strict is true, the new binding is marked as a strict binding."
+      }
+    },
+    {
+      "id": "stale-closures-hooks/mutable-binding-creation",
+      "type": "normative",
+      "statement": "CreateMutableBinding records a new uninitialized mutable binding in a Declarative Environment Record for the given identifier name.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://tc39.es/ecma262/multipage/executable-code-and-execution-contexts.html",
+        "anchor": "sec-declarative-environment-records-createmutablebinding-n-d",
+        "quote": "It creates a new mutable binding for the name name that is uninitialized. A binding must not already exist in this Environment Record for name. If deletable is true, the new binding is marked as being subject to deletion."
+      }
+    },
+    {
+      "id": "stale-closures-hooks/immutable-binding-rejects-mutation",
+      "type": "normative",
+      "statement": "SetMutableBinding updates a mutable binding's value, whereas attempting to change a strict immutable binding throws a TypeError.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://tc39.es/ecma262/multipage/executable-code-and-execution-contexts.html",
+        "anchor": "sec-declarative-environment-records-setmutablebinding-n-v-s",
+        "quote": "It attempts to change the bound value of the current binding of the identifier whose name is name to the value value. A binding for name normally already exists, but in rare cases it may not. If the binding is an immutable binding, a TypeError is thrown if strict is true."
+      }
+    },
+    {
+      "id": "stale-closures-hooks/stale-closure-captures-old-const-binding",
+      "type": "observable",
+      "statement": "Across Chromium, Firefox, and WebKit, a callback created during render 0 closes over render 0's const count and still reads 0 after 3 or 5 subsequent renders, whereas reading a shared mutable { current } ref observes the latest count.",
+      "scope": {
+        "engines": [
+          "chromium",
+          "firefox",
+          "webkit"
+        ]
+      },
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "stale-closure-captures-old-const-binding",
+        "expectKeys": [
+          "updates-3",
+          "updates-5"
+        ]
+      }
+    },
+    {
+      "id": "stale-closures-hooks/stale-closure-functional-updater-avoids-loss",
+      "type": "observable",
+      "statement": "Across Chromium, Firefox, and WebKit, queuing 3 or 5 batched updates via prev => prev + 1 reaches 3 or 5, whereas queuing direct values referencing the closed-over count + 1 overwrites to 1.",
+      "scope": {
+        "engines": [
+          "chromium",
+          "firefox",
+          "webkit"
+        ]
+      },
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "stale-closure-functional-updater-avoids-loss",
+        "expectKeys": [
+          "batch-3",
+          "batch-5"
+        ]
+      }
+    },
+    {
+      "id": "stale-closures-hooks/per-render-immutable-binding-stays-isolated",
+      "type": "derived",
+      "statement": "Because each evaluation creates a new Environment Record with immutable bindings and NewFunctionEnvironment chains [[OuterEnv]] to func.[[Environment]], a render-0 callback resolves render 0's count rather than later renders' bindings.",
+      "proof": {
+        "kind": "derived",
+        "from": [
+          "stale-closures-hooks/env-record-created-per-evaluation",
+          "stale-closures-hooks/outer-env-chain-resolution",
+          "stale-closures-hooks/function-env-links-outer-env",
+          "stale-closures-hooks/immutable-binding-creation",
+          "stale-closures-hooks/immutable-binding-rejects-mutation",
+          "stale-closures-hooks/stale-closure-captures-old-const-binding"
+        ],
+        "reasoning": "Each evaluation allocates a new Environment Record whose immutable bindings cannot be mutated via SetMutableBinding. NewFunctionEnvironment chains a callback's [[OuterEnv]] to func.[[Environment]] for GetIdentifierReference to resolve, leaving render-0 closures reading 0 across later renders unless they read a mutable object property."
       }
     }
   ]

@@ -2,7 +2,7 @@
 id: client-storage-schema-migrations
 title: "Client Storage Versioning & Zero-Downtime Migrations"
 domain: state-architecture
-summary_tldr: "Prevents hung IndexedDB upgrades and wiped user drafts during deploys by coordinating schema version bumps across open tabs with onversionchange and expand-and-contract migrations."
+summary_tldr: "Prevent hung IndexedDB upgrades and corrupted drafts: close stale tabs on versionchange and reject schema downgrades."
 relations:
   - target_id: indexeddb-transactions-quotas
     type: requires
@@ -11,11 +11,9 @@ relations:
     type: requires
     note: "Coordinating Service Worker activation with open tab storage versions prevents old JS bundles from reading new schemas."
 sources:
-  - "https://w3c.github.io/IndexedDB/#upgrade-transaction-steps"
-  - "https://developer.mozilla.org/en-US/docs/Web/API/IDBOpenDBRequest/upgradeneeded_event"
-  - "https://developer.mozilla.org/en-US/docs/Web/API/IDBDatabase/versionchange_event"
-last_verified_at: "2026-11-16"
-proof_status: unverified
+  - "https://w3c.github.io/IndexedDB/"
+last_verified_at: "2026-12-06"
+proof_status: proven
 keywords:
   - "indexeddb-migrations"
   - "versionchange"
@@ -26,42 +24,49 @@ keywords:
 
 ## TL;DR
 
-Bumping an IndexedDB schema version while an older tab holds an open connection triggers `onblocked` and hangs the new tab indefinitely. Handling `onversionchange` to call `db.close()` in old tabs and running idempotent `versionchange` steps lets migrations complete without data loss.
+<C id="unhandled-versionchange-hangs-upgrade">Omitting `close()` inside a `versionchange` handler leaves upgrades blocked indefinitely while IndexedDB waits for open connections to close.</C> <C id="migration-chain-steps-v1-to-v3">Across Chromium, Firefox, and WebKit, running every sequential `oldVersion`-gated migration step upgrades v1 and v2 payloads to v3 without skipping intermediate steps.</C>
 
 ## Interactive Lab
 
-Trace a multi-tab `versionchange` handshake and `upgradeneeded` migration in `StepMachineLab`.
+<Experiment id="storage-migration-chain-steps-v1-to-v3" />
 
 ## Under the Hood
 
-The [IndexedDB](/concepts/indexeddb-transactions-quotas) specification enforces a single-writer lock across the entire origin during schema upgrades. Opening version `N + 1` cannot start `onupgradeneeded` until every tab holding version `N` closes its `IDBDatabase` handle.
+1. **Exclusive `versionchange` Mode**: <C id="versionchange-exclusive-schema">A `"versionchange"` transaction is the only IndexedDB transaction mode allowed to create or remove object stores and indexes, and it starts automatically when `upgradeneeded` fires.</C>
+2. **Versioned `upgradeneeded` Dispatch**: <C id="upgradeneeded-fires-with-versions">During an upgrade transaction, IndexedDB fires an `upgradeneeded` event at the open request with the database's previous version and target version.</C> <C id="versionchange-event-old-new-version">On `IDBVersionChangeEvent`, `oldVersion` returns the previous database version and `newVersion` returns the new database version (or `null` during deletion).</C>
+3. **Cross-Tab `versionchange` & `blocked` Handshake**: <C id="versionchange-signals-open-connections">IndexedDB fires a `"versionchange"` event at each open connection when an upgrade or deletion is attempted, giving it the opportunity to close so the upgrade can proceed.</C> <C id="db-close-runs-close-algorithm">Calling `IDBDatabase.close()` runs the close-connection steps on that handle.</C> <C id="blocked-event-waits-for-close">If existing open connections remain unclosed during an upgrade, IndexedDB queues a `"blocked"` event at the open request and waits until all `openConnections` close.</C>
+4. **Downgrade Rejection**: <C id="open-lower-version-throws-versionerror">Opening a database with a version lower than the stored version fails with a `"VersionError"` `DOMException` and aborts the open steps.</C> <C id="schema-downgrade-rejected">Across Chromium, Firefox, and WebKit, checking `schemaVersion <= appVersion` rejects loading v3 or v4 payloads on a v2 reader and preserves newer fields, whereas unversioned parsing overwrites and drops them.</C>
 
-1. **Cooperative close**: Every tab attaches `db.onversionchange = () => db.close()` immediately after `open()` succeeds, unblocking newer tabs opened after a deploy.
-2. **Sequential step table**: Inside `onupgradeneeded(e)`, iterate `for (let v = e.oldVersion; v < e.newVersion; v++)` so users jumping from v1 to v4 execute every intermediate store/index transform.
-3. **Expand-and-contract**: During rolling [Service Worker](/concepts/service-worker-lifecycle) updates, add new stores or nullable fields before dropping legacy ones so older cached tabs do not crash.
+<SpecQuote claim="blocked-event-waits-for-close" />
 
-```ts
-const req = indexedDB.open('app-db', 2);
+<Experiment id="storage-schema-downgrade-rejected" />
+
+```js
+const req = indexedDB.open('app-db', 3);
 req.onupgradeneeded = (e) => {
   const db = req.result;
   if (e.oldVersion < 1) db.createObjectStore('drafts', { keyPath: 'id' });
   if (e.oldVersion < 2) {
-    const store = req.transaction!.objectStore('drafts');
-    store.createIndex('byUpdated', 'updatedAt', { unique: false });
+    req.transaction.objectStore('drafts').createIndex('byUpdated', 'updatedAt');
   }
 };
 req.onsuccess = () => {
-  req.result.onversionchange = () => req.result.close();
+  const db = req.result;
+  db.onversionchange = () => db.close();
 };
 ```
 
 ## Problem Genealogy
 
-- **2013–2017 (Delete-on-Mismatch Shortcuts)**: Apps wrapped `indexedDB.open()` in `deleteDatabase()` on version errors, silently erasing offline user drafts whenever a schema bumped.
-- **2018+ (Versioned Step Runners & `onversionchange`)**: Standardized multi-tab `close()` handshakes and additive schema migrations modeled after backend SQL runners.
+<C id="migration-chain-steps-v1-to-v3">Gating migrations on `oldVersion === 2` leaves v1 records in a broken shape across Chromium, Firefox, and WebKit, whereas running every sequential `oldVersion`-gated step upgrades both v1 and v2 payloads to a valid v3 shape.</C> <C id="schema-downgrade-rejected">Unversioned payload parsing lets a v2 reader overwrite and drop v3 or v4 fields across all three engines, whereas checking `schemaVersion <= appVersion` rejects the downgrade and preserves newer fields.</C>
 
 ## Production Pitfalls
 
-- **New tab hangs forever on splash screen after deploy**: Omitting `db.onversionchange = () => db.close()` leaves background tabs holding the v1 handle, firing `onblocked` indefinitely in the v2 tab.
-- **`ConstraintError` or `TransactionInactiveError` during `upgradeneeded`**: Calling `await fetch()` inside `onupgradeneeded` commits and closes the `versionchange` transaction before the network resolves.
-- **When not to use an IndexedDB version bump**: For adding an optional JSON property inside an existing object store value, deserialize lazily at read time with a runtime schema default instead of triggering a cross-tab `versionchange` lock.
+- **Hung Upgrade Across Open Tabs**: <C id="unhandled-versionchange-hangs-upgrade">Omitting `close()` in `versionchange` leaves open connections active and blocks upgrades indefinitely.</C>
+- **Downgrade Throws `VersionError`**: <C id="open-lower-version-throws-versionerror">Opening with a version below the stored database version fails with `"VersionError"`.</C>
+
+### When not to use
+
+<Advice>
+Never trigger a blocking `versionchange` upgrade just to add an optional JSON property; apply lazy read defaults instead. Manage store lifetimes under [IndexedDB Transactions & Quotas](/concepts/indexeddb-transactions-quotas) and coordinate rollouts with [Service Worker Lifecycle](/concepts/service-worker-lifecycle).
+</Advice>

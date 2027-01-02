@@ -2,7 +2,7 @@
 id: cross-tab-leader-election
 title: "Multi-Tab State Synchronization & Leader Election"
 domain: state-architecture
-summary_tldr: "Stops N open browser tabs from hammering WebSockets, refreshing OAuth tokens in parallel, and corrupting IndexedDB by electing a single leader tab with Web Locks and BroadcastChannel."
+summary_tldr: "Elects one active leader tab with an exclusive Web Lock lease and broadcasts state deltas via BroadcastChannel to prevent duplicate work."
 relations:
   - target_id: broadcast-channel-web-locks
     type: requires
@@ -14,8 +14,8 @@ sources:
   - "https://w3c.github.io/web-locks/"
   - "https://developer.mozilla.org/en-US/docs/Web/API/Web_Locks_API"
   - "https://developer.mozilla.org/en-US/docs/Web/API/BroadcastChannel"
-last_verified_at: "2026-11-16"
-proof_status: unverified
+last_verified_at: "2026-12-31"
+proof_status: proven
 keywords:
   - "leader-election"
   - "web-locks"
@@ -26,19 +26,22 @@ keywords:
 
 ## TL;DR
 
-Opening 10 tabs of a web app multiplies WebSocket connections, triggers parallel OAuth refresh races, and corrupts shared IndexedDB state. Acquiring an exclusive `navigator.locks.request()` lease elects one active leader tab that owns network I/O and broadcasts snapshots via `BroadcastChannel`.
+<C id="cross-tab-leader-election/exclusive-lock-single-holder">An exclusive Web Lock request is grantable only when no held lock in the lock manager shares the same resource name.</C> <C id="cross-tab-leader-election/leader-standby-and-failover">Pairing an exclusive Web Lock whose waiting promise stays pending during leadership with BroadcastChannel fan-out enforces single-leader ownership and deterministic queued handover.</C>
 
 ## Interactive Lab
 
-Trace lock acquisition, leader crash recovery, and follower promotion in `StepMachineLab`.
+<Experiment id="leader-election-single-winner-lock" />
+
+<Experiment id="leader-election-handover-on-abort" />
 
 ## Under the Hood
 
-The browser's Lock Manager grants an exclusive lock to the first tab calling `navigator.locks.request()` and queues all other tabs in FIFO order. Unlike `localStorage` heartbeat timers, the engine releases the lock automatically when a tab crashes or closes.
+1. **Exclusive Election**: <C id="cross-tab-leader-election/exclusive-lock-single-holder">An exclusive Web Lock request is grantable only when no held lock in the lock manager shares the same resource name.</C> <C id="cross-tab-leader-election/exp-single-winner-election">Two concurrent `navigator.locks.request('leader-slot', { ifAvailable: true })` calls elect 1 leader and put 1 contender on standby (`null`), whereas uncoordinated contenders elect 2.</C>
+2. **Non-Blocking Standby**: <C id="cross-tab-leader-election/if-available-returns-null">When `ifAvailable` is `true` and a Web Lock request is not grantable, the engine invokes the callback with `null` and resolves the returned promise without waiting.</C>
+3. **Held Lease & Handover**: <C id="cross-tab-leader-election/waiting-promise-holds-lock">A granted Web Lock remains held until its waiting promise settles, which enqueues lock release steps on the lock task queue.</C> <C id="cross-tab-leader-election/exp-handover-on-abort">Resolving a held leader lock promise via `AbortController` promotes a queued contender to leader, whereas leaving the promise unresolved keeps the contender blocked.</C>
+4. **Fan-Out Delivery**: <C id="cross-tab-leader-election/broadcast-channel-task-dispatch">Calling `BroadcastChannel.postMessage` queues a task on the DOM manipulation task source for each eligible destination channel on the same storage key.</C>
 
-1. **Zero-polling election**: The leader holds the lock inside an unresolved Promise until the tab unloads or yields, eliminating 500 ms `localStorage` polling timers.
-2. **Fan-out over `BroadcastChannel`**: The elected leader owns the WebSocket, token refresh, and [IndexedDB](/concepts/indexeddb-transactions-quotas) writes, pushing state deltas to follower tabs via [BroadcastChannel & Web Locks](/concepts/broadcast-channel-web-locks).
-3. **Instant failover**: When the leader tab closes, the Lock Manager wakes the next queued tab immediately to resume sync.
+<SpecQuote claim="cross-tab-leader-election/exclusive-lock-single-holder" />
 
 ```ts
 const channel = new BroadcastChannel('app-sync');
@@ -46,20 +49,27 @@ const channel = new BroadcastChannel('app-sync');
 navigator.locks.request('tab-leader', async () => {
   const ws = new WebSocket('wss://api.example.com/stream');
   ws.onmessage = (e) => channel.postMessage(e.data);
-  // Hold lock until tab closes or is evicted
   await new Promise<void>((resolve) => {
-    window.addEventListener('pagehide', () => { ws.close(); resolve(); });
+    window.addEventListener('pagehide', () => {
+      ws.close();
+      resolve();
+    });
   });
 });
 ```
 
 ## Problem Genealogy
 
-- **2014–2018 (`localStorage` Heartbeat Hacks)**: Apps wrote timestamps to `localStorage` every 1,000 ms to detect dead tabs, causing split-brain elections when background tabs were throttled to 1-minute timers.
-- **2019+ (Web Locks API)**: Moved mutex scheduling into the browser C++ process so crashed tabs release locks in milliseconds with zero polling overhead.
+<C id="cross-tab-leader-election/leader-standby-and-failover">Pairing an exclusive Web Lock whose waiting promise stays pending during leadership with BroadcastChannel fan-out enforces single-leader ownership and deterministic queued handover.</C>
 
 ## Production Pitfalls
 
-- **Users logged out randomly with 10 tabs open**: Without a Web Lock around OAuth refresh-token rotation, two tabs send the same single-use refresh token simultaneously, revoking the entire session family.
-- **Frozen `bfcache` tab retains leader lock**: Holding a Web Lock across `pagehide` without releasing it blocks the page from entering Back/Forward Cache and stalls follower tabs.
-- **When not to use cross-tab leader election**: On isolated single-tab ephemeral forms or when a `SharedWorker` is already available across all target browsers (excluding Android Chrome, where `SharedWorker` is unsupported and `navigator.locks` is mandatory).
+<Advice>
+Release the leader Web Lock on `pagehide`, wrap token refresh inside an exclusive lock, and review [BroadcastChannel & Web Locks](/concepts/broadcast-channel-web-locks) and [IndexedDB](/concepts/indexeddb-transactions-quotas).
+</Advice>
+
+### When not to use
+
+<Advice>
+Skip multi-tab leader election on isolated single-tab forms or when a shared worker already coordinates every target browser.
+</Advice>

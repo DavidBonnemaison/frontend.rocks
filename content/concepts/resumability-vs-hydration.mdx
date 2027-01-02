@@ -2,7 +2,7 @@
 id: resumability-vs-hydration
 title: "Resumability vs Hydration"
 domain: state-architecture
-summary_tldr: "Contrasts eager SSR hydration—which replays component trees on the client to attach listeners—with resumability, which serializes state in HTML and loads handlers lazily."
+summary_tldr: "Skip O(N) hydration replay at boot: serialize state in JSON data blocks and delegate clicks from one root listener."
 relations:
   - target_id: streaming-ssr-flushing
     type: requires
@@ -14,11 +14,11 @@ relations:
     type: under_the_hood
     note: "Heavy eager hydration directly degrades Total Blocking Time and early INP."
 sources:
-  - "https://web.dev/articles/rendering-on-the-web"
-  - "https://qwik.dev/docs/concepts/resumable/"
-  - "https://developer.mozilla.org/en-US/docs/Glossary/Hydration"
-last_verified_at: "2026-11-15"
-proof_status: unverified
+  - "https://dom.spec.whatwg.org/"
+  - "https://html.spec.whatwg.org/multipage/scripting.html"
+  - "https://tc39.es/ecma262/multipage/structured-data.html"
+last_verified_at: "2026-12-06"
+proof_status: proven
 keywords:
   - "hydration"
   - "resumability"
@@ -29,36 +29,47 @@ keywords:
 
 ## TL;DR
 
-Hydration makes server-rendered HTML interactive by downloading and re-executing the entire component tree on the client just to attach event listeners. Resumability skips that replay: it serializes state into the HTML and uses a tiny root listener to fetch handler chunks only when clicked.
+<C id="delegated-boot-skips-per-element-listeners">Across Chromium, Firefox, and WebKit, root delegation attaches one boot listener and parses `data-state` on click, whereas eager hydration binds per-element listeners and parses all states upfront.</C> <C id="json-script-data-block-stays-inert">Across all three engines, `type="application/json"` embeds inert state without running boot JavaScript and deserializes on demand via `JSON.parse()`.</C>
 
 ## Interactive Lab
 
-Compare eager $O(N)$ hydration against $O(1)$ resumable execution using `PatternComparatorLab`.
+<Experiment id="resumable-delegation-zero-boot-listeners" />
 
 ## Under the Hood
 
-Hydration is like shipping a pre-assembled bicycle, then disassembling and reassembling every bolt in the driveway just to test the brakes. While that replay runs after [Streaming SSR](/concepts/streaming-ssr-flushing), users hit the "uncanny valley", stalling [Core Web Vitals](/concepts/core-web-vitals-mechanics) INP.
+1. **Ancestor Chain & Upward Bubbling**: <C id="node-get-the-parent-chain">A DOM node's get the parent algorithm for event path construction returns its assigned slot when assigned, and otherwise its parent node.</C> <C id="event-dispatch-bubbles-ancestors">During event dispatch, the upward pass walks each ancestor in the event's path and invokes bubbling listeners when `bubbles` is `true`.</C>
+2. **Selector & Attribute Lookup**: <C id="element-closest-ancestor-lookup">`Element.closest(selectors)` walks inclusive element ancestors in reverse tree order and returns the first element matching the parsed selector.</C> <C id="element-get-attribute-lookup">`Element.getAttribute(qualifiedName)` resolves the named attribute on the element and returns its string value, or `null` if absent.</C>
+3. **Inert Data Blocks vs. Deferred Scripts**: <C id="script-data-block-not-executed">Setting a `script` element's `type` attribute to a non-executable MIME type such as `application/json` marks a data block that the user agent does not execute.</C> <C id="script-defer-evaluates-after-parse">External classic scripts with `defer` (and without `async`) fetch in parallel to HTML parsing and evaluate when parsing finishes.</C>
+4. **On-Demand Deserialization**: <C id="json-parse-deserializes-text">`JSON.parse(text)` parses a JSON-formatted string and realizes ECMAScript objects, arrays, and primitive values on demand.</C>
 
-1. **Hydration**: Downloads component JS, reconstructs the VDOM tree in memory, diffs it against existing DOM nodes, and binds `addEventListener` per node.
-2. **Partial / Islands Hydration**: Hydrates only interactive islands (`<CartWidget />`), leaving static prose as zero-JS HTML.
-3. **Resumability**: Serializes state (`<script type="qwik/json">`) and handler URLs (`on:click="./chunk.js#fn"`) into HTML, relying on [DOM Event Propagation](/concepts/dom-event-propagation) at `document` to lazy-load code on demand.
+<SpecQuote claim="script-data-block-not-executed" />
 
-```html
-<!-- Resumable boundary: zero JS executed until the user clicks -->
-<button on:click="./cart-chunk.js#increment" data-state-id="4">
-  Qty: <span>1</span>
-</button>
-<script type="application/json" id="state-4">{"qty":1}</script>
+<C id="resumable-click-resolution-chain">Combining one bubbling listener with `Element.closest()`, `Element.getAttribute()`, an inert `application/json` `script` block, and `JSON.parse()` resolves clicks and restores state on demand without replaying SSR trees at boot.</C> <C id="json-script-data-block-stays-inert">Across Chromium, Firefox, and WebKit, a `script` element with `type="application/json"` leaves `window.__ran` `false` at boot and deserializes via `JSON.parse(el.textContent)`.</C>
+
+<Experiment id="resumable-json-script-data-block" />
+
+```js
+document.addEventListener('click', (event) => {
+  const trigger = event.target instanceof Element ? event.target.closest('[data-state-id]') : null;
+  if (!trigger) return;
+  const block = document.getElementById(trigger.getAttribute('data-state-id'));
+  if (!block) return;
+  const state = JSON.parse(block.textContent);
+  trigger.querySelector('span').textContent = String(state.qty + 1);
+});
 ```
 
 ## Problem Genealogy
 
-- **2013–2018 (Universal Hydration)**: Single-page frameworks bolted SSR onto client bundles, forcing every byte of HTML to be rendered twice.
-- **2020 (Islands Architecture & Selective Hydration)**: Astro and React 18 scoped hydration to interactive subtrees and yielded between Suspense boundaries.
-- **2022+ (Resumability & Zero-Bundle Server Components)**: Eliminated client-side replay for static and deferred interactive trees altogether.
+<C id="delegated-boot-skips-per-element-listeners">Attaching one per-element listener per button during eager hydration parses every component's state upfront across Chromium, Firefox, and WebKit, whereas a single root-delegated listener parses `data-state` only for the clicked button.</C> <C id="script-defer-evaluates-after-parse">Deferring classic scripts moves evaluation to after HTML parsing finishes.</C>
 
 ## Production Pitfalls
 
-- **Hydration mismatch cascades**: Rendering `Date.now()` or `window.matchMedia` during SSR causes client hydration to throw away the server DOM and repaint from scratch.
-- **Uncached lazy chunks on slow 3G**: Resumability trades boot JS for interaction-time chunk fetches; prefetch probable handlers via a Service Worker or `<link rel="modulepreload">` so clicks stay under 200 ms INP.
-- **When not to use Resumability**: In dense, always-interactive single-page tools (Figma-like canvases, IDE editors) where 95% of UI handlers are needed within the first second anyway.
+- **Boot Script Execution**: <C id="json-script-data-block-stays-inert">Executable `text/javascript` blocks run at boot across Chromium, Firefox, and WebKit instead of staying inert like `application/json`.</C>
+- **Upfront Hydration Work**: <C id="delegated-boot-skips-per-element-listeners">Per-element listeners parse every `data-state` payload at boot across all three engines instead of parsing on click.</C>
+
+### When not to use
+
+<Advice>
+Skip resumability for always-interactive single-page tools. Pair [Streaming SSR](/concepts/streaming-ssr-flushing) with [DOM Event Propagation](/concepts/dom-event-propagation), and track [Core Web Vitals](/concepts/core-web-vitals-mechanics).
+</Advice>

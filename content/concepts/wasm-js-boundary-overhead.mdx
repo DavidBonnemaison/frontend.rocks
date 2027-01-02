@@ -2,7 +2,7 @@
 id: wasm-js-boundary-overhead
 title: WebAssembly Linear Memory & JS Boundary Crossing Cost
 domain: web-apis
-summary_tldr: "Calling a Wasm function per pixel or per DOM node burns more CPU marshaling strings across the JS boundary than running pure JS. Batch workloads into shared Linear Memory ArrayBuffers to amortize trampoline and UTF-8 copy costs."
+summary_tldr: "Shares linear memory via WebAssembly.Memory.buffer, detaching prior ArrayBuffer views whenever memory.grow() expands pages."
 relations:
   - target_id: typed-arrays-zero-copy
     type: requires
@@ -11,10 +11,10 @@ relations:
     type: requires
     note: "String marshaling and Wasm memory.grow() detaching views trigger JS heap allocations and GC pressure."
 sources:
-  - "https://webassembly.github.io/spec/js-api/"
+  - "https://www.w3.org/TR/wasm-js-api-2/"
   - "https://developer.mozilla.org/en-US/docs/WebAssembly/JavaScript_interface/Memory"
-last_verified_at: "2026-11-16"
-proof_status: unverified
+last_verified_at: "2027-01-01"
+proof_status: proven
 keywords:
   - "webassembly"
   - "linear-memory"
@@ -25,38 +25,40 @@ web_feature_id: wasm
 
 ## TL;DR
 
-Every JS-to-Wasm call pays a trampoline context switch, and strings must be UTF-8 encoded into Wasm linear memory. Batch thousands of items into a [`TypedArray`](/concepts/typed-arrays-zero-copy) view over `WebAssembly.Memory.buffer` so one boundary crossing processes the whole workload without [GC churn](/concepts/js-garbage-collection).
+<C id="wasm-js-boundary-overhead/wasm-memory-buffer-property">`WebAssembly.Memory` exposes its linear memory through a readonly `buffer` `ArrayBuffer` property.</C> <C id="wasm-js-boundary-overhead/memory-grow-detaches-previous-buffer">Calling `mem.grow(1)` detaches the old buffer (`byteLength` 0) and exposes a new 131,072-byte buffer.</C>
 
 ## Interactive Lab
 
-Trace JS-to-Wasm trampoline overhead, `Linear Memory` batching, and `memory.grow()` view detachment in `StepMachineLab`.
+<Experiment id="wasm-memory-grow-detaches-buffer" />
 
 ## Under the Hood
 
-V8 compiles Wasm functions ahead-of-time via Liftoff and TurboFan, but JS and Wasm use different calling conventions and value representations. Crossing the boundary requires a JIT trampoline to unbox JS numbers or validate `externref` handles.
+1. **Memory Object Slots**: <C id="wasm-js-boundary-overhead/wasm-memory-internal-slots">Each `WebAssembly.Memory` holds an internal address and an `ArrayBuffer` referencing that data block.</C> <C id="wasm-js-boundary-overhead/wasm-memory-multi-instance-reference">Multiple WebAssembly instances can share a single `Memory` object.</C> <C id="wasm-js-boundary-overhead/wasm-memory-default-address-i32">Omitting `address` in the descriptor defaults linear memory addressing to `i32`.</C> <C id="wasm-js-boundary-overhead/wasm-memory-invalid-type-range-error">Invalid memory descriptors make the constructor throw `RangeError`.</C>
+2. **Buffer Detachment on Growth**: <C id="wasm-js-boundary-overhead/wasm-memory-fixed-buffer-detach-key">Fixed-length memory buffers assign `WebAssembly.Memory` as their detach key.</C> <C id="wasm-js-boundary-overhead/wasm-memory-grow-detaches-buffer">Refreshing a fixed-length memory buffer during growth detaches the prior `ArrayBuffer`.</C> <C id="wasm-js-boundary-overhead/wasm-memory-growth-stale-typed-arrays">Cached `TypedArray` views become detached and fail after memory grows.</C>
+3. **Browser Support**: <Support webFeature="wasm" variant="sentence" /> <Support feature="webassembly.instructions.memory_copy" variant="sentence" /> <Support feature="webassembly.instructions.memory_fill" variant="sentence" /> <Support feature="webassembly.multiMemory" variant="sentence" /> <Support feature="webassembly.memory64" variant="sentence" />
 
-1. **Trampoline Cost**: A single scalar call costs ~10-30ns; calling Wasm inside a 1,000,000-iteration loop spends 20ms+ just crossing the boundary.
-2. **UTF-8 Marshaling Tax**: Wasm linear memory stores raw bytes, whereas V8 strings are UTF-16/Latin1, forcing `TextEncoder.encodeInto()` copies on every string argument.
-3. **View Detachment on Grow**: Calling `memory.grow()` reallocates the underlying `ArrayBuffer` and detaches every existing `Uint8Array` view in JS.
+<SpecQuote claim="wasm-js-boundary-overhead/wasm-memory-grow-detaches-buffer" />
 
 ```js
-// Bad: 100k boundary crossings; Good: 1 batched TypedArray pass
-const heap = new Uint8Array(wasm.exports.memory.buffer);
-const ptr = wasm.exports.alloc(pixels.length);
-heap.set(pixels, ptr);
-wasm.exports.blurBatch(ptr, pixels.length);
-// Refresh view in case blurBatch called memory.grow()
-const out = new Uint8Array(wasm.exports.memory.buffer, ptr, pixels.length);
+const mem = new WebAssembly.Memory({ initial: 1, maximum: 4 });
+const before = mem.buffer;
+mem.grow(1);
+// before.byteLength === 0 (detached)
+const view = new Uint8Array(mem.buffer);
 ```
 
 ## Problem Genealogy
 
-- **2015 (asm.js)**: Pre-allocated a single `ArrayBuffer` heap in JS, proving typed linear memory could run C++ engines at near-native speed without GC pauses.
-- **2017 (Wasm MVP)**: Standardized binary modules and `WebAssembly.Memory`, yet naive per-call `wasm-bindgen` bindings still regressed below pure JS on chatty DOM APIs.
-- **2024 (WasmGC & Memory64)**: Added engine-managed structs to cut manual linear-memory boilerplate for high-level languages.
+<C id="wasm-js-boundary-overhead/wasm-memory-buffer-property">`WebAssembly.Memory` exposes linear memory through a readonly `buffer` property.</C>
 
 ## Production Pitfalls
 
-- **Stale Detached TypedArray Views**: Caching `const u8 = new Uint8Array(memory.buffer)` at startup throws `TypeError` or reads empty buffers as soon as Wasm executes `memory.grow()`. Always re-wrap `memory.buffer` after allocating calls.
-- **Chatty DOM-Mutation Loops**: Invoking JS DOM setters from inside Wasm bounces across the trampoline twice per node, running slower than plain JS.
-- **When not to use WebAssembly**: Do not port string-heavy JSON parsing, form validation, or small (< 10 KB) array transforms to Wasm; UTF-8 encoding and trampoline overhead exceed V8 TurboFan's native JS speed.
+<Advice>
+Re-wrap `memory.buffer` after any call that might grow memory, batch binary work through [TypedArrays](/concepts/typed-arrays-zero-copy), and watch [Garbage Collection](/concepts/js-garbage-collection).
+</Advice>
+
+### When not to use
+
+<Advice>
+Keep string-heavy JSON parsing and small array transforms in plain JavaScript.
+</Advice>

@@ -1,0 +1,23 @@
+{
+  "family": "whatwg",
+  "maturity": "living-standard",
+  "schemaVersion": 2,
+  "sections": {
+    "feedback-from-the-protocol": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "0bafd2b755ded3ee4e519c5300205f15e0fa25bc": {
+          "fragment": ":~:text=When%20a%20WebSocket%20message%20has,task%20to%20follow%20these%20steps%3A",
+          "fragmentUnique": true,
+          "quoteOriginal": "When a WebSocket message has been received with type type and data data, the user agent must queue a task to follow these steps:",
+          "recordedOn": "2026-12-31"
+        }
+      },
+      "sectionSha256": "da9ae423e17dc5447ab690d113dd8c924151b65dd425acc9a110aed99669fb52",
+      "sectionTitle": "Feedback from the protocol"
+    }
+  },
+  "specTitle": "WebSockets",
+  "statusText": null,
+  "url": "https://websockets.spec.whatwg.org/"
+}

@@ -2,14 +2,135 @@
   "pageId": "render-tree-layout",
   "claims": [
     {
-      "id": "render-tree-layout/spec-2-box-layout-modes-the-display-property-1",
+      "id": "render-tree-layout/principal-box-represents-element",
       "type": "normative",
-      "statement": "An element with display: none generates no boxes in the formatting structure, whereas visibility: hidden generates invisible boxes that still participate in layout.",
+      "statement": "An element typically generates a single principal box in the box tree that represents the element and contains its contents, while values like none or contents suppress box generation.",
       "proof": {
         "kind": "spec-quote",
         "url": "https://drafts.csswg.org/css-display-3/",
-        "anchor": "__unanchored__",
-        "quote": "An element with display: none generates no boxes in the formatting structure, whereas visibility: hidden generates invisible boxes that still participate in layout."
+        "anchor": "intro",
+        "quote": "Typically, an element generates a single box, the principal box, which represents itself and contains its contents in the box tree. However, some display values (e.g. display: list-item) generate more than one box (e.g. a principal block box and a child marker box). And some values (such as none or contents) cause the element and/or its descendants to not generate any boxes at all."
+      }
+    },
+    {
+      "id": "render-tree-layout/anonymous-box-fixes-tree-structure",
+      "type": "normative",
+      "statement": "An anonymous box is associated with no element and is generated to fix up the box tree when element-generated boxes do not provide the required nesting.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-display-3/",
+        "anchor": "intro",
+        "quote": "An anonymous box is a box that is not associated with any element. Anonymous boxes are generated in certain circumstances to fix up the box tree when it requires a particular nested structure that is not provided by the boxes generated from the element tree."
+      }
+    },
+    {
+      "id": "render-tree-layout/display-none-suppresses-boxes",
+      "type": "normative",
+      "statement": "An element with display: none and its descendants generate no boxes or text sequences in the box tree.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-display-3/",
+        "anchor": "box-generation",
+        "quote": "The element and its descendants generate no boxes or text sequences. Similarly, if a text node is defined to behave as display: none, it generates no text sequences."
+      }
+    },
+    {
+      "id": "render-tree-layout/display-contents-replaces-element",
+      "type": "normative",
+      "statement": "An element with display: contents generates no box of its own, and for box generation and layout is treated as replaced in the element tree by its children and pseudo-elements.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-display-3/",
+        "anchor": "box-generation",
+        "quote": "The element itself does not generate any boxes, but its children and pseudo-elements still generate boxes and text sequences as normal. For the purposes of box generation and layout, the element must be treated as if it had been replaced in the element tree by its contents"
+      }
+    },
+    {
+      "id": "render-tree-layout/box-sizing-content-vs-border",
+      "type": "normative",
+      "statement": "With box-sizing: content-box, padding and border sit outside the specified width and height; with border-box, they sit inside the used width and height.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-sizing-3/",
+        "anchor": "box-sizing",
+        "quote": "content-box Sizes specified on sizing properties as <length-percentage> represent the box's inner sizes, excluding the margins/border/padding: they are applied to the content box. The padding and border of the box are laid out and drawn outside the specified width and height. border-box Any <length-percentage> values in the sizing properties are applied to the border box, thus representing the box's visually-apparent sizes: the padding and border of the box (but not its margins) are essentially laid out and drawn inside the used width and height"
+      }
+    },
+    {
+      "id": "render-tree-layout/extrinsic-sizing-uses-context",
+      "type": "normative",
+      "statement": "Extrinsic sizing determines box sizes from the element's surrounding context without regard for its contents.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-sizing-3/",
+        "anchor": "extrinsic",
+        "quote": "Extrinsic sizing determines sizes based on the context of an element, without regard for its contents."
+      }
+    },
+    {
+      "id": "render-tree-layout/intrinsic-sizing-uses-contents",
+      "type": "normative",
+      "statement": "Intrinsic sizing determines box sizes from the element's contents without regard for its context.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-sizing-3/",
+        "anchor": "intrinsic",
+        "quote": "Intrinsic sizing determines sizes based on the contents of an element, without regard for its context."
+      }
+    },
+    {
+      "id": "render-tree-layout/display-none-collapses-geometry",
+      "type": "observable",
+      "statement": "Across Chromium, Firefox, and WebKit, display: none yields zero height, zero client rects, and shifts the sibling to y = 0, whereas visibility: hidden preserves the box height and sibling offset.",
+      "scope": {
+        "engines": [
+          "chromium",
+          "firefox",
+          "webkit"
+        ]
+      },
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "render-tree-display-none-vs-visibility-hidden",
+        "expectKeys": [
+          "box-height-60",
+          "box-height-100"
+        ]
+      }
+    },
+    {
+      "id": "render-tree-layout/display-contents-joins-parent-grid",
+      "type": "observable",
+      "statement": "Across Chromium, Firefox, and WebKit, display: contents yields zero client rects on the wrapper while placing both children directly into parent grid columns, unlike display: block.",
+      "scope": {
+        "engines": [
+          "chromium",
+          "firefox",
+          "webkit"
+        ]
+      },
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "render-tree-display-contents-omits-self-box",
+        "expectKeys": [
+          "track-80",
+          "track-120"
+        ]
+      }
+    },
+    {
+      "id": "render-tree-layout/box-generation-determines-layout-tree",
+      "type": "derived",
+      "statement": "Because display: none suppresses boxes for an element and its subtree while display: contents omits only the element's own principal box, layout solves geometry only for remaining element boxes and intervening anonymous boxes.",
+      "proof": {
+        "kind": "derived",
+        "from": [
+          "render-tree-layout/principal-box-represents-element",
+          "render-tree-layout/anonymous-box-fixes-tree-structure",
+          "render-tree-layout/display-none-suppresses-boxes",
+          "render-tree-layout/display-contents-replaces-element"
+        ],
+        "reasoning": "By CSS Display 3, elements normally generate a principal box, display: none suppresses box and text-sequence generation for the element and its descendants, and display: contents omits the element's own box while preserving boxes for its children and pseudo-elements, with anonymous boxes inserted where tree nesting requires."
       }
     }
   ]

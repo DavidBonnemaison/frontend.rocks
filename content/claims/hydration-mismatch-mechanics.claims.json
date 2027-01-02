@@ -2,14 +2,136 @@
   "pageId": "hydration-mismatch-mechanics",
   "claims": [
     {
-      "id": "hydration-mismatch-mechanics/spec-hydrating-server-rendered-html-recoverin-1",
+      "id": "hydration-mismatch-mechanics/in-body-p-auto-closes-before-div",
       "type": "normative",
-      "statement": "If a hydration mismatch occurs inside a Suspense boundary, React discards the server HTML inside that boundary and re-renders it on the client.",
+      "statement": "In the \"in body\" insertion mode, a div or section start tag closes any open p element in button scope before inserting the HTML element for the token.",
       "proof": {
         "kind": "spec-quote",
-        "url": "https://react.dev/reference/react-dom/client/hydrateRoot",
-        "anchor": "__unanchored__",
-        "quote": "If a hydration mismatch occurs inside a Suspense boundary, React discards the server HTML inside that boundary and re-renders it on the client."
+        "url": "https://html.spec.whatwg.org/multipage/parsing.html",
+        "anchor": "parsing-main-inbody",
+        "quote": "A start tag whose tag name is one of: \"address\", \"article\", \"aside\", \"blockquote\", \"center\", \"details\", \"dialog\", \"dir\", \"div\", \"dl\", \"fieldset\", \"figcaption\", \"figure\", \"footer\", \"header\", \"hgroup\", \"main\", \"menu\", \"nav\", \"ol\", \"p\", \"search\", \"section\", \"summary\", \"ul\" If the stack of open elements has a p element in button scope, then close a p element. Insert an HTML element for the token."
+      }
+    },
+    {
+      "id": "hydration-mismatch-mechanics/close-p-pops-open-elements",
+      "type": "normative",
+      "statement": "Closing a p element generates implied end tags except for p elements and pops the current node off the stack of open elements until a p element has been popped.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/parsing.html",
+        "anchor": "close-a-p-element",
+        "quote": "When the steps above say the user agent is to close a p element, it means that the user agent must run the following steps: Generate implied end tags, except for p elements. If the current node is not a p element, then this is a parse error. Repeatedly pop the current node off the stack of open elements until a p element has been popped."
+      }
+    },
+    {
+      "id": "hydration-mismatch-mechanics/in-table-inserts-implicit-tbody",
+      "type": "normative",
+      "statement": "In the \"in table\" insertion mode, a td, th, or tr start tag clears the stack back to a table context, inserts an implicit tbody element, switches to \"in table body\", and reprocesses the token.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/parsing.html",
+        "anchor": "parsing-main-intable",
+        "quote": "A start tag whose tag name is one of: \"td\", \"th\", \"tr\" Clear the stack back to a table context. (See below.) Insert an HTML element for a \"tbody\" start tag token with no attributes, then switch the insertion mode to \"in table body\". Reprocess the current token."
+      }
+    },
+    {
+      "id": "hydration-mismatch-mechanics/in-table-enables-foster-parenting",
+      "type": "normative",
+      "statement": "In the \"in table\" insertion mode, any unexpected token triggers a parse error and enables foster parenting while processing the token using the \"in body\" rules.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/parsing.html",
+        "anchor": "parsing-main-intable",
+        "quote": "Anything else Parse error. Enable foster parenting, process the token using the rules for the \"in body\" insertion mode, and then disable foster parenting."
+      }
+    },
+    {
+      "id": "hydration-mismatch-mechanics/foster-parenting-inserts-before-table",
+      "type": "normative",
+      "statement": "When foster parenting is enabled and the last table on the stack of open elements has a non-null parent, the insertion location targets that parent with the table as referenceChild.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/parsing.html",
+        "anchor": "appropriate-place-for-inserting-a-node",
+        "quote": "Otherwise, if lastTemplateOrTable's parent is not null, then set targetParent to lastTemplateOrTable's parent and set referenceChild to lastTemplateOrTable."
+      }
+    },
+    {
+      "id": "hydration-mismatch-mechanics/dom-node-childnodes-and-firstchild",
+      "type": "normative",
+      "statement": "Node.childNodes returns a NodeList rooted at the node matching only its children, and Node.firstChild returns the node's first child.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://dom.spec.whatwg.org/",
+        "anchor": "dom-node-childnodes",
+        "quote": "The childNodes getter steps are to return a NodeList rooted at this matching only children. The firstChild getter steps are to return this's first child."
+      }
+    },
+    {
+      "id": "hydration-mismatch-mechanics/dom-text-node-stores-data",
+      "type": "normative",
+      "statement": "Constructing a Text node with new Text(data) sets its data string to data and its node document to the current global object's associated Document.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://dom.spec.whatwg.org/",
+        "anchor": "dom-text-text",
+        "quote": "The new Text(data) constructor steps are to set this's data to data and this's node document to current global object's associated Document."
+      }
+    },
+    {
+      "id": "hydration-mismatch-mechanics/parser-auto-closes-p-before-div",
+      "type": "observable",
+      "statement": "Across Chromium, Firefox, and WebKit, parsing <p> containing <div> or <section> auto-closes <p> so #inner becomes its sibling with 0 children inside <p>, whereas <div><span id=\"inner\">Hi</span></div> keeps #inner nested.",
+      "scope": {
+        "engines": [
+          "chromium",
+          "firefox",
+          "webkit"
+        ]
+      },
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "hydration-parser-auto-closes-p-before-div",
+        "expectKeys": [
+          "nested-div",
+          "nested-section"
+        ]
+      }
+    },
+    {
+      "id": "hydration-mismatch-mechanics/table-inserts-implicit-tbody-vs-dom-api",
+      "type": "observable",
+      "statement": "Across Chromium, Firefox, and WebKit, HTML-parsing <table><tr><td>A</td></tr></table> inserts an implicit TBODY as table.firstElementChild, whereas appending a created tr via DOM API leaves TR as table.firstElementChild.",
+      "scope": {
+        "engines": [
+          "chromium",
+          "firefox",
+          "webkit"
+        ]
+      },
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "hydration-table-inserts-implicit-tbody",
+        "expectKeys": [
+          "implicit-tbody-vs-dom-api"
+        ]
+      }
+    },
+    {
+      "id": "hydration-mismatch-mechanics/html-parser-fixup-diverges-from-dom-expectations",
+      "type": "derived",
+      "statement": "Because HTML parsing auto-closes <p> before block tags, inserts implicit <tbody> wrappers, and foster-parents invalid table children, the resulting DOM childNodes and firstChild differ from the unfixed element nesting.",
+      "proof": {
+        "kind": "derived",
+        "from": [
+          "hydration-mismatch-mechanics/in-body-p-auto-closes-before-div",
+          "hydration-mismatch-mechanics/close-p-pops-open-elements",
+          "hydration-mismatch-mechanics/in-table-inserts-implicit-tbody",
+          "hydration-mismatch-mechanics/in-table-enables-foster-parenting",
+          "hydration-mismatch-mechanics/foster-parenting-inserts-before-table",
+          "hydration-mismatch-mechanics/dom-node-childnodes-and-firstchild"
+        ],
+        "reasoning": "HTML parsing closes <p> before <div>/<section>, inserts an implicit <tbody> around <tr>, and foster-parents unexpected table children before the table. These parser fixups alter parent-child relationships observed through Node.childNodes and Node.firstChild relative to unparsed element trees."
       }
     }
   ]

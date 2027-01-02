@@ -42,7 +42,7 @@
         "kind": "spec-quote",
         "url": "https://html.spec.whatwg.org/multipage/browsing-the-web.html",
         "anchor": "make-document-unsalvageable",
-        "quote": "To make document unsalvageable, given a Document document and a string reason: Let details be a new not restored reason details whose reason is reason. Append details to document's bfcache blocking details. Set document's salvageable state to false."
+        "quote": "To make document unsalvageable, given document (a Document) and reason (a string): Let details be a new not restored reason details whose reason is reason."
       }
     },
     {

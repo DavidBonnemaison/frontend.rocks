@@ -2,14 +2,134 @@
   "pageId": "passive-event-listeners",
   "claims": [
     {
-      "id": "passive-event-listeners/spec-2-9-addeventlisteneroptions-passive-1",
+      "id": "passive-event-listeners/addeventlisteneroptions-passive",
       "type": "normative",
-      "statement": "When set to true, indicates that the function specified by listener will never call preventDefault().",
+      "statement": "AddEventListenerOptions declares passive as a boolean dictionary member with no IDL default, alongside once = false and signal.",
       "proof": {
         "kind": "spec-quote",
         "url": "https://dom.spec.whatwg.org/",
         "anchor": "dom-addeventlisteneroptions-passive",
-        "quote": "When set to true, indicates that the function specified by listener will never call preventDefault()."
+        "quote": "dictionary AddEventListenerOptions : EventListenerOptions { boolean passive; boolean once = false; AbortSignal signal; };"
+      }
+    },
+    {
+      "id": "passive-event-listeners/add-listener-resolves-default-passive",
+      "type": "normative",
+      "statement": "When an event listener's passive field is null, add an event listener sets it to the default passive value for the listener's type and eventTarget.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://dom.spec.whatwg.org/",
+        "anchor": "add-an-event-listener",
+        "quote": "If listener's passive is null, then set it to the default passive value given listener's type and eventTarget."
+      }
+    },
+    {
+      "id": "passive-event-listeners/default-passive-root-targets",
+      "type": "normative",
+      "statement": "The default passive value is true only when type is touchstart, touchmove, wheel, or mousewheel and eventTarget is Window, a Document, documentElement, or body; otherwise it returns false.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://dom.spec.whatwg.org/",
+        "anchor": "default-passive-value",
+        "quote": "Return true if all of the following are true: type is one of \"touchstart\", \"touchmove\", \"wheel\", or \"mousewheel\". [TOUCH-EVENTS] [UIEVENTS] eventTarget is a Window object, or is a node whose node document is eventTarget, or is a node whose node document's document element is eventTarget, or is a node whose node document's body element is eventTarget. [HTML] Return false."
+      }
+    },
+    {
+      "id": "passive-event-listeners/inner-invoke-sets-passive-flag",
+      "type": "normative",
+      "statement": "During inner invoke, when a listener's passive field is true, the DOM sets the event's in passive listener flag before invoking the listener callback.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://dom.spec.whatwg.org/",
+        "anchor": "concept-event-listener-inner-invoke",
+        "quote": "If listener's passive is true, then set event's in passive listener flag."
+      }
+    },
+    {
+      "id": "passive-event-listeners/set-canceled-flag-checks-passive",
+      "type": "normative",
+      "statement": "DOM's set the canceled flag algorithm sets an event's canceled flag only when cancelable is true and the in passive listener flag is unset, doing nothing otherwise.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://dom.spec.whatwg.org/",
+        "anchor": "set-the-canceled-flag",
+        "quote": "To set the canceled flag, given event (an event), if event\u2019s cancelable attribute value is true and event\u2019s in passive listener flag is unset"
+      }
+    },
+    {
+      "id": "passive-event-listeners/observing-listeners-non-blocking-scroll",
+      "type": "normative",
+      "statement": "DOM notes that non-passive TouchEvent listeners must block scrolling, whereas when all listeners are passive, scrolling can start in parallel by making the event uncancelable.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://dom.spec.whatwg.org/",
+        "anchor": "observing-event-listeners",
+        "quote": "For example, non-passive TouchEvent listeners must block scrolling, but if all listeners are passive then scrolling can be allowed to start in parallel by making the TouchEvent uncancelable (so that calls to preventDefault() are ignored)."
+      }
+    },
+    {
+      "id": "passive-event-listeners/uievents-default-action-cancelable",
+      "type": "normative",
+      "statement": "UI Events specifies that an event's optional default action may be cancelled by invoking the preventDefault() method.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://w3c.github.io/uievents/",
+        "anchor": "default-action",
+        "quote": "A default action MAY be cancelled through the invocation of the preventDefault() method."
+      }
+    },
+    {
+      "id": "passive-event-listeners/window-wheel-touchstart-default-passive",
+      "type": "observable",
+      "statement": "In Chromium and WebKit, omitting options on window.addEventListener for wheel or touchstart defaults to passive so preventDefault() leaves defaultPrevented false, while { passive: false } sets it true.",
+      "scope": {
+        "engines": [
+          "chromium",
+          "webkit"
+        ]
+      },
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "passive-listener-window-wheel-default",
+        "expectKeys": [
+          "window-wheel-default",
+          "window-touchstart-default"
+        ]
+      }
+    },
+    {
+      "id": "passive-event-listeners/non-root-element-defaults-non-passive",
+      "type": "observable",
+      "statement": "Across Chromium, Firefox, and WebKit, omitting options on a non-root div listener for wheel or touchstart defaults to non-passive so preventDefault() sets defaultPrevented true, whereas { passive: true } leaves it false.",
+      "scope": {
+        "engines": [
+          "chromium",
+          "firefox",
+          "webkit"
+        ]
+      },
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "passive-listener-non-root-element-cancelable",
+        "expectKeys": [
+          "div-wheel-non-passive",
+          "div-touchstart-non-passive"
+        ]
+      }
+    },
+    {
+      "id": "passive-event-listeners/omitted-options-root-vs-element",
+      "type": "derived",
+      "statement": "Omitting { passive } makes touchstart, touchmove, wheel, and mousewheel listeners ignore preventDefault() on Window, Document, documentElement, and body while remaining cancelable on inner elements unless { passive: true } is passed.",
+      "proof": {
+        "kind": "derived",
+        "from": [
+          "passive-event-listeners/add-listener-resolves-default-passive",
+          "passive-event-listeners/default-passive-root-targets",
+          "passive-event-listeners/inner-invoke-sets-passive-flag",
+          "passive-event-listeners/set-canceled-flag-checks-passive"
+        ],
+        "reasoning": "When options.passive is omitted, add an event listener resolves null passive via default passive value: true for touchstart, touchmove, wheel, or mousewheel on Window, Document, documentElement, or body, and false on other targets. Inner invoke then sets the in passive listener flag when passive is true, causing set the canceled flag to ignore preventDefault()."
       }
     }
   ]

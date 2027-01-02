@@ -3,6 +3,25 @@
   "maturity": "living-standard",
   "schemaVersion": 2,
   "sections": {
+    "abortcontroller-signal-abort": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "8dbe455c127e2d69f8425880875df69aa54f2598": {
+          "fragment": ":~:text=To%20signal%20abort%20on%20an,reason%20if%20it%20is%20given.",
+          "fragmentUnique": true,
+          "quoteOriginal": "To signal abort on an AbortController controller with an optional reason, signal abort on controller’s signal with reason if it is given.",
+          "recordedOn": "2026-12-06"
+        },
+        "af1c9ade1a198588f953fa730ba8a580b144df73": {
+          "fragment": ":~:text=To%20signal%20abort%20on%20controller,reason%20if%20it%20is%20given.",
+          "fragmentUnique": true,
+          "quoteOriginal": "To signal abort on controller (an AbortController) given an optional reason, signal abort on controller’s signal with reason if it is given.",
+          "recordedOn": "2027-01-01"
+        }
+      },
+      "sectionSha256": "f49a3ab85ffc25d27b9e31794d32e230381073905634acc2142a08698367810e",
+      "sectionTitle": null
+    },
     "aborting-ongoing-activities": {
       "blockKind": "heading-section",
       "quotes": {
@@ -10,23 +29,60 @@
           "fragment": ":~:text=AbortController%20is%20meant%20to%20support,to%20determine%20how%20to%20proceed.",
           "fragmentUnique": true,
           "quoteOriginal": "AbortController is meant to support these requirements by providing an abort() method that toggles the state of a corresponding AbortSignal object. The API which wishes to support aborting can accept an AbortSignal object, and use its state to determine how to proceed.",
-          "recordedOn": "2026-12-06"
+          "recordedOn": "2027-01-01"
         }
       },
-      "sectionSha256": "9ee990dcf6b84e2ef6688d20786b47da74e2e6622ab3644df4c66110e1499b98",
+      "sectionSha256": "00516c0971d835697a0e0e79b45e59d7c7b06f88db2db1f28154c89421993652",
       "sectionTitle": "Aborting ongoing activities"
     },
     "abortsignal-signal-abort": {
       "blockKind": "algorithm",
       "quotes": {
+        "5fe3f32b8de01a0c4f72a14e47d36b438190e958": {
+          "fragment": ":~:text=To%20signal%20abort%2C%20given%20an,to%20a%20new%20%22AbortError%22%20DOMException.",
+          "fragmentUnique": true,
+          "quoteOriginal": "To signal abort, given an AbortSignal object signal and an optional reason: If signal is aborted, then return. Set signal’s abort reason to reason if it is given; otherwise to a new \"AbortError\" DOMException.",
+          "recordedOn": "2026-12-06"
+        },
+        "668222b5fa346f782c2e0baeba3dba0e63a174d5": {
+          "fragment": ":~:text=To%20signal%20abort%2C%20given%20signal,to%20a%20new%20%22AbortError%22%20DOMException.",
+          "fragmentUnique": true,
+          "quoteOriginal": "To signal abort, given signal (an AbortSignal object) and an optional reason: If signal is aborted, then return. Set signal’s abort reason to reason if it is given; otherwise to a new \"AbortError\" DOMException.",
+          "recordedOn": "2027-01-01"
+        },
         "ea1fc926bbaac8b2f268bb5af97f0c478182153a": {
           "fragment": ":~:text=an%20optional%20reason%3A-,If%20signal%20is%20aborted%2C%20then,to%20a%20new%20%22AbortError%22%20DOMException.",
           "fragmentUnique": true,
           "quoteOriginal": "If signal is aborted, then return. Set signal’s abort reason to reason if it is given; otherwise to a new \"AbortError\" DOMException.",
-          "recordedOn": "2026-12-06"
+          "recordedOn": "2027-01-01"
         }
       },
-      "sectionSha256": "ec312fe23298b30eb85356e2cbc97e66e6d0530b066ba856132b9b0d681b8409",
+      "sectionSha256": "eab42e3c5214f78a9fc4e78275ebb124cf1a306a0416a64dba56042c6e5e8b84",
+      "sectionTitle": null
+    },
+    "add-an-event-listener": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "110b5598c5e68293cf42bba6bdee1567db5c9ff0": {
+          "fragment": ":~:text=If%20listener%E2%80%99s%20signal%20is%20non%2Dnull%2C,listener%20with%20eventTarget%20and%20listener.",
+          "fragmentUnique": true,
+          "quoteOriginal": "If listener’s signal is non-null, then add the following abort steps to it: Remove an event listener with eventTarget and listener.",
+          "recordedOn": "2027-01-01"
+        },
+        "3e633bfab62bd2001ca40018f441b9c5aa04f7f5": {
+          "fragment": ":~:text=If%20eventTarget%E2%80%99s%20event%20listener%20list,listener%20with%20eventTarget%20and%20listener.",
+          "fragmentUnique": true,
+          "quoteOriginal": "If eventTarget’s event listener list does not contain an event listener whose type is listener’s type, callback is listener’s callback, and capture is listener’s capture, then append listener to eventTarget’s event listener list. If listener’s signal is non-null, then add the following abort steps to it: Remove an event listener with eventTarget and listener.",
+          "recordedOn": "2027-01-01"
+        },
+        "ad3b95531caf9731720c9100d25865403e95dd68": {
+          "fragment": ":~:text=If%20listener%E2%80%99s%20passive%20is%20null%2C,given%20listener%E2%80%99s%20type%20and%20eventTarget.",
+          "fragmentUnique": true,
+          "quoteOriginal": "If listener’s passive is null, then set it to the default passive value given listener’s type and eventTarget.",
+          "recordedOn": "2027-01-01"
+        }
+      },
+      "sectionSha256": "5abbcd75578b9e21611b903b44a84d4df41995b3fb849bae7643f112e6cfc6ae",
       "sectionTitle": null
     },
     "concept-cd-replace": {
@@ -36,10 +92,10 @@
           "fragment": ":~:text=length%20%E2%88%92%20offset.-,Queue%20a%20mutation%20record%20of,data%20after%20offset%20code%20units.",
           "fragmentUnique": true,
           "quoteOriginal": "Queue a mutation record of \"characterData\" for node with null, null, node’s data, « », « », null, and null. Insert data into node’s data after offset code units.",
-          "recordedOn": "2026-12-06"
+          "recordedOn": "2027-01-01"
         }
       },
-      "sectionSha256": "fb400991a5c42503ae3b206c0ef48269cf565bc99889064d8c071d4d7d241665",
+      "sectionSha256": "4e85afa1b8a0af747e2ca7446be3bb5a09561c662b80bce2646eea3809c69591",
       "sectionTitle": null
     },
     "concept-event-dispatch": {
@@ -49,29 +105,35 @@
           "fragment": ":~:text=activationTarget%E2%80%99s%20legacy%2Dpre%2Dactivation%20behavior.-,For%20each%20item%20of%20event%E2%80%99s,%22capturing%22%2C%20and%20legacyOutputDidListenersThrowFlag%20if%20given.",
           "fragmentUnique": true,
           "quoteOriginal": "For each item of event’s path, in reverse order: If item’s shadow-adjusted target is non-null, then set event’s eventPhase attribute to AT_TARGET. Otherwise, set event’s eventPhase attribute to CAPTURING_PHASE. Invoke with item, event, \"capturing\", and legacyOutputDidListenersThrowFlag if given.",
-          "recordedOn": "2026-12-06"
+          "recordedOn": "2027-01-01"
         },
         "e08f1cf3c6560b5af0ef2867fc5a7b1b6d4d510d": {
           "fragment": ":~:text=legacyOutputDidListenersThrowFlag%20if%20given.-,For%20each%20item%20of%20event%E2%80%99s,%22bubbling%22%2C%20and%20legacyOutputDidListenersThrowFlag%20if%20given.",
           "fragmentUnique": true,
           "quoteOriginal": "For each item of event’s path: If item’s shadow-adjusted target is non-null, then set event’s eventPhase attribute to AT_TARGET. Otherwise: If event’s bubbles attribute is false, then continue. Set event’s eventPhase attribute to BUBBLING_PHASE. Invoke with item, event, \"bubbling\", and legacyOutputDidListenersThrowFlag if given.",
-          "recordedOn": "2026-12-06"
+          "recordedOn": "2027-01-01"
         }
       },
-      "sectionSha256": "d07c41dc659d17d28915ab33b877c806f51562347de628da2c55d5d9c5aa2ca0",
+      "sectionSha256": "91e0f4ac07282f99c0db580a0cb9285b96522681c6a1eae4f0e77d3548bb0c41",
       "sectionTitle": null
     },
     "concept-event-listener-inner-invoke": {
       "blockKind": "algorithm",
       "quotes": {
+        "8abb58b7bb66d498fd314a8223f47e43bec6c67b": {
+          "fragment": ":~:text=If%20listener%E2%80%99s%20passive%20is%20true%2C,event%E2%80%99s%20in%20passive%20listener%20flag.",
+          "fragmentUnique": true,
+          "quoteOriginal": "If listener’s passive is true, then set event’s in passive listener flag.",
+          "recordedOn": "2027-01-01"
+        },
         "f1254134ce482511520d681dd4e4300bc6d1f8c9": {
           "fragment": ":~:text=If%20event%E2%80%99s%20stop%20immediate%20propagation%20flag%20is%20set%2C%20then%20break.",
           "fragmentUnique": true,
           "quoteOriginal": "If event’s stop immediate propagation flag is set, then break.",
-          "recordedOn": "2026-12-06"
+          "recordedOn": "2027-01-01"
         }
       },
-      "sectionSha256": "fd7041a0d414929974625949d7f68c7d6deb1008544a959bb13a8f0769976d1b",
+      "sectionSha256": "a11120a418798b64622e9ddee9dd7939065b02572a658bc765e8d248864ccd5b",
       "sectionTitle": null
     },
     "concept-event-listener-invoke": {
@@ -81,10 +143,74 @@
           "fragment": ":~:text=If%20event%E2%80%99s%20stop%20propagation%20flag%20is%20set%2C%20then%20return.",
           "fragmentUnique": true,
           "quoteOriginal": "If event’s stop propagation flag is set, then return.",
-          "recordedOn": "2026-12-06"
+          "recordedOn": "2027-01-01"
         }
       },
-      "sectionSha256": "7aa95d66f425d34dee8ba28453e0811b3cfa882964b9181301bee72e6284aaac",
+      "sectionSha256": "163ce291781cfd92f57c5f016576db35a14882973af275edc28a3231e2647e63",
+      "sectionTitle": null
+    },
+    "concept-node-adopt": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "44043959c50bb0b705c41ac0b76f0f1a323aca8e": {
+          "fragment": ":~:text=To%20adopt%20a%20node%20node,is%20non%2Dnull%2C%20then%20remove%20node.",
+          "fragmentUnique": true,
+          "quoteOriginal": "To adopt a node node into a document document: Let oldDocument be node’s node document. If node’s parent is non-null, then remove node.",
+          "recordedOn": "2026-12-06"
+        },
+        "bf6c71f3857193330ce4003e0d9f835b41dcee0b": {
+          "fragment": ":~:text=To%20adopt%20node%20(a%20node),is%20non%2Dnull%2C%20then%20remove%20node.",
+          "fragmentUnique": true,
+          "quoteOriginal": "To adopt node (a node) into document (a document): Let oldDocument be node’s node document. If node’s parent is non-null, then remove node.",
+          "recordedOn": "2027-01-01"
+        }
+      },
+      "sectionSha256": "420cd770bafbe99e6115d2018c22c85e33a81bb1838714cb5f3b989a1ff98810",
+      "sectionTitle": null
+    },
+    "concept-node-insert": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "244d0255e0906f9e7342a87237c0602d8f2a9050": {
+          "fragment": ":~:text=Let%20nodes%20be%20node%E2%80%99s%20children%2C,%C2%BB%2C%20nodes%2C%20null%2C%20and%20null.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Let nodes be node’s children, if node is a DocumentFragment node; otherwise « node ». Let count be nodes’s size. If count is 0, then return. If node is a DocumentFragment node: Remove its children with suppressObservers set to true. Queue a tree mutation record for node with « », nodes, null, and null.",
+          "recordedOn": "2027-01-01"
+        },
+        "6818f965ffd9e72219427a1177fe7205cb87c4e7": {
+          "fragment": ":~:text=For%20each%20node%20in%20nodes%2C,parent%E2%80%99s%20children%20before%20child%E2%80%99s%20index.",
+          "fragmentUnique": true,
+          "quoteOriginal": "For each node in nodes, in tree order: Adopt node into parent’s node document. If child is null, then append node to parent’s children. Otherwise, insert node into parent’s children before child’s index.",
+          "recordedOn": "2027-01-01"
+        }
+      },
+      "sectionSha256": "35117d15957dc8d200ee58ef15caf78f1ca0c27236506cb7b867ac07b7248b32",
+      "sectionTitle": null
+    },
+    "concept-node-remove": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "421278dccca77af2d428ac49561b68e187aadd15": {
+          "fragment": ":~:text=Remove%20node%20from%20its%20parent%E2%80%99s%20children.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Remove node from its parent’s children.",
+          "recordedOn": "2027-01-01"
+        }
+      },
+      "sectionSha256": "ae654bc3d15fdd93fabd7f2aa51eae356cefdb606e89fc146b74f252d8ed6fa5",
+      "sectionTitle": null
+    },
+    "create-a-dependent-abort-signal": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "0df96b00c06e8e5c1593e78b94a1e5b423a3581e": {
+          "fragment": ":~:text=signalInterface%20using%20realm.-,For%20each%20signal%20of%20signals%3A,abort%20reason%20and%20return%20resultSignal.",
+          "fragmentUnique": true,
+          "quoteOriginal": "For each signal of signals: if signal is aborted, then set resultSignal’s abort reason to signal’s abort reason and return resultSignal.",
+          "recordedOn": "2027-01-01"
+        }
+      },
+      "sectionSha256": "a943a7e2c2202d35350e7f83801072048beab0fe4f6b5d6d5a4d7183dd81ce1e",
       "sectionTitle": null
     },
     "default-passive-value": {
@@ -94,10 +220,23 @@
           "fragment": ":~:text=Return%20true%20if%20all%20of,is%20eventTarget.%20%5BHTML%5D%20Return%20false.",
           "fragmentUnique": true,
           "quoteOriginal": "Return true if all of the following are true: type is one of \"touchstart\", \"touchmove\", \"wheel\", or \"mousewheel\". [TOUCH-EVENTS] [UIEVENTS] eventTarget is a Window object, or is a node whose node document is eventTarget, or is a node whose node document’s document element is eventTarget, or is a node whose node document’s body element is eventTarget. [HTML] Return false.",
-          "recordedOn": "2026-12-06"
+          "recordedOn": "2027-01-01"
         }
       },
-      "sectionSha256": "acbe05c662f6262f9e7a778d980b72d8134dd85fa1e429238c155712cd938d9e",
+      "sectionSha256": "5cd7d1523aad0e8e474af09df67b7c11117c46b6d9c68c80b3d345f4a3f7d2d1",
+      "sectionTitle": null
+    },
+    "dom-abortsignal-abort": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "8b358ba9b009f4ebb8eea0f9b0431b5042597c9b": {
+          "fragment": ":~:text=The%20static%20abort(reason)%20method%20steps,new%20%22AbortError%22%20DOMException.%20Return%20signal.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The static abort(reason) method steps are: Let signal be a new AbortSignal object. Set signal’s abort reason to reason if it is given; otherwise to a new \"AbortError\" DOMException. Return signal.",
+          "recordedOn": "2027-01-01"
+        }
+      },
+      "sectionSha256": "f052d0395ab4db040cab72550bc636397c89996b872245d58ca87b6de4d043ce",
       "sectionTitle": null
     },
     "dom-abortsignal-aborted": {
@@ -107,11 +246,37 @@
           "fragment": ":~:text=The%20aborted%20getter%20steps%20are,this%20is%20aborted%3B%20otherwise%20false.",
           "fragmentUnique": true,
           "quoteOriginal": "The aborted getter steps are to return true if this is aborted; otherwise false.",
-          "recordedOn": "2026-12-06"
+          "recordedOn": "2027-01-01"
         }
       },
-      "sectionSha256": "6d09c83f543bd9779d701e224b8132b74ecac6008d9103f9b539a09b92d8a9d7",
+      "sectionSha256": "ddc14a8499a59d17af63f3a4d0f6841221ac5ee7ffe5becab7c38840b3e6ad8e",
       "sectionTitle": "Interface AbortSignal"
+    },
+    "dom-abortsignal-timeout": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "c583d48bb8bec4beea25b61069e66f92eedbab2e": {
+          "fragment": ":~:text=the%20following%20step%3A-,Queue%20a%20global%20task%20on,reference%20from%20global%20to%20signal.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Queue a global task on the timer task source given global to signal abort given signal and a new \"TimeoutError\" DOMException. For the duration of this timeout, if signal has any event listeners registered for its abort event, there must be a strong reference from global to signal.",
+          "recordedOn": "2027-01-01"
+        }
+      },
+      "sectionSha256": "93bf5fee97b02f1e6fbb97f63a01470117bd1dd3b07a21991585e807dba6befb",
+      "sectionTitle": null
+    },
+    "dom-addeventlisteneroptions-passive": {
+      "blockKind": "enclosing-section",
+      "quotes": {
+        "6d8134979e6182292d19de381d3e9e62db678c24": {
+          "fragment": "",
+          "fragmentUnique": false,
+          "quoteOriginal": "dictionary AddEventListenerOptions : EventListenerOptions { boolean passive; boolean once = false; AbortSignal signal; };",
+          "recordedOn": "2027-01-01"
+        }
+      },
+      "sectionSha256": "994fb01f87803d1d9fb2baa19e619588a35aa3a153f42e3cd5360a98351f530b",
+      "sectionTitle": "Interface EventTarget"
     },
     "dom-characterdata-data": {
       "blockKind": "algorithm",
@@ -120,10 +285,68 @@
           "fragment": ":~:text=The%20data%20getter%20steps%20are,length%2C%20and%20the%20given%20value.",
           "fragmentUnique": true,
           "quoteOriginal": "The data getter steps are to return this’s data. Its setter steps are to replace data of this with 0, this’s length, and the given value.",
-          "recordedOn": "2026-12-06"
+          "recordedOn": "2027-01-01"
         }
       },
       "sectionSha256": "ade0b3d3420120d90fc8be61bb20ff2fda0869225c29908c83cb65722d3ed5c4",
+      "sectionTitle": null
+    },
+    "dom-childnode-remove": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "696d85a6ac604cbfb04931546c1c1243c4c89c2d": {
+          "fragment": ":~:text=The%20remove()%20method%20steps%20are%3A,null%2C%20then%20return.%20Remove%20this.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The remove() method steps are: If this’s parent is null, then return. Remove this.",
+          "recordedOn": "2027-01-01"
+        }
+      },
+      "sectionSha256": "7420ddd29a5f0fe85dcb87ba545ce5c783a8fe82f5337140b5d76013c86a3953",
+      "sectionTitle": null
+    },
+    "dom-element-closest": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "d90bf59a8b09ad8cd12f15b5f99b5f9351961bee": {
+          "fragment": ":~:text=The%20closest(selectors)%20method%20steps%20are%3A,this%2C%20returns%20success%2C%20return%20element.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The closest(selectors) method steps are: Let selector be the result of parse a selector from selectors. [SELECTORS4] If selector is failure, then throw a \"SyntaxError\" DOMException. Let elements be this’s inclusive ancestors that are elements, in reverse tree order. For each element of elements: if match a selector against an element, using selector, element, and scoping root this, returns success, return element.",
+          "recordedOn": "2027-01-01"
+        }
+      },
+      "sectionSha256": "ae0f6e91dd534819ada3dd2713ca76ae1d07c611bc262212bc0a2d545f383054",
+      "sectionTitle": null
+    },
+    "dom-element-getattribute": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "c8aa099f1913b25027c163c8b1bbacbbb8d00463": {
+          "fragment": ":~:text=The%20getAttribute(qualifiedName)%20method%20steps%20are%3A,return%20null.%20Return%20attr%E2%80%99s%20value.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The getAttribute(qualifiedName) method steps are: Let attr be the result of getting an attribute given qualifiedName and this. If attr is null, return null. Return attr’s value.",
+          "recordedOn": "2027-01-01"
+        }
+      },
+      "sectionSha256": "06379cd399cd4e7cec8148d3b10b6197f3e5681242a6d72decd7b8db86de0c2d",
+      "sectionTitle": null
+    },
+    "dom-element-setattribute": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "30f0ee329989c4b22ae0a88cdaee8d152eb7c691": {
+          "fragment": ":~:text=and%20value.%20%5BTRUSTED%2DTYPES%5D-,Let%20attribute%20be%20the%20first,attribute%20to%20verifiedValue%20and%20return.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Let attribute be the first attribute in this’s attribute list whose qualified name is qualifiedName, and null otherwise. If attribute is non-null, then change attribute to verifiedValue and return.",
+          "recordedOn": "2026-12-06"
+        },
+        "7f223b4e446d4b258089758946716e6e92b09f3d": {
+          "fragment": "",
+          "fragmentUnique": false,
+          "quoteOriginal": "Let attribute be the first attribute in this’s attribute list whose qualified name is qualifiedName, and null otherwise.",
+          "recordedOn": "2027-01-01"
+        }
+      },
+      "sectionSha256": "24fcaceb85c9e645bac6a3bf7ea2da6339fc70bbd23260217bd777af45ea500e",
       "sectionTitle": null
     },
     "dom-eventtarget-dispatchevent": {
@@ -133,15 +356,86 @@
           "fragment": ":~:text=The%20dispatchEvent(event)%20method%20steps%20are%3A,of%20dispatching%20event%20to%20this.",
           "fragmentUnique": true,
           "quoteOriginal": "The dispatchEvent(event) method steps are: If event’s dispatch flag is set, or if its initialized flag is not set, then throw an \"InvalidStateError\" DOMException. Initialize event’s isTrusted attribute to false. Return the result of dispatching event to this.",
-          "recordedOn": "2026-12-06"
+          "recordedOn": "2027-01-01"
         }
       },
       "sectionSha256": "baf8c957342193a5c47b8a315ac28100a51533c1b9c62b015180f272c6d34c5a",
       "sectionTitle": null
     },
+    "dom-mutationobserver-disconnect": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "d5e4bef5bcff61d0224bca062ce9aecf94be4305": {
+          "fragment": ":~:text=method%20steps%20are%3A-,For%20each%20node%20of%20this%E2%80%99s,list.%20Empty%20this%E2%80%99s%20record%20queue.",
+          "fragmentUnique": true,
+          "quoteOriginal": "For each node of this’s node list: remove any registered observer from node’s registered observer list for which this is the observer. Remove transient registered observers for this. Empty this’s node list. Empty this’s record queue.",
+          "recordedOn": "2027-01-01"
+        }
+      },
+      "sectionSha256": "0dc40108bd85e9bd6b0ec2a53f1d2d4b6cf4ed542decd1b9a4b120bebc87fc6d",
+      "sectionTitle": null
+    },
+    "dom-mutationobserver-observe": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "24d0c37cccbe99ff7488531550a0ec083cde5f9d": {
+          "fragment": ":~:text=If%20either%20options%5B%22attributeOldValue%22%5D%20or%20options%5B%22attributeFilter%22%5D,true%2C%20then%20throw%20a%20TypeError.",
+          "fragmentUnique": true,
+          "quoteOriginal": "If either options[\"attributeOldValue\"] or options[\"attributeFilter\"] exists, and options[\"attributes\"] does not exist, then set options[\"attributes\"] to true. If options[\"characterDataOldValue\"] exists and options[\"characterData\"] does not exist, then set options[\"characterData\"] to true. If none of options[\"childList\"], options[\"attributes\"], and options[\"characterData\"] is true, then throw a TypeError.",
+          "recordedOn": "2027-01-01"
+        }
+      },
+      "sectionSha256": "aebdd63aadb4b896eb07ee478f6d39b0b5fd14d277839b024be0afd05d8fe86f",
+      "sectionTitle": null
+    },
+    "dom-mutationobserver-takerecords": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "da431db619599cb27b58be70c58d77f6f512c7d5": {
+          "fragment": ":~:text=The%20takeRecords()%20method%20steps%20are%3A,this%E2%80%99s%20record%20queue.%20Return%20records.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The takeRecords() method steps are: Let records be a clone of this’s record queue. Empty this’s record queue. Return records.",
+          "recordedOn": "2027-01-01"
+        }
+      },
+      "sectionSha256": "779e2e941d28bf4758794ae32946a09e22cb5e2fd8b424de4882aee18bf15218",
+      "sectionTitle": null
+    },
+    "dom-node-childnodes": {
+      "blockKind": "enclosing-section",
+      "quotes": {
+        "3b3f41c355ec38dd2f7fe31f5a5ab5852f8d2c30": {
+          "fragment": ":~:text=The%20childNodes%20getter%20steps%20are,to%20return%20this%E2%80%99s%20first%20child.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The childNodes getter steps are to return a NodeList rooted at this matching only children. The firstChild getter steps are to return this’s first child.",
+          "recordedOn": "2027-01-01"
+        }
+      },
+      "sectionSha256": "f5ca3b8ba214f7a879228577e4fc48db750490f43fc5fc681f58e5aedc3dae8a",
+      "sectionTitle": "Interface Node"
+    },
+    "dom-node-insertbefore": {
+      "blockKind": "enclosing-section",
+      "quotes": {
+        "1c7add0d35acfe192b48203e2cbf685c6bce8374": {
+          "fragment": ":~:text=The%20insertBefore(node%2C%20child)%20method%20steps,node%20into%20this%20before%20child.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The insertBefore(node, child) method steps are to return the result of pre-inserting node into this before child.",
+          "recordedOn": "2027-01-01"
+        }
+      },
+      "sectionSha256": "f5ca3b8ba214f7a879228577e4fc48db750490f43fc5fc681f58e5aedc3dae8a",
+      "sectionTitle": "Interface Node"
+    },
     "dom-node-textcontent": {
       "blockKind": "enclosing-section",
       "quotes": {
+        "0b4721f3fe4915858eb99834fcb0b57de393adcd": {
+          "fragment": ":~:text=To%20string%20replace%20all%20with,node%20given%20parent%E2%80%99s%20node%20document",
+          "fragmentUnique": true,
+          "quoteOriginal": "To string replace all with string (a string) within parent (a node): Let node be null. If string is not the empty string, then set node to the result of creating a text node given parent’s node document",
+          "recordedOn": "2027-01-01"
+        },
         "a712e8869b82e24642e28c00d12eebd0acee70e9": {
           "fragment": ":~:text=To%20string%20replace%20all%20with,all%20with%20node%20within%20parent.",
           "fragmentUnique": true,
@@ -149,12 +443,63 @@
           "recordedOn": "2026-12-06"
         }
       },
-      "sectionSha256": "539d983498dc435a4c33174886069533b0140b13078d9b80ebe353b47764b659",
+      "sectionSha256": "f5ca3b8ba214f7a879228577e4fc48db750490f43fc5fc681f58e5aedc3dae8a",
+      "sectionTitle": "Interface Node"
+    },
+    "dom-text-text": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "52b7d349d5394c9a2f1d097805a32119015060d9": {
+          "fragment": ":~:text=The%20new%20Text(data)%20constructor%20steps,current%20global%20object%E2%80%99s%20associated%20Document.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The new Text(data) constructor steps are to set this’s data to data and this’s node document to current global object’s associated Document.",
+          "recordedOn": "2027-01-01"
+        }
+      },
+      "sectionSha256": "fd62e774821771ee8ce74abba48f7ec12aab311ed0479851d5cb3ee80275f3a2",
+      "sectionTitle": null
+    },
+    "interface-mutationrecord": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "9e06b460aea237d87ce076ab6b4a136997a8f8e0": {
+          "fragment": ":~:text=The%20type%2C%20target%2C%20addedNodes%2C%20removedNodes%2C,values%20they%20were%20initialized%20to.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The type, target, addedNodes, removedNodes, previousSibling, nextSibling, attributeName, attributeNamespace, and oldValue attributes must return the values they were initialized to.",
+          "recordedOn": "2027-01-01"
+        }
+      },
+      "sectionSha256": "afd5b36bc42f0ab14146c9424db5257661338f69ad1bd47725f34e3ea24825d6",
+      "sectionTitle": "Interface MutationRecord"
+    },
+    "interface-node": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "377f3e7ac1ee9331d290b02b933d07c6f93bfdee": {
+          "fragment": ":~:text=A%20node%E2%80%99s%20get%20the%20parent,is%20assigned%3B%20otherwise%20node%E2%80%99s%20parent.",
+          "fragmentUnique": true,
+          "quoteOriginal": "A node’s get the parent algorithm, given event, returns the node’s assigned slot, if node is assigned; otherwise node’s parent.",
+          "recordedOn": "2027-01-01"
+        },
+        "48401d1ef845550c4e43a563d8b2065369be36d1": {
+          "fragment": ":~:text=A%20node%E2%80%99s%20get%20the%20parent,is%20assigned%3B%20otherwise%20node%E2%80%99s%20parent.",
+          "fragmentUnique": true,
+          "quoteOriginal": "A node’s get the parent algorithm, given an event, returns the node’s assigned slot, if node is assigned; otherwise node’s parent.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "f5ca3b8ba214f7a879228577e4fc48db750490f43fc5fc681f58e5aedc3dae8a",
       "sectionTitle": "Interface Node"
     },
     "interface-shadowroot": {
       "blockKind": "heading-section",
       "quotes": {
+        "3433d4a8765278fd04ae3e9746b1ccb9a8afaf01": {
+          "fragment": ":~:text=A%20shadow%20root%E2%80%99s%20get%20the,target%3B%20otherwise%20shadow%20root%E2%80%99s%20host.",
+          "fragmentUnique": true,
+          "quoteOriginal": "A shadow root’s get the parent algorithm, given event, returns null if event’s composed flag is unset and shadow root is the root of event’s path’s first event path item’s invocation target; otherwise shadow root’s host.",
+          "recordedOn": "2027-01-01"
+        },
         "514217e2cd8cc902bd5b1efcf5da4d1bfebb6f61": {
           "fragment": ":~:text=A%20shadow%20root%E2%80%99s%20get%20the,target%3B%20otherwise%20shadow%20root%E2%80%99s%20host.",
           "fragmentUnique": true,
@@ -162,12 +507,102 @@
           "recordedOn": "2026-12-06"
         }
       },
-      "sectionSha256": "633e9890d177cc3a111d83a0653d0061d9ce1090f165647180c472b960084ae8",
+      "sectionSha256": "f654c51ee4bdb498d0d069b035ce913d3c5488ef9cf1e74996800e5538ec693c",
       "sectionTitle": "Interface ShadowRoot"
+    },
+    "notify-mutation-observers": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "d60a417aaa5602193011aeed52d34f43f63e3d01": {
+          "fragment": ":~:text=For%20each%20mo%20of%20notifyList%3A,with%20callback%20this%20value%20mo.",
+          "fragmentUnique": true,
+          "quoteOriginal": "For each mo of notifyList: Let records be a clone of mo’s record queue. Empty mo’s record queue. Remove transient registered observers for mo. If records is not empty, then invoke mo’s callback with « records, mo » and \"report\", and with callback this value mo.",
+          "recordedOn": "2027-01-01"
+        }
+      },
+      "sectionSha256": "8e5e07b0afecea982177c93636e0c1e645c291514e132526078a5bb955a7e903",
+      "sectionTitle": null
+    },
+    "observing-event-listeners": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "9d98c5880d8ed6b3e0fb6b4a1fb7b530bf99f166": {
+          "fragment": ":~:text=For%20example%2C%20non%2Dpassive%20TouchEvent%20listeners,calls%20to%20preventDefault()%20are%20ignored).",
+          "fragmentUnique": true,
+          "quoteOriginal": "For example, non-passive TouchEvent listeners must block scrolling, but if all listeners are passive then scrolling can be allowed to start in parallel by making the TouchEvent uncancelable (so that calls to preventDefault() are ignored).",
+          "recordedOn": "2027-01-01"
+        }
+      },
+      "sectionSha256": "24689970ca8df97c60f47b7275476da4c3176880a6b1121d8fd4d40b57c0aa13",
+      "sectionTitle": "Observing event listeners"
+    },
+    "queue-a-mutation-observer-compound-microtask": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "2c88a488573504610772d3a625d3dae65352160f": {
+          "fragment": ":~:text=If%20the%20surrounding%20agent%E2%80%99s%20mutation,microtask%20to%20notify%20mutation%20observers.",
+          "fragmentUnique": true,
+          "quoteOriginal": "If the surrounding agent’s mutation observer microtask queued is true, then return. Set the surrounding agent’s mutation observer microtask queued to true. Queue a microtask to notify mutation observers.",
+          "recordedOn": "2027-01-01"
+        }
+      },
+      "sectionSha256": "1208ee13a1a1f8562ef18a43f4bd1ed97279bdbb9c11621b3e88e64493f6cf28",
+      "sectionTitle": null
+    },
+    "queue-a-mutation-record": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "447dce2c49dce621ae443f5162967e99c8493092": {
+          "fragment": ":~:text=If%20none%20of%20the%20following,and%20options%5B%22childList%22%5D%20is%20false%20then%3A",
+          "fragmentUnique": true,
+          "quoteOriginal": "If none of the following are true node is not target and options[\"subtree\"] is false type is \"attributes\" and options[\"attributes\"] either does not exist or is false type is \"attributes\", options[\"attributeFilter\"] exists, and options[\"attributeFilter\"] does not contain name or namespace is non-null type is \"characterData\" and options[\"characterData\"] either does not exist or is false type is \"childList\" and options[\"childList\"] is false then:",
+          "recordedOn": "2027-01-01"
+        }
+      },
+      "sectionSha256": "ad95025583f8af5f5ee19f964effb4a7255bf69864cc0d2945b9aa290207885d",
+      "sectionTitle": null
+    },
+    "queue-a-tree-mutation-record": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "16a66070e814b7d62085f662fef3dfc0b6f2a7fd": {
+          "fragment": ":~:text=To%20queue%20a%20tree%20mutation,or%20removedNodes%20is%20not%20empty.",
+          "fragmentUnique": true,
+          "quoteOriginal": "To queue a tree mutation record for target given addedNodes, removedNodes, previousSibling, and nextSibling: Assert: either addedNodes or removedNodes is not empty.",
+          "recordedOn": "2027-01-01"
+        },
+        "83c078ab080d57e1f2ed78a42659d0c5dda0c2cc": {
+          "fragment": ":~:text=To%20queue%20a%20tree%20mutation,addedNodes%2C%20removedNodes%2C%20previousSibling%2C%20and%20nextSibling.",
+          "fragmentUnique": true,
+          "quoteOriginal": "To queue a tree mutation record for target with addedNodes, removedNodes, previousSibling, and nextSibling: Assert: either addedNodes or removedNodes is not empty. Queue a mutation record of \"childList\" for target with null, null, null, addedNodes, removedNodes, previousSibling, and nextSibling.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "8c50a6482fb5bac994729cda5266d59b48110ad262c070fd787386151ce0ab53",
+      "sectionTitle": null
+    },
+    "remove-an-event-listener": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "0d695d2c4d492083530f41c132bf989450dab45a": {
+          "fragment": ":~:text=Set%20listener%E2%80%99s%20removed%20to%20true,from%20eventTarget%E2%80%99s%20event%20listener%20list.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Set listener’s removed to true and remove listener from eventTarget’s event listener list.",
+          "recordedOn": "2027-01-01"
+        }
+      },
+      "sectionSha256": "2db7fedfff738dd5fad00bf215f1abc969d0ad451d6caf46db09e78c17de8ced",
+      "sectionTitle": null
     },
     "set-the-canceled-flag": {
       "blockKind": "enclosing-section",
       "quotes": {
+        "8e05804a1fd0f55c4df5dcf986282c433125c678": {
+          "fragment": ":~:text=To%20set%20the%20canceled%20flag%2C,passive%20listener%20flag%20is%20unset",
+          "fragmentUnique": true,
+          "quoteOriginal": "To set the canceled flag, given event (an event), if event’s cancelable attribute value is true and event’s in passive listener flag is unset",
+          "recordedOn": "2027-01-01"
+        },
         "f9e8a37d9401951b87ea5f07cb857889aec9d610": {
           "fragment": ":~:text=To%20set%20the%20canceled%20flag%2C,flag%2C%20and%20do%20nothing%20otherwise.",
           "fragmentUnique": true,
@@ -175,7 +610,7 @@
           "recordedOn": "2026-12-06"
         }
       },
-      "sectionSha256": "9ac13253ac66fbc49e9058a9243c28a257eb6a35b87b029697d5d2d5fc554bc3",
+      "sectionSha256": "729fd859762af852444cbf3007050f870f290cc0e7c206ea78379ec7bd633feb",
       "sectionTitle": "Interface Event"
     }
   },

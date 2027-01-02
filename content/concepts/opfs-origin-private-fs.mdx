@@ -2,7 +2,7 @@
 id: opfs-origin-private-fs
 title: Origin Private File System (OPFS)
 domain: web-apis
-summary_tldr: "Origin-sandboxed virtual file system backed by raw OS files, offering synchronous in-place byte-range I/O inside Dedicated Workers."
+summary_tldr: "Origin-sandboxed virtual file system exposing synchronous in-place byte-range I/O via FileSystemSyncAccessHandle in dedicated workers."
 relations:
   - target_id: dedicated-web-workers
     type: requires
@@ -13,8 +13,8 @@ relations:
 sources:
   - "https://developer.mozilla.org/en-US/docs/Web/API/File_System_API/Origin_private_file_system"
   - "https://fs.spec.whatwg.org/"
-last_verified_at: "2026-11-15"
-proof_status: unverified
+last_verified_at: "2027-01-01"
+proof_status: proven
 keywords:
   - "OPFS"
   - "FileSystemSyncAccessHandle"
@@ -25,41 +25,42 @@ web_feature_id: origin-private-file-system
 
 ## TL;DR
 
-The Origin Private File System (OPFS) gives each origin a hidden, sandboxed directory on disk without user permission prompts. Inside a Dedicated Worker, `createSyncAccessHandle()` unlocks synchronous, in-place byte-range reads and writes at near-native speed.
+<C id="opfs-origin-private-fs/sync-access-handle-dedicated-worker-only">`FileSystemSyncAccessHandle` is exposed only inside dedicated workers in secure contexts.</C> <Support webFeature="origin-private-file-system" variant="sentence" />
 
 ## Interactive Lab
 
-Compare IndexedDB blob transactions against OPFS `FileSystemSyncAccessHandle` byte-range writes.
+<Experiment id="opfs-worker-sync-access-handle" />
 
 ## Under the Hood
 
-If [IndexedDB](/concepts/indexeddb-transactions-quotas) is a notary public stamping every envelope, OPFS is a raw file descriptor handed directly to your [Dedicated Web Worker](/concepts/dedicated-web-workers).
+1. **Worker Exposure & State**: <C id="opfs-origin-private-fs/worker-sync-access-handle-rw">`FileSystemSyncAccessHandle` and `createSyncAccessHandle` exist on `DedicatedWorkerGlobalScope` and are absent on `Window`.</C> <C id="opfs-origin-private-fs/sync-access-handle-initial-state-open">A newly opened handle starts in the `open` state.</C> <C id="opfs-origin-private-fs/sync-access-handle-cursor-initialization">Its internal position cursor begins at byte offset `0`.</C> <C id="opfs-origin-private-fs/sync-access-handle-advances-cursor-on-write">Sequential writes without explicit offsets advance that cursor automatically.</C>
+2. **Reads, Writes & Quota**: <C id="opfs-origin-private-fs/sync-access-handle-closed-throws-invalid-state">Reading from a closed handle throws `InvalidStateError`.</C> <C id="opfs-origin-private-fs/sync-access-handle-read-beyond-size-returns-zero">Reading past EOF moves the cursor to the file size and returns `0`.</C> <C id="opfs-origin-private-fs/sync-access-handle-write-extends-with-null-bytes">Writes beyond EOF zero-fill the gap with `0x00` bytes.</C> <C id="opfs-origin-private-fs/sync-access-handle-write-quota-exceeded-throws">Exceeding available quota during a handle write throws `QuotaExceededError`.</C>
+3. **Writable Streams**: <C id="opfs-origin-private-fs/writable-stream-write-null-padding">Writing past buffer length on `FileSystemWritableFileStream` pads the gap with `0x00` bytes.</C> <C id="opfs-origin-private-fs/writable-stream-truncate-requires-size">Calling `truncate` without a `size` field rejects with `TypeError`.</C> <C id="opfs-origin-private-fs/writable-stream-truncate-quota-exceeded-unmodified">A `truncate` that exceeds quota fails with `QuotaExceededError` without modifying the buffer.</C>
+4. **Browser Support**: <Support feature="api.FileSystemFileHandle.createSyncAccessHandle" variant="sentence" /> <Support feature="api.FileSystemSyncAccessHandle.flush.sync_version" variant="sentence" /> <Support feature="api.FileSystemSyncAccessHandle.close.sync_version" variant="sentence" />
 
-1. **Private Root**: `navigator.storage.getDirectory()` returns a `FileSystemDirectoryHandle` invisible to the user's OS file picker.
-2. **Exclusive Sync Handle**: Calling `fileHandle.createSyncAccessHandle()` in a worker acquires an exclusive lock and exposes `read(buf, { at })` and `write(buf, { at })`.
-3. **Zero Serialization**: Bytes move straight from a Wasm linear memory `Uint8Array` to the OS file buffer without `structuredClone` or transaction wrappers.
+<SpecQuote claim="opfs-origin-private-fs/sync-access-handle-dedicated-worker-only" />
 
 ```js
-// Inside a Dedicated Worker
 const root = await navigator.storage.getDirectory();
 const file = await root.getFileHandle('db.sqlite', { create: true });
-const access = await file.createSyncAccessHandle();
-
-const page = new Uint8Array(4096);
-access.read(page, { at: 0 });
-access.write(page, { at: 4096 });
-access.flush();
-access.close();
+const handle = await file.createSyncAccessHandle();
+handle.write(new Uint8Array([1, 2, 3, 4]), { at: 0 });
+handle.flush();
+handle.close();
 ```
 
 ## Problem Genealogy
 
-- **2011 (FileSystem API, Chrome-only)**: Deprecated non-standard sandboxed filesystem never adopted by Firefox or Safari.
-- **2020 (File System Access API)**: Standardized `FileSystemFileHandle` for user-chosen files, plus the origin-private branch.
-- **2022+ (`FileSystemSyncAccessHandle`)**: Added synchronous worker I/O, unlocking production SQLite, DuckDB, and video editors in Wasm.
+<C id="opfs-origin-private-fs/sync-access-handle-dedicated-worker-only">`FileSystemSyncAccessHandle` is exclusively exposed to `DedicatedWorker` environments in secure contexts.</C>
 
 ## Production Pitfalls
 
-- **Multi-tab lock contention**: `createSyncAccessHandle()` throws `NoModificationAllowedError` if another tab holds the file lock; wrap access in `navigator.locks.request()`.
-- **Forgetting `flush()` and `close()`**: Buffered writes may vanish on sudden tab termination, and unclosed handles block future workers from opening the file.
-- **When not to use OPFS**: For small key-value settings or indexed JSON queries, IndexedDB avoids manual byte-offset management and exclusive file locking.
+<Advice>
+Always call `flush()` and `close()`, coordinate multi-tab access with Web Locks, and review [Dedicated Web Workers](/concepts/dedicated-web-workers) and [IndexedDB](/concepts/indexeddb-transactions-quotas).
+</Advice>
+
+### When not to use
+
+<Advice>
+Prefer IndexedDB for small key-value settings or indexed structured records.
+</Advice>

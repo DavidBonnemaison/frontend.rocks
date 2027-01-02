@@ -2,14 +2,100 @@
   "pageId": "paint-rasterization",
   "claims": [
     {
-      "id": "paint-rasterization/spec-renderingng-architecture-paint-raster-1",
+      "id": "paint-rasterization/update-rendering-marks-paint-timing",
       "type": "normative",
-      "statement": "Paint walks the layout tree in stacking order to produce a list of display items, which rasterization then converts into bitmap tiles on worker threads.",
+      "statement": "During the event loop's update-the-rendering step, the user agent marks paint timing and updates the rendering of each eligible document.",
       "proof": {
         "kind": "spec-quote",
-        "url": "https://developer.chrome.com/docs/chromium/renderingng-architecture",
-        "anchor": "__unanchored__",
-        "quote": "Paint walks the layout tree in stacking order to produce a list of display items, which rasterization then converts into bitmap tiles on worker threads."
+        "url": "https://html.spec.whatwg.org/multipage/webappapis.html",
+        "anchor": "update-the-rendering",
+        "quote": "For each doc of docs, mark paint timing for doc. For each doc of docs, update the rendering or user interface of doc and its node navigable to reflect the current state."
+      }
+    },
+    {
+      "id": "paint-rasterization/paint-containment-clips-overflow",
+      "type": "normative",
+      "statement": "Paint containment clips all element contents, including ink and scrollable overflow, to the paint containment box's overflow clip edge with corner clipping.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-contain-2/",
+        "anchor": "containment-paint",
+        "quote": "The contents of the element including any ink or scrollable overflow must be clipped to the overflow clip edge of the paint containment box, taking corner clipping into account."
+      }
+    },
+    {
+      "id": "paint-rasterization/paint-containment-stacking-and-cb",
+      "type": "normative",
+      "statement": "A paint containment box establishes absolute and fixed positioning containing blocks and creates a stacking context.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-contain-2/",
+        "anchor": "containment-paint",
+        "quote": "The paint containment box establishes an absolute positioning containing block and a fixed positioning containing block. The paint containment box creates a stacking context."
+      }
+    },
+    {
+      "id": "paint-rasterization/will-change-only-stacking-and-cb",
+      "type": "normative",
+      "statement": "Beyond creating stacking contexts and containing blocks for matching hinted properties, will-change has no direct effect on its element.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-will-change-1/",
+        "anchor": "will-change",
+        "quote": "The will-change property has no direct effect on the element it is specified on, beyond the creation of stacking contexts and containing blocks as specified above."
+      }
+    },
+    {
+      "id": "paint-rasterization/contain-paint-clips-and-traps-fixed",
+      "type": "observable",
+      "statement": "Across Chromium, Firefox, and WebKit, contain: paint clips overflowing descendants at the padding edge, anchors position: fixed descendants to the host box, and traps high-z-index children behind sibling headers.",
+      "scope": {
+        "engines": [
+          "chromium",
+          "firefox",
+          "webkit"
+        ]
+      },
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "paint-containment-clipping-boundary",
+        "expectKeys": [
+          "paint-containment-boundary"
+        ]
+      }
+    },
+    {
+      "id": "paint-rasterization/will-change-isolates-without-reflow",
+      "type": "observable",
+      "statement": "Across Chromium, Firefox, and WebKit, will-change: opacity and will-change: transform preserve box and sibling layout coordinates while creating a stacking context, and transform also anchors position: fixed descendants.",
+      "scope": {
+        "engines": [
+          "chromium",
+          "firefox",
+          "webkit"
+        ]
+      },
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "paint-will-change-opacity-stacking",
+        "expectKeys": [
+          "opacity-stacking-no-reflow",
+          "transform-stacking-and-fixed-no-reflow"
+        ]
+      }
+    },
+    {
+      "id": "paint-rasterization/paint-isolation-alters-clipping-and-stacking",
+      "type": "derived",
+      "statement": "Isolating paint boundaries with contain: paint or will-change alters clipping, stacking order, or fixed-position anchoring while leaving normal-flow box geometry unchanged.",
+      "proof": {
+        "kind": "derived",
+        "from": [
+          "paint-rasterization/paint-containment-clips-overflow",
+          "paint-rasterization/paint-containment-stacking-and-cb",
+          "paint-rasterization/will-change-only-stacking-and-cb"
+        ],
+        "reasoning": "Paint containment enforces overflow clipping, containing blocks, and stacking contexts, while will-change creates stacking contexts and containing blocks without other direct element effects, so paint boundaries alter compositing and clipping semantics rather than normal-flow layout."
       }
     }
   ]

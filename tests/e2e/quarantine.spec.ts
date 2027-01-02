@@ -30,11 +30,14 @@ test.describe('Quarantine: unverified pages stay reachable but are hidden from s
     await expect(page.locator('script[type="application/ld+json"]')).toHaveCount(0);
   });
 
-  test('listing pages with nothing published are noindex, the homepage is not @smoke', async ({ page }) => {
-    for (const url of ['/autopsies/', '/symptoms/', '/vs/', '/concepts/']) {
+  test('listing pages with nothing published are noindex, /concepts/ and the homepage are not @smoke', async ({ page }) => {
+    for (const url of ['/autopsies/', '/symptoms/', '/vs/']) {
       await page.goto(url, { waitUntil: 'networkidle' });
       await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
     }
+    await page.goto('/concepts/', { waitUntil: 'networkidle' });
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /\bindex\b/);
+    await expect(page.locator('meta[name="robots"]')).not.toHaveAttribute('content', /noindex/);
     await page.goto('/', { waitUntil: 'networkidle' });
     await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
   });

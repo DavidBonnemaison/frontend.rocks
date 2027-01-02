@@ -3,6 +3,90 @@
   "maturity": "living-standard",
   "schemaVersion": 2,
   "sections": {
+    "can-have-its-url-rewritten": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "7b08fdb63c391ff3609c67a532e3c0c4e7f52a71": {
+          "fragment": ":~:text=Let%20documentURL%20be%20document's%20URL.,HTTP(S)%20scheme%2C%20then%20return%20true.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Let documentURL be document's URL. If targetURL and documentURL differ in their scheme, username, password, host, or port components, then return false. If targetURL's scheme is an HTTP(S) scheme, then return true.",
+          "recordedOn": "2027-01-01"
+        },
+        "ebd5c53341ad29afab594ac86636b5282165e768": {
+          "fragment": ":~:text=A%20Document%20document%20can%20have,port%20components%2C%20then%20return%20false.",
+          "fragmentUnique": true,
+          "quoteOriginal": "A Document document can have its URL rewritten to a URL targetURL if the following algorithm returns true: Let documentURL be document's URL. If targetURL and documentURL differ in their scheme, username, password, host, or port components, then return false.",
+          "recordedOn": "2027-01-01"
+        }
+      },
+      "sectionSha256": "99f721a006e39bb9d326f1f72f01ce4ccd7f55072e0ad21fb1047722de0f4629",
+      "sectionTitle": null
+    },
+    "dom-history-pushstate": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "13630530b47f8210cd7f4fbdca33816feb479a11": {
+          "fragment": ":~:text=The%20pushState(data%2C%20unused%2C%20url)%20method,this%2C%20data%2C%20url%2C%20and%20%22push%22.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The pushState(data, unused, url) method steps are to run the shared history push/replace state steps given this, data, url, and \"push\".",
+          "recordedOn": "2027-01-01"
+        }
+      },
+      "sectionSha256": "1e5060c355ebe73e97d2cec885aa6fae9fd47eabbaa297e22565923c2bf6a076",
+      "sectionTitle": null
+    },
+    "dom-history-replacestate": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "9bc632e711975ddcaea1d678bb8bf6dc985f1dca": {
+          "fragment": ":~:text=The%20replaceState(data%2C%20unused%2C%20url)%20method,this%2C%20data%2C%20url%2C%20and%20%22replace%22.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The replaceState(data, unused, url) method steps are to run the shared history push/replace state steps given this, data, url, and \"replace\".",
+          "recordedOn": "2027-01-01"
+        }
+      },
+      "sectionSha256": "6cc84c41b033d82ad425829a71f61aee4d2fa8e0c1c948595831789dc0b16a6a",
+      "sectionTitle": null
+    },
+    "dom-history-scroll-restoration": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "3043ce22fa00593ec36f2d84cdc6827b85f184fc": {
+          "fragment": ":~:text=The%20scrollRestoration%20getter%20steps%20are%3A,history%20entry's%20scroll%20restoration%20mode.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The scrollRestoration getter steps are: If this's relevant global object's associated Document is not fully active, then throw a \"SecurityError\" DOMException. Return this's relevant global object's navigable's active session history entry's scroll restoration mode.",
+          "recordedOn": "2027-01-01"
+        }
+      },
+      "sectionSha256": "1edbc4501d609f6fb88a610c1e20308ae8e9c80309653cae5589d5a0d0f5b0be",
+      "sectionTitle": null
+    },
+    "dom-popstateevent-state": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "cd63db32e32810a9eebd931fe80aee8ecc13313b": {
+          "fragment": ":~:text=The%20state%20attribute%20must%20return,initial%20state%20of%20the%20Document.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The state attribute must return the value it was initialized to. It represents the context information for the event, or null, if the state represented is the initial state of the Document.",
+          "recordedOn": "2027-01-01"
+        }
+      },
+      "sectionSha256": "25df0400d3e11ce6d94d5b943c4b2be07a73c42072697d16bc3c6ac8f88817c1",
+      "sectionTitle": null
+    },
+    "shared-history-push/replace-state-steps": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "bc3729d093b62e8863233827aac8936fac09b9ff": {
+          "fragment": ":~:text=If%20newURL%20is%20failure%2C%20then,then%20throw%20a%20%22SecurityError%22%20DOMException.",
+          "fragmentUnique": true,
+          "quoteOriginal": "If newURL is failure, then throw a \"SecurityError\" DOMException. If document cannot have its URL rewritten to newURL, then throw a \"SecurityError\" DOMException.",
+          "recordedOn": "2027-01-01"
+        }
+      },
+      "sectionSha256": "baf471ebb012604771791add1d3308d89d9b428b4b77cf5a7b427b9b5cbfdc4f",
+      "sectionTitle": null
+    },
     "the-history-interface": {
       "blockKind": "heading-section",
       "quotes": {
@@ -11,9 +95,21 @@
           "fragmentUnique": true,
           "quoteOriginal": "The shared history push/replace state steps, given a History history, a value data, a scalar value string-or-null url, and a history handling behavior historyHandling, are: Let document be history's relevant global object's associated Document. If document is not fully active, then throw a \"SecurityError\" DOMException. Let serializedData be StructuredSerializeForStorage(data). Rethrow any exceptions.",
           "recordedOn": "2026-12-06"
+        },
+        "7b6a122c4ead2270e4aa8696c8abac0d35917542": {
+          "fragment": ":~:text=The%20pushState(data%2C%20unused%2C%20url)%20method,this%2C%20data%2C%20url%2C%20and%20%22replace%22.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The pushState(data, unused, url) method steps are to run the shared history push/replace state steps given this, data, url, and \"push\". The replaceState(data, unused, url) method steps are to run the shared history push/replace state steps given this, data, url, and \"replace\".",
+          "recordedOn": "2027-01-01"
+        },
+        "baa91b3047c841e7bc6c9079df5f5d3ee3f69bcf": {
+          "fragment": ":~:text=url%2C%20and%20%22replace%22.-,The%20shared%20history%20push%2Freplace%20state,string%20or%20null)%2C%20and%20historyHandling",
+          "fragmentUnique": true,
+          "quoteOriginal": "The shared history push/replace state steps, given history (a History), data (a JavaScript value), url (a scalar value string or null), and historyHandling",
+          "recordedOn": "2027-01-01"
         }
       },
-      "sectionSha256": "5106be07255b231ab31181ab9099d1c8b6e0f9eea8990f2ad9d71a775184916d",
+      "sectionSha256": "b8497614b13a814b3b96b7c34e9ccd663ddc8ab7326ded0caa3ccbb4fc95cddb",
       "sectionTitle": "The History interface"
     }
   },

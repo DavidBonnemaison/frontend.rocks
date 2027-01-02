@@ -53,7 +53,7 @@
         "kind": "spec-quote",
         "url": "https://dom.spec.whatwg.org/",
         "anchor": "set-the-canceled-flag",
-        "quote": "To set the canceled flag, given an event event, if event's cancelable attribute value is true and event's in passive listener flag is unset, then set event's canceled flag, and do nothing otherwise."
+        "quote": "To set the canceled flag, given event (an event), if event\u2019s cancelable attribute value is true and event\u2019s in passive listener flag is unset"
       }
     },
     {
@@ -75,7 +75,7 @@
         "kind": "spec-quote",
         "url": "https://dom.spec.whatwg.org/",
         "anchor": "interface-shadowroot",
-        "quote": "A shadow root's get the parent algorithm, given an event, returns null if event's composed flag is unset and shadow root is the root of event's path's first event path item's invocation target; otherwise shadow root's host."
+        "quote": "A shadow root\u2019s get the parent algorithm, given event, returns null if event\u2019s composed flag is unset and shadow root is the root of event\u2019s path\u2019s first event path item\u2019s invocation target; otherwise shadow root\u2019s host."
       }
     },
     {

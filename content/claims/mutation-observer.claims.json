@@ -2,14 +2,134 @@
   "pageId": "mutation-observer",
   "claims": [
     {
-      "id": "mutation-observer/spec-4-3-mutation-observers-1",
+      "id": "mutation-observer/queue-mutation-observer-microtask",
       "type": "normative",
-      "statement": "Queue a mutation observer microtask to notify each registered observer of its queued MutationRecord list.",
+      "statement": "Queuing a mutation observer microtask returns immediately if the agent's mutation observer microtask queued flag is true; otherwise it sets the flag to true and queues a microtask to notify mutation observers.",
       "proof": {
         "kind": "spec-quote",
         "url": "https://dom.spec.whatwg.org/",
-        "anchor": "mutation-observers",
-        "quote": "Queue a mutation observer microtask to notify each registered observer of its queued MutationRecord list."
+        "anchor": "queue-a-mutation-observer-compound-microtask",
+        "quote": "If the surrounding agent's mutation observer microtask queued is true, then return. Set the surrounding agent's mutation observer microtask queued to true. Queue a microtask to notify mutation observers."
+      }
+    },
+    {
+      "id": "mutation-observer/notify-mutation-observers-batch",
+      "type": "normative",
+      "statement": "When notifying mutation observers, each pending observer clones and empties its record queue, removes transient registered observers, and invokes its callback with the cloned records if non-empty.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://dom.spec.whatwg.org/",
+        "anchor": "notify-mutation-observers",
+        "quote": "For each mo of notifyList: Let records be a clone of mo's record queue. Empty mo's record queue. Remove transient registered observers for mo. If records is not empty, then invoke mo's callback with « records, mo » and \"report\", and with callback this value mo."
+      }
+    },
+    {
+      "id": "mutation-observer/observe-requires-mutation-type",
+      "type": "normative",
+      "statement": "observe(target, options) defaults attributes or characterData when attributeOldValue, attributeFilter, or characterDataOldValue is present, and throws a TypeError if childList, attributes, and characterData are all false.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://dom.spec.whatwg.org/",
+        "anchor": "dom-mutationobserver-observe",
+        "quote": "If either options[\"attributeOldValue\"] or options[\"attributeFilter\"] exists, and options[\"attributes\"] does not exist, then set options[\"attributes\"] to true. If options[\"characterDataOldValue\"] exists and options[\"characterData\"] does not exist, then set options[\"characterData\"] to true. If none of options[\"childList\"], options[\"attributes\"], and options[\"characterData\"] is true, then throw a TypeError."
+      }
+    },
+    {
+      "id": "mutation-observer/queue-mutation-record-filters",
+      "type": "normative",
+      "statement": "Queuing a mutation record skips an observer if node is not target with subtree false, if the matching option (attributes, characterData, childList) is unset or false, or if attributeFilter excludes the attribute name.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://dom.spec.whatwg.org/",
+        "anchor": "queue-a-mutation-record",
+        "quote": "If none of the following are true node is not target and options[\"subtree\"] is false type is \"attributes\" and options[\"attributes\"] either does not exist or is false type is \"attributes\", options[\"attributeFilter\"] exists, and options[\"attributeFilter\"] does not contain name or namespace is non-null type is \"characterData\" and options[\"characterData\"] either does not exist or is false type is \"childList\" and options[\"childList\"] is false then:"
+      }
+    },
+    {
+      "id": "mutation-observer/mutation-record-fields",
+      "type": "normative",
+      "statement": "Each MutationRecord exposes initialized read-only attributes: type, target, addedNodes, removedNodes, previousSibling, nextSibling, attributeName, attributeNamespace, and oldValue.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://dom.spec.whatwg.org/",
+        "anchor": "interface-mutationrecord",
+        "quote": "The type, target, addedNodes, removedNodes, previousSibling, nextSibling, attributeName, attributeNamespace, and oldValue attributes must return the values they were initialized to."
+      }
+    },
+    {
+      "id": "mutation-observer/disconnect-clears-targets-and-queue",
+      "type": "normative",
+      "statement": "Calling disconnect() removes this observer from every observed node's registered observer list, removes its transient registered observers, empties its node list, and empties its record queue.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://dom.spec.whatwg.org/",
+        "anchor": "dom-mutationobserver-disconnect",
+        "quote": "For each node of this's node list: remove any registered observer from node's registered observer list for which this is the observer. Remove transient registered observers for this. Empty this's node list. Empty this's record queue."
+      }
+    },
+    {
+      "id": "mutation-observer/takerecords-drains-queue",
+      "type": "normative",
+      "statement": "Calling takeRecords() clones the observer's record queue, empties the queue, and returns the cloned MutationRecord array.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://dom.spec.whatwg.org/",
+        "anchor": "dom-mutationobserver-takerecords",
+        "quote": "The takeRecords() method steps are: Let records be a clone of this's record queue. Empty this's record queue. Return records."
+      }
+    },
+    {
+      "id": "mutation-observer/microtask-batching-and-takerecords",
+      "type": "observable",
+      "statement": "Across Chromium, Firefox, and WebKit, synchronous childList edits trigger one callback with all MutationRecords in a microtask before setTimeout(0), whereas takeRecords() drains them synchronously so the callback skips.",
+      "scope": {
+        "engines": [
+          "chromium",
+          "firefox",
+          "webkit"
+        ]
+      },
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "mutation-observer-microtask-batching",
+        "expectKeys": [
+          "batch-3-mutations",
+          "batch-6-mutations"
+        ]
+      }
+    },
+    {
+      "id": "mutation-observer/disconnect-drops-pending-records",
+      "type": "observable",
+      "statement": "Across Chromium, Firefox, and WebKit, calling disconnect() synchronously after attribute mutations clears pending records so the callback runs 0 times, whereas staying connected delivers every queued MutationRecord.",
+      "scope": {
+        "engines": [
+          "chromium",
+          "firefox",
+          "webkit"
+        ]
+      },
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "mutation-observer-disconnect-drops-pending",
+        "expectKeys": [
+          "disconnect-after-2-writes",
+          "disconnect-after-4-writes"
+        ]
+      }
+    },
+    {
+      "id": "mutation-observer/draining-or-disconnecting-suppresses-callback",
+      "type": "derived",
+      "statement": "Calling takeRecords() or disconnect() before the microtask checkpoint empties the observer's record queue, so notify mutation observers skips invoking the callback unless new mutations queue records afterward.",
+      "proof": {
+        "kind": "derived",
+        "from": [
+          "mutation-observer/notify-mutation-observers-batch",
+          "mutation-observer/disconnect-clears-targets-and-queue",
+          "mutation-observer/takerecords-drains-queue"
+        ],
+        "reasoning": "When notify mutation observers runs in the microtask, it clones the observer's record queue and invokes the callback only if records is not empty. Because disconnect() and takeRecords() both empty the observer's record queue synchronously, calling either before the microtask checkpoint leaves the queue empty so the callback is skipped unless later mutations queue new records."
       }
     }
   ]

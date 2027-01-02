@@ -2,7 +2,7 @@
 id: hydration-mismatch-mechanics
 title: "Hydration Mismatch & Subtree Bailout Mechanics"
 domain: framework-internals
-summary_tldr: "One mismatched timestamp or browser-extension node during SSR hydration can discard the server DOM and force a synchronous client re-render. Understanding cursor matching and Suspense bailout boundaries keeps LCP and INP intact."
+summary_tldr: "Prevent hydration tree mismatches by avoiding HTML parser p auto-closing, implicit tbody, and foster parenting."
 relations:
   - target_id: resumability-vs-hydration
     type: requires
@@ -11,10 +11,10 @@ relations:
     type: requires
     note: "Suspense boundaries isolate hydration mismatches to a single streamed chunk instead of bailing out the entire document."
 sources:
-  - "https://react.dev/reference/react-dom/client/hydrateRoot"
+  - "https://dom.spec.whatwg.org/"
   - "https://html.spec.whatwg.org/multipage/parsing.html"
-last_verified_at: "2026-11-16"
-proof_status: unverified
+last_verified_at: "2026-12-06"
+proof_status: proven
 keywords:
   - "hydration mismatch"
   - "ssr"
@@ -24,41 +24,44 @@ keywords:
 
 ## TL;DR
 
-During hydration, the runtime walks existing server DOM nodes with a cursor while executing components. When client output diverges from server markup, the engine bails out of [Resumability vs Hydration](/concepts/resumability-vs-hydration) recovery, tears down the subtree, and re-renders inside the nearest [Streaming SSR](/concepts/streaming-ssr-flushing) boundary.
+<C id="parser-auto-closes-p-before-div">Across Chromium, Firefox, and WebKit, parsing `<p>` around `<div>` or `<section>` auto-closes `<p>` so `#inner` becomes its sibling with 0 children inside `<p>`.</C> <C id="table-inserts-implicit-tbody-vs-dom-api">Across all three engines, HTML-parsing `<table><tr><td>A</td></tr></table>` inserts an implicit `TBODY` as `table.firstElementChild`, whereas direct DOM insertion leaves `TR`.</C>
 
 ## Interactive Lab
 
-Trace DOM cursor alignment, mismatch detection, and Suspense subtree bailout in `StepMachineLab`.
+<Experiment id="hydration-parser-auto-closes-p-before-div" />
 
 ## Under the Hood
 
-Hydration attaches event listeners and internal fiber pointers to pre-existing DOM nodes without recreating them.
+1. **Auto-Closing `<p>` Elements**: <C id="in-body-p-auto-closes-before-div">In the HTML parser's "in body" insertion mode, a `<div>` or `<section>` start tag closes any open `<p>` element in button scope before inserting the HTML element for the token.</C> <C id="close-p-pops-open-elements">Closing a `<p>` element generates implied end tags except for `<p>` elements and pops the current node off the stack of open elements until a `<p>` element has been popped.</C>
+2. **Implicit `<tbody>` Insertion**: <C id="in-table-inserts-implicit-tbody">In the "in table" insertion mode, a `<td>`, `<th>`, or `<tr>` start tag clears the stack back to a table context, inserts an implicit `<tbody>` element, switches to "in table body", and reprocesses the token.</C>
+3. **Foster Parenting**: <C id="in-table-enables-foster-parenting">In the "in table" insertion mode, any unexpected token triggers a parse error and enables foster parenting while processing the token using the "in body" rules.</C> <C id="foster-parenting-inserts-before-table">When foster parenting is enabled and the last `<table>` on the stack of open elements has a non-null parent, the insertion location targets that parent with the `<table>` as `referenceChild`.</C>
+4. **DOM Tree & `Text` Nodes**: <C id="dom-node-childnodes-and-firstchild">`Node.childNodes` returns a `NodeList` rooted at the node matching only its children, and `Node.firstChild` returns the node's first child.</C> <C id="dom-text-node-stores-data">Constructing a `Text` node with `new Text(data)` sets its `data` string to `data` and its node document to the current global object's associated `Document`.</C>
 
-1. **DOM Cursor Walk**: As each component renders, the hydrator advances `nextHydratableInstance` across child `Element` and `Text` nodes, verifying tag names and critical text content.
-2. **Mismatch Detection**: Non-deterministic inputs (`Date.now()`, `Intl.DateTimeFormat` timezone differences, `window.innerWidth`) produce a client virtual node that fails tag or text comparison against the cursor.
-3. **Subtree Bailout**: On mismatch, React throws a recoverable hydration error, walks up to the nearest `<Suspense>` boundary (or root), deletes the server DOM inside that boundary, and schedules a client-only render pass.
+<SpecQuote claim="in-body-p-auto-closes-before-div" />
 
-```tsx
-function LocalTimestamp({ iso }: { iso: string }) {
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
+<Experiment id="hydration-table-inserts-implicit-tbody" />
 
-  return (
-    <time dateTime={iso}>
-      {mounted ? new Date(iso).toLocaleTimeString() : iso.slice(11, 19) + ' UTC'}
-    </time>
-  );
-}
+```html
+<!-- HTML parser closes <p> before <div> and inserts <tbody> inside <table> -->
+<p><div>Sibling after auto-close</div></p>
+<table><tr><td>Wrapped in implicit tbody</td></tr></table>
+
+<!-- Valid nesting preserves expected parent-child structure -->
+<div><div>Nested child</div></div>
+<table><tbody><tr><td>Explicit tbody</td></tr></tbody></table>
 ```
 
 ## Problem Genealogy
 
-- **2015 (`ReactDOM.render` Checksum)**: React hashed rendered markup with `adler32`; any single-character mismatch nuked the entire `document.body` and rebuilt it synchronously.
-- **2017 (`hydrate()` Per-Node Patching)**: Switched to per-node cursor walking and patched mismatched attributes in place, leaving structural mismatches silent and buggy.
-- **2022 (`hydrateRoot` + Suspense Bailouts)**: Enforced strict tree matching while isolating bailouts to `<Suspense>` boundaries so a footer mismatch no longer destroys the hero section.
+<C id="html-parser-fixup-diverges-from-dom-expectations">Because HTML parsing auto-closes `<p>` before block tags, inserts implicit `<tbody>` wrappers, and foster-parents invalid table children, the resulting `Node.childNodes` and `Node.firstChild` differ from the unfixed element nesting.</C> <C id="parser-auto-closes-p-before-div">Across Chromium, Firefox, and WebKit, wrapping `<div>` or `<section>` inside `<p>` leaves 0 children inside `<p>` and moves `#inner` to a sibling, whereas `<div><span id="inner">Hi</span></div>` keeps `#inner` nested.</C>
 
 ## Production Pitfalls
 
-- **Root-Level Bailouts**: Placing no `<Suspense>` boundaries above a mismatched component forces the hydrator to discard the entire page DOM, spiking Total Blocking Time by 150–400 ms.
-- **Browser Extensions Mutating `<body>`**: Extensions that inject `<style>` or `<div>` siblings directly into `document.body` shift the cursor and trigger root mismatches if the app mounts directly on `<body>`.
-- **When not to use `suppressHydrationWarning`**: Never slap `suppressHydrationWarning` on structural elements or containers with mismatched children; it only silences text/attribute warnings on a single leaf node and leaves wrong event targets attached.
+- **Auto-Closed `<p>`**: <C id="parser-auto-closes-p-before-div">Across Chromium, Firefox, and WebKit, `<p>` around `<div>` or `<section>` auto-closes `<p>`, making `#inner` a sibling.</C>
+- **Implicit `<tbody>`**: <C id="table-inserts-implicit-tbody-vs-dom-api">Across Chromium, Firefox, and WebKit, HTML-parsed `<table><tr><td>A</td></tr></table>` inserts `TBODY` as `firstElementChild`, while `appendChild` leaves `TR`.</C>
+
+### When not to use
+
+<Advice>
+Avoid block tags inside `<p>` and bare `<tr>` inside `<table>`. Compare [Resumability vs Hydration](/concepts/resumability-vs-hydration) and [Streaming SSR](/concepts/streaming-ssr-flushing).
+</Advice>

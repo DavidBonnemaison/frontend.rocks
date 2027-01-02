@@ -2,14 +2,158 @@
   "pageId": "streams-api-backpressure",
   "claims": [
     {
-      "id": "streams-api-backpressure/spec-streams-living-standard-6-queuing-strate-1",
+      "id": "streams-api-backpressure/queuing-strategy-size-backpressure-impact",
       "type": "normative",
-      "statement": "Backpressure is the mechanism by which a consumer signals to a producer to slow down when the internal queue's desiredSize drops to zero or below.",
+      "statement": "The size function of a QueuingStrategy determines backpressure manifesting through the desiredSize property on stream controllers and writers.",
       "proof": {
         "kind": "spec-quote",
         "url": "https://streams.spec.whatwg.org/",
-        "anchor": "queuing-strategies",
-        "quote": "Backpressure is the mechanism by which a consumer signals to a producer to slow down when the internal queue's desiredSize drops to zero or below."
+        "anchor": "qs-api",
+        "quote": "The result is used to determine backpressure, manifesting via the appropriate desiredSize property: either defaultController.desiredSize, byteController.desiredSize, or writer.desiredSize, depending on where the queuing strategy is being used."
+      }
+    },
+    {
+      "id": "streams-api-backpressure/queuing-strategy-size-pull-governance",
+      "type": "normative",
+      "statement": "For readable streams, the size function of the queuing strategy governs when the underlying source's pull method is called.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://streams.spec.whatwg.org/",
+        "anchor": "qs-api",
+        "quote": "For readable streams, it also governs when the underlying source's pull() method is called."
+      }
+    },
+    {
+      "id": "streams-api-backpressure/pull-callback-trigger-condition",
+      "type": "normative",
+      "statement": "Underlying source pull callbacks are invoked whenever the stream's internal queue desired size becomes positive.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://streams.spec.whatwg.org/",
+        "anchor": "ref-for-desired-size-to-fill-a-streams-internal-queue",
+        "quote": "A function that is called whenever the stream's internal queue of chunks becomes not full, i.e. whenever the queue's desired size becomes positive. Generally, it will be called repeatedly until the queue reaches its high water mark (i.e. until the desired size becomes non-positive)."
+      }
+    },
+    {
+      "id": "streams-api-backpressure/pull-repeated-invocation-requirement",
+      "type": "normative",
+      "statement": "The pull callback is only called repeatedly if it enqueues at least one chunk or fulfills a BYOB request.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://streams.spec.whatwg.org/",
+        "anchor": "ref-for-desired-size-to-fill-a-streams-internal-queue",
+        "quote": "Additionally, it will only be called repeatedly if it enqueues at least one chunk or fulfills a BYOB request; a no-op pull() implementation will not be continually called."
+      }
+    },
+    {
+      "id": "streams-api-backpressure/writable-underlying-sink-write-serialization",
+      "type": "normative",
+      "statement": "A WritableStream guarantees that its underlying sink write method will not be called until promises returned by previous calls fulfill.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://streams.spec.whatwg.org/",
+        "anchor": "example-ws-backpressure",
+        "quote": "the stream implementation guarantees that the underlying sink's write() method will not be called until any promises returned by previous calls have fulfilled!"
+      }
+    },
+    {
+      "id": "streams-api-backpressure/writable-writer-desired-size-holds-during-write",
+      "type": "normative",
+      "statement": "During the time taken for an underlying sink write promise to settle, writer.desiredSize remains at its previous value.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://streams.spec.whatwg.org/",
+        "anchor": "ref-for-desired-size-to-fill-a-streams-internal-queue⑤",
+        "quote": "That is, during the time it takes the promise to settle, writer.desiredSize will stay at its previous value, only increasing to signal the desire for more chunks once the write succeeds."
+      }
+    },
+    {
+      "id": "streams-api-backpressure/pipe-chain-backpressure-propagation",
+      "type": "normative",
+      "statement": "If any step in a pipe chain cannot accept chunks, backpressure propagates backwards until the original source slows chunk production.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://streams.spec.whatwg.org/",
+        "anchor": "backpressure",
+        "quote": "If any step in the chain cannot yet accept chunks, it propagates a signal backwards through the pipe chain, until eventually the original source is told to stop producing chunks so fast."
+      }
+    },
+    {
+      "id": "streams-api-backpressure/tee-branches-aggregate-backpressure",
+      "type": "normative",
+      "statement": "Teeing a readable stream aggregates backpressure signals from both branches, signalling backpressure if neither branch is read.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://streams.spec.whatwg.org/",
+        "anchor": "backpressure",
+        "quote": "When teeing a readable stream, the backpressure signals from its two branches will aggregate, such that if neither branch is read from, a backpressure signal will be sent to the underlying source of the original stream."
+      }
+    },
+    {
+      "id": "streams-api-backpressure/piping-locks-streams",
+      "type": "normative",
+      "statement": "Piping locks both the readable and writable streams, preventing them from being manipulated during the pipe operation.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://streams.spec.whatwg.org/",
+        "anchor": "backpressure",
+        "quote": "Piping locks the readable and writable streams, preventing them from being manipulated for the duration of the pipe operation."
+      }
+    },
+    {
+      "id": "streams-api-backpressure/push-source-desired-size-stopping",
+      "type": "normative",
+      "statement": "Push sources check controller.desiredSize to pause external data intake when the internal stream queue is full.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://streams.spec.whatwg.org/",
+        "anchor": "example-rs-push-backpressure",
+        "quote": "controller.enqueue(event.data); if (controller.desiredSize <= 0) { // The internal queue is full, so propagate // the backpressure signal to the underlying source. socket.readStop(); }"
+      }
+    },
+    {
+      "id": "streams-api-backpressure/readable-stream-hwm-pull-rate",
+      "type": "observable",
+      "statement": "A paused ReadableStream default reader halts underlying source pull invocations once enqueued chunks satisfy the strategy highWaterMark.",
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "readable-stream-pull-high-water-mark",
+        "expectKeys": [
+          "pull-halts-at-hwm-4",
+          "pull-halts-at-hwm-2"
+        ]
+      }
+    },
+    {
+      "id": "streams-api-backpressure/support-count-queuing-strategy",
+      "type": "support",
+      "statement": "Streams is Baseline Widely available (since 2024-12-28).",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "api.CountQueuingStrategy",
+        "webFeatureId": "streams"
+      }
+    },
+    {
+      "id": "streams-api-backpressure/support-byte-length-queuing-strategy",
+      "type": "support",
+      "statement": "`api.ByteLengthQueuingStrategy` is supported in Chrome 52, Chrome Android 52, Edge 16, Firefox 65, Firefox Android 65, Safari 10.1 and Safari iOS 10.3.",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "api.ByteLengthQueuingStrategy"
+      }
+    },
+    {
+      "id": "streams-api-backpressure/unbounded-push-sources-risk-memory-exhaustion",
+      "type": "derived",
+      "statement": "Adapting push sources that lack flow control mechanisms causes memory accumulation in the stream's internal queue when consumption is slow.",
+      "proof": {
+        "kind": "derived",
+        "from": [
+          "streams-api-backpressure/push-source-desired-size-stopping",
+          "streams-api-backpressure/pipe-chain-backpressure-propagation"
+        ],
+        "reasoning": "Because backpressure requires checking controller.desiredSize to pause the source, push sources without stop mechanisms enqueue continuously regardless of downstream capacity."
       }
     }
   ]

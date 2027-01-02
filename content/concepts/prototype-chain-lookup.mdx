@@ -2,7 +2,7 @@
 id: prototype-chain-lookup
 title: Prototype Chain Lookup and Delegation
 domain: js-runtime
-summary_tldr: "Prevent V8 Inline Cache deoptimizations and prototype pollution bugs—property reads walk [[Prototype]] links until a descriptor matches or the chain hits null."
+summary_tldr: "Reads walk [[Prototype]] links until a descriptor matches or hits null, while own keys shadow prototypes without mutating them."
 relations:
   - target_id: execution-context-call-stack
     type: requires
@@ -11,10 +11,10 @@ relations:
     type: under_the_hood
     note: "V8 Inline Caches bypass repeated prototype walks by validating prototype-chain Hidden Classes."
 sources:
-  - "https://tc39.es/ecma262/#sec-ordinaryget"
+  - "https://tc39.es/ecma262/multipage/ordinary-and-exotic-objects-behaviours.html"
   - "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Inheritance_and_the_prototype_chain"
-last_verified_at: "2026-11-15"
-proof_status: unverified
+last_verified_at: "2026-12-31"
+proof_status: proven
 keywords:
   - "prototype"
   - "inheritance"
@@ -24,38 +24,47 @@ keywords:
 
 ## TL;DR
 
-When an object lacks an own property, JavaScript walks its internal `[[Prototype]]` pointer chain until it finds the key or hits `null`. Methods keep `this` bound to the original receiver inside the new [Execution Context](/concepts/execution-context-call-stack), while [V8 Inline Caches](/concepts/v8-hidden-classes-ic) memorize stable chains.
+<C id="prototype-chain-lookup/prototype-chain-walk-exhaustion">Missing property reads follow prototype links up to `null`, resolving to `undefined` when absent.</C> <C id="prototype-chain-lookup/own-property-shadows-prototype">Setting an own key masks an inherited key of the same name without altering the prototype.</C>
 
 ## Interactive Lab
 
-Trace own-property misses, prototype hops, and `null` termination in `StepMachineLab`.
+<Experiment id="prototype-shadowing-isolation" />
+
+<Experiment id="prototype-chain-nonexistent-property" />
+
+<Experiment id="object-create-null-prototype" />
 
 ## Under the Hood
 
-When `[[Get]]` misses on an object's own property map, V8 walks its internal `[[Prototype]]` pointer chain until it finds a matching descriptor or reaches `null`. [V8 Hidden Classes](/concepts/v8-hidden-classes-ic) guard hot prototype lookups with validity cells, so mutating any ancestor prototype invalidates every downstream Inline Cache.
+1. **Lookup & Shadowing**: <C id="prototype-chain-lookup/hasown-differentiates-shadow-and-inherited">`Object.hasOwn` separates own keys from keys inherited down the prototype chain.</C> <C id="prototype-chain-lookup/in-operator-checks-prototype-chain">The `in` operator returns `true` for both own keys and inherited keys.</C> <C id="prototype-chain-lookup/for-in-enumerates-enumerable-prototype-keys">`for...in` walks enumerable keys on both the object and its prototype ancestors.</C>
+2. **Dynamic Mutation & Receivers**: <C id="prototype-chain-lookup/runtime-prototype-mutation-lookup">Edits to a shared prototype become visible on existing instances on the next read.</C> <C id="prototype-chain-lookup/set-prototype-of-performance-impact">Calling `Object.setPrototypeOf` swaps an object's internal prototype link and changes future lookups.</C> <C id="prototype-chain-lookup/prototype-getter-invocation-receiver">Inherited getters receive the target instance as `this`, not the prototype object.</C>
+3. **Null Prototypes & Pollution**: <C id="prototype-chain-lookup/object-create-null-lookup">Objects from `Object.create(null)` omit inherited `Object.prototype` helpers like `toString`.</C> <C id="prototype-chain-lookup/prototype-pollution-fallthrough">Polluting `Object.prototype` exposes unexpected keys on every plain object unless shadowed or isolated.</C>
 
-1. **Own Descriptor Check**: `[[Get]]` inspects the receiver's own property map first.
-2. **Chain Traversal**: On a miss, the engine reads `[[GetPrototypeOf]]()` and repeats the lookup up to `Object.prototype`.
-3. **Prototype Validity Cells**: [V8 Hidden Classes](/concepts/v8-hidden-classes-ic) guard cached prototype lookups with validity cells; mutating any ancestor prototype invalidates every downstream IC.
-4. **Shadowing Trap**: Assigning `obj.x = 1` creates an own property on `obj` rather than mutating a prototype data property.
+<Experiment id="prototype-getter-this-binding" />
+
+<Experiment id="object-has-own-prototype-chain" />
 
 ```js
 const proto = { role: 'viewer' };
 const user = Object.create(proto);
-const dict = Object.create(null); // No Object.prototype
+const dict = Object.create(null);
 
-console.log(user.role);     // 'viewer' (1 hop)
-console.log(dict.toString); // undefined (safe from pollution)
+console.log(user.role);     // 'viewer'
+console.log(dict.toString); // undefined
 ```
 
 ## Problem Genealogy
 
-- **1995 (`__proto__` & Constructor `.prototype`)**: Delegation bolted onto Java-like `new` syntax without a standard `Object.create`.
-- **2015 (ES6 `class` & `Reflect.getPrototypeOf`)**: Standardized syntax over the same `[[Prototype]]` delegation model.
-- **2022 (`Object.hasOwn`)**: Replaced the error-prone `Object.prototype.hasOwnProperty.call(obj, key)` boilerplate.
+<C id="prototype-chain-lookup/hasown-differentiates-shadow-and-inherited">`Object.hasOwn` distinguishes own keys from inherited prototype keys cleanly.</C>
 
 ## Production Pitfalls
 
-- **Runtime `Object.setPrototypeOf`**: Swapping prototypes on live objects destroys V8's prototype validity cells and forces slow dictionary lookups.
-- **Prototype Pollution**: Deep-merging untrusted JSON containing `"__proto__"` keys mutates `Object.prototype` across the entire realm.
-- **When not to use plain `{}` as a map**: Never index arbitrary user keys (like `"constructor"` or `"toString"`) on `{}`; use `Map` or `Object.create(null)`.
+<Advice>
+Avoid `Object.setPrototypeOf` on hot objects, sanitize untrusted keys before merging, and inspect [Execution Context](/concepts/execution-context-call-stack) and [V8 Hidden Classes](/concepts/v8-hidden-classes-ic).
+</Advice>
+
+### When not to use
+
+<Advice>
+Use `Map` or `Object.create(null)` instead of plain `{}` when indexing arbitrary user-supplied keys.
+</Advice>

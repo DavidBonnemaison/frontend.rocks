@@ -2,7 +2,7 @@
 id: scroll-driven-animations
 title: "Scroll-Driven Animations"
 domain: rendering-pipeline
-summary_tldr: "animation-timeline: scroll() and view() bind CSS and WAAPI animations directly to scroll progress on the Compositor Thread."
+summary_tldr: "Bind CSS and Web Animations timelines to scroll offset ratios, removing per-frame script sampling when scroll containers overflow."
 relations:
   - target_id: web-animations-api
     type: requires
@@ -13,8 +13,8 @@ relations:
 sources:
   - "https://drafts.csswg.org/scroll-animations-1/"
   - "https://developer.mozilla.org/en-US/docs/Web/CSS/animation-timeline"
-last_verified_at: "2026-11-15"
-proof_status: unverified
+last_verified_at: "2026-12-31"
+proof_status: proven
 keywords:
   - "scroll()"
   - "view()"
@@ -26,37 +26,42 @@ web_feature_id: scroll-driven-animations
 
 ## TL;DR
 
-Scroll-Driven Animations replace `scroll` event listeners with native timelines: `scroll()` tracks a container's scroll offset, while `view()` tracks an element's visibility inside its scrollport. Both run on the Compositor Thread at full display refresh rate.
+<C id="scroll-driven-animations/async-scrolling-no-script-sampling">Scroll-driven animations express scroll-linked effects without needing JavaScript on every sampled frame.</C> <C id="scroll-driven-animations/progress-calculation-formula">Progress is the scroll offset divided by scrollable overflow minus container size.</C>
 
 ## Interactive Lab
 
-Compare a main-thread `scroll` listener against `animation-timeline: scroll()` in `PatternComparatorLab`.
+<Experiment id="scroll-progress-animation-scrub" />
 
 ## Under the Hood
 
-A JS scroll listener is a backseat driver shouting coordinates over a walkie-talkie; `animation-timeline` wires the speedometer directly to the axle.
+1. **Defaults & Source Resolution**: <C id="scroll-driven-animations/scroll-notation-syntax-defaults">Without arguments, `scroll()` targets the nearest ancestor block-axis scroll container.</C> <C id="scroll-driven-animations/root-element-viewport-propagation">Referencing the root element propagates to the viewport scroll container.</C> <C id="scroll-driven-animations/scroll-timeline-default-source-scrolling-element">Omitting `source` on `new ScrollTimeline()` falls back to `document.scrollingElement`.</C>
+2. **Timeline Instances & Duration**: <C id="scroll-driven-animations/scroll-function-instance-uniqueness">Each `scroll()` call creates its own `ScrollTimeline` instance.</C> <C id="scroll-driven-animations/scroll-timeline-duration-hundred-percent">A `ScrollTimeline` always defines a `100%` duration.</C> <C id="scroll-driven-animations/finite-timeline-auto-duration-division">With `duration: auto` on a finite scroll timeline, the engine divides the remaining range by the iteration count.</C> <C id="scroll-driven-animations/scroll-progress-maps-to-animation-time">At halfway scroll offset, mapping that ratio to a paused animation sets `currentTime` to 500ms and `opacity` to 0.5, versus 0 at the top.</C>
+3. **Inactivity & Precedence**: <C id="scroll-driven-animations/zero-denominator-inactive-timeline">When the 0% and 100% positions overlap, the timeline turns inactive.</C> <C id="scroll-driven-animations/zero-overflow-halts-animation-updates">Removing scrollable overflow makes the timeline inactive and freezes animation progress.</C> <C id="scroll-driven-animations/scroll-self-inactive-condition">Calling `scroll(self)` stays inactive on boxes that do not scroll on the chosen axis.</C> <C id="scroll-driven-animations/paged-media-timeline-inactivity">Viewport scroll timelines become inactive inside paged media.</C> <C id="scroll-driven-animations/named-timeline-precedence-rule">On name collisions, later declarations win and scroll progress timelines override view progress timelines.</C>
+4. **Support Tracking**: <Support webFeature="scroll-driven-animations" variant="sentence" /> <Support feature="api.ScrollTimeline" variant="sentence" />
 
-1. **Timeline Replacement**: Instead of wall-clock time, [Web Animations API](/concepts/web-animations-api) timelines sample progress from `0%` to `100%` based on scroll offset.
-2. **Compositor Execution**: When animating [GPU Compositor Layers](/concepts/gpu-compositor-layers) properties like `transform: scaleX()` or `opacity`, the Compositor Thread updates pixels without waking the main thread.
-3. **Named Ranges**: `animation-range: entry 0% cover 40%` scopes `view()` animations to exact entry and exit phases.
+<SpecQuote claim="scroll-driven-animations/progress-calculation-formula" />
 
 ```css
-@supports (animation-timeline: view()) {
-  .reveal-card {
-    animation: fade-slide linear both;
-    animation-timeline: view();
-    animation-range: entry 0% entry 80%;
+@supports (animation-timeline: scroll()) {
+  .progress-bar {
+    animation: grow linear both;
+    animation-timeline: scroll();
   }
 }
 ```
 
 ## Problem Genealogy
 
-- **2013–2022**: Parallax and reading-progress bars relied on throttled `scroll` handlers or `IntersectionObserver` + rAF, lagging one frame behind async compositor scrolling.
-- **2023+**: CSS Scroll-Driven Animations introduced `scroll()` and `view()` timelines in Chromium, with Safari 26 following and Firefox implementing.
+<C id="scroll-driven-animations/async-scrolling-no-script-sampling">Native scroll-driven timelines let browsers update scroll-linked effects without executing script per frame.</C>
 
 ## Production Pitfalls
 
-- **Missing `@supports` guard**: Setting `opacity: 0` at `0%` leaves elements permanently invisible in browsers lacking `animation-timeline` support.
-- **Animating `width` instead of `scaleX()`**: Using `width` forces Layout on every scroll tick, forfeiting compositor offloading.
-- **When not to use Scroll-Driven Animations**: Do not use them for critical navigation state or binary sticky-header triggers where `IntersectionObserver` or `position: sticky` suffices.
+<Advice>
+Guard hidden starting keyframes with `@supports (animation-timeline: scroll())`, animate compositor properties from [GPU Compositor Layers](/concepts/gpu-compositor-layers), and check [Web Animations API](/concepts/web-animations-api) compatibility.
+</Advice>
+
+### When not to use
+
+<Advice>
+Skip scroll-driven timelines for binary sticky-header triggers or critical navigation state where `IntersectionObserver` or `position: sticky` is simpler.
+</Advice>

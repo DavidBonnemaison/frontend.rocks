@@ -2,7 +2,7 @@
 id: streaming-ssr-flushing
 title: "Streaming SSR & Progressive Flushing"
 domain: network-perf
-summary_tldr: "Streams the HTML <head> and shell immediately over HTTP/2+ while slow backend queries run, then flushes deferred <template> chunks for out-of-order DOM replacement."
+summary_tldr: "Flush HTML shells before slow queries finish: stream chunks via ReadableStream and swap inert <template> nodes."
 relations:
   - target_id: preload-scanner-hints
     type: requires
@@ -20,11 +20,11 @@ relations:
     type: contrasts_with
     note: "Streaming SSR still hydrates streamed HTML on the client, whereas resumability serializes listener boundaries to skip eager hydration."
 sources:
-  - "https://developer.mozilla.org/en-US/docs/Web/API/Streams_API"
   - "https://html.spec.whatwg.org/multipage/parsing.html"
-  - "https://web.dev/articles/rendering-on-the-web"
-last_verified_at: "2026-11-15"
-proof_status: unverified
+  - "https://html.spec.whatwg.org/multipage/scripting.html"
+  - "https://streams.spec.whatwg.org/"
+last_verified_at: "2026-12-06"
+proof_status: proven
 keywords:
   - "streaming-ssr"
   - "ttfb"
@@ -35,39 +35,49 @@ keywords:
 
 ## TL;DR
 
-Streaming SSR stops waiting for the slowest database query before sending byte zero. The server flushes `<head>` and the static shell immediately (letting the browser fetch CSS and paint FCP) then streams deferred `<template>` chunks with tiny inline swap scripts as slow data resolves.
+<C id="stream-emits-shell-before-tail">Across Chromium, Firefox, and WebKit, flushing chunk 0 through a `ReadableStream` delivers the HTML shell before deferred chunks resolve, whereas awaiting slow data blocks the first read.</C> <C id="incremental-shell-before-deferred-tail">HTML tokenization feeds DOM construction per token while deferred `<template>` fragments stay inert until swapped.</C>
 
 ## Interactive Lab
 
-Step through initial shell flushing, parallel CSS/JS fetching, and out-of-order `<template>` swapping using `StepMachineLab`.
+<Experiment id="ssr-stream-emits-shell-before-tail" />
 
 ## Under the Hood
 
-Classic buffered SSR holds the entire HTTP response hostage until the slowest microservice replies, starving both the [Preload Scanner](/concepts/preload-scanner-hints) and the user's screen. Streaming SSR works like a sushi conveyor belt: plates leave the kitchen as soon as they're ready over [HTTP/2 & HTTP/3](/concepts/http2-http3-multiplexing).
+1. **Chunked `ReadableStream` Delivery**: <C id="readable-stream-enqueue-fulfills-reader">When a stream is locked with an active read request, `ReadableStreamDefaultControllerEnqueue` fulfills that read immediately with the enqueued chunk.</C> <C id="readable-stream-reader-exclusive-lock">Acquiring a `ReadableStreamDefaultReader` locks the stream and throws a `TypeError` if another reader already holds the lock.</C>
+2. **Pipe-Chain Backpressure**: <C id="pipe-chain-backpressure-propagation">In a `pipeTo()` or `pipeThrough()` chain, a slow downstream stage propagates [Streams API Backpressure](/concepts/streams-api-backpressure) backwards to throttle the original source.</C>
+3. **Incremental HTML Parsing**: <C id="html-tokenizer-hands-off-immediately">The HTML tokenizer hands each emitted token immediately to the tree construction stage.</C> <C id="html-tree-construction-extends-dom">Tree construction dynamically modifies and extends its associated `Document` DOM tree as tokens arrive.</C>
+4. **Inert `<template>` Payloads**: <C id="template-contents-document-fragment">Each `<template>` element holds its parsed contents in an associated `DocumentFragment`.</C> <C id="template-contents-inert-document">That `DocumentFragment` belongs to an inert owner `Document` whose browsing context is `null`.</C>
 
-1. The server commits `200 OK` and flushes `<!doctype html><head>...` plus fallback placeholders immediately, dropping TTFB to ~20 ms.
-2. The HTML parser builds the DOM incrementally without waiting for `</html>`, starting CSS/JS fetches and painting the shell.
-3. When an async boundary resolves, the server appends a hidden `<template id="B:1">` and a 2-line inline `<script>` that swaps it into the placeholder.
+<SpecQuote claim="readable-stream-enqueue-fulfills-reader" />
+
+<C id="incremental-shell-before-deferred-tail">Because `ReadableStream` delivers chunks before close and the parser builds DOM per emitted token, flushing a shell early renders initial markup while deferred `<template>` nodes stay inert in a `DocumentFragment` until swapped.</C>
+
+<Experiment id="ssr-template-out-of-order-swap" />
 
 ```js
 const stream = new ReadableStream({
   async start(controller) {
-    controller.enqueue(encode('<!doctype html><html><head><link rel="stylesheet" href="/app.css"></head><body><div id="slot">Loading...</div>'));
-    const data = await fetchSlowRecommendations();
-    controller.enqueue(encode(`<template id="t1">${renderList(data)}</template><script>slot.replaceWith(t1.content)</script></body></html>`));
+    controller.enqueue('<div id="slot">Loading...</div>');
+    const html = await fetchDeferredPanel();
+    controller.enqueue(`<template id="B1">${html}</template>`);
     controller.close();
   },
 });
+const tpl = document.getElementById('B1');
+document.getElementById('slot').replaceWith(tpl.content.cloneNode(true));
 ```
 
 ## Problem Genealogy
 
-- **2010 (Facebook BigPipe)**: Pioneered out-of-order HTML chunk flushing with inline `<script>` pagelet swaps, years before React existed.
-- **2016 (Buffered `renderToString`)**: Forced synchronous full-tree rendering on Node.js, blocking the server event loop and delaying TTFB.
-- **2022+ (`renderToReadableStream` & Web Streams)**: Combined Web Streams with Suspense boundaries and `ReadableStream` across Node, Deno, and Edge runtimes.
+<C id="stream-emits-shell-before-tail">Awaiting slow tail data before enqueuing chunk 0 stalls the first `ReadableStream` read across Chromium, Firefox, and WebKit, whereas enqueuing the shell first yields chunk 0 before deferred chunks settle.</C> <C id="template-clone-swaps-in-place">Leaving placeholders unswapped retains fallback text, whereas replacing the placeholder with `template.content.cloneNode(true)` mounts the inert fragment and preserves sibling node identity.</C>
 
 ## Production Pitfalls
 
-- **Proxy buffering eating your stream**: Reverse proxies (Nginx, misconfigured CDNs, or synchronous compression) often buffer the first 4–64 KB before forwarding, defeating [Streams API Backpressure](/concepts/streams-api-backpressure) and turning streaming back into buffered SSR.
-- **Locked HTTP 200 status codes**: Once the `<head>` flushes, you cannot retroactively send a `404` or `500` status code if a deep query fails, SEO crawlers will index the `200` error fallback.
-- **When not to use Streaming SSR**: On static or edge-cached pages that render in under 15 ms, full-response caching with `s-maxage` is simpler and avoids open long-lived connections; if client hydration cost dominates, compare against [Resumability vs Hydration](/concepts/resumability-vs-hydration).
+- **Single-Reader Stream Lock**: <C id="readable-stream-reader-exclusive-lock">Attaching a second `ReadableStreamDefaultReader` to an already locked stream throws a `TypeError`.</C>
+- **Blocked Shell Enqueue**: <C id="stream-emits-shell-before-tail">Awaiting slow data before calling `enqueue` stalls chunk 0 across Chromium, Firefox, and WebKit.</C>
+
+### When not to use
+
+<Advice>
+Skip streaming on static sub-15 ms responses or buffering proxies. Serve over [HTTP/2 & HTTP/3](/concepts/http2-http3-multiplexing), pair with [103 Early Hints](/concepts/early-hints-103) and [Preload Scanner](/concepts/preload-scanner-hints), or adopt [Resumability vs Hydration](/concepts/resumability-vs-hydration).
+</Advice>

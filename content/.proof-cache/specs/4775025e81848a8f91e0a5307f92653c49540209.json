@@ -1,0 +1,41 @@
+{
+  "family": "w3c-tr",
+  "maturity": "w3c-tr",
+  "schemaVersion": 2,
+  "sections": {
+    "transform-rendering": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "33e106474233c9f3b28e38ffd2f34d78a45d0d36": {
+          "fragment": ":~:text=Implementations%20must%20paint%20the%20layer,positioned%20element%20with%20z%2Dindex%3A%200.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Implementations must paint the layer it creates, within its parent stacking context, at the same stacking order that would be used if it were a positioned element with z-index: 0.",
+          "recordedOn": "2027-01-01"
+        },
+        "4808cd29c6bbe658867ef37da14e215dfa5e0646": {
+          "fragment": ":~:text=If%20an%20element%20with%20a,stacking%20context%20is%20always%20created.",
+          "fragmentUnique": true,
+          "quoteOriginal": "If an element with a transform is positioned, the z-index property applies as described in [CSS2], except that auto is treated as 0 since a new stacking context is always created.",
+          "recordedOn": "2027-01-01"
+        },
+        "482b76adc88894b424021af512285bda256797e4": {
+          "fragment": ":~:text=application%20of%20transforms.-,For%20elements%20whose%20layout%20is,creation%20of%20a%20stacking%20context.",
+          "fragmentUnique": true,
+          "quoteOriginal": "For elements whose layout is governed by the CSS box model, any value other than none for the transform property results in the creation of a stacking context.",
+          "recordedOn": "2027-01-01"
+        },
+        "4aa621ecf761756801dfd0ae85261f35f3472362": {
+          "fragment": ":~:text=is%20always%20created.-,For%20elements%20whose%20layout%20is,and%20descendant%20fixed%20background%20attachments.",
+          "fragmentUnique": true,
+          "quoteOriginal": "For elements whose layout is governed by the CSS box model, any value other than none for the transform property also causes the element to establish a containing block for all descendants. Its padding box will be used to layout for all of its absolute-position descendants, fixed-position descendants, and descendant fixed background attachments.",
+          "recordedOn": "2027-01-01"
+        }
+      },
+      "sectionSha256": "1ee28f77fdea1a956646c288b0f8940577c2faffd64e39b808b92ea04a7649dc",
+      "sectionTitle": "The Transform Rendering Model"
+    }
+  },
+  "specTitle": "CSS Transforms Module Level 1",
+  "statusText": "W3C Candidate Recommendation",
+  "url": "https://www.w3.org/TR/css-transforms-1/"
+}

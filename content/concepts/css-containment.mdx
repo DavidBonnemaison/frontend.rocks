@@ -2,7 +2,7 @@
 id: css-containment
 title: "CSS Containment"
 domain: rendering-pipeline
-summary_tldr: "The contain property fences off subtrees so style, layout, or paint invalidations never leak to the rest of the document."
+summary_tldr: "Isolate subtrees with contain: content to bound layout and paint walks without collapsing auto height to 0px."
 relations:
   - target_id: render-tree-layout
     type: requires
@@ -13,8 +13,8 @@ relations:
 sources:
   - "https://drafts.csswg.org/css-contain-2/"
   - "https://developer.mozilla.org/en-US/docs/Web/CSS/contain"
-last_verified_at: "2026-11-15"
-proof_status: unverified
+last_verified_at: "2026-12-06"
+proof_status: proven
 keywords:
   - "contain"
   - "layout containment"
@@ -26,40 +26,47 @@ web_feature_id: contain
 
 ## TL;DR
 
-CSS Containment (`contain`) installs firewalls inside the rendering tree. By promising that a subtree's `layout`, `paint`, `style`, or `size` is independent, the engine stops invalidation walks at the container boundary instead of recalculating the whole page.
+<C id="content-preserves-height-while-isolating">Using `contain: content` enables layout, paint, and style containment without triggering the 0px height collapse caused by size containment on auto-height containers.</C> <C id="layout-containment-traps-fixed">Layout containment also turns the box into an absolute and fixed positioning containing block.</C>
 
 ## Interactive Lab
 
-Toggle `layout`, `paint`, and `size` containment flags against document node counts in `ConstraintSimulatorLab`.
+<Experiment id="css-contain-size-intrinsic-collapse" />
+
+<Experiment id="css-contain-layout-fixed-cb" />
 
 ## Under the Hood
 
-Containment acts like watertight bulkheads in a ship hull: a leak inside one compartment cannot flood adjacent cabins.
+1. **Content Shorthand**: <C id="contain-content-omits-size">`contain: content` computes to `layout paint style`, turning on every containment form except size containment.</C>
+2. **Size Containment**: <C id="size-containment-ignores-content">Size containment determines a containment box's intrinsic sizes as if the element had no content, following sizing-as-if-empty rules.</C> <C id="size-collapses-unsized-container">Across Chromium, Firefox, and WebKit, an unsized 320px container with a 120px child collapses to 0px height under `contain: size` while `contain: content` preserves the 120px height.</C>
+3. **Layout Containment**: <C id="layout-containment-traps-fixed">Layout containment makes the principal box establish both an absolute positioning containing block and a fixed positioning containing block.</C> <C id="layout-anchors-fixed-descendant">Across Chromium, Firefox, and WebKit, `contain: layout` anchors a `position: fixed` descendant to the container's bounding rect instead of viewport `(0, 0)`.</C>
+4. **Paint Containment**: <C id="paint-containment-clips-overflow">Paint containment clips an element's contents, including ink and scrollable overflow, to the box's overflow clip edge with corner clipping.</C>
 
-1. **`contain: layout`**: Turns the element into a layout root and [Block Formatting Context](/concepts/block-formatting-context). Internal reflows stop at its border.
-2. **`contain: paint`**: Clips descendants at the padding edge and creates a [CSS Stacking Context](/concepts/css-stacking-context). Off-screen paint work can be skipped.
-3. **`contain: content`**: Shorthand for `layout paint style`, safe for auto-sized containers. `contain: strict` adds `size`, requiring explicit dimensions.
+<SpecQuote claim="contain-content-omits-size" />
+
+<SpecQuote claim="layout-containment-traps-fixed" />
 
 ```css
-/* Safe bulkheads for independent feed cards */
 .feed-card {
-  contain: content; /* layout + paint + style; auto-height preserved */
+  contain: content; /* layout + paint + style; auto height preserved */
 }
 
-/* Requires explicit dimensions or aspect-ratio */
-.widget-slot {
-  contain: strict;
+.fixed-slot {
+  contain: size layout;
   height: 240px;
 }
 ```
 
 ## Problem Genealogy
 
-- **2014–2016**: Virtualized lists and dashboards suffered O(n) reflows because engines had to assume any child mutation could push siblings.
-- **2019 (CSS Containment L1/L2)**: `contain` formalized engine-level isolation contracts, later powering `@container` queries and `content-visibility`.
+<C id="contain-content-omits-size">In CSS Containment, `contain: content` computes to `layout paint style` and turns on all forms of containment except size containment.</C> <C id="content-preserves-height-while-isolating">Applying `contain: content` preserves content-driven height on auto-height containers while avoiding the 0px collapse triggered by size containment.</C>
 
 ## Production Pitfalls
 
-- **Accidental 0px collapse with `contain: strict`**: Adding `size` containment ignores child intrinsic height; without an explicit `height`, the box collapses to zero.
-- **Clipped tooltips under `contain: paint`**: Paint containment forces clipping to the padding edge, slicing off `position: absolute` popovers.
-- **When not to use `contain: paint`**: Do not apply `contain: paint` or `contain: content` to containers that must render overflowing dropdowns, focus rings, or shadows outside their bounds.
+- **0px collapse**: <C id="size-collapses-unsized-container">An unsized 320px container with a 120px child collapses to 0px height under `contain: size`.</C>
+- **Trapped overlays**: <C id="layout-anchors-fixed-descendant">`contain: layout` anchors `position: fixed` to the box.</C> <C id="paint-containment-clips-overflow">Paint containment clips overflow to the clip edge.</C>
+
+### When not to use
+
+<Advice>
+Avoid `contain: size` without explicit height, and omit layout or paint containment above fixed modals or menus; inspect [Render Tree & Layout](/concepts/render-tree-layout) and [Paint & Rasterization](/concepts/paint-rasterization).
+</Advice>

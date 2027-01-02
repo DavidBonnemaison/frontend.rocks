@@ -2,7 +2,7 @@
 id: passive-event-listeners
 title: Passive Event Listeners and Compositor Scrolling
 domain: dom-events
-summary_tldr: "Eliminate 100ms+ mobile scroll-start jank—{ passive: true } promises the GPU compositor thread that wheel/touch listeners will never call preventDefault()."
+summary_tldr: "Stop scroll-start stalls without breaking wheel gestures: how passive defaults and opt-outs gate preventDefault()."
 relations:
   - target_id: dom-event-propagation
     type: requires
@@ -14,10 +14,10 @@ relations:
     type: contrasts_with
     note: "Passive listeners promise no preventDefault() in JS, whereas CSS touch-action declares scroll constraints to the compositor."
 sources:
-  - "https://dom.spec.whatwg.org/#dom-addeventlisteneroptions-passive"
-  - "https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/addEventListener#passive"
-last_verified_at: "2026-11-15"
-proof_status: unverified
+  - "https://dom.spec.whatwg.org/"
+  - "https://w3c.github.io/uievents/"
+last_verified_at: "2026-12-06"
+proof_status: proven
 keywords:
   - "passive"
   - "touchstart"
@@ -27,26 +27,32 @@ keywords:
 
 ## TL;DR
 
-Passing `{ passive: true }` to `addEventListener` guarantees your `wheel` or `touchmove` handler will never call `preventDefault()`. That promise lets [GPU Compositor Layers](/concepts/gpu-compositor-layers) scroll immediately on the compositor thread instead of stalling [DOM Event Propagation](/concepts/dom-event-propagation) on a busy main thread.
+<C id="window-wheel-touchstart-default-passive">In Chromium and WebKit, `window` `wheel` and `touchstart` listeners default to passive when options are omitted, leaving `defaultPrevented` `false`.</C> <C id="omitted-options-root-vs-element">Root targets ignore `preventDefault()` for `touchstart`, `touchmove`, `wheel`, and `mousewheel`, whereas inner elements stay cancelable unless `{ passive: true }` is passed.</C>
 
 ## Interactive Lab
 
-Compare compositor-blocking listeners against `{ passive: true }` in `PatternComparatorLab`.
+<Experiment id="passive-listener-window-wheel-default" />
 
 ## Under the Hood
 
-The compositor thread checks a hit-tested layer's non-passive event region bit before translating a scroll gesture; if any non-passive `touchstart` or `wheel` listener is present, scrolling stalls until main-thread JS finishes. Passing `{ passive: true }` gives the compositor permanent clearance to translate the layer immediately at 120 fps.
+1. **Listener Option**: <C id="addeventlisteneroptions-passive">`AddEventListenerOptions` declares `passive` as a boolean dictionary member with no IDL default.</C>
+2. **Default Resolution**: <C id="add-listener-resolves-default-passive">When `passive` is `null`, `add an event listener` assigns the `default passive value` from event type and target.</C>
+3. **Root Target Scope**: <C id="default-passive-root-targets">The `default passive value` returns `true` only for `touchstart`, `touchmove`, `wheel`, or `mousewheel` on `Window`, `Document`, `documentElement`, or `body`.</C>
+4. **Dispatch Flag**: <C id="inner-invoke-sets-passive-flag">During `inner invoke`, DOM sets the event's `in passive listener flag` before calling a listener whose `passive` field is `true`.</C>
+5. **Cancellation Gate**: <C id="set-canceled-flag-checks-passive">`set the canceled flag` sets the `canceled flag` only when `cancelable` is `true` and `in passive listener flag` is unset.</C> <C id="uievents-default-action-cancelable">UI Events states that an optional default action may be cancelled by invoking `preventDefault()`.</C>
 
-1. **Non-Passive Slow Path**: The compositor checks a "slow scroll region" bit; if present, it waits for main-thread JS to finish running the listener before scrolling.
-2. **Passive Fast Path**: The compositor translates the layer immediately and dispatches the event asynchronously.
-3. **Root Default**: Chrome, Firefox, and Safari default `touchstart`, `touchmove`, and `wheel` on `window`, `document`, and `body` to `passive: true`.
+<SpecQuote claim="default-passive-root-targets" />
+
+<C id="non-root-element-defaults-non-passive">Across Chromium, Firefox, and WebKit, omitting options on a non-root `<div>` listener defaults to non-passive so `preventDefault()` sets `defaultPrevented` `true`, whereas `{ passive: true }` leaves it `false`.</C>
+
+<Experiment id="passive-listener-non-root-element-cancelable" />
 
 ```js
-// Analytics listener: never blocks compositor scroll
-scroller.addEventListener('wheel', recordScrollDelta, { passive: true });
+// Analytics listener: never calls preventDefault()
+window.addEventListener('wheel', recordScrollDelta, { passive: true });
 
-// Custom zoomable map: explicitly opt out of passive
-mapCanvas.addEventListener('wheel', (e) => {
+// Custom zoom target: explicitly opts out of passive on root
+window.addEventListener('wheel', (e) => {
   e.preventDefault();
   zoomMap(e.deltaY);
 }, { passive: false });
@@ -54,12 +60,17 @@ mapCanvas.addEventListener('wheel', (e) => {
 
 ## Problem Genealogy
 
-- **2012 (Touch Scroll Jank)**: Any `touchstart` listener forced mobile browsers to block scrolling on main-thread JS execution.
-- **2016 (`{ passive: true }` Option)**: Added explicit opt-in for non-canceling scroll and touch listeners.
-- **2017–2019 (Root Passive Defaults)**: Browsers flipped document-level `touch*` and `wheel` listeners to passive by default.
+<C id="observing-listeners-non-blocking-scroll">As DOM specifies, non-passive `TouchEvent` listeners must block scrolling, whereas passive-only listeners let scrolling start in parallel by making the event uncancelable.</C>
+
+<C id="omitted-options-root-vs-element">Because root targets default `touchstart`, `touchmove`, `wheel`, and `mousewheel` listeners to passive when `{ passive }` is omitted, root listeners ignore `preventDefault()` while inner elements remain cancelable unless `{ passive: true }` is passed.</C>
 
 ## Production Pitfalls
 
-- **Ignored `preventDefault()` on `document`**: Calling `e.preventDefault()` inside a document-level `wheel` listener logs a warning and fails to stop scrolling unless `{ passive: false }` is set.
-- **Third-Party Tracking Scripts**: Non-passive `touchstart` listeners attached to inner containers silently re-introduce scroll jank.
-- **When not to use `{ passive: false }`**: Avoid `{ passive: false }` on general page wrappers just to suppress scroll conditionally; use CSS `touch-action` via [Pointer Events & `touch-action`](/concepts/pointer-events-touch-action) instead.
+- **Ignored `preventDefault()`**: <C id="window-wheel-touchstart-default-passive">In Chromium and WebKit, omitting options on `window` makes `wheel` and `touchstart` passive.</C>
+- **Blocking Inner Elements**: <C id="non-root-element-defaults-non-passive">Omitting options on a `<div>` keeps `wheel` and `touchstart` non-passive across all three engines.</C>
+
+### When not to use
+
+<Advice>
+Reserve `{ passive: false }` for custom zoom handlers; keep telemetry passive, review [DOM Event Propagation](/concepts/dom-event-propagation) and [GPU Compositor Layers](/concepts/gpu-compositor-layers), and block native panning via [Pointer Events & `touch-action`](/concepts/pointer-events-touch-action).
+</Advice>

@@ -1,0 +1,94 @@
+{
+  "family": "whatwg",
+  "maturity": "living-standard",
+  "schemaVersion": 2,
+  "sections": {
+    "appropriate-place-for-inserting-a-node": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "1f6a9d5cf057bf4e51b20e16cd1a2be21e461b89": {
+          "fragment": ":~:text=Otherwise%2C%20if%20lastTemplateOrTable's%20parent%20is,and%20set%20referenceChild%20to%20lastTemplateOrTable.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Otherwise, if lastTemplateOrTable's parent is not null, then set targetParent to lastTemplateOrTable's parent and set referenceChild to lastTemplateOrTable.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "cc1d4071a5b5f94431c8322a543251a6c081b314c05b23c096a37f48ef2eeecf",
+      "sectionTitle": null
+    },
+    "close-a-p-element": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "133b653216058990acb908c4a0074ab53afdf7fb": {
+          "fragment": ":~:text=When%20the%20steps%20above%20say,p%20element%20has%20been%20popped.",
+          "fragmentUnique": true,
+          "quoteOriginal": "When the steps above say the user agent is to close a p element, it means that the user agent must run the following steps: Generate implied end tags, except for p elements. If the current node is not a p element, then this is a parse error. Repeatedly pop the current node off the stack of open elements until a p element has been popped.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "3d61ddc63fae056e13e81e4837ecda304a37c0a1b3e21c8f3ae3da605c3b380c",
+      "sectionTitle": null
+    },
+    "parsing-main-inbody": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "5246efcb9d645f7d5c524dd6a0f693c9f03175e5": {
+          "fragment": "",
+          "fragmentUnique": false,
+          "quoteOriginal": "A start tag whose tag name is one of: \"address\", \"article\", \"aside\", \"blockquote\", \"center\", \"details\", \"dialog\", \"dir\", \"div\", \"dl\", \"fieldset\", \"figcaption\", \"figure\", \"footer\", \"header\", \"hgroup\", \"main\", \"menu\", \"nav\", \"ol\", \"p\", \"search\", \"section\", \"summary\", \"ul\" If the stack of open elements has a p element in button scope, then close a p element. Insert an HTML element for the token.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "8dc6b7804b3fb057e7b219ced7b899407dc3db2f1b21252cd72ff96125c76863",
+      "sectionTitle": "The \"in body\" insertion mode"
+    },
+    "parsing-main-intable": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "519b977a7099287da1b86f738ff6077424ac2b71": {
+          "fragment": "",
+          "fragmentUnique": false,
+          "quoteOriginal": "A start tag whose tag name is one of: \"td\", \"th\", \"tr\" Clear the stack back to a table context. (See below.) Insert an HTML element for a \"tbody\" start tag token with no attributes, then switch the insertion mode to \"in table body\". Reprocess the current token.",
+          "recordedOn": "2026-12-06"
+        },
+        "6321a22f1af2eeb12efdea7d702bc7170d7520b3": {
+          "fragment": ":~:text=Anything%20else%20Parse%20error.%20Enable,and%20then%20disable%20foster%20parenting.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Anything else Parse error. Enable foster parenting, process the token using the rules for the \"in body\" insertion mode, and then disable foster parenting.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "40f69fa9f0b6ae82408bad99cb754628dd1444291272363af311d64bf4f48b77",
+      "sectionTitle": "The \"in table\" insertion mode"
+    },
+    "tokenization": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "245a3e3c456ca3c7dd34037c3395c17ee908f260": {
+          "fragment": ":~:text=When%20a%20token%20is%20emitted%2C,by%20the%20tree%20construction%20stage.",
+          "fragmentUnique": true,
+          "quoteOriginal": "When a token is emitted, it must immediately be handled by the tree construction stage.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "dce36285627183639672cd3417df76c43c719fa96ad5100ef4c597ec2c66605c",
+      "sectionTitle": "Tokenization"
+    },
+    "tree-construction": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "c9df11e1923183526e40694e0869d1df0fad89a4": {
+          "fragment": ":~:text=the%20tokenization%20stage.-,The%20tree%20construction%20stage%20is,extending%20that%20document's%20DOM%20tree.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The tree construction stage is associated with a DOM Document object when a parser is created. The \"output\" of this stage consists of dynamically modifying or extending that document's DOM tree.",
+          "recordedOn": "2026-12-06"
+        }
+      },
+      "sectionSha256": "3e95fc11e0d5e1d18d2d9d9d172c4103bcd277bdeaa9c78a7f62f1fa884036e1",
+      "sectionTitle": "Tree construction"
+    }
+  },
+  "specTitle": "HTML",
+  "statusText": null,
+  "url": "https://html.spec.whatwg.org/multipage/parsing.html"
+}

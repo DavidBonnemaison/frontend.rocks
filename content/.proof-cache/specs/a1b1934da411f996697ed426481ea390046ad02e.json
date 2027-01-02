@@ -1,0 +1,62 @@
+{
+  "family": "whatwg",
+  "maturity": "living-standard",
+  "schemaVersion": 2,
+  "sections": {
+    "associated-inert-template-document": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "0820a2ab182974034beac545f3ceb349fdb390f5": {
+          "fragment": ":~:text=Let%20newDocument%20be%20the%20result,its%20browsing%20context%20is%20null.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Let newDocument be the result of creating a document that implements Document, given document's relevant realm; its browsing context is null.",
+          "recordedOn": "2027-01-01"
+        }
+      },
+      "sectionSha256": "d26b87db2781d9d6597ca0a4d640c0442665008a1029993527f54c2365e5cbb3",
+      "sectionTitle": null
+    },
+    "attr-script-defer": {
+      "blockKind": "enclosing-section",
+      "quotes": {
+        "29d970c031810018c0d8011eab6be0c27485c062": {
+          "fragment": ":~:text=before%20parsing%20completes).-,If%20the%20async%20attribute%20is,the%20page%20has%20finished%20parsing.",
+          "fragmentUnique": true,
+          "quoteOriginal": "If the async attribute is not present but the defer attribute is present, then the classic script will be fetched in parallel and evaluated when the page has finished parsing.",
+          "recordedOn": "2027-01-01"
+        }
+      },
+      "sectionSha256": "09e23c6b8e87b3b778ae6c1e09dbacf93fc3d885dbdeebf3b940bf1357ff9f4d",
+      "sectionTitle": "The script element"
+    },
+    "attr-script-type": {
+      "blockKind": "enclosing-section",
+      "quotes": {
+        "05e100a601cbbbfc4536f6a9094e1cb79444c147": {
+          "fragment": ":~:text=Setting%20the%20attribute%20to%20any,author%20script%20or%20other%20tools.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Setting the attribute to any other value means that the script is a data block, which is not processed by the user agent, but instead by author script or other tools.",
+          "recordedOn": "2027-01-01"
+        }
+      },
+      "sectionSha256": "09e23c6b8e87b3b778ae6c1e09dbacf93fc3d885dbdeebf3b940bf1357ff9f4d",
+      "sectionTitle": "The script element"
+    },
+    "template-contents": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "03d2784b73819e67619046f7d9b9f56470dc1871": {
+          "fragment": "",
+          "fragmentUnique": false,
+          "quoteOriginal": "Each template element has an associated DocumentFragment object that is its template contents.",
+          "recordedOn": "2027-01-01"
+        }
+      },
+      "sectionSha256": "be7135f43f22928bce486e8f6c814810ddc5fa6ba52aeb24e4fd2d32b0fedefe",
+      "sectionTitle": null
+    }
+  },
+  "specTitle": "HTML",
+  "statusText": null,
+  "url": "https://html.spec.whatwg.org/multipage/scripting.html"
+}

@@ -2,14 +2,157 @@
   "pageId": "wasm-js-boundary-overhead",
   "claims": [
     {
-      "id": "wasm-js-boundary-overhead/spec-4-6-3-memory-prototype-grow-1",
+      "id": "wasm-js-boundary-overhead/wasm-memory-buffer-property",
       "type": "normative",
-      "statement": "Growing a Memory detaches the previous ArrayBuffer and creates a new ArrayBuffer backed by the enlarged memory.",
+      "statement": "The WebAssembly Memory interface exposes an ArrayBuffer representing its underlying linear memory via a readonly buffer attribute.",
       "proof": {
         "kind": "spec-quote",
-        "url": "https://webassembly.github.io/spec/js-api/",
-        "anchor": "__unanchored__",
-        "quote": "Growing a Memory detaches the previous ArrayBuffer and creates a new ArrayBuffer backed by the enlarged memory."
+        "url": "https://www.w3.org/TR/wasm-js-api-2/",
+        "anchor": "memories",
+        "quote": "readonly attribute ArrayBuffer buffer;"
+      }
+    },
+    {
+      "id": "wasm-js-boundary-overhead/wasm-memory-multi-instance-reference",
+      "type": "normative",
+      "statement": "A single WebAssembly Memory instance can be simultaneously referenced by multiple Instance objects.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://www.w3.org/TR/wasm-js-api-2/",
+        "anchor": "memories",
+        "quote": "A Memory object represents a single memory instance which can be simultaneously referenced by multiple Instance objects."
+      }
+    },
+    {
+      "id": "wasm-js-boundary-overhead/wasm-memory-internal-slots",
+      "type": "normative",
+      "statement": "Each WebAssembly Memory object encapsulates a memory address and an ArrayBuffer whose Data Block identifies with that address.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://www.w3.org/TR/wasm-js-api-2/",
+        "anchor": "memories",
+        "quote": "Each Memory object has the following internal slots: [[Memory]] : a memory address [[BufferObject]] : an ArrayBuffer whose Data Block is identified with the above memory address"
+      }
+    },
+    {
+      "id": "wasm-js-boundary-overhead/wasm-memory-fixed-buffer-detach-key",
+      "type": "normative",
+      "statement": "When creating a fixed length memory buffer from a memory address, the ArrayBuffer detach key is set to WebAssembly.Memory.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://www.w3.org/TR/wasm-js-api-2/",
+        "anchor": "memories",
+        "quote": "Set buffer.[[ArrayBufferDetachKey]] to \"WebAssembly.Memory\"."
+      }
+    },
+    {
+      "id": "wasm-js-boundary-overhead/wasm-memory-grow-detaches-buffer",
+      "type": "normative",
+      "statement": "Refreshing a fixed-length WebAssembly Memory buffer upon growth detaches the previous ArrayBuffer.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://www.w3.org/TR/wasm-js-api-2/",
+        "anchor": "memories",
+        "quote": "If IsFixedLengthArrayBuffer(buffer) is true, Perform ! DetachArrayBuffer(buffer, \"WebAssembly.Memory\")."
+      }
+    },
+    {
+      "id": "wasm-js-boundary-overhead/wasm-memory-default-address-i32",
+      "type": "normative",
+      "statement": "The Memory constructor defaults the address type to i32 if no explicit address property exists on the descriptor.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://www.w3.org/TR/wasm-js-api-2/",
+        "anchor": "memories",
+        "quote": "If descriptor[\"address\"] exists, let addrtype be ToValueType(descriptor[\"address\"]); otherwise, let addrtype be i32."
+      }
+    },
+    {
+      "id": "wasm-js-boundary-overhead/wasm-memory-invalid-type-range-error",
+      "type": "normative",
+      "statement": "The WebAssembly Memory constructor throws a RangeError exception if the specified memory type is not valid.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://www.w3.org/TR/wasm-js-api-2/",
+        "anchor": "memories",
+        "quote": "If memtype is not valid, throw a RangeError exception."
+      }
+    },
+    {
+      "id": "wasm-js-boundary-overhead/wasm-bulk-memory-operations-support",
+      "type": "support",
+      "statement": "WebAssembly is Baseline Widely available (since 2020-04-17).",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "webassembly.api",
+        "webFeatureId": "wasm"
+      }
+    },
+    {
+      "id": "wasm-js-boundary-overhead/wasm-memory-copy-instruction-support",
+      "type": "support",
+      "statement": "`webassembly.instructions.memory_copy` is supported in Chrome 75, Chrome Android 75, Edge 79, Firefox 79, Firefox Android 79, Safari 15.1 and Safari iOS 15.1.",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "webassembly.instructions.memory_copy"
+      }
+    },
+    {
+      "id": "wasm-js-boundary-overhead/wasm-memory-fill-instruction-support",
+      "type": "support",
+      "statement": "`webassembly.instructions.memory_fill` is supported in Chrome 75, Chrome Android 75, Edge 79, Firefox 79, Firefox Android 79, Safari 15.1 and Safari iOS 15.1.",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "webassembly.instructions.memory_fill"
+      }
+    },
+    {
+      "id": "wasm-js-boundary-overhead/wasm-multi-memory-support",
+      "type": "support",
+      "statement": "`webassembly.multiMemory` is supported in Chrome 120, Chrome Android 120, Edge 120, Firefox 125, Firefox Android 125, Safari 27.3 and Safari iOS 27.3.",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "webassembly.multiMemory"
+      }
+    },
+    {
+      "id": "wasm-js-boundary-overhead/wasm-memory64-support",
+      "type": "support",
+      "statement": "`webassembly.memory64` is supported in Chrome 133, Chrome Android 133, Edge 133, Firefox 134, Firefox Android 134, Safari 27.3 and Safari iOS 27.3.",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "webassembly.memory64"
+      }
+    },
+    {
+      "id": "wasm-js-boundary-overhead/wasm-memory-growth-stale-typed-arrays",
+      "type": "derived",
+      "statement": "Retaining a JavaScript TypedArray view over WebAssembly.Memory.buffer across an operation that triggers memory growth causes existing view access to fail due to buffer detachment.",
+      "proof": {
+        "kind": "derived",
+        "from": [
+          "wasm-js-boundary-overhead/wasm-memory-grow-detaches-buffer"
+        ],
+        "reasoning": "Because refreshing a fixed-length buffer during memory growth performs DetachArrayBuffer, any existing JavaScript TypedArray or DataView referencing that buffer will point to a detached ArrayBuffer."
+      }
+    },
+    {
+      "id": "wasm-js-boundary-overhead/memory-grow-detaches-previous-buffer",
+      "type": "observable",
+      "statement": "Across Chromium, Firefox, and WebKit, calling WebAssembly.Memory.grow(1) detaches the prior buffer (byteLength 0) and exposes a new 131072-byte buffer.",
+      "scope": {
+        "engines": [
+          "chromium",
+          "firefox",
+          "webkit"
+        ]
+      },
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "wasm-memory-grow-detaches-buffer",
+        "expectKeys": [
+          "grow-detaches-old-buffer"
+        ]
       }
     }
   ]

@@ -2,7 +2,7 @@
 id: paint-rasterization
 title: "Paint & Rasterization"
 domain: rendering-pipeline
-summary_tldr: "Paint records drawing commands into DisplayLists; Rasterization turns those vector commands into GPU-ready bitmap tiles."
+summary_tldr: "Per-frame rendering updates paint after layout; contain: paint and will-change enforce clipping and stacking."
 relations:
   - target_id: render-tree-layout
     type: requires
@@ -11,52 +11,62 @@ relations:
     type: under_the_hood
     note: "Rasterized tiles are uploaded as GPU textures for the Compositor Thread."
 sources:
-  - "https://developer.chrome.com/docs/chromium/renderingng-architecture"
-  - "https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/Rendering_performance"
-last_verified_at: "2026-11-15"
-proof_status: unverified
+  - "https://html.spec.whatwg.org/multipage/webappapis.html"
+  - "https://drafts.csswg.org/css-contain-2/"
+  - "https://drafts.csswg.org/css-will-change-1/"
+last_verified_at: "2026-12-06"
+proof_status: proven
 keywords:
   - "paint"
   - "rasterization"
-  - "DisplayItem"
-  - "tiles"
-  - "Skia"
+  - "contain"
+  - "will-change"
+  - "stacking context"
 ---
 
 ## TL;DR
 
-Paint does not draw pixels directly; it records ordered vector instructions (`DisplayItem` lists) on the main thread. Rasterization then splits layers into bitmap tiles and fills those pixels on worker threads or the GPU before compositing.
+<C id="paint-rasterization/update-rendering-marks-paint-timing">During the event loop's update-the-rendering step, the engine marks paint timing and updates document rendering for each eligible document.</C> <C id="paint-rasterization/paint-isolation-alters-clipping-and-stacking">Isolating paint boundaries with `contain: paint` or `will-change` alters clipping, stacking order, or fixed-position anchoring while leaving normal-flow box geometry unchanged.</C>
 
 ## Interactive Lab
 
-Watch vector paint commands split into prioritized tiles and upload to VRAM in `StepMachineLab`.
+<Experiment id="paint-containment-clipping-boundary" />
+
+<Experiment id="paint-will-change-opacity-stacking" />
 
 ## Under the Hood
 
-Paint is an architect drafting blueprints; Rasterization is the print shop turning those blueprints into tiled posters.
+1. **Frame Rendering Update**: <C id="paint-rasterization/update-rendering-marks-paint-timing">In the HTML event loop, updating the rendering marks paint timing and updates the rendering of each eligible document.</C>
+2. **Overflow Clipping Boundary**: <C id="paint-rasterization/paint-containment-clips-overflow">Applying `contain: paint` clips all element contents, including ink and scrollable overflow, to the paint containment box's overflow clip edge with corner clipping.</C>
+3. **Containment Stacking and Anchoring**: <C id="paint-rasterization/paint-containment-stacking-and-cb">A paint containment box establishes absolute and fixed positioning containing blocks and creates a stacking context.</C>
+4. **Hinting Without Direct Side Effects**: <C id="paint-rasterization/will-change-only-stacking-and-cb">Beyond creating stacking contexts and containing blocks for matching hinted properties, `will-change` has no direct effect on its element.</C>
 
-1. **DisplayList Recording**: The engine traverses boxes by [CSS Stacking Context](/concepts/css-stacking-context) order and appends draw calls (backgrounds, borders, text glyphs).
-2. **Tile Splitting**: Layers are divided into square tiles so the engine only rasterizes regions near the viewport.
-3. **Raster & Upload**: Skia or GPU shaders fill tile bitmaps and upload them as textures for [GPU Compositor Layers](/concepts/gpu-compositor-layers).
+<SpecQuote claim="paint-containment-clips-overflow" />
+
+<SpecQuote claim="update-rendering-marks-paint-timing" />
+
+<C id="paint-rasterization/contain-paint-clips-and-traps-fixed">Across Chromium, Firefox, and WebKit, `contain: paint` clips overflowing descendants at the padding edge, anchors `position: fixed` descendants to the host box, and traps high-`z-index` children behind sibling headers.</C> <C id="paint-rasterization/will-change-isolates-without-reflow">Across Chromium, Firefox, and WebKit, `will-change: opacity` and `will-change: transform` preserve box and sibling layout coordinates while creating a stacking context, and `transform` also anchors `position: fixed` descendants.</C>
 
 ```css
-/* Triggers Paint only (skips Layout) when color changes */
-.status-badge {
-  background-color: #16a34a;
-  contain: paint; /* Clips descendants and isolates invalidation */
+.card {
+  contain: paint;
 }
 
-/* Heavy blur multiplies rasterization time per tile */
-.expensive-frost { backdrop-filter: blur(24px); }
+.animated-badge {
+  will-change: opacity;
+}
 ```
 
 ## Problem Genealogy
 
-- **2008–2013**: Single-threaded software painting forced the main thread to rasterize every pixel synchronously, stalling input during scrolls.
-- **2014+ (Impl-side Painting)**: Browsers decoupled DisplayList recording on the main thread from multi-threaded / GPU tile rasterization.
+<C id="paint-rasterization/paint-containment-clips-overflow">CSS Containment formalized paint boundaries so a paint containment box clips ink and scrollable overflow at its overflow clip edge.</C> <C id="paint-rasterization/paint-containment-stacking-and-cb">That same boundary establishes containing blocks for absolute and fixed descendants and isolates stacking order.</C> <C id="paint-rasterization/will-change-only-stacking-and-cb">Separately, `will-change` gave authors an explicit rendering hint whose only direct effects on the element are stacking contexts and containing blocks.</C>
 
 ## Production Pitfalls
 
-- **Giant `box-shadow` and `filter: blur()`**: Large blur radii expand paint invalidation rects and force multi-pass shader sampling per tile.
-- **Animating `background-color` on huge containers**: Even without Layout, repaints re-rasterize every covered tile on each frame.
-- **When not to use heavy paint effects**: Avoid animating `box-shadow`, `border-radius`, or `backdrop-filter` at 60fps; animate `opacity` on a pre-rendered pseudo-element instead.
+- **Clipped and trapped overlays**: <C id="paint-rasterization/contain-paint-clips-and-traps-fixed">Across Chromium, Firefox, and WebKit, `contain: paint` clips overflowing descendants, traps `z-index`, and anchors `position: fixed` children to the host box.</C>
+
+### When not to use
+
+<Advice>
+Omit `contain: paint` on containers holding tooltips or fixed modals; inspect [Render Tree & Layout](/concepts/render-tree-layout) bounds and [GPU Compositor Layers](/concepts/gpu-compositor-layers) instead.
+</Advice>

@@ -2,7 +2,7 @@
 id: streams-api-backpressure
 title: Streams API and Backpressure Mechanics
 domain: web-apis
-summary_tldr: "Composable ReadableStream, WritableStream, and TransformStream pipelines that bound memory usage via highWaterMark queuing strategies and desiredSize backpressure signals."
+summary_tldr: "Incremental ReadableStream, WritableStream, and TransformStream pipelines that bound memory with highWaterMark and desiredSize backpressure."
 relations:
   - target_id: event-loop-tasks-microtasks
     type: requires
@@ -13,8 +13,8 @@ relations:
 sources:
   - "https://developer.mozilla.org/en-US/docs/Web/API/Streams_API/Using_readable_streams"
   - "https://streams.spec.whatwg.org/"
-last_verified_at: "2026-11-15"
-proof_status: unverified
+last_verified_at: "2026-12-31"
+proof_status: proven
 keywords:
   - "Streams API"
   - "backpressure"
@@ -25,41 +25,44 @@ web_feature_id: streams
 
 ## TL;DR
 
-The WHATWG Streams API processes data incrementally through `ReadableStream`, `TransformStream`, and `WritableStream` pipelines. When a downstream consumer slows down, `desiredSize` drops to `<= 0` and `pipeTo()` pauses upstream `pull()` calls so memory stays bounded.
+<C id="streams-api-backpressure/pipe-chain-backpressure-propagation">When a downstream step stops accepting chunks, backpressure travels upstream to slow the source.</C> <C id="streams-api-backpressure/readable-stream-hwm-pull-rate">A paused `ReadableStream` stops calling `pull()` once queued chunks meet `highWaterMark`.</C>
 
 ## Interactive Lab
 
-Adjust `highWaterMark`, chunk size, and backpressure enforcement to inspect queue memory growth.
+<Experiment id="readable-stream-pull-high-water-mark" />
 
 ## Under the Hood
 
-A stream pipeline works like a factory conveyor belt with a weight sensor at the packing station: when boxes pile up past `highWaterMark`, the sensor flips `desiredSize <= 0` and halts the upstream feeder.
+1. **Queuing Strategies**: <C id="streams-api-backpressure/queuing-strategy-size-backpressure-impact">A strategy's `size` function drives `desiredSize` on controllers and writers.</C> <C id="streams-api-backpressure/queuing-strategy-size-pull-governance">On readable streams, that `size` calculation controls when `pull()` runs.</C> <Support webFeature="streams" variant="sentence" /> <Support feature="api.ByteLengthQueuingStrategy" variant="sentence" />
+2. **Pull Mechanics**: <C id="streams-api-backpressure/pull-callback-trigger-condition">The engine invokes `pull()` whenever the internal queue's `desiredSize` stays above zero.</C> <C id="streams-api-backpressure/pull-repeated-invocation-requirement">`pull()` only fires again after enqueueing a chunk or satisfying a BYOB request.</C>
+3. **Writable Serialization**: <C id="streams-api-backpressure/writable-underlying-sink-write-serialization">A `WritableStream` waits for each `write()` promise to resolve before invoking the next `write()`.</C> <C id="streams-api-backpressure/writable-writer-desired-size-holds-during-write">`writer.desiredSize` holds its prior value until that `write()` promise settles.</C>
+4. **Piping, Teeing & Push Sources**: <C id="streams-api-backpressure/piping-locks-streams">Piping locks both readable and writable ends for the duration of the transfer.</C> <C id="streams-api-backpressure/tee-branches-aggregate-backpressure">`tee()` combines backpressure across both branches when consumers fall behind.</C> <C id="streams-api-backpressure/push-source-desired-size-stopping">Push sources poll `controller.desiredSize` to pause incoming data once the queue fills.</C> <C id="streams-api-backpressure/unbounded-push-sources-risk-memory-exhaustion">Push sources without flow control accumulate chunks in memory during slow consumption.</C>
 
-1. **Queuing Strategy**: `ByteLengthQueuingStrategy({ highWaterMark })` measures queued bytes instead of chunk counts, preventing 1-chunk-equals-100-MB spikes.
-2. **Pull-Based Flow**: The engine invokes `source.pull(controller)` only while `controller.desiredSize > 0`, coordinating chunk scheduling across [Event Loop](/concepts/event-loop-tasks-microtasks) microtasks.
-3. **Zero-Buffer Piping**: `readable.pipeThrough(transform).pipeTo(writable)` propagates backpressure and abort signals end-to-end, ideal for writing large downloads into [OPFS](/concepts/opfs-origin-private-fs).
+<SpecQuote claim="streams-api-backpressure/pipe-chain-backpressure-propagation" />
 
 ```js
-const response = await fetch('/assets/archive.ndjson.gz');
-const decompressed = response.body.pipeThrough(new DecompressionStream('gzip'));
-const textStream = decompressed.pipeThrough(new TextDecoderStream());
-
-const reader = textStream.getReader();
-while (true) {
-  const { value, done } = await reader.read();
-  if (done) break;
-  processChunk(value);
-}
+const stream = new ReadableStream(
+  {
+    pull(controller) {
+      if (controller.desiredSize > 0) controller.enqueue(nextChunk());
+    },
+  },
+  new ByteLengthQueuingStrategy({ highWaterMark: 64 * 1024 })
+);
 ```
 
 ## Problem Genealogy
 
-- **2011 (`response.blob()` / `arrayBuffer()`)**: Forced buffering the entire HTTP payload in RAM before user code could inspect byte 0.
-- **2016 (WHATWG Streams)**: Introduced `ReadableStream` on `fetch().body` with standardized `highWaterMark` backpressure.
-- **2022+ (`CompressionStream` / `TextDecoderStream`)**: Added native C++-backed `TransformStream` primitives directly in the browser.
+<C id="streams-api-backpressure/pipe-chain-backpressure-propagation">Standardized stream piping propagates backpressure across chained stages to throttle upstream producers.</C>
 
 ## Production Pitfalls
 
-- **Ignoring `desiredSize` in push sources**: A `WebSocket` or `EventSource` wrapper that calls `controller.enqueue()` unconditionally still buffers unboundedly in RAM; pause or drop frames when `desiredSize <= 0`.
-- **Locked stream errors**: Calling `response.json()` after inspecting `response.body.getReader()` throws `TypeError: ReadableStream is locked`; call `response.clone()` first.
-- **When not to use Streams**: Small JSON payloads (< 1 MB) are faster and simpler with `await response.json()` than setting up reader loops.
+<Advice>
+Check `controller.desiredSize` on push sources, call `response.clone()` to reuse a response body, and inspect [Event Loop](/concepts/event-loop-tasks-microtasks) and [OPFS](/concepts/opfs-origin-private-fs).
+</Advice>
+
+### When not to use
+
+<Advice>
+Use `await response.json()` for small payloads instead of setting up manual reader loops.
+</Advice>
