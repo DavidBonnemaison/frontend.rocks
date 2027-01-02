@@ -1,60 +1,60 @@
 ---
 id: regexp-backtracking-unicode
-title: RegExp Backtracking (ReDoS) and Unicode Modes
+title: "RegExp Backtracking & Unicode Surrogates"
 domain: js-runtime
-summary_tldr: "Prevent catastrophic O(2^n) main-thread ReDoS freezes and broken 16-bit emoji splits—understand Irregexp's backtracking NFA and use /u or /v Unicode modes."
+summary_tldr: "Nested quantifiers cause exponential backtracking on failing inputs, while omitting the u flag makes dot and quantifiers split astral surrogate pairs."
 relations:
-  - target_id: execution-context-call-stack
-    type: requires
-    note: "RegExp matching executes synchronously inside the active Call Stack frame without yielding."
   - target_id: long-tasks-and-inp
     type: under_the_hood
-    note: "Catastrophic O(2^n) RegExp backtracking locks the main thread as an uninterruptible Long Task."
+    note: "Catastrophic backtracking blocks the main thread and spikes interaction latency."
 sources:
-  - "https://tc39.es/ecma262/#sec-regexp-regular-expression-objects"
+  - "https://tc39.es/ecma262/multipage/text-processing.html"
   - "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Regular_expressions"
-last_verified_at: "2026-11-15"
-proof_status: unverified
+last_verified_at: "2027-01-02"
+proof_status: proven
 keywords:
   - "regexp"
-  - "redos"
   - "backtracking"
   - "unicode"
+  - "redos"
 ---
 
 ## TL;DR
 
-JavaScript's `RegExp` engine uses a backtracking NFA: nested quantifiers like `(a+)+` explore $2^n$ partitions on a failing suffix, locking the [Call Stack](/concepts/execution-context-call-stack) into a [Long Task](/concepts/long-tasks-and-inp). Meanwhile, omitting `/u` or `/v` splits 32-bit emoji into broken 16-bit UTF-16 surrogates.
+<C id="regexp-backtracking-unicode/nested-quantifiers-exponential-backtracking-delay">Testing an input with non-matching terminal characters against nested quantifier regular expressions increases execution duration exponentially relative to input length.</C> <C id="regexp-backtracking-unicode/surrogate-pair-dot-split-without-unicode-flag">Evaluating a wildcard dot pattern without the unicode flag matches individual 16-bit surrogate code units rather than complete astral code points.</C>
+
+<Support feature="javascript.builtins.RegExp" variant="sentence" /> <Support feature="javascript.builtins.RegExp.exec" variant="sentence" /> <Support feature="javascript.builtins.RegExp.flags" variant="sentence" /> <Support feature="javascript.builtins.RegExp.dotAll" variant="sentence" /> <Support feature="javascript.builtins.RegExp.lastIndex" variant="sentence" />
 
 ## Interactive Lab
 
-Step through exponential NFA backtracking versus linear Unicode matching in `StepMachineLab`.
+<Experiment id="nested-quantifier-catastrophic-backtracking" />
+
+<Experiment id="regexp-dot-unicode-surrogate-matching" />
+
+<Experiment id="regexp-surrogate-pair-backtracking-split" />
 
 ## Under the Hood
 
-V8's Irregexp engine compiles patterns to native code, yet executes a backtracking NFA on the synchronous [Call Stack](/concepts/execution-context-call-stack). When nested quantifiers hit a failing suffix, exponential match partitions run without yielding, locking the main thread as a [Long Task](/concepts/long-tasks-and-inp).
-
-1. **Synchronous NFA**: V8's Irregexp compiles patterns to native code, yet ambiguous quantifiers still backtrack exponentially.
-2. **ReDoS Trigger**: Input `"aaaaaaaaaaaaaaaaaaaa!"` against `/^(a+)+$/` stalls the main thread for seconds.
-3. **Unicode `/u` and `/v`**: `/u` treats surrogate pairs (`🚀`) as single code points; `/v` (`unicodeSets`) adds set subtraction (`[\p{Decimal_Number}--[0-9]]`).
+1. **Nested Quantifiers**: <C id="regexp-backtracking-unicode/nested-quantifiers-exponential-backtracking-delay">Nested quantifier patterns explore exponentially many backtracking paths on inputs ending with a non-matching character.</C>
+2. **Unicode Surrogate Pairs**: <C id="regexp-backtracking-unicode/surrogate-pair-dot-split-without-unicode-flag">Without the `u` flag, `.` matches individual 16-bit UTF-16 code units instead of complete astral code points.</C> <C id="regexp-backtracking-unicode/surrogate-pair-quantifier-backtracking-boundary">Backtracking over strings containing surrogate pairs without unicode mode splits code point pairs into unpaired lead and trail surrogates.</C>
 
 ```js
-// Safe linear check + /v Unicode property & set difference
-const SAFE_USER = /^[\p{L}\p{N}_-]{1,64}$/v;
-
-// Dangerous: nested quantifier (a+)+ triggers ReDoS
-const UNSAFE = /^([a-z0-9]+)+$/i;
-console.log(SAFE_USER.test('ada_42')); // true
+const safe = /^a+$/.test('a'.repeat(30) + '!');
+const cp = /^.$/u.test('😀');
 ```
 
 ## Problem Genealogy
 
-- **1999 (ES3 Perl-style NFA)**: Shipped backtracking `RegExp` without atomic groups or UTF-16 surrogate awareness.
-- **2015 (ES6 `/u` Flag)**: Added full code-point matching and `\p{...}` Unicode property escapes.
-- **2024 (ES2024 `/v` Flag)**: Added Unicode string properties (`\p{RGI_Emoji}`) and character class set operations.
+<C id="regexp-backtracking-unicode/surrogate-pair-quantifier-backtracking-boundary">Without unicode mode, quantifier backtracking can split UTF-16 surrogate pairs into unpaired code units.</C>
 
 ## Production Pitfalls
 
-- **Stateful `/g` `lastIndex` Bug**: Calling `.test()` repeatedly on a `/g` regex mutates `lastIndex`, causing alternating `true`/`false` results on identical strings.
-- **ReDoS on User-Supplied Inputs**: Validating email or Markdown with nested `+`/`*` groups opens a client-side freeze vector.
-- **When not to use `RegExp`**: Never parse nested HTML, JSON, or balanced parentheses with regular expressions, use a proper parser or `DOMParser`.
+<Advice>
+Eliminate ambiguous nested quantifiers on untrusted input, pass the `u` or `v` flag when matching user-visible characters, and bound input lengths before running complex expressions.
+</Advice>
+
+### When not to use
+
+<Advice>
+Avoid regular expressions altogether for deeply nested grammars; use a dedicated parser instead.
+</Advice>

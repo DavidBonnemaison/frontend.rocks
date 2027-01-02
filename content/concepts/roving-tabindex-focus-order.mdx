@@ -1,65 +1,62 @@
 ---
 id: roving-tabindex-focus-order
-title: Roving Tabindex and Focus Order Mechanics
+title: "Roving tabindex & Sequential Focus Order"
 domain: security-a11y
-summary_tldr: "Keyboard navigation pattern that reduces a multi-item composite widget to a single Tab stop by toggling tabindex='0' onto the active descendant while keeping siblings at tabindex='-1'."
+summary_tldr: "Keeping one active item at tabindex=0 while siblings use tabindex=-1 collapses composite widgets into a single Tab stop and delegates intra-widget movement to Arrow keys."
 relations:
-  - target_id: accessibility-tree-aria
-    type: requires
-    note: "Roving tabindex pairs with composite ARIA roles (tablist, menu, toolbar) so screen readers announce item positions."
-  - target_id: dom-event-propagation
-    type: under_the_hood
-    note: "A single keydown listener on the container intercepts Arrow keys via event bubbling."
+  - target_id: inert-attribute-focus
+    type: contrasts_with
+    note: "inert disables an entire subtree; roving tabindex keeps one active control in the Tab order while letting scripts focus siblings."
 sources:
+  - "https://html.spec.whatwg.org/multipage/interaction.html#sequential-focus-navigation"
   - "https://developer.mozilla.org/en-US/docs/Web/HTML/Global_attributes/tabindex"
-  - "https://www.w3.org/WAI/ARIA/apg/practices/keyboard-interface/"
-last_verified_at: "2026-11-15"
-proof_status: unverified
+last_verified_at: "2027-01-02"
+proof_status: proven
 keywords:
-  - "roving tabindex"
-  - "focus management"
+  - "roving-tabindex"
   - "tabindex"
-  - "keyboard navigation"
+  - "focus"
+  - "keyboard"
 ---
 
 ## TL;DR
 
-Roving `tabindex` gives a composite widget (tablist, toolbar, radio group, grid) exactly one `Tab` stop. Only the currently active child carries `tabindex="0"`, while all sibling items hold `tabindex="-1"` and receive programmatic `.focus()` on `Arrow` key presses.
+<C id="roving-tabindex-focus-order/roving-tabindex-reduces-composite-to-single-tab-stop">Assigning `tabindex='0'` to exactly one active item while giving all sibling items `tabindex='-1'` collapses a composite widget into a single Tab stop.</C> <C id="roving-tabindex-focus-order/arrow-key-focus-movement-behavior">Moving focus across siblings via programmatic focus on Arrow key presses updates `document.activeElement` without triggering native tab stops.</C>
+
+<Support feature="html.global_attributes.tabindex" variant="sentence" /> <Support feature="api.HTMLElement.tabIndex" variant="sentence" />
 
 ## Interactive Lab
 
-Step through how `tabindex="0"` and `.focus()` migrate across items inside a tablist on `ArrowRight`.
+<Experiment id="roving-tabindex-arrow-navigation" />
+
+<Experiment id="tabindex-sequential-navigation" />
 
 ## Under the Hood
 
-Without roving `tabindex`, a 40-button toolbar forces keyboard users to mash `Tab` forty times just to reach the next section; roving `tabindex` turns the entire toolbar into one exit-ramps-included roundabout.
+1. **`tabindex` Semantics**: <C id="roving-tabindex-focus-order/sequential-focus-omission-unreachable">If a focusable area is omitted from the sequential focus navigation order of its `Document`, it cannot be reached via sequential navigation.</C> <C id="roving-tabindex-focus-order/negative-tabindex-removes-from-sequential-navigation">Setting a negative integer `tabindex` keeps an element as a focusable area but directs user agents to omit it from sequential focus scopes.</C> <C id="roving-tabindex-focus-order/zero-tabindex-enables-sequential-focus-in-tree-order">A `tabindex` value of zero allows an element to be sequentially focusable in shadow-including tree order alongside other zero-value elements.</C> <C id="roving-tabindex-focus-order/positive-tabindex-orders-before-zero-and-unspecified">Elements with positive `tabindex` values are ordered ahead of focusable elements whose `tabindex` is omitted, invalid, or zero or less.</C>
+2. **Focus Scrolling & Tab Stops**: <C id="roving-tabindex-focus-order/focus-options-prevent-scroll-default-false">Calling the programmatic `focus` method without `preventScroll` scrolls the target element into view by default.</C> <C id="roving-tabindex-focus-order/all-zero-tabindex-creates-multiple-tab-stops">Configuring every child item with `tabindex='0'` forces sequential Tab navigation through each individual child rather than skipping them.</C>
 
-1. **Sequential Focus Order**: The browser's `Tab` walker visits elements with `tabindex="0"` in DOM order and skips `tabindex="-1"`, though `element.focus()` still moves focus to `-1` nodes.
-2. **Delegated Key Listener**: A single `keydown` handler on the parent container intercepts `ArrowLeft`/`ArrowRight` (or `Home`/`End`) via [DOM Event Propagation](/concepts/dom-event-propagation).
-3. **Focus Restoration**: Leaving the widget via `Tab` and returning later via `Shift+Tab` lands directly on the last active item because its `tabindex` remained `0` in the [Accessibility Tree](/concepts/accessibility-tree-aria).
+<SpecQuote claim="roving-tabindex-focus-order/negative-tabindex-removes-from-sequential-navigation" />
 
 ```js
-toolbar.addEventListener('keydown', (e) => {
-  const items = [...toolbar.querySelectorAll('[role="button"]')];
-  const idx = items.indexOf(document.activeElement);
-  if (idx === -1) return;
-  const next = e.key === 'ArrowRight' ? (idx + 1) % items.length
-             : e.key === 'ArrowLeft' ? (idx - 1 + items.length) % items.length : -1;
-  if (next === -1) return;
-  items[idx].tabIndex = -1;
-  items[next].tabIndex = 0;
-  items[next].focus();
+items.forEach((el, i) => {
+  el.tabIndex = i === activeIndex ? 0 : -1;
 });
+items[activeIndex].focus();
 ```
 
 ## Problem Genealogy
 
-- **2000s (Positive `tabindex="1"`, `"2"`)**: Brittle manual ordering caused chaotic focus jumps whenever CSS Grid or Flexbox reordered visual elements.
-- **2014 (WAI-ARIA APG Roving Tabindex)**: Standardized `0` / `-1` swapping for desktop-grade web widgets.
-- **2020+ (`aria-activedescendant` vs Roving Tabindex)**: Virtualized lists adopted `aria-activedescendant`, while fixed toolbars and tablists standardized on roving `tabindex`.
+<C id="roving-tabindex-focus-order/positive-tabindex-orders-before-zero-and-unspecified">Positive `tabindex` values reorder sequential navigation ahead of zero and omitted values.</C>
 
 ## Production Pitfalls
 
-- **Using positive `tabindex > 0`**: Even a single `tabindex="1"` hijacks the entire document's `Tab` order ahead of skip links and navigation; restrict values to `0` and `-1`.
-- **Removing the active node without shifting `tabindex="0"`**: Deleting the currently active tab without promoting a neighbor leaves the widget unreachable by keyboard `Tab`.
-- **When not to use roving `tabindex`**: Virtualized lists with 10,000 off-screen rows cannot mount DOM nodes to focus; use `aria-activedescendant` on the scroll container instead.
+<Advice>
+Update `tabIndex` synchronously before calling `focus()`, avoid positive `tabindex` values, and keep exactly one item in the Tab order per composite widget.
+</Advice>
+
+### When not to use
+
+<Advice>
+Avoid roving `tabindex` on small independent link lists or toolbars where direct Tab traversal is clearer for users.
+</Advice>
