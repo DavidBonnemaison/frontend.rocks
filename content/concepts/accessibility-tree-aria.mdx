@@ -16,8 +16,8 @@ relations:
 sources:
   - "https://developer.mozilla.org/en-US/docs/Glossary/Accessibility_tree"
   - "https://w3c.github.io/aria/"
-last_verified_at: "2026-11-15"
-proof_status: unverified
+last_verified_at: "2027-01-02"
+proof_status: proven
 keywords:
   - "Accessibility Tree"
   - "WAI-ARIA"
@@ -27,25 +27,23 @@ keywords:
 
 ## TL;DR
 
-Browsers compile a parallel Accessibility Tree from the DOM and CSSOM, stripping decorative nodes and computing four fields per control: **Role**, **Name**, **State**, and **Value**. ARIA attributes only patch this metadata layer, they never add keyboard behavior or focusability on their own.
+<C id="accessibility-tree-aria/a11y-tree-parallel-structure">The accessibility tree and the DOM tree are parallel structures, creating accessible objects for every DOM element exposed to assistive technology.</C> <C id="accessibility-tree-aria/role-override-leaves-dom-unchanged">When WAI-ARIA roles override host language semantics, no changes occur in the DOM, altering only the accessibility tree.</C>
+
+<Support feature="api.Element.ariaAtomic" variant="sentence" /> <Support feature="api.Element.ariaBusy" variant="sentence" /> <Support feature="api.Element.ariaExpanded" variant="sentence" /> <Support feature="api.Element.ariaDisabled" variant="sentence" /> <Support feature="api.Element.ariaCurrent" variant="sentence" /> <Support feature="api.Element.ariaChecked" variant="sentence" />
 
 ## Interactive Lab
 
-Compare a `div[role="button"]` implementation against a native `<button>` in the Accessibility Tree.
+<Experiment id="aria-reflection-and-inert-focus" />
 
 ## Under the Hood
 
-If the [Browser Rendering Pipeline](/concepts/browser-rendering-pipeline) paints pixels for eyes, the Accessibility Tree serializes a structured wireframe for OS assistive APIs (`UIA` on Windows, `NSAccessibility` on macOS, `ATK` on Linux).
+1. **Pruning Rules**: <C id="accessibility-tree-aria/host-hidden-elements-excluded">User agents must not include in the accessibility tree elements that have host language semantics specifying they are not displayed, including `display: none`, `visibility: hidden`, or the HTML `hidden` attribute.</C> <C id="accessibility-tree-aria/aria-hidden-parent-overrides-descendant">An `aria-hidden="true"` attribute on a parent element overrides `aria-hidden="false"` on descendants, excluding them from the accessibility tree.</C> <C id="accessibility-tree-aria/focused-element-included-despite-aria-hidden">User agents must provide an accessible object in the accessibility tree for currently focused elements, even if an ancestor has `aria-hidden` set to `true`.</C>
+2. **Presentational Roles**: <C id="accessibility-tree-aria/children-presentational-roles-pruning">Descendants of elements with roles designated Children Presentational: True are excluded from the accessibility tree, though their text content remains included.</C>
+3. **IDL Reflection & Native Parity**: <C id="accessibility-tree-aria/aria-reflection-and-inert-focus-experiment">Assigning the reflected `ariaBusy` and `ariaDisabled` IDL properties on an `Element` updates the corresponding `aria-busy` and `aria-disabled` content attributes.</C> <C id="accessibility-tree-aria/aria-role-does-not-grant-native-behavior">Attaching `role="button"` to a `<div>` alters only its representation in the accessibility tree without providing native focusability or click suppression behavior.</C>
 
-1. **CSS Pruning**: `display: none`, `visibility: hidden`, and `aria-hidden="true"` remove nodes from the Accessibility Tree, whereas `opacity: 0` leaves them exposed.
-2. **AccName Computation**: Engines resolve an element's Accessible Name in strict precedence: `aria-labelledby` > `aria-label` > native `<label>`/`alt` > text content.
-3. **Metadata Only**: Setting `role="button"` changes the tree node's role string, but does not wire `Tab` focus or `Enter`/`Space` key activation, unlike `<button>` or [Native Dialog](/concepts/native-dialog-element).
+<SpecQuote claim="accessibility-tree-aria/role-override-leaves-dom-unchanged" />
 
 ```html
-<!-- Bad: role="presentation" or aria-hidden="true" on a focusable control -->
-<button aria-hidden="true">Broken</button>
-
-<!-- Good: native semantics + dynamic ARIA state + live region -->
 <button type="button" aria-expanded="false" aria-controls="menu-list">
   Options
 </button>
@@ -54,12 +52,18 @@ If the [Browser Rendering Pipeline](/concepts/browser-rendering-pipeline) paints
 
 ## Problem Genealogy
 
-- **1999–2008 (DHTML Widget Era)**: Custom `<div>` dropdowns and tabs left screen readers blind because HTML4 had no widget roles.
-- **2014 (WAI-ARIA 1.0)**: Standardized `role`, `aria-*` states, and live regions across browsers and screen readers.
-- **2022+ (`inert` & Popover/Dialog)**: Shifted modal and disclosure semantics back into native HTML attributes to eliminate manual ARIA traps.
+<C id="accessibility-tree-aria/implicit-wai-aria-semantics-purpose">WAI-ARIA semantics provide semantic information when host languages lack native semantics, while native host elements carry implicit WAI-ARIA semantics.</C>
 
 ## Production Pitfalls
 
-- **First Rule of ARIA violation**: Replacing `<button>` with `<div role="button">` drops keyboard activation, form submission, and disabled semantics for zero gain.
-- **`aria-hidden="true"` on focusable elements**: Leaves the button reachable via `Tab` while hiding its announcement from screen readers ("ghost focus"); use the `inert` attribute instead.
-- **When not to use ARIA**: Whenever a native HTML element (`<button>`, `<a href>`, `<input>`, `<dialog>`) already carries the required role and keyboard behavior, omit redundant `role` attributes; for [Custom Elements](/concepts/custom-elements-lifecycle), expose roles via `ElementInternals` instead of mutating host `aria-*` attributes.
+<C id="accessibility-tree-aria/prefer-native-host-semantics-over-redundant-aria">Authors should use native host language semantics rather than redundant WAI-ARIA markup when the required functional element already exists natively.</C>
+
+<Advice>
+Prefer native HTML controls over ARIA-patched `<div>` elements, never place `aria-hidden="true"` on focusable elements, and pair custom elements with `ElementInternals` rather than mutating host attributes. See also [Native Dialog](/concepts/native-dialog-element) and [Custom Elements](/concepts/custom-elements-lifecycle).
+</Advice>
+
+### When not to use
+
+<Advice>
+Omit redundant `role` attributes whenever a native element (`<button>`, `<a href>`, `<input>`, `<dialog>`) already exposes the needed role and keyboard interaction.
+</Advice>

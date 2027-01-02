@@ -1,0 +1,97 @@
+{
+  "family": "w3c-ed",
+  "maturity": "editors-draft",
+  "schemaVersion": 2,
+  "sections": {
+    "async-clipboard-api": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "7206c15208402178d2f2d0d7c161f97586e39802": {
+          "fragment": ":~:text=The%20new%20ClipboardItem(items%2C%20options)%20constructor,empty%2C%20then%20throw%20a%20TypeError.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The new ClipboardItem(items, options) constructor steps are: If items is empty, then throw a TypeError.",
+          "recordedOn": "2027-01-02"
+        },
+        "dd408ed6ea2d50d856300bddd3828a5959f65bd1": {
+          "fragment": ":~:text=API%20Navigator%20Interface-,partial%20interface%20Navigator%20%7B%20%5BSecureContext%2C,to%20return%20this%E2%80%99s%20clipboard%20object.",
+          "fragmentUnique": true,
+          "quoteOriginal": "partial interface Navigator { [SecureContext, SameObject] readonly attribute Clipboard clipboard; }; clipboard It is used to execute read/write operations from/to the system clipboard. The clipboard getter steps are to return this’s clipboard object.",
+          "recordedOn": "2027-01-02"
+        }
+      },
+      "sectionSha256": "06dd98299bdd893e1ff413ec06fb8873ee292d358d86e5f0a155ee17c3a7ec92",
+      "sectionTitle": "Asynchronous Clipboard API"
+    },
+    "clipboard-event-api": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "58fe40e4022381c9139449f7a76004935d4de715": {
+          "fragment": ":~:text=To%20override%20the%20default%20copy,selection%20will%20be%20copied%20instead.",
+          "fragmentUnique": true,
+          "quoteOriginal": "To override the default copy event behavior, a copy event handler must be added and this event handler must call preventDefault() to cancel the event. Canceling the event is required in order for the system clipboard to be updated with the data in clipboardData. If the ClipboardEvent is not canceled, then the data from the current document selection will be copied instead.",
+          "recordedOn": "2027-01-02"
+        },
+        "5f02eaee177740e99dea31d1983e66e3bb670c87": {
+          "fragment": ":~:text=These%20data%20types%20MUST%20NOT%20be%20sanitized%20by%20UAs%3A%20image%2Fpng",
+          "fragmentUnique": true,
+          "quoteOriginal": "These data types MUST NOT be sanitized by UAs: image/png",
+          "recordedOn": "2027-01-02"
+        },
+        "5f28158a96b83b793641c48fb1db9a3547ce6568": {
+          "fragment": ":~:text=Writing%20to%20the%20clipboard%20These,cut%20events.%20text%2Fplain%20text%2Fhtml%20image%2Fpng",
+          "fragmentUnique": true,
+          "quoteOriginal": "Writing to the clipboard These data types must be placed on the clipboard with a corresponding native type description if added to a DataTransfer object during copy and cut events. text/plain text/html image/png",
+          "recordedOn": "2027-01-02"
+        },
+        "946f3805f50c9ceac33f983cf1ec92449569d746": {
+          "fragment": ":~:text=Also%20note%20that%2C%20when%20pasting%2C,the%20data%20on%20the%20clipboard.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Also note that, when pasting, the drag data store mode flag is read-only, hence calling setData() from a paste event handler will not modify the data that is inserted, and not modify the data on the clipboard.",
+          "recordedOn": "2027-01-02"
+        },
+        "a069a61f9ca992075ac69f71f2618670d6deaed8": {
+          "fragment": ":~:text=Custom%20format%20starts%20with%20%60%22web,parsing%20a%20MIME%20type%20check.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Custom format starts with `\"web \"`(\"web\" followed by U+0020 SPACE) prefix and suffix (after stripping out `\"web \"`) passes the parsing a MIME type check.",
+          "recordedOn": "2027-01-02"
+        },
+        "d5eba0a974f37c8e0bd814c1719deb2bb6f5331c": {
+          "fragment": ":~:text=Reading%20from%20the%20clipboard%20These,the%20clipboard%3A%20text%2Fplain%20text%2Fhtml%20image%2Fpng",
+          "fragmentUnique": true,
+          "quoteOriginal": "Reading from the clipboard These data types must be exposed by paste events if a corresponding native type exists on the clipboard: text/plain text/html image/png",
+          "recordedOn": "2027-01-02"
+        }
+      },
+      "sectionSha256": "d968075406dfe7c5eba5a206685d22af37c12349c29d4dcaa72f72d5045e37d0",
+      "sectionTitle": "Clipboard Event API"
+    },
+    "clipboard-event-clipboardchange": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "67fc64d85e1788d2cdeb2549bb596af780bef32d": {
+          "fragment": ":~:text=a%20clipboardchange%20event-,To%20fire%20a%20clipboardchange%20event,from%20the%20clipboard%2C%20then%20return.",
+          "fragmentUnique": true,
+          "quoteOriginal": "To fire a clipboardchange event given a Document document: If document does not have sticky activation and document does not have permission to read from the clipboard, then return.",
+          "recordedOn": "2027-01-02"
+        },
+        "83336b7cf43d78cf6f96fef1d0ec8956cf450b60": {
+          "fragment": ":~:text=ClipboardChangeEvent%2C%20with%20eventInit.-,If%20document%20does%20not%20have,clipboardchange%20pending%20flag%20to%20false.",
+          "fragmentUnique": true,
+          "quoteOriginal": "If document does not have system focus: Set document’s clipboardchange pending flag to true. Document focus steps When a Document document gains system focus: If document’s clipboardchange pending flag is true: Set document’s clipboardchange pending flag to false.",
+          "recordedOn": "2027-01-02"
+        },
+        "a6e346091922e752848ff965512d74bb7e89ebeb": {
+          "fragment": ":~:text=Returns%20a%20FrozenArray%20of%20DOMString,excluded%20to%20limit%20fingerprinting%20surface.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Returns a FrozenArray of DOMString objects indicating the mandatory data types available on the system clipboard when the event was fired. Optional data types and custom formats are excluded to limit fingerprinting surface.",
+          "recordedOn": "2027-01-02"
+        }
+      },
+      "sectionSha256": "0990cb641d1d7b47d3c1a8fe4a604a3e7a3cd301f0589fdd4d3f9e77c18521d8",
+      "sectionTitle": "The clipboardchange event"
+    }
+  },
+  "specTitle": "Clipboard API and events",
+  "statusText": null,
+  "url": "https://w3c.github.io/clipboard-apis/"
+}

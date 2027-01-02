@@ -2,14 +2,171 @@
   "pageId": "accessibility-tree-aria",
   "claims": [
     {
-      "id": "accessibility-tree-aria/spec-wai-aria-1-2-1-2-accessibility-tree-1",
+      "id": "accessibility-tree-aria/a11y-tree-parallel-structure",
       "type": "normative",
-      "statement": "The accessibility tree is a subset of the DOM tree exposed to platform accessibility APIs (UIA, NSAccessibility, ATK) containing each node's computed Role, Accessible Name, Description, and States.",
+      "statement": "The accessibility tree and the DOM tree are parallel structures, creating accessible objects for every DOM element exposed to assistive technology.",
       "proof": {
         "kind": "spec-quote",
         "url": "https://w3c.github.io/aria/",
-        "anchor": "intro_ria_accessibility_tree",
-        "quote": "The accessibility tree is a subset of the DOM tree exposed to platform accessibility APIs (UIA, NSAccessibility, ATK) containing each node's computed Role, Accessible Name, Description, and States."
+        "anchor": "accessibility_tree",
+        "quote": "The accessibility tree and the DOM tree are parallel structures. The accessibility tree includes the user interface objects of the user agent and the objects of the document. Accessible objects are created in the accessibility tree for every DOM element that should be exposed to an assistive technology, either because it might fire an accessibility event or because it has a property, relationship or feature which needs to be exposed."
+      }
+    },
+    {
+      "id": "accessibility-tree-aria/host-hidden-elements-excluded",
+      "type": "normative",
+      "statement": "User agents must not include in the accessibility tree elements that have host language semantics specifying they are not displayed, including display:none, visibility:hidden, or the HTML hidden attribute.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://w3c.github.io/aria/",
+        "anchor": "accessibility_tree",
+        "quote": "The following elements are not exposed via the accessibility API and user agents MUST NOT include them in the accessibility tree: Elements, including their descendent elements, that have host language semantics specifying that the element is not displayed, such as CSS display:none, visibility:hidden, or the HTML hidden attribute."
+      }
+    },
+    {
+      "id": "accessibility-tree-aria/role-override-leaves-dom-unchanged",
+      "type": "normative",
+      "statement": "When WAI-ARIA roles override host language semantics, no changes occur in the DOM, altering only the accessibility tree.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://w3c.github.io/aria/",
+        "anchor": "ref-for-dfn-accessibility-tree-2",
+        "quote": "When WAI-ARIA roles override host language semantics, there are no changes in the DOM, only in the accessibility tree."
+      }
+    },
+    {
+      "id": "accessibility-tree-aria/aria-hidden-parent-overrides-descendant",
+      "type": "normative",
+      "statement": "An aria-hidden=\"true\" attribute on a parent element overrides aria-hidden=\"false\" on descendants, excluding them from the accessibility tree.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://w3c.github.io/aria/",
+        "anchor": "accessibility_tree",
+        "quote": "Elements, including their descendants, that have aria-hidden set to true. In other words, aria-hidden=\"true\" on a parent overrides aria-hidden=\"false\" on descendants."
+      }
+    },
+    {
+      "id": "accessibility-tree-aria/focused-element-included-despite-aria-hidden",
+      "type": "normative",
+      "statement": "User agents must provide an accessible object in the accessibility tree for currently focused elements, even if an ancestor has aria-hidden set to true.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://w3c.github.io/aria/",
+        "anchor": "accessibility_tree",
+        "quote": "Elements that are currently focused, even if the element or one of its ancestor elements has its aria-hidden attribute set to true."
+      }
+    },
+    {
+      "id": "accessibility-tree-aria/children-presentational-roles-pruning",
+      "type": "normative",
+      "statement": "Descendants of elements with roles designated Children Presentational: True are excluded from the accessibility tree, though their text content remains included.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://w3c.github.io/aria/",
+        "anchor": "accessibility_tree",
+        "quote": "Any descendants of elements that have the characteristic \"Children Presentational: True\" unless the descendant is not allowed to be presentational because it meets one of the conditions for exception described in Presentational Roles Conflict Resolution. However, the text content of any excluded descendants is included."
+      }
+    },
+    {
+      "id": "accessibility-tree-aria/implicit-wai-aria-semantics-purpose",
+      "type": "normative",
+      "statement": "WAI-ARIA semantics provide semantic information when host languages lack native semantics, while native host elements carry implicit WAI-ARIA semantics.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://w3c.github.io/aria/",
+        "anchor": "x8-4-implicit-wai-aria-semantics",
+        "quote": "WAI-ARIA is designed to provide semantic information about objects when host languages lack native semantics for the object. WAI-ARIA is designed, however, to provide additional semantics for many host languages. Furthermore, host languages over time can evolve and provide new native features that correspond to WAI-ARIA features. Therefore, there are many situations in which WAI-ARIA semantics are redundant with host language semantics. These host language features can be viewed as having \"implicit WAI-ARIA semantics\"."
+      }
+    },
+    {
+      "id": "accessibility-tree-aria/prefer-native-host-semantics-over-redundant-aria",
+      "type": "normative",
+      "statement": "Authors should use native host language semantics rather than redundant WAI-ARIA markup when the required functional element already exists natively.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://w3c.github.io/aria/",
+        "anchor": "x8-4-implicit-wai-aria-semantics",
+        "quote": "For example, if an element with the functionality already exists, such as a checkbox or radio button, use the native semantics of the host language. WAI-ARIA markup is only intended to be used to enhance the native semantics (e.g., indicating that the element is required with aria-required), or to change the semantics to a different purpose from the standard functionality of the element."
+      }
+    },
+    {
+      "id": "accessibility-tree-aria/element-aria-atomic-reflection-support",
+      "type": "support",
+      "statement": "`api.Element.ariaAtomic` is supported in Chrome 81, Chrome Android 81, Edge 81, Firefox 119, Firefox Android 119, Safari 12.1 and Safari iOS 12.2.",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "api.Element.ariaAtomic"
+      }
+    },
+    {
+      "id": "accessibility-tree-aria/element-aria-busy-reflection-support",
+      "type": "support",
+      "statement": "`api.Element.ariaBusy` is supported in Chrome 81, Chrome Android 81, Edge 81, Firefox 119, Firefox Android 119, Safari 12.1 and Safari iOS 12.2.",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "api.Element.ariaBusy"
+      }
+    },
+    {
+      "id": "accessibility-tree-aria/element-aria-expanded-reflection-support",
+      "type": "support",
+      "statement": "`api.Element.ariaExpanded` is supported in Chrome 81, Chrome Android 81, Edge 81, Firefox 119, Firefox Android 119, Safari 12.1 and Safari iOS 12.2.",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "api.Element.ariaExpanded"
+      }
+    },
+    {
+      "id": "accessibility-tree-aria/element-aria-disabled-reflection-support",
+      "type": "support",
+      "statement": "`api.Element.ariaDisabled` is supported in Chrome 81, Chrome Android 81, Edge 81, Firefox 119, Firefox Android 119, Safari 12.1 and Safari iOS 12.2.",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "api.Element.ariaDisabled"
+      }
+    },
+    {
+      "id": "accessibility-tree-aria/element-aria-current-reflection-support",
+      "type": "support",
+      "statement": "`api.Element.ariaCurrent` is supported in Chrome 81, Chrome Android 81, Edge 81, Firefox 119, Firefox Android 119, Safari 12.1 and Safari iOS 12.2.",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "api.Element.ariaCurrent"
+      }
+    },
+    {
+      "id": "accessibility-tree-aria/element-aria-checked-reflection-support",
+      "type": "support",
+      "statement": "`api.Element.ariaChecked` is supported in Chrome 81, Chrome Android 81, Edge 81, Firefox 119, Firefox Android 119, Safari 12.1 and Safari iOS 12.2.",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "api.Element.ariaChecked"
+      }
+    },
+    {
+      "id": "accessibility-tree-aria/aria-reflection-and-inert-focus-experiment",
+      "type": "observable",
+      "statement": "Assigning the reflected ariaBusy and ariaDisabled IDL properties on an Element updates the corresponding aria-busy and aria-disabled content attributes.",
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "aria-reflection-and-inert-focus",
+        "expectKeys": [
+          "busy-true-reflected",
+          "busy-false-reflected"
+        ]
+      }
+    },
+    {
+      "id": "accessibility-tree-aria/aria-role-does-not-grant-native-behavior",
+      "type": "derived",
+      "statement": "Attaching role=\"button\" to a <div> alters only its representation in the accessibility tree without providing native focusability or click suppression behavior.",
+      "proof": {
+        "kind": "derived",
+        "from": [
+          "accessibility-tree-aria/role-override-leaves-dom-unchanged",
+          "a11y-tree-queries-vs-dom-selectors/native-button-focusable-and-disableable"
+        ],
+        "reasoning": "Because WAI-ARIA role overrides leave DOM state unmodified (altering only the accessibility tree), a <div> given a button role retains div DOM characteristics (tabIndex -1 and no disabled handling) rather than native <button> behavior."
       }
     }
   ]

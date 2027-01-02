@@ -3,6 +3,43 @@
   "maturity": "editors-draft",
   "schemaVersion": 2,
   "sections": {
+    "accessibility_tree": {
+      "blockKind": "section",
+      "quotes": {
+        "1c978150cb25ee4f9edb24a01eb575773f578add": {
+          "fragment": ":~:text=Elements%20that%20are%20currently%20focused%2C,aria%2Dhidden%20attribute%20set%20to%20true.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Elements that are currently focused, even if the element or one of its ancestor elements has its aria-hidden attribute set to true.",
+          "recordedOn": "2027-01-02"
+        },
+        "5a7de3f24009a7e0eec8f2eaf49b91573a12bc38": {
+          "fragment": ":~:text=The%20following%20elements%20are%20not,or%20the%20HTML%20hidden%20attribute.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The following elements are not exposed via the accessibility API and user agents MUST NOT include them in the accessibility tree: Elements, including their descendent elements, that have host language semantics specifying that the element is not displayed, such as CSS display:none, visibility:hidden, or the HTML hidden attribute.",
+          "recordedOn": "2027-01-02"
+        },
+        "6cffa76d2a9719ed2f62250a4c5b68254cead48a": {
+          "fragment": ":~:text=Accessibility%20Tree-,The%20accessibility%20tree%20and%20the,which%20needs%20to%20be%20exposed.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The accessibility tree and the DOM tree are parallel structures. The accessibility tree includes the user interface objects of the user agent and the objects of the document. Accessible objects are created in the accessibility tree for every DOM element that should be exposed to an assistive technology, either because it might fire an accessibility event or because it has a property, relationship or feature which needs to be exposed.",
+          "recordedOn": "2027-01-02"
+        },
+        "82b8f1525896eb4832f591c3ca1e8b47bf81823a": {
+          "fragment": ":~:text=Any%20descendants%20of%20elements%20that,any%20excluded%20descendants%20is%20included.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Any descendants of elements that have the characteristic \"Children Presentational: True\" unless the descendant is not allowed to be presentational because it meets one of the conditions for exception described in Presentational Roles Conflict Resolution. However, the text content of any excluded descendants is included.",
+          "recordedOn": "2027-01-02"
+        },
+        "a9806b3797b02be460738fc495b9c7f823ae3ec1": {
+          "fragment": ":~:text=Elements%2C%20including%20their%20descendants%2C%20that,parent%20overrides%20aria%2Dhidden%3D%22false%22%20on%20descendants.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Elements, including their descendants, that have aria-hidden set to true. In other words, aria-hidden=\"true\" on a parent overrides aria-hidden=\"false\" on descendants.",
+          "recordedOn": "2027-01-02"
+        }
+      },
+      "sectionSha256": "0a8e701b6e64858a95e63fe2396bbf58b2fde418f530d0d0b04407a4d6dee887",
+      "sectionTitle": "Accessibility Tree"
+    },
     "aria-hidden": {
       "blockKind": "section",
       "quotes": {
@@ -67,6 +104,38 @@
       },
       "sectionSha256": "999373939f9e3f0fc64bc3e6e16317da1aa1a9def8ad3b704356f6d2c7a7f870",
       "sectionTitle": "none role"
+    },
+    "ref-for-dfn-accessibility-tree-2": {
+      "blockKind": "enclosing-section",
+      "quotes": {
+        "8d580b4f94d19533ff5774441ee204d61055b879": {
+          "fragment": ":~:text=When%20WAI%2DARIA%20roles%20override%20host,only%20in%20the%20accessibility%20tree.",
+          "fragmentUnique": true,
+          "quoteOriginal": "When WAI-ARIA roles override host language semantics, there are no changes in the DOM, only in the accessibility tree.",
+          "recordedOn": "2027-01-02"
+        }
+      },
+      "sectionSha256": "ce03514d3f439fee63f038bd814ab0506d0358b3ce0a5dd3891e42ce820701e7",
+      "sectionTitle": "WAI-ARIA Roles"
+    },
+    "x8-4-implicit-wai-aria-semantics": {
+      "blockKind": "section",
+      "quotes": {
+        "6f2162e07f15883ea50fc43045143f6b8ce83b1f": {
+          "fragment": ":~:text=For%20example%2C%20if%20an%20element,standard%20functionality%20of%20the%20element.",
+          "fragmentUnique": true,
+          "quoteOriginal": "For example, if an element with the functionality already exists, such as a checkbox or radio button, use the native semantics of the host language. WAI-ARIA markup is only intended to be used to enhance the native semantics (e.g., indicating that the element is required with aria-required), or to change the semantics to a different purpose from the standard functionality of the element.",
+          "recordedOn": "2027-01-02"
+        },
+        "cb6efbe3bf8b49b5a098eb01e31f1657d72d840a": {
+          "fragment": ":~:text=WAI%2DARIA%20is%20designed%20to%20provide,as%20having%20%22implicit%20WAI%2DARIA%20semantics%22.",
+          "fragmentUnique": true,
+          "quoteOriginal": "WAI-ARIA is designed to provide semantic information about objects when host languages lack native semantics for the object. WAI-ARIA is designed, however, to provide additional semantics for many host languages. Furthermore, host languages over time can evolve and provide new native features that correspond to WAI-ARIA features. Therefore, there are many situations in which WAI-ARIA semantics are redundant with host language semantics. These host language features can be viewed as having \"implicit WAI-ARIA semantics\".",
+          "recordedOn": "2027-01-02"
+        }
+      },
+      "sectionSha256": "2a6fdd3010f26bb0b88e2e09a7ed38129522cdeda71c6de9a5ec5d6aa464d9aa",
+      "sectionTitle": "Implicit WAI-ARIA Semantics"
     }
   },
   "specTitle": "Accessible Rich Internet Applications (WAI-ARIA) 1.3",

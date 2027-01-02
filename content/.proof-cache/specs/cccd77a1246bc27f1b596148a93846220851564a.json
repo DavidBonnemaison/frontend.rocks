@@ -29,6 +29,31 @@
       "sectionSha256": "849b012d9d0963f5dfc15609090875210b563542c51c064a0992667b6c1ce145",
       "sectionTitle": "Appendix A: Glossary"
     },
+    "block-formatting-context": {
+      "blockKind": "enclosing-section",
+      "quotes": {
+        "3a1b146414cf75e736fe5cfbccabee8c4c1346c5": {
+          "fragment": ":~:text=A%20block%20container%20either%20contains,constraint%2C%20as%20defined%20in%20CSS2%C2%A79.2.1.1).",
+          "fragmentUnique": true,
+          "quoteOriginal": "A block container either contains only inline-level boxes participating in an inline formatting context, or contains only block-level boxes participating in a block formatting context (possibly generating anonymous block boxes to ensure this constraint, as defined in CSS2§9.2.1.1).",
+          "recordedOn": "2027-01-02"
+        },
+        "9c7483cdbcd883cb86fab187a123933118ed14dd": {
+          "fragment": ":~:text=Replaced%20elements%20always%20establish%20an%20independent%20formatting%20context.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Replaced elements always establish an independent formatting context.",
+          "recordedOn": "2027-01-02"
+        },
+        "b5b31703b3f4125bccf21df9a271ac07f4d7dcc9": {
+          "fragment": ":~:text=A%20block%20container%20establishes%20a,(such%20as%20overflow%20or%20align%2Dcontent).",
+          "fragmentUnique": true,
+          "quoteOriginal": "A block container establishes a new block formatting context if its parent formatting context is not a block formatting context; otherwise, when participating in a block formatting context itself, it either establishes a new block formatting context for its contents or continues the one in which it participates, as determined by the constraints of other properties (such as overflow or align-content).",
+          "recordedOn": "2027-01-02"
+        }
+      },
+      "sectionSha256": "7042c407a5fc3bbb3d24f59d08efa481556c0116125d69f34a0d674952e382a0",
+      "sectionTitle": "Appendix A: Glossary"
+    },
     "box-generation": {
       "blockKind": "heading-section",
       "quotes": {
@@ -78,6 +103,25 @@
       },
       "sectionSha256": "be62fbb0393a989d84ec58fdf39b2382fdec9877d2be93e1cf520b1de42cd88c",
       "sectionTitle": "Introduction"
+    },
+    "valdef-display-flow-root": {
+      "blockKind": "enclosing-section",
+      "quotes": {
+        "363a61602b7952ac3fd197aee404e980a6ad7078": {
+          "fragment": ":~:text=flow%2Droot%20The%20element%20generates%20a,context%20for%20its%20contents.%20%5BCSS2%5D",
+          "fragmentUnique": true,
+          "quoteOriginal": "flow-root The element generates a block container box, and lays out its contents using flow layout. It always establishes a new block formatting context for its contents. [CSS2]",
+          "recordedOn": "2027-01-02"
+        },
+        "ec7ab099aa214300f7778accee478112c11fc781": {
+          "fragment": ":~:text=Chapter%209.%20%5BCSS2%5D-,A%20block%20container%20that%20establishes,inner%20display%20type%20of%20flow%2Droot.",
+          "fragmentUnique": true,
+          "quoteOriginal": "A block container that establishes a new block formatting context is considered to have a used inner display type of flow-root.",
+          "recordedOn": "2027-01-02"
+        }
+      },
+      "sectionSha256": "0f8e2354378d876dcf92ad6783de92a4c99f0fb0d5c76a656c8daadb66cdfa2b",
+      "sectionTitle": "Inner Display Layout Models: the flow, flow-root, table, flex, grid, and ruby keywords"
     }
   },
   "specTitle": "CSS Display Module Level 3",

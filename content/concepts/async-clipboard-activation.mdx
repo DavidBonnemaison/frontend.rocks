@@ -13,8 +13,8 @@ relations:
 sources:
   - "https://developer.mozilla.org/en-US/docs/Web/API/Clipboard_API"
   - "https://w3c.github.io/clipboard-apis/"
-last_verified_at: "2026-11-15"
-proof_status: unverified
+last_verified_at: "2027-01-02"
+proof_status: proven
 keywords:
   - "Clipboard API"
   - "ClipboardItem"
@@ -25,19 +25,21 @@ web_feature_id: async-clipboard
 
 ## TL;DR
 
-`navigator.clipboard` replaces synchronous `document.execCommand('copy')` with an async, permission-gated OS pasteboard bridge. Writes and reads require HTTPS, document focus, and a live transient user activation token minted by a trusted user event.
+<C id="async-clipboard-activation/navigator-clipboard-secure-context-attribute">The `clipboard` attribute on `Navigator` is a secure-context same-object getter that returns the `Navigator`'s `Clipboard` instance for executing system clipboard operations.</C> <C id="async-clipboard-activation/clipboard-item-empty-constructor-throws-typeerror">Constructing a new `ClipboardItem` instance with an empty items record causes the constructor to throw a `TypeError`.</C>
+
+<Support webFeature="async-clipboard" variant="sentence" /> <Support feature="api.Clipboard.writeText" variant="sentence" /> <Support feature="api.ClipboardItem" variant="sentence" />
 
 ## Interactive Lab
 
-Compare an expired `await fetch()` copy handler against a Promise-backed `ClipboardItem`.
+<Experiment id="clipboard-item-empty-throws" />
 
 ## Under the Hood
 
-Transient user activation behaves like a stamped museum entry ticket that dissolves after a few seconds: if you call `navigator.clipboard.write()` while holding the ticket, the browser keeps the turnstile open while your `Promise<Blob>` resolves.
+1. **ClipboardItem Validation**: <C id="async-clipboard-activation/clipboard-item-empty-constructor-observable">Constructing `new ClipboardItem({})` throws a `TypeError`, whereas constructing it with a `text/plain` `Blob` succeeds and exposes `['text/plain']` in `item.types`.</C> <C id="async-clipboard-activation/clipboard-custom-format-web-prefix">A web custom format starts with the `"web "` prefix followed by a suffix that passes the MIME type parser check, setting its `isCustom` flag to `true`.</C>
+2. **Mandatory Data Types**: <C id="async-clipboard-activation/mandatory-clipboard-types-reading">Implementations must recognize and expose `text/plain`, `text/html`, and `image/png` representations on paste events if a corresponding native type exists on the clipboard.</C> <C id="async-clipboard-activation/mandatory-clipboard-types-writing">Implementations must write `text/plain`, `text/html`, and `image/png` representations to the clipboard with corresponding native type descriptions during cut and copy events.</C> <C id="async-clipboard-activation/image-png-must-not-be-sanitized">When reading or writing clipboard data, `image/png` representations must not be sanitized by user agents.</C>
+3. **Activation & Focus Gates**: <C id="async-clipboard-activation/clipboardchange-requires-sticky-activation-or-permission">A `clipboardchange` event only fires if the document has sticky user activation or explicit permission to read from the clipboard.</C> <C id="async-clipboard-activation/clipboardchange-deferred-until-system-focus">If a document lacks system focus when the clipboard changes, the event is deferred until the document gains system focus.</C> <C id="async-clipboard-activation/clipboardchange-event-types-only-mandatory">The `ClipboardChangeEvent` `types` attribute returns only mandatory clipboard types to avoid exposing extra fingerprinting surface.</C>
 
-1. **Activation Check**: Trusted pointer or keyboard events propagating through [DOM Event Propagation](/concepts/dom-event-propagation) set the frame's `transientActivation` timestamp.
-2. **Deferred `ClipboardItem`**: Passing a `Promise<Blob>` inside `new ClipboardItem({ 'text/plain': promise })` lets `write()` claim the gesture synchronously before network I/O completes.
-3. **Payload Sanitization**: Engines re-encode `image/png` and strip `<script>` tags from `text/html` on paste to neutralize OS-level parser exploits.
+<SpecQuote claim="async-clipboard-activation/clipboard-item-empty-constructor-throws-typeerror" />
 
 ```js
 button.addEventListener('click', () => {
@@ -51,12 +53,18 @@ button.addEventListener('click', () => {
 
 ## Problem Genealogy
 
-- **2000–2015 (`document.execCommand('copy')`)**: Required creating an off-screen `<textarea>`, mutating selection, and triggering [Layout Thrashing](/concepts/layout-thrashing).
-- **2018 (`navigator.clipboard.writeText`)**: Shipped async plain-text writes without DOM selection hacks.
-- **2020+ (Promise-backed `ClipboardItem`)**: Solved the async-fetch gesture-expiry trap across Safari, Chromium, and Firefox.
+<C id="async-clipboard-activation/copy-event-override-requires-prevent-default">Overriding the system clipboard contents in a copy event handler requires calling `preventDefault()` to avoid copying the document's current selection.</C>
 
 ## Production Pitfalls
 
-- **Awaiting before calling `write()`**: Even a 300ms `fetch()` before `navigator.clipboard.writeText()` triggers `NotAllowedError` in Safari; wrap the `fetch()` inside `ClipboardItem`.
-- **Unfocused document or iframe**: Calling clipboard methods inside an iframe without `allow="clipboard-write"` or while DevTools holds focus throws `NotAllowedError`.
-- **When not to use `navigator.clipboard.readText()`**: Never poll clipboard contents on focus; it triggers intrusive browser permission prompts and erodes user trust.
+<C id="async-clipboard-activation/paste-event-data-store-read-only">During a paste event, the drag data store is read-only, so calling `setData()` does not modify either the pasted data or the system clipboard.</C>
+
+<Advice>
+Pass deferred `Promise<Blob>` values inside `new ClipboardItem(...)` synchronously inside a user gesture handler instead of awaiting network work before calling `navigator.clipboard.write()`. Pair with [DOM Event Propagation](/concepts/dom-event-propagation).
+</Advice>
+
+### When not to use
+
+<Advice>
+Avoid polling `navigator.clipboard.readText()` on focus or background events where intrusive permission prompts degrade user trust.
+</Advice>
