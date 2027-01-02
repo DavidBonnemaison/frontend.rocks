@@ -2,14 +2,176 @@
   "pageId": "intersection-observer",
   "claims": [
     {
-      "id": "intersection-observer/spec-4-processing-model-1",
+      "id": "intersection-observer/implicit-root-defaults-to-top-level-document",
       "type": "normative",
-      "statement": "Run the update intersection observations steps as part of the rendering pipeline after layout and before paint.",
+      "statement": "When an IntersectionObserver has a null root, it uses the top-level browsing context's document node as the implicit root.",
       "proof": {
         "kind": "spec-quote",
         "url": "https://w3c.github.io/IntersectionObserver/",
-        "anchor": "__unanchored__",
-        "quote": "Run the update intersection observations steps as part of the rendering pipeline after layout and before paint."
+        "anchor": "dom-intersectionobserver-delay",
+        "quote": "The intersection root for an IntersectionObserver is the value of its root attribute if the attribute is non-null; otherwise, it is the top-level browsing context's document node, referred to as the implicit root."
+      }
+    },
+    {
+      "id": "intersection-observer/explicit-root-requires-descendant-in-containing-block-chain",
+      "type": "normative",
+      "statement": "An explicit root observer can only observe target Elements that are descendants of the root in the containing block chain.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://w3c.github.io/IntersectionObserver/",
+        "anchor": "dom-intersectionobserver-delay",
+        "quote": "An IntersectionObserver with a non-null root is referred to as an explicit root observer, and it can observe any target Element that is a descendant of the root in the containing block chain."
+      }
+    },
+    {
+      "id": "intersection-observer/root-margin-ignored-cross-origin-domain",
+      "type": "normative",
+      "statement": "Offsets configured via rootMargin are applied only when handling same-origin-domain targets and are ignored for cross-origin-domain targets.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://w3c.github.io/IntersectionObserver/",
+        "anchor": "dom-intersectionobserver-delay",
+        "quote": "These offsets are only applied when handling same-origin-domain targets; for cross-origin-domain targets they are ignored."
+      }
+    },
+    {
+      "id": "intersection-observer/default-root-margin-serialization",
+      "type": "normative",
+      "statement": "If no rootMargin is passed to the IntersectionObserver constructor, the rootMargin attribute serializes as '0px 0px 0px 0px'.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://w3c.github.io/IntersectionObserver/",
+        "anchor": "dom-intersectionobserver-delay",
+        "quote": "If no rootMargin was passed to the IntersectionObserver constructor, the value of this attribute is \"0px 0px 0px 0px\"."
+      }
+    },
+    {
+      "id": "intersection-observer/scroll-margin-expands-intermediate-scrollports",
+      "type": "normative",
+      "statement": "The scrollMargin property applies offsets to intermediate scrollports between the intersection root and target to adjust clip rectangles.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://w3c.github.io/IntersectionObserver/",
+        "anchor": "dom-intersectionobserver-delay",
+        "quote": "Offsets are applied to scrollports on the path from intersection root to target, effectively growing or shrinking the clip rects used to calculate intersections."
+      }
+    },
+    {
+      "id": "intersection-observer/is-intersecting-disambiguates-zero-area-transitions",
+      "type": "normative",
+      "statement": "The isIntersecting flag distinguishes between leaving intersection and entering intersection with a zero-area intersection rectangle.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://w3c.github.io/IntersectionObserver/",
+        "anchor": "dictdef-intersectionobserverentryinit",
+        "quote": "This flag makes it possible to distinguish between an IntersectionObserverEntry signalling the transition from intersecting to not-intersecting; and an IntersectionObserverEntry signalling a transition from not-intersecting to intersecting with a zero-area intersection rect (as will happen with edge-adjacent intersections, or when the boundingClientRect has zero area)."
+      }
+    },
+    {
+      "id": "intersection-observer/intersection-ratio-zero-area-boundary-rule",
+      "type": "normative",
+      "statement": "When the target boundingClientRect has zero area, intersectionRatio is 1 if isIntersecting is true and 0 if false.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://w3c.github.io/IntersectionObserver/",
+        "anchor": "dictdef-intersectionobserverentryinit",
+        "quote": "If the boundingClientRect has non-zero area, this will be the ratio of intersectionRect area to boundingClientRect area. Otherwise, this will be 1 if the isIntersecting is true, and 0 if not."
+      }
+    },
+    {
+      "id": "intersection-observer/take-records-clears-internal-queue",
+      "type": "normative",
+      "statement": "Invoking takeRecords copies and clears the internal QueuedEntries slot of the IntersectionObserver and returns the queue synchronously.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://w3c.github.io/IntersectionObserver/",
+        "anchor": "dom-intersectionobserver-delay",
+        "quote": "Let queue be a copy of this's internal [[QueuedEntries]] slot. Clear this's internal [[QueuedEntries]] slot. Return queue."
+      }
+    },
+    {
+      "id": "intersection-observer/threshold-triggers-on-boundary-crossing",
+      "type": "normative",
+      "statement": "IntersectionObserver callbacks trigger when the intersection area changes across configured threshold boundaries in either direction.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://w3c.github.io/IntersectionObserver/",
+        "anchor": "dictdef-intersectionobserverinit",
+        "quote": "callback will be invoked when intersectionRect's area changes from greater than or equal to any threshold to less than that threshold, and vice versa."
+      }
+    },
+    {
+      "id": "intersection-observer/track-visibility-performance-impact",
+      "type": "normative",
+      "statement": "Tracking visibility via trackVisibility is more computationally expensive than standard geometric intersection tracking.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://w3c.github.io/IntersectionObserver/",
+        "anchor": "dictdef-intersectionobserverinit",
+        "quote": "Note that tracking visibility is likely to be a more expensive operation than tracking intersections. It is recommended that this option be used only when necessary."
+      }
+    },
+    {
+      "id": "intersection-observer/root-bounds-null-for-cross-origin-target",
+      "type": "normative",
+      "statement": "The rootBounds attribute on IntersectionObserverEntry returns null when observing a cross-origin-domain target.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://w3c.github.io/IntersectionObserver/",
+        "anchor": "dictdef-intersectionobserverentryinit",
+        "quote": "For a same-origin-domain target, this will be the root intersection rectangle. Otherwise, this will be null."
+      }
+    },
+    {
+      "id": "intersection-observer/bcd-support-intersection-observer-core",
+      "type": "support",
+      "statement": "Intersection observer is Baseline Widely available (since 2021-09-25).",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "api.IntersectionObserver",
+        "webFeatureId": "intersection-observer"
+      }
+    },
+    {
+      "id": "intersection-observer/bcd-support-scroll-margin",
+      "type": "support",
+      "statement": "`api.IntersectionObserver.scrollMargin` is supported in Chrome 120, Chrome Android 120, Edge 120, Firefox 141, Firefox Android 141, Safari 26 and Safari iOS 26.",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "api.IntersectionObserver.scrollMargin"
+      }
+    },
+    {
+      "id": "intersection-observer/bcd-support-entry-is-intersecting",
+      "type": "support",
+      "statement": "`api.IntersectionObserverEntry.isIntersecting` is supported in Chrome 58, Chrome Android 58, Edge 16, Firefox 55, Firefox Android 55, Safari 12.1 and Safari iOS 12.2.",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "api.IntersectionObserverEntry.isIntersecting"
+      }
+    },
+    {
+      "id": "intersection-observer/observer-dispatch-frequency-vs-scroll-listener",
+      "type": "observable",
+      "statement": "IntersectionObserver invokes callbacks significantly fewer times than a continuous scroll listener during continuous multi-step scrolling.",
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "intersection-observer-vs-scroll-invocations",
+        "expectKeys": [
+          "io-invokes-substantially-fewer"
+        ]
+      }
+    },
+    {
+      "id": "intersection-observer/disconnect-prevents-further-queued-notifications",
+      "type": "derived",
+      "statement": "Disconnecting an observer unregisters all observation targets, preventing future intersection queueing from those targets.",
+      "proof": {
+        "kind": "derived",
+        "from": [
+          "intersection-observer/implicit-root-defaults-to-top-level-document"
+        ],
+        "reasoning": "When disconnect removes all registered target records and empties [[ObservationTargets]], subsequent layout updates will no longer match any targets to enqueue intersection entries."
       }
     }
   ]

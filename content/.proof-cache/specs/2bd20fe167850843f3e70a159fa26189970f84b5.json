@@ -317,6 +317,19 @@
       "sectionSha256": "59d033a342f8e86434528211e69183739d56772c49d0d79b4029f6e509da7c5b",
       "sectionTitle": "Response class"
     },
+    "fetch-processearlyhintsresponse": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "e8b3a85aa982be9a6788b191199e8a15e7d82e85": {
+          "fragment": ":~:text=Assert%3A%20request%E2%80%99s%20mode%20is%20%22navigate%22%20or%20processEarlyHintsResponse%20is%20null.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Assert: request’s mode is \"navigate\" or processEarlyHintsResponse is null.",
+          "recordedOn": "2027-01-02"
+        }
+      },
+      "sectionSha256": "a6bd45fe8f16864165b7a77fa5daaea9f882b26084dc2046173082cbadf5fff6",
+      "sectionTitle": null
+    },
     "fetching": {
       "blockKind": "heading-section",
       "quotes": {

@@ -1,0 +1,73 @@
+{
+  "family": "csswg",
+  "maturity": "editors-draft",
+  "schemaVersion": 2,
+  "sections": {
+    "cssscoperule": {
+      "blockKind": "enclosing-section",
+      "quotes": {
+        "2658834f8f47d375db27f8e2042eb7d1421bd8d8": {
+          "fragment": ":~:text=the%20%40scope%20rule%3A-,%5BExposed%3DWindow%5D%20interface%20CSSScopeRule%20%3A%20CSSGroupingRule,readonly%20attribute%20CSSOMString%3F%20end%3B%20%7D%3B",
+          "fragmentUnique": true,
+          "quoteOriginal": "[Exposed=Window] interface CSSScopeRule : CSSGroupingRule { readonly attribute CSSOMString? start; readonly attribute CSSOMString? end; };",
+          "recordedOn": "2027-01-02"
+        }
+      },
+      "sectionSha256": "36f06a4f2df666530dee30e7e3218f8e205998907a4dc90f0966be705e083c81",
+      "sectionTitle": "The CSSScopeRule interface"
+    },
+    "ref-for-at-ruledef-scope①④": {
+      "blockKind": "enclosing-section",
+      "quotes": {
+        "434dac1838b05c85f6333e6679e28952ac5e6709": {
+          "fragment": ":~:text=Global%20name%2Ddefining%20at%2Drules%20such%20as,by%20the%20enclosing%20%40scope%20rule.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Global name-defining at-rules such as @keyframes or @font-face or @layer that are defined inside @scope are valid, but are not scoped or otherwise affected by the enclosing @scope rule.",
+          "recordedOn": "2027-01-02"
+        }
+      },
+      "sectionSha256": "888b7703b99b564d7844f6040251f71ea432c4d51b76c5bdc670a881c52092ce",
+      "sectionTitle": "Scope Nesting"
+    },
+    "scoped-styles": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "19d3da68b110b00a4cc25200466f2657eaada1a6": {
+          "fragment": ":~:text=The%20%26%20selector%20is%20defined%20to%20behave%20as%20%3Awhere(%3Ascope).",
+          "fragmentUnique": true,
+          "quoteOriginal": "The & selector is defined to behave as :where(:scope).",
+          "recordedOn": "2027-01-02"
+        },
+        "4ce7a4718abb99ffaf4a56a59944eca5213183a0": {
+          "fragment": ":~:text=An%20element%20is%20in%20scope,descendant%20of%20a%20scoping%20limit.",
+          "fragmentUnique": true,
+          "quoteOriginal": "An element is in scope if: It is an inclusive descendant of the scoping root, and It is not an inclusive descendant of a scoping limit.",
+          "recordedOn": "2027-01-02"
+        },
+        "94bfc90b8bcf18792221f9892a1382383f9ffe9e": {
+          "fragment": ":~:text=Their%20selectors%20can%20only%20match,the%20selector%20can%20match%20unrestricted.)",
+          "fragmentUnique": true,
+          "quoteOriginal": "Their selectors can only match elements that are in scope. (This only applies to the subject; the rest of the selector can match unrestricted.)",
+          "recordedOn": "2027-01-02"
+        },
+        "d6fe49a7a926654e05465eaf75c197bbe2f6a0a4": {
+          "fragment": ":~:text=Pseudo%2Delements%20cannot%20be%20scoping%20roots,both%20within%20%3Cscope%2Dstart%3E%20and%20%3Cscope%2Dend%3E.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Pseudo-elements cannot be scoping roots or scoping limits; they are invalid both within <scope-start> and <scope-end>.",
+          "recordedOn": "2027-01-02"
+        },
+        "dd6ac69899d9f93d35cc00396a49695ee2423362": {
+          "fragment": ":~:text=The%20cascade%20prioritizes%20declarations%20with,of%20each%20scoped%20style%20rule.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The cascade prioritizes declarations with a more proximate scoping root, regardless of specificity or order of appearance by applying scope proximity between the scoping root and the subject of each scoped style rule.",
+          "recordedOn": "2027-01-02"
+        }
+      },
+      "sectionSha256": "a5743e89af3d039b653486716fcb93611c07a5be2e129de089457eabeff351bc",
+      "sectionTitle": "Scoping Styles: the @scope rule"
+    }
+  },
+  "specTitle": "CSS Cascading and Inheritance Module Level 6",
+  "statusText": null,
+  "url": "https://drafts.csswg.org/css-cascade-6/"
+}

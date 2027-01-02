@@ -3,6 +3,25 @@
   "maturity": "editors-draft",
   "schemaVersion": 2,
   "sections": {
+    "alignment": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "8d36787c1d0a81bc09b0dd72811a0cf2ece2cf73": {
+          "fragment": ":~:text=If%20the%20box%20is%20not,on%20how%20inset%20properties%20resolve.",
+          "fragmentUnique": true,
+          "quoteOriginal": "If the box is not absolutely positioned, or does not have a default anchor box, this value behaves as center and has no additional effect on how inset properties resolve.",
+          "recordedOn": "2027-01-02"
+        },
+        "aa9fe57e511e0d9bfeebab4f49df48580f5fbb73": {
+          "fragment": ":~:text=The%20new%20anchor%2Dcenter%20value%20makes,box%20in%20the%20relevant%20axis.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The new anchor-center value makes this case extremely simple: if the positioned box has a default anchor box, then it is centered (insofar as possible) over the default anchor box in the relevant axis.",
+          "recordedOn": "2027-01-02"
+        }
+      },
+      "sectionSha256": "33d995c32cf5345b0dc90ee11aaee1bf5ee98d70e0b413d279b17db1fa79c4db",
+      "sectionTitle": "Anchor-Based Alignment"
+    },
     "anchor-box": {
       "blockKind": "enclosing-section",
       "quotes": {
@@ -60,19 +79,25 @@
           "fragment": ":~:text=more%20anchor%20boxes.-,The%20anchor()%20function%20resolves%20to,properties%20(and%20is%20otherwise%20invalid).",
           "fragmentUnique": true,
           "quoteOriginal": "The anchor() function resolves to a <length>. It is only allowed in the inset properties (and is otherwise invalid).",
-          "recordedOn": "2027-01-01"
+          "recordedOn": "2027-01-02"
         },
         "5d0fdf5260e28ea0c814553553f38e046a782537": {
           "fragment": "",
           "fragmentUnique": false,
           "quoteOriginal": "If any of these conditions are false, the anchor() function computes to its specified fallback value. If no fallback value is specified, it makes the declaration referencing it invalid at computed-value time.",
-          "recordedOn": "2027-01-01"
+          "recordedOn": "2027-01-02"
         },
         "82697fde235eb254769b22ec0f9eae1074ad02c8": {
           "fragment": ":~:text=An%20anchor()%20function%20is%20a,value%20specified%20in%20the%20function.",
           "fragmentUnique": true,
           "quoteOriginal": "An anchor() function is a resolvable anchor function only if all the following conditions are true: It’s applied to an absolutely positioned box. If its <anchor-side> specifies a physical keyword, it’s specified in an inset property applicable to that axis. (For example, left can only be used in left, right, or a logical inset property in the horizontal axis.) There is a target anchor element for the box it’s used on, and the <anchor-name> value specified in the function.",
           "recordedOn": "2027-01-01"
+        },
+        "d79563d2a10fd3b068b5b988e4864903c51996c0": {
+          "fragment": ":~:text=inside%20refers%20to%20the%20same,outside%20refers%20to%20the%20opposite.",
+          "fragmentUnique": true,
+          "quoteOriginal": "inside refers to the same side as the inset property (attaching the positioned box to the \"inside\" of the anchor box), while outside refers to the opposite.",
+          "recordedOn": "2027-01-02"
         }
       },
       "sectionSha256": "f03cc4f56f4faa0adc513a1cb14fd978ce7274bcf5c6229ecb425a22c9c709c3",
@@ -96,6 +121,37 @@
       },
       "sectionSha256": "bb85c6664958ed2f62b195d475b8e231db508cc060ab636207b0a50f135db7bb",
       "sectionTitle": null
+    },
+    "positioning": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "97145d1372b4ef6ccbd58f256e04291996d68dfa": {
+          "fragment": ":~:text=If%20the%20box%20does%20not,this%20value%20has%20no%20effect.",
+          "fragmentUnique": true,
+          "quoteOriginal": "If the box does not have a default anchor box, or is not an absolutely positioned box, this value has no effect.",
+          "recordedOn": "2027-01-02"
+        },
+        "9b73ced4f151643d4107e88a886886581a02758d": {
+          "fragment": ":~:text=Anchor%2DBased%20Positioning-,An%20absolutely%20positioned%20box%20can,anchor%20boxes%20on%20the%20page.",
+          "fragmentUnique": true,
+          "quoteOriginal": "An absolutely positioned box can position itself relative to one or more anchor boxes on the page.",
+          "recordedOn": "2027-01-02"
+        },
+        "db7d31242ff51db4ba3f4ef22275559d35d9bcf7": {
+          "fragment": ":~:text=The%20position%2Darea%20property%20offers%20a,edges%20of%20an%20anchor%20box.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The position-area property offers a convenient grid-based concept for positioning relative to the default anchor box; for more complex positioning or positioning relative to multiple boxes, the anchor() function can be used in the inset properties to explicitly refer to edges of an anchor box.",
+          "recordedOn": "2027-01-02"
+        },
+        "feac347a996e51e23c9a22f61aa15922fab2cd48": {
+          "fragment": ":~:text=following%20additional%20effects%3A-,The%20used%20value%20of%20any,margin%20properties%20resolves%20to%200.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The used value of any auto inset properties and auto margin properties resolves to 0.",
+          "recordedOn": "2027-01-02"
+        }
+      },
+      "sectionSha256": "4d6488e007121d555fe0be4d471728b6b69da84e100b1c22704a03b6dce2b995",
+      "sectionTitle": "Anchor-Based Positioning"
     }
   },
   "specTitle": "CSS Anchor Positioning Module Level 1",

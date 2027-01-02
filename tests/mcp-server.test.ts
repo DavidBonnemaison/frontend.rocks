@@ -21,6 +21,8 @@ import {
 const PUBLIC_DIR = path.join(process.cwd(), 'tests', 'fixtures', 'public');
 const MCP_PACKAGE_DIR = path.join(process.cwd(), 'packages', 'mcp-server');
 
+const offlineNotFoundFetch: typeof fetch = async () => new Response('', { status: 404 });
+
 function extractStructuredResult(response: {
   structuredContent?: Record<string, unknown>;
   content?: Array<{ type: string; text?: string }>;
@@ -43,6 +45,7 @@ describe('@frontend-rocks/mcp server (US-19.2)', () => {
     const { server } = createFrontendRocksMcpServer({
       localPublicDir: PUBLIC_DIR,
       preferLocal: true,
+      fetchImpl: offlineNotFoundFetch,
     });
 
     const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
@@ -282,6 +285,7 @@ describe('@frontend-rocks/mcp server (US-19.2)', () => {
         const { server } = createFrontendRocksMcpServer({
           localPublicDir: tmpDir,
           preferLocal: true,
+          fetchImpl: offlineNotFoundFetch,
         });
         const [ct, st] = InMemoryTransport.createLinkedPair();
         const localClient = new Client({ name: 'test-null-maturity', version: '1.0.0' });
@@ -438,6 +442,7 @@ describe('@frontend-rocks/mcp server (US-19.2)', () => {
     const sharedDataSource = new FrontendRocksDataSource({
       localPublicDir: PUBLIC_DIR,
       preferLocal: true,
+      fetchImpl: offlineNotFoundFetch,
     });
 
     async function postJsonRpc(body: Record<string, unknown>) {

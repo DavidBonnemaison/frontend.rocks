@@ -74,16 +74,8 @@ test.describe('Concept page', () => {
       await expect(page.locator('script[type="application/ld+json"]')).toHaveCount(0);
     }
 
-    const embedBtn = page.getByTestId('lab-embed-button');
-    await expect(embedBtn).toBeVisible();
-    await expect(embedBtn).toContainText('Embed');
-    await embedBtn.click();
-    await expect(embedBtn).toContainText('Copied');
-
-    const clipboardText = await page.evaluate(() => navigator.clipboard.readText());
-    expect(clipboardText).toBe(
-      '<iframe src="https://frontend.rocks/embed/lab/dom-cssom-construction/" width="100%" height="520" loading="lazy" style="border:1px solid #1e293b;border-radius:8px;"></iframe>'
-    );
+    await page.locator('[data-experiment-id]').first().scrollIntoViewIfNeeded();
+    await expect(page.getByTestId('experiment-lab-stage').first()).toBeVisible();
 
     expect(errors).toEqual([]);
   });

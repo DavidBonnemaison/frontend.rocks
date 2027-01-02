@@ -13,8 +13,8 @@ relations:
 sources:
   - "https://datatracker.ietf.org/doc/html/rfc9111"
   - "https://datatracker.ietf.org/doc/html/rfc5861"
-last_verified_at: "2026-11-16"
-proof_status: unverified
+last_verified_at: "2027-01-02"
+proof_status: proven
 keywords:
   - "isr"
   - "edge cache"
@@ -24,35 +24,37 @@ keywords:
 
 ## TL;DR
 
-Hybrid rendering pairs [HTTP Caching Directives](/concepts/http-caching-directives) with origin regeneration queues. CDNs serve pre-rendered HTML from [Edge Cache Keys](/concepts/cdn-edge-cache-keys) in under 20 ms; when TTL expires or a `Cache-Tag` purges, one background worker rebuilds the page while concurrent visitors still receive stale HTML.
+<C id="isr-swr-edge-invalidation/rfc5861-stale-while-revalidate-serving">The `stale-while-revalidate` extension permits HTTP caches to serve responses after becoming stale up to an indicated `delta-seconds`.</C> <C id="isr-swr-edge-invalidation/swr-serves-stale-within-window-observable">Adding `stale-while-revalidate` allows a shared cache entry past `s-maxage` to return `STALE` with background revalidation instead of `MISS`.</C>
 
 ## Interactive Lab
 
-Trace `HIT`, `STALE` background regeneration, and `Cache-Tag` purge propagation across edge PoPs in `StepMachineLab`.
+<Experiment id="swr-freshness-window-decision" />
 
 ## Under the Hood
 
-ISR (Incremental Static Regeneration) combines CDN `stale-while-revalidate` headers with a distributed single-flight lock at the origin.
+1. **Non-Blocking Revalidation Window**: <C id="isr-swr-edge-invalidation/rfc5861-asynchronous-revalidation-attempt">When a stale response is served under `stale-while-revalidate`, the cache should attempt to revalidate without blocking the consumer.</C> <C id="isr-swr-edge-invalidation/swr-edge-non-blocking-regeneration">Pairing `s-maxage` with `stale-while-revalidate` avoids blocking edge visitors during background regeneration within the stale window.</C> <C id="isr-swr-edge-invalidation/rfc5861-stale-expiry-blocks-subsequent-requests">If `delta-seconds` passes without revalidation, `stale-while-revalidate` ceases and the response is treated as truly stale.</C>
+2. **Error Resilience & Cache Keys**: <C id="isr-swr-edge-invalidation/rfc5861-stale-if-error-fallback">The `stale-if-error` directive allows cached stale responses to satisfy requests when revalidation encounters `5xx` server errors.</C> <C id="isr-swr-edge-invalidation/cache-key-match-requires-vary-headers-to-match">When reusing a stored response containing a `Vary` field, a cache must not use it without revalidation unless all nominated request headers match the original request.</C> <C id="isr-swr-edge-invalidation/cache-status-header-structured-list">The `Cache-Status` response header conforms to Structured Fields syntax as a List where each member represents a cache handling the request.</C>
 
-1. **Edge Hit (`s-maxage`)**: While `age < s-maxage`, the CDN PoP returns cached HTML directly without touching the origin server.
-2. **Stale Window & Single-Flight Lock**: Once `s-maxage` expires within the `stale-while-revalidate` window, the edge serves the stale response immediately and sends one asynchronous revalidation request to the origin; a distributed lock prevents 500 concurrent users from triggering 500 rebuilds.
-3. **On-Demand Tag Purge**: CMS webhooks call a purge API with `Surrogate-Key: product-42`, evicting all dependent HTML and JSON cache keys globally in ~150 ms.
+<SpecQuote claim="isr-swr-edge-invalidation/rfc5861-stale-while-revalidate-serving" />
 
 ```http
 HTTP/1.1 200 OK
 Content-Type: text/html; charset=utf-8
 Cache-Control: public, s-maxage=60, stale-while-revalidate=86400
-Cache-Tag: product-42, category-shoes
 ```
 
 ## Problem Genealogy
 
-- **2018 (Monolithic SSG)**: Rebuilding 50,000 product pages on every typo fix took 25–45 minutes of CI compute.
-- **2020 (Time-Based ISR)**: Moved builds to on-demand runtime queues keyed by `revalidate: 60`, capping build times to changed routes only.
-- **2023 (Tag-Based Edge Invalidation)**: Replaced blind TTL guessing with `Cache-Tag` / `revalidateTag()` webhooks, delivering instant consistency without sacrificing CDN hit ratios.
+<C id="isr-swr-edge-invalidation/rfc5861-asynchronous-revalidation-attempt">Serving stale entries while revalidating asynchronously separates visitor response latency from origin regeneration cost.</C>
 
 ## Production Pitfalls
 
-- **Cache Poisoning via Personalized SSR**: Rendering `Set-Cookie` or user-specific headers inside an `s-maxage` route either leaks private data across users or forces the CDN to bypass caching entirely.
-- **Missing `Vary` on Locale or Device**: Caching `/pricing` at the edge without keying on `Accept-Language` or currency cookies serves EUR prices to USD visitors.
-- **When not to use ISR or edge HTML caching**: Never cache per-user authenticated dashboards, live order-tracking pages, or CSRF-token forms at a shared CDN PoP; use dynamic SSR or client-fetched personalized islands over a static shell.
+<Advice>
+Declare explicit `Vary` headers on locale- or currency-dependent pages, avoid emitting `Set-Cookie` on shared cacheable responses, and review [CDN Edge Cache Keys](/concepts/cdn-edge-cache-keys) and [HTTP Caching Directives](/concepts/http-caching-directives).
+</Advice>
+
+### When not to use
+
+<Advice>
+Do not cache per-user authenticated dashboards or CSRF-token forms at a shared CDN PoP.
+</Advice>

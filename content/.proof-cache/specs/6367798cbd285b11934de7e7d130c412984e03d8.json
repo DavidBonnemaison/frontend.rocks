@@ -1,0 +1,53 @@
+{
+  "family": "houdini",
+  "maturity": "editors-draft",
+  "schemaVersion": 2,
+  "sections": {
+    "dom-csspropertyrule-inherits": {
+      "blockKind": "enclosing-section",
+      "quotes": {
+        "3b6bf27bc16ab630c92b4675901dfd081484ec03": {
+          "fragment": ":~:text=To%20serialize%20a%20CSSPropertyRule%2C%20return,followed%20by%20a%20SPACE%20(U%2B0020).",
+          "fragmentUnique": true,
+          "quoteOriginal": "To serialize a CSSPropertyRule, return the concatenation of the following: The string \"@property\" followed by a single SPACE (U+0020). The result of performing serialize an identifier on the rule’s name, followed by a single SPACE (U+0020). The string \"{ \", i.e., a single LEFT CURLY BRACKET (U+007B), followed by a SPACE (U+0020). The string \"syntax:\", followed by a single SPACE (U+0020). The result of performing serialize a string on the rule’s syntax, followed by a single SEMICOLON (U+003B), followed by a SPACE (U+0020).",
+          "recordedOn": "2027-01-02"
+        },
+        "74b6cece84aa5634a1f6cec7cd9e4ac2272b68e2": {
+          "fragment": ":~:text=syntax%2C%20of%20type%20CSSOMString%2C%20readonly,the%20%40property%2C%20exactly%20as%20specified.",
+          "fragmentUnique": true,
+          "quoteOriginal": "syntax, of type CSSOMString, readonly The syntax associated with the @property, exactly as specified.",
+          "recordedOn": "2027-01-02"
+        },
+        "7ef9198c98ca386873aa7e8e4a357cc18ba5daaf": {
+          "fragment": ":~:text=name%2C%20of%20type%20CSSOMString%2C%20readonly,associated%20with%20the%20%40property%20rule.",
+          "fragmentUnique": true,
+          "quoteOriginal": "name, of type CSSOMString, readonly The custom property name associated with the @property rule.",
+          "recordedOn": "2027-01-02"
+        },
+        "8c7203ed2204984909de5e3edb34892311177471": {
+          "fragment": ":~:text=inherits%2C%20of%20type%20boolean%2C%20readonly,associated%20with%20the%20%40property%20rule.",
+          "fragmentUnique": true,
+          "quoteOriginal": "inherits, of type boolean, readonly The inherits descriptor associated with the @property rule.",
+          "recordedOn": "2027-01-02"
+        },
+        "90aad64725d7705937a3f15cae25137a381df0af": {
+          "fragment": ":~:text=The%20CSSPropertyRule%20interface%20represents%20an,readonly%20attribute%20CSSOMString%3F%20initialValue%3B%20%7D%3B",
+          "fragmentUnique": true,
+          "quoteOriginal": "The CSSPropertyRule interface represents an @property rule. [Exposed=Window] interface CSSPropertyRule : CSSRule { readonly attribute CSSOMString name; readonly attribute CSSOMString syntax; readonly attribute boolean inherits; readonly attribute CSSOMString? initialValue; };",
+          "recordedOn": "2027-01-02"
+        },
+        "ed967a4b436219c1713b641d26b7b26990b04890": {
+          "fragment": ":~:text=initialValue%2C%20of%20type%20CSSOMString%2C%20readonly%2C,which%20may%20not%20be%20present.",
+          "fragmentUnique": true,
+          "quoteOriginal": "initialValue, of type CSSOMString, readonly, nullable The initial value associated with the @property rule, which may not be present.",
+          "recordedOn": "2027-01-02"
+        }
+      },
+      "sectionSha256": "be908bd8b459b95fb446bb4079e8626bb09e26e757c843aec0cd521feffb11ec",
+      "sectionTitle": "The CSSPropertyRule Interface"
+    }
+  },
+  "specTitle": "CSS Properties and Values API Level 1",
+  "statusText": null,
+  "url": "https://drafts.css-houdini.org/css-properties-values-api/"
+}

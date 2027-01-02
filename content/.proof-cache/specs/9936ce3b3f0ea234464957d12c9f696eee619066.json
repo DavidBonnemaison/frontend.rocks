@@ -29,6 +29,25 @@
       "sectionSha256": "28342ce9e0296731b5b25fbcc821bc04e45b71136d37c3030cedffc1948c3e01",
       "sectionTitle": "Numeric Data Types"
     },
+    "ref-for-device-pixel": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "7abd0c98a75f1e00cceb1c21e468733a8c193566": {
+          "fragment": ":~:text=pixels%2C%20do%20nothing.-,If%20the%20absolute%20value%20of,1%20or%20%2D1%20device%20pixel.",
+          "fragmentUnique": true,
+          "quoteOriginal": "If the absolute value of len is greater than zero, but less than 1 device pixel, round it away from zero to 1 or -1 device pixel.",
+          "recordedOn": "2027-01-02"
+        },
+        "e41c36b042eb0c2ce5a301b5e106e2119876ac0f": {
+          "fragment": ":~:text=%2D1%20device%20pixel.-,If%20the%20absolute%20value%20of,integer%20number%20of%20device%20pixels.",
+          "fragmentUnique": true,
+          "quoteOriginal": "If the absolute value of len is greater than 1 device pixel, round it towards zero to the nearest integer number of device pixels.",
+          "recordedOn": "2027-01-02"
+        }
+      },
+      "sectionSha256": "afd5b1b6c8d2b9f004729c61574b202aaab1cfcac30f8635c5c26129869560e8",
+      "sectionTitle": null
+    },
     "ref-for-dynamic-viewport-size": {
       "blockKind": "enclosing-section",
       "quotes": {
@@ -51,10 +70,34 @@
     "reference-pixel": {
       "blockKind": "enclosing-section",
       "quotes": {
+        "3e1a2431cd2f5b93f0f0a6485470cddf305bcd0c": {
+          "fragment": ":~:text=A%20device%20pixel%20is%20the,its%20full%20range%20of%20colors.",
+          "fragmentUnique": true,
+          "quoteOriginal": "A device pixel is the smallest unit of area on the device output capable of displaying its full range of colors.",
+          "recordedOn": "2027-01-02"
+        },
+        "8a2c89d474a8062aed70735093fe1820031fb1e8": {
+          "fragment": ":~:text=The%20reference%20pixel%20is%20the,reader%20of%20an%20arm%E2%80%99s%20length.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The reference pixel is the visual angle of one pixel on a device with a device pixel density of 96dpi and a distance from the reader of an arm’s length.",
+          "recordedOn": "2027-01-02"
+        },
+        "9d04d01b3cb3cbe80cda8c6094284671f38595ad": {
+          "fragment": ":~:text=All%20of%20the%20absolute%20length,px%20is%20their%20canonical%20unit.",
+          "fragmentUnique": true,
+          "quoteOriginal": "All of the absolute length units are compatible, and px is their canonical unit.",
+          "recordedOn": "2027-01-02"
+        },
         "a402081b825e670787438d7b82a76af019a4f119": {
           "fragment": ":~:text=The%20reference%20pixel%20is%20the,about%200.26%20mm%20(1%2F96%20inch).",
           "fragmentUnique": true,
           "quoteOriginal": "The reference pixel is the visual angle of one pixel on a device with a device pixel density of 96dpi and a distance from the reader of an arm’s length. For a nominal arm’s length of 28 inches, the visual angle is therefore about 0.0213 degrees. For reading at arm’s length, 1px thus corresponds to about 0.26 mm (1/96 inch).",
+          "recordedOn": "2027-01-02"
+        },
+        "c9824fa537536d5c667e278c2ddde07012474f32": {
+          "fragment": ":~:text=For%20screen%20media%20(including%20high%2Dresolution,best%20approximates%20the%20reference%20pixel.",
+          "fragmentUnique": true,
+          "quoteOriginal": "For screen media (including high-resolution devices), low-resolution devices, and devices with unusual viewing distances, it is recommended instead that the anchor unit be the pixel unit. For such devices it is recommended that the pixel unit refer to the whole number of device pixels that best approximates the reference pixel.",
           "recordedOn": "2027-01-02"
         }
       },

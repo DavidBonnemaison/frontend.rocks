@@ -2,25 +2,96 @@
   "pageId": "hierarchical-statecharts-actors",
   "claims": [
     {
-      "id": "hierarchical-statecharts-actors/spec-3-13-selecting-and-executing-transitions-1",
+      "id": "hierarchical-statecharts-actors/scxml-datamodel-wrapper-element",
       "type": "normative",
-      "statement": "Transitions are selected in document order starting from the innermost active atomic states; exiting a parent state exits all active descendant states.",
+      "statement": "The datamodel element encapsulates any number of data elements, each defining a single data object in the state machine.",
       "proof": {
         "kind": "spec-quote",
         "url": "https://www.w3.org/TR/scxml/",
-        "anchor": "__unanchored__",
-        "quote": "Transitions are selected in document order starting from the innermost active atomic states; exiting a parent state exits all active descendant states."
+        "anchor": "assign",
+        "quote": "<datamodel> is a wrapper element which encapsulates any number of <data> elements, each of which defines a single data object. The exact nature of the data object depends on the data model language used."
       }
     },
     {
-      "id": "hierarchical-statecharts-actors/spec-stately-docs-actor-model-2",
+      "id": "hierarchical-statecharts-actors/scxml-data-element-mutually-exclusive-attributes",
       "type": "normative",
-      "statement": "An actor is a self-contained entity with its own private state that communicates with other actors exclusively by sending and receiving asynchronous events.",
+      "statement": "In a conformant SCXML document, a data element may have either src or expr, but must not have both, and cannot have child content if either is present.",
       "proof": {
         "kind": "spec-quote",
-        "url": "https://stately.ai/docs/actors",
-        "anchor": "__unanchored__",
-        "quote": "An actor is a self-contained entity with its own private state that communicates with other actors exclusively by sending and receiving asynchronous events."
+        "url": "https://www.w3.org/TR/scxml/",
+        "anchor": "assign",
+        "quote": "In a conformant SCXML document, a <data> element MAY have either a 'src' or an 'expr' attribute, but MUST NOT have both. Furthermore, if either attribute is present, the element MUST NOT have any children. Thus 'src', 'expr' and children are mutually exclusive in the <data> element."
+      }
+    },
+    {
+      "id": "hierarchical-statecharts-actors/scxml-toplevel-data-override",
+      "type": "normative",
+      "statement": "The SCXML processor must use any values provided by the environment at instantiation time to override top-level data elements.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://www.w3.org/TR/scxml/",
+        "anchor": "assign",
+        "quote": "The SCXML Processor MUST use any values provided by the environment at instantiation time in place of those contained in the top-level <data> elements. (Top-level data elements are those that are children of the <datamodel > element that is a child of <scxml>)."
+      }
+    },
+    {
+      "id": "hierarchical-statecharts-actors/scxml-expr-evaluation-timing",
+      "type": "normative",
+      "statement": "If the expr attribute is present on a data element, the platform must evaluate it at the time specified by the binding attribute of scxml.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://www.w3.org/TR/scxml/",
+        "anchor": "assign",
+        "quote": "If the 'expr' attribute is present, the Platform MUST evaluate the corresponding expression at the time specified by the 'binding' attribute of <scxml> and MUST assign the resulting value as the value of the data element."
+      }
+    },
+    {
+      "id": "hierarchical-statecharts-actors/hierarchical-event-delegation-bubble",
+      "type": "observable",
+      "statement": "Dispatching an event not handled by an active child state delegates execution up to the parent compound state's matching event transition.",
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "statechart-parent-delegation",
+        "expectKeys": [
+          "delegates-to-parent-compound-state"
+        ]
+      }
+    },
+    {
+      "id": "hierarchical-statecharts-actors/nested-exit-entry-order-on-parent-transition",
+      "type": "observable",
+      "statement": "Transitioning out of a compound state executes child exit actions before parent exit actions.",
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "statechart-compound-exit-order",
+        "expectKeys": [
+          "child-exits-before-parent"
+        ]
+      }
+    },
+    {
+      "id": "hierarchical-statecharts-actors/parallel-states-independent-transition",
+      "type": "observable",
+      "statement": "In a parallel orthogonal state configuration, an event handled by one region transitions that region without altering the active state of sibling regions.",
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "parallel-orthogonal-state-independence",
+        "expectKeys": [
+          "orthogonal-region-retains-x",
+          "orthogonal-region-retains-y"
+        ]
+      }
+    },
+    {
+      "id": "hierarchical-statecharts-actors/flat-machine-combinatorial-explosion-derived",
+      "type": "derived",
+      "statement": "Modeling parallel UI regions without orthogonal hierarchical states produces an exponential product of individual region states.",
+      "proof": {
+        "kind": "derived",
+        "from": [
+          "hierarchical-statecharts-actors/parallel-states-independent-transition"
+        ],
+        "reasoning": "When orthogonal regions transition independently, a flat state machine must explicitly enumerate every Cartesian combination of sub-states to represent simultaneous positions."
       }
     }
   ]

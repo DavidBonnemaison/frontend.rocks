@@ -2,14 +2,164 @@
   "pageId": "async-clipboard-activation",
   "claims": [
     {
-      "id": "async-clipboard-activation/spec-clipboard-api-and-events-6-2-1-writetext-1",
+      "id": "async-clipboard-activation/navigator-clipboard-secure-context-attribute",
       "type": "normative",
-      "statement": "Write operations require transient user activation or explicit clipboard-write permission in a secure context; readText() additionally requires focused document and user gesture or permission.",
+      "statement": "The clipboard attribute on Navigator is a secure-context same-object getter that returns the Navigator's Clipboard instance for executing system clipboard operations.",
       "proof": {
         "kind": "spec-quote",
         "url": "https://w3c.github.io/clipboard-apis/",
-        "anchor": "dom-clipboard-writetext",
-        "quote": "Write operations require transient user activation or explicit clipboard-write permission in a secure context; readText() additionally requires focused document and user gesture or permission."
+        "anchor": "async-clipboard-api",
+        "quote": "partial interface Navigator { [SecureContext, SameObject] readonly attribute Clipboard clipboard; }; clipboard It is used to execute read/write operations from/to the system clipboard. The clipboard getter steps are to return this's clipboard object."
+      }
+    },
+    {
+      "id": "async-clipboard-activation/clipboard-item-empty-constructor-throws-typeerror",
+      "type": "normative",
+      "statement": "Constructing a new ClipboardItem instance with an empty items record causes the constructor to throw a TypeError.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://w3c.github.io/clipboard-apis/",
+        "anchor": "async-clipboard-api",
+        "quote": "The new ClipboardItem(items, options) constructor steps are: If items is empty, then throw a TypeError."
+      }
+    },
+    {
+      "id": "async-clipboard-activation/mandatory-clipboard-types-reading",
+      "type": "normative",
+      "statement": "Implementations must recognize and expose text/plain, text/html, and image/png representations on paste events if a corresponding native type exists on the clipboard.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://w3c.github.io/clipboard-apis/",
+        "anchor": "clipboard-event-api",
+        "quote": "Reading from the clipboard These data types must be exposed by paste events if a corresponding native type exists on the clipboard: text/plain text/html image/png"
+      }
+    },
+    {
+      "id": "async-clipboard-activation/mandatory-clipboard-types-writing",
+      "type": "normative",
+      "statement": "Implementations must write text/plain, text/html, and image/png representations to the clipboard with corresponding native type descriptions during cut and copy events.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://w3c.github.io/clipboard-apis/",
+        "anchor": "clipboard-event-api",
+        "quote": "Writing to the clipboard These data types must be placed on the clipboard with a corresponding native type description if added to a DataTransfer object during copy and cut events. text/plain text/html image/png"
+      }
+    },
+    {
+      "id": "async-clipboard-activation/image-png-must-not-be-sanitized",
+      "type": "normative",
+      "statement": "When reading or writing clipboard data, image/png representations must not be sanitized by user agents.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://w3c.github.io/clipboard-apis/",
+        "anchor": "clipboard-event-api",
+        "quote": "These data types MUST NOT be sanitized by UAs: image/png"
+      }
+    },
+    {
+      "id": "async-clipboard-activation/clipboard-custom-format-web-prefix",
+      "type": "normative",
+      "statement": "A web custom format starts with the \"web \" prefix followed by a suffix that passes the MIME type parser check, setting its isCustom flag to true.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://w3c.github.io/clipboard-apis/",
+        "anchor": "clipboard-event-api",
+        "quote": "Custom format starts with `\"web \"`(\"web\" followed by U+0020 SPACE) prefix and suffix (after stripping out `\"web \"`) passes the parsing a MIME type check."
+      }
+    },
+    {
+      "id": "async-clipboard-activation/copy-event-override-requires-prevent-default",
+      "type": "normative",
+      "statement": "Overriding the system clipboard contents in a copy event handler requires calling preventDefault() to avoid copying the document's current selection.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://w3c.github.io/clipboard-apis/",
+        "anchor": "clipboard-event-api",
+        "quote": "To override the default copy event behavior, a copy event handler must be added and this event handler must call preventDefault() to cancel the event. Canceling the event is required in order for the system clipboard to be updated with the data in clipboardData. If the ClipboardEvent is not canceled, then the data from the current document selection will be copied instead."
+      }
+    },
+    {
+      "id": "async-clipboard-activation/paste-event-data-store-read-only",
+      "type": "normative",
+      "statement": "During a paste event, the drag data store is read-only, so calling setData() does not modify either the pasted data or the system clipboard.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://w3c.github.io/clipboard-apis/",
+        "anchor": "clipboard-event-api",
+        "quote": "Also note that, when pasting, the drag data store mode flag is read-only, hence calling setData() from a paste event handler will not modify the data that is inserted, and not modify the data on the clipboard."
+      }
+    },
+    {
+      "id": "async-clipboard-activation/clipboardchange-requires-sticky-activation-or-permission",
+      "type": "normative",
+      "statement": "A clipboardchange event only fires if the document has sticky user activation or explicit permission to read from the clipboard.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://w3c.github.io/clipboard-apis/",
+        "anchor": "clipboard-event-clipboardchange",
+        "quote": "To fire a clipboardchange event given a Document document: If document does not have sticky activation and document does not have permission to read from the clipboard, then return."
+      }
+    },
+    {
+      "id": "async-clipboard-activation/clipboardchange-deferred-until-system-focus",
+      "type": "normative",
+      "statement": "If a document lacks system focus when the clipboard changes, the event is deferred until the document gains system focus.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://w3c.github.io/clipboard-apis/",
+        "anchor": "clipboard-event-clipboardchange",
+        "quote": "If document does not have system focus: Set document's clipboardchange pending flag to true. Document focus steps When a Document document gains system focus: If document's clipboardchange pending flag is true: Set document's clipboardchange pending flag to false."
+      }
+    },
+    {
+      "id": "async-clipboard-activation/clipboardchange-event-types-only-mandatory",
+      "type": "normative",
+      "statement": "The ClipboardChangeEvent types attribute returns only mandatory clipboard types to avoid exposing extra fingerprinting surface.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://w3c.github.io/clipboard-apis/",
+        "anchor": "clipboard-event-clipboardchange",
+        "quote": "Returns a FrozenArray of DOMString objects indicating the mandatory data types available on the system clipboard when the event was fired. Optional data types and custom formats are excluded to limit fingerprinting surface."
+      }
+    },
+    {
+      "id": "async-clipboard-activation/clipboard-item-empty-constructor-observable",
+      "type": "observable",
+      "statement": "Constructing new ClipboardItem({}) throws a TypeError, whereas constructing it with a text/plain Blob succeeds and exposes ['text/plain'] in item.types.",
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "clipboard-item-empty-throws",
+        "expectKeys": [
+          "empty-items-throws-typeerror"
+        ]
+      }
+    },
+    {
+      "id": "async-clipboard-activation/support-navigator-clipboard",
+      "type": "support",
+      "statement": "Async clipboard is Baseline Newly available (since 2024-06-11).",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "api.Navigator.clipboard",
+        "webFeatureId": "async-clipboard"
+      }
+    },
+    {
+      "id": "async-clipboard-activation/support-clipboard-writetext",
+      "type": "support",
+      "statement": "`api.Clipboard.writeText` is supported in Chrome 66, Chrome Android 66, Edge 79, Firefox 63, Firefox Android 63, Safari 13.1 and Safari iOS 13.4.",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "api.Clipboard.writeText"
+      }
+    },
+    {
+      "id": "async-clipboard-activation/support-clipboard-item",
+      "type": "support",
+      "statement": "`api.ClipboardItem` is supported in Chrome 76, Chrome Android 84, Edge 79, Firefox 127, Firefox Android 127, Safari 13.1 and Safari iOS 13.4.",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "api.ClipboardItem"
       }
     }
   ]

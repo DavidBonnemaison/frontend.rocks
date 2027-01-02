@@ -14,8 +14,8 @@ sources:
   - "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/103"
   - "https://developer.chrome.com/docs/web-platform/early-hints"
   - "https://www.rfc-editor.org/rfc/rfc8297"
-last_verified_at: "2026-11-15"
-proof_status: unverified
+last_verified_at: "2027-01-02"
+proof_status: proven
 keywords:
   - "103"
   - "early-hints"
@@ -26,36 +26,36 @@ keywords:
 
 ## TL;DR
 
-`103 Early Hints` is an interim HTTP status sent before `200 OK` while the origin server is still querying databases or rendering SSR HTML. It carries `Link: rel=preload` and `rel=preconnect` headers so the browser fetches critical CSS and fonts during server think time.
+<C id="early-hints-103/early-hints-informational-status-definition">The `103` status code is an informational response indicating the server will likely send a final response with the included header fields.</C> <C id="early-hints-103/early-hints-speculative-preload-evaluation">A client can speculatively evaluate `103` header fields while waiting for the final response, such as preloading `Link` targets.</C>
 
 ## Interactive Lab
 
-Step through the `103` interim frame and `200 OK` overlap timeline using `StepMachineLab`.
+<Experiment id="link-preload-hint-support" />
 
 ## Under the Hood
 
-Without Early Hints, a 400 ms SSR database query leaves the client's network card sitting idle, waiting for byte zero of HTML so the [Preload Scanner](/concepts/preload-scanner-hints) can discover `<link rel="stylesheet">`. `103` acts like a restaurant handing you the breadbasket while the kitchen still cooks your entrée.
+1. **Interim Header Semantics**: <C id="early-hints-103/early-hints-do-not-replace-final-headers">Headers in a `103` response only provide hints and do not replace the header fields on the final response.</C> <C id="early-hints-103/early-hints-final-response-processing-invariant">Except for performance optimizations, evaluating `103` Early Hints headers MUST NOT affect how the final response is processed.</C> <C id="early-hints-103/early-hints-not-metadata-about-informational-response">A client MUST NOT interpret `103` header fields as metadata applying to the informational response itself.</C> <C id="early-hints-103/early-hints-partial-header-indication">A server MAY use a `103` Early Hints response to indicate only some of the header fields expected in the final response.</C> <C id="early-hints-103/early-hints-multiple-informational-responses">A server MAY emit multiple `103` Early Hints responses prior to sending the final response as new information becomes available.</C>
+2. **Preload Hints & Fetch Mode**: <C id="early-hints-103/preload-rel-supported-observable">`DOMTokenList.supports()` returns `true` for the `preload` link relation token and `false` for unknown hint tokens.</C> <C id="early-hints-103/subresource-fetch-independence-from-final-replacement">Early preloads initiated via `103` headers will execute even if the server later replaces or omits that `Link` header in the final response.</C> <C id="early-hints-103/fetch-early-hints-mode-assertion">In the Fetch specification, `processEarlyHintsResponse` is asserted to be `null` unless the request mode is `navigate`.</C>
 
-1. The browser sends a navigation `GET` over [HTTP/2 & HTTP/3](/concepts/http2-http3-multiplexing).
-2. The CDN edge immediately flushes a `103 Early Hints` frame containing `Link` headers for critical CSS, fonts, or API origins.
-3. The browser's speculative fetcher opens TLS connections and downloads those assets in parallel with origin SSR execution.
-4. When `200 OK` HTML finally arrives, render-blocking stylesheets are already sitting in the memory cache.
+<SpecQuote claim="early-hints-103/early-hints-speculative-preload-evaluation" />
 
 ```http
 HTTP/2 103 Early Hints
-Link: </assets/critical.css>; rel=preload; as=style
-Link: </assets/inter.woff2>; rel=preload; as=font; crossorigin
-Link: <https://api.example.com>; rel=preconnect
+Link: </assets/app.css>; rel=preload; as=style
 ```
 
 ## Problem Genealogy
 
-- **2015 (HTTP/2 Server Push)**: Attempted to push unsolicited bytes down the pipe, but broke browser caches when clients already held the asset; eventually removed from Chromium.
-- **2017 (RFC 8297 `103 Early Hints`)**: Replaced blind pushing with a polite `Link` hint, letting the client skip assets it already cached.
-- **2022–2025 (Multi-Engine Rollout)**: Chrome, Firefox, and Safari converged on `103` over HTTP/2 and HTTP/3.
+<C id="early-hints-103/early-hints-nonexistence-interpretation">A client SHOULD NOT treat the nonexistence of a header field in a `103` response as speculation that it will be absent in the final response.</C>
 
 ## Production Pitfalls
 
-- **Mismatched `crossorigin` on fonts**: Omitting `crossorigin` in the `103` `Link` header causes the browser to fetch the font twice, once anonymously in `103`, once with CORS in CSS.
-- **Over-hinting non-critical scripts**: Pushing 12 low-priority chunks in `103` saturates the initial TCP/QUIC congestion window and delays the `200 OK` HTML itself.
-- **When not to use `103`**: On static pages served from CDN edge cache in under 20 ms, `103` adds an extra header frame with near-zero overlap benefit.
+<Advice>
+Emit only stable critical stylesheet or font preloads in `103` responses, pair with [Preload Scanner & Hints](/concepts/preload-scanner-hints) and [HTTP/2 & HTTP/3 Multiplexing](/concepts/http2-http3-multiplexing), and repeat required headers on the final response.
+</Advice>
+
+### When not to use
+
+<Advice>
+Skip `103` Early Hints for non-navigation fetches or highly personalized routes whose critical asset URLs change frequently before the final response renders.
+</Advice>

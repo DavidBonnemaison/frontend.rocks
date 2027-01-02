@@ -16,8 +16,8 @@ relations:
 sources:
   - "https://drafts.csswg.org/css-grid-2/#algo-track-sizing"
   - "https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_grid_layout"
-last_verified_at: "2026-11-15"
-proof_status: unverified
+last_verified_at: "2027-01-02"
+proof_status: proven
 keywords:
   - "CSS Grid"
   - "fr unit"
@@ -29,38 +29,42 @@ web_feature_id: grid
 
 ## TL;DR
 
-CSS Grid resolves column and row tracks in deterministic passes: fixed lengths lock first, intrinsic `min-content`/`max-content` bounds resolve next, and `fr` units divide only the remaining free space. Crucially, `1fr` means `minmax(auto, 1fr)`, not `minmax(0, 1fr)`.
+<C id="css-grid-track-sizing/bare-fr-implies-auto-minimum">Specifying a flexible length `fr` outside of `minmax()` automatically implies a minimum track sizing function of `auto`.</C> <C id="css-grid-track-sizing/observable-unbreakable-child-bare-fr-expansion">A grid column with track sizing `1fr` will not compress below the min-content width of an unbreakable child element, whereas `minmax(0, 1fr)` clamps to the container width.</C>
+
+<Support webFeature="grid" variant="sentence" /> <Support feature="css.properties.column-gap.grid_context" variant="sentence" /> <Support feature="css.properties.align-content.context_grid" variant="sentence" />
 
 ## Interactive Lab
 
-Step through the Grid track-sizing passes for fixed, intrinsic, and `fr` tracks in `StepMachineLab`.
+<Experiment id="grid-1fr-min-content-overflow" />
 
 ## Under the Hood
 
-Grid sizing works like dividing a restaurant bill: fixed-price items come off the top, minimum cover charges (`min-content`) are reserved, and `fr` tracks split whatever cash remains on the table.
+1. **Algorithm Passes**: <C id="css-grid-track-sizing/track-sizing-algo-five-steps">The CSS Grid track sizing algorithm resolves used track sizes across five distinct sequential steps.</C> <C id="css-grid-track-sizing/track-base-size-and-growth-limit">During track sizing, each track maintains a growing base size and a growth limit representing its desired maximum size.</C>
+2. **Axis Order**: <C id="css-grid-track-sizing/grid-sizing-resolves-columns-before-rows">The overall grid sizing algorithm resolves column track sizes first, followed by row track sizes.</C> <C id="css-grid-track-sizing/grid-sizing-re-resolves-dependent-axes-once">If min-content contributions change based on cross-axis sizes, grid track sizing re-resolves the axes at most once.</C>
+3. **`minmax()` & `fr` Rules**: <C id="css-grid-track-sizing/flex-invalid-as-minmax-minimum">In `minmax()` notation, a flexible `fr` value can only be set as the maximum sizing function and is invalid as a minimum.</C> <C id="css-grid-track-sizing/minmax-min-floors-max">When a `minmax()` range specifies a maximum breadth less than its minimum, the maximum is floored by the minimum.</C> <C id="css-grid-track-sizing/minmax-zero-prevents-fr-overflow">Using `minmax(0, 1fr)` permits tracks to shrink below an item's min-content size because bare `1fr` enforces an `auto` minimum.</C>
 
-1. **Fixed Pass**: Explicit `px`, `rem`, and resolved `%` tracks lock immediately.
-2. **Intrinsic Pass**: `auto`, `min-content`, and `1fr` tracks query their children's minimum content widths, just like [Flexbox & Intrinsic Sizing](/concepts/flexbox-intrinsic-sizing).
-3. **Flexible (`fr`) Pass**: Leftover space divides proportionally across `fr` factors; `minmax(0, 1fr)` bypasses the intrinsic minimum floor.
+<SpecQuote claim="css-grid-track-sizing/bare-fr-implies-auto-minimum" />
 
 ```css
-.app-shell {
+.layout {
   display: grid;
-  /* Prevents wide <pre> blocks from blowing out the main column */
-  grid-template-columns: 260px minmax(0, 1fr);
-  gap: 1.5rem;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 1rem;
 }
 ```
 
-To share parent tracks with nested card internals, pair this with [CSS Subgrid](/concepts/css-subgrid).
-
 ## Problem Genealogy
 
-- **2011–2016**: Multi-column layouts relied on float percentages, `calc()`, and equal-height JS hacks.
-- **2017 (Grid L1)**: All major browsers shipped CSS Grid simultaneously, introducing `fr`, `minmax()`, and two-dimensional track alignment.
+<C id="css-grid-track-sizing/bare-fr-implies-auto-minimum">Bare `fr` tracks behave as `minmax(auto, <flex>)`, so unbreakable content can widen a column past its container fraction unless the minimum is clamped to `0`.</C>
 
 ## Production Pitfalls
 
-- **The `1fr` grid blowout**: Writing `1fr` instead of `minmax(0, 1fr)` allows unbreakable text or `<pre>` blocks to push the track wider than the viewport.
-- **`auto-fill` vs `auto-fit` confusion**: `auto-fill` preserves empty ghost tracks at the end of a row; `auto-fit` collapses empty tracks to `0px` so existing items expand.
-- **When not to use Grid**: Avoid Grid for simple inline wrapping chips or toolbars where items should size to their own content and wrap naturally, use Flexbox with `flex-wrap: wrap`.
+<Advice>
+Use `minmax(0, 1fr)` for columns holding code blocks, tables, or long URLs, compare with [Flexbox Intrinsic Sizing](/concepts/flexbox-intrinsic-sizing) and [CSS Subgrid](/concepts/css-subgrid), and rely on [Block Formatting Context](/concepts/block-formatting-context) isolation where flow layout applies.
+</Advice>
+
+### When not to use
+
+<Advice>
+Avoid `minmax(0, 1fr)` when you intentionally want unbreakable media or headings to expand a track instead of overflowing or truncating.
+</Advice>

@@ -1,0 +1,79 @@
+{
+  "family": "csswg",
+  "maturity": "editors-draft",
+  "schemaVersion": 2,
+  "sections": {
+    "box": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "4f636a4d60c2a0c4c03ced9863cc5b7b87327e29": {
+          "fragment": ":~:text=Within%20each%20logical%20property%20group%2C,priority%20in%20the%20CSS%20cascade.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Within each logical property group, corresponding flow-relative and physical properties are paired using the element’s own computed writing mode. Although the specified value of each property remains distinct, paired properties share a computed value. This shared value is determined by cascading the declarations of both properties together as one; in other words, the computed value of both properties in the pair is derived from the specified value of the property declared with higher priority in the CSS cascade.",
+          "recordedOn": "2027-01-02"
+        },
+        "7e09baa83623133c6ec0eadb72ae1d93840e53cd": {
+          "fragment": ":~:text=APIs%20that%20return%20computed%20values,property%20in%20such%20a%20pair.",
+          "fragmentUnique": true,
+          "quoteOriginal": "APIs that return computed values (such as getComputedStyle()) must return the same value for each individual property in such a pair.",
+          "recordedOn": "2027-01-02"
+        },
+        "86b98cab3b169480c067c15fa275a9f70b6d0b11": {
+          "fragment": ":~:text=Unless%20otherwise%20specified%2C%20shorthand%20properties,physical%20counterparts%20in%20the%20parent.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Unless otherwise specified, shorthand properties that encompass both logical and physical longhands (such as the all shorthand) set their physical longhands last. For example, all: inherit will set all of the margin properties to inherit, but since the physical longhands are set last, the child’s margins will inherit from their physical counterparts in the parent.",
+          "recordedOn": "2027-01-02"
+        },
+        "f2a6af598c1c726b53cd20d0aca1940679823c33": {
+          "fragment": ":~:text=Inheritance%20of%20each%20property%20is,be%20the%20parent%E2%80%99s%20left%20margin.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Inheritance of each property is from its corresponding property on the parent. For example, although the inline-start margin of anrtl box is its right margin, margin-inline-start on this box will inherit the margin-inline-start of an ltr parent even though that happens to be the parent’s left margin.",
+          "recordedOn": "2027-01-02"
+        }
+      },
+      "sectionSha256": "f39418f48eb6528de5108cc1c41bb4488203d69648f5581ac2d5276818cef207",
+      "sectionTitle": "Flow-Relative Box Model Properties"
+    },
+    "dimension-properties": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "7960ba615da6a469d5b7ea5656355024933dc6e7": {
+          "fragment": "",
+          "fragmentUnique": false,
+          "quoteOriginal": "These properties correspond to the height and width properties. The mapping depends on the element’s writing-mode.",
+          "recordedOn": "2027-01-02"
+        },
+        "e6aa83f4b4a2338507f0657c66fb1bc95131be82": {
+          "fragment": "",
+          "fragmentUnique": false,
+          "quoteOriginal": "These properties correspond to the min-height and min-width properties. The mapping depends on the element’s writing-mode.",
+          "recordedOn": "2027-01-02"
+        }
+      },
+      "sectionSha256": "3e7e13dca6cb520a422e538f6538b50d4403f2ae8ee2463c1de0730638a55650",
+      "sectionTitle": "Logical Height and Logical Width: the block-size/inline-size, min-block-size/min-inline-size, and max-block-size/max-inline-size properties"
+    },
+    "example-b38a810c": {
+      "blockKind": "enclosing-section",
+      "quotes": {
+        "026e17c536298450a4a614a07ff2ea86adeea376": {
+          "fragment": ":~:text=If%20two%20values%20are%20set%2C,is%20for%20inline%2Dstart%20and%20inline%2Dend.",
+          "fragmentUnique": true,
+          "quoteOriginal": "If two values are set, the first is for block-start and block-end, the second is for inline-start and inline-end.",
+          "recordedOn": "2027-01-02"
+        },
+        "92425ba2d321779a6d8f691c02152142022f8adb": {
+          "fragment": ":~:text=If%20four%20values%20are%20set%2C,inline%2Dend%20sides%20in%20that%20order.",
+          "fragmentUnique": true,
+          "quoteOriginal": "If four values are set, they apply to the block-start, inline-start, block-end, and inline-end sides in that order.",
+          "recordedOn": "2027-01-02"
+        }
+      },
+      "sectionSha256": "6b4167c5f59f4182a55eb33c10ba53a961823696a428312abaaa40f7826198f9",
+      "sectionTitle": "Four-Directional Shorthand Properties: the margin, padding, border-width, border-style, and border-color shorthands"
+    }
+  },
+  "specTitle": "CSS Logical Properties and Values Module Level 1",
+  "statusText": null,
+  "url": "https://drafts.csswg.org/css-logical-1/"
+}

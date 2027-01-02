@@ -1,0 +1,95 @@
+{
+  "family": "csswg",
+  "maturity": "editors-draft",
+  "schemaVersion": 2,
+  "sections": {
+    "subgrid-box-alignment": {
+      "blockKind": "enclosing-section",
+      "quotes": {
+        "2f28167af39633d9adca2e9b51ee06430bcfd60f": {
+          "fragment": ":~:text=If%20it%20has%20an%20automatic,grid%2Dtemplate%2D*%20properties%2C%20floored%20at%20one.",
+          "fragmentUnique": true,
+          "quoteOriginal": "If it has an automatic grid span, then its used grid span is taken from the number of explicit tracks specified for that axis by its grid-template-* properties, floored at one.",
+          "recordedOn": "2027-01-02"
+        },
+        "307ee6f042ebb7e8eccab40a46a9917396263c87": {
+          "fragment": ":~:text=The%20grid%2Dplacement%20properties%20of%20the,line%20of%20the%20parent%20grid.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The grid-placement properties of the subgrid’s grid items and the line numbers they use are scoped to the lines covered by the subgrid, exactly consistent with the lines outside the subgrid being excluded from its explicit grid. E.g. numeric indices count starting from the first line of the subgrid rather than the first line of the parent grid.",
+          "recordedOn": "2027-01-02"
+        },
+        "40c245c60562cd693ab76450f9d1439b1f0a5a1b": {
+          "fragment": ":~:text=the%20parent%20grid.-,The%20number%20of%20explicit%20tracks,spans%20in%20its%20parent%20grid%3A",
+          "fragmentUnique": true,
+          "quoteOriginal": "The number of explicit tracks in the subgrid in a subgridded dimension always corresponds to the number of grid tracks that it spans in its parent grid:",
+          "recordedOn": "2027-01-02"
+        },
+        "5f36a1089403e2b712f90fdcf6058c9c4e682d08": {
+          "fragment": ":~:text=Meanwhile%2C%20half%20the%20size%20of,through%20multiple%20levels%20of%20subgrids.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Meanwhile, half the size of the difference between the subgrid’s gutters (row-gap/column-gap) and its parent grid’s gutters is applied as an extra layer of (potentially negative) margin to the items not at those edges. This extra layer of “margin” also accumulates through multiple levels of subgrids.",
+          "recordedOn": "2027-01-02"
+        },
+        "75a9087777724a79bdd12f935a18682e64aabd33": {
+          "fragment": ":~:text=Since%20subgrids%20can%20be%20placed,specified%20locally%20on%20the%20subgrid.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Since subgrids can be placed before their contents are placed, the subgridded lines automatically receive the explicitly-assigned line names specified on the corresponding lines of the parent grid. These names are in addition to any line names specified locally on the subgrid.",
+          "recordedOn": "2027-01-02"
+        },
+        "886bc7d24e8d2e8a35dcfcfb319c6c820eb477af": {
+          "fragment": ":~:text=If%20the%20grid%2Dtemplate%2D*%20properties%20specify,used%20number%20of%20explicit%20tracks.",
+          "fragmentUnique": true,
+          "quoteOriginal": "If the grid-template-* properties specify a <line-name-list> in a subgridded axis, the used value is truncated to match the used number of explicit tracks.",
+          "recordedOn": "2027-01-02"
+        },
+        "b496677b4e78ccde24b5b015468e3bae5450f88a": {
+          "fragment": ":~:text=The%20subgrid%20itself%20lays%20out,to%20it%20in%20those%20dimensions.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The subgrid itself lays out as an ordinary grid item in its parent grid, but acts as if it was completely empty for track sizing purposes in the subgridded dimension. The subgrid’s own grid items participate in the sizing of its parent grid in the subgridded dimension(s) and are aligned to it in those dimensions.",
+          "recordedOn": "2027-01-02"
+        },
+        "ba2d0ae504de6e4572a771fcfc74ee19bd53deb2": {
+          "fragment": ":~:text=Placing%20the%20subgrid%20creates%20a,governed%20by%20the%20parent%20grid.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Placing the subgrid creates a correspondence between its subgridded tracks and those that it spans in its parent grid. The grid lines thus shared between the subgrid and its parent form the subgrid’s explicit grid, and its track sizes are governed by the parent grid.",
+          "recordedOn": "2027-01-02"
+        },
+        "befed005ed55ca7f5bc6a6ff696a39eed7d65347": {
+          "fragment": ":~:text=The%20subgrid%20does%20not%20have,placement%20in%20an%20overly%2Dlarge%20grid).",
+          "fragmentUnique": true,
+          "quoteOriginal": "The subgrid does not have any implicit grid tracks in the subgridded dimension(s). Hypothetical implicit grid lines are used to resolve placement as usual when the explicit grid does not have enough lines; however each grid item’s grid area is clamped to the subgrid’s explicit grid (using the same procedure as for clamping placement in an overly-large grid).",
+          "recordedOn": "2027-01-02"
+        },
+        "e4307cd61e585535bd7f3562ab02c89800a682ba": {
+          "fragment": ":~:text=A%20value%20of%20normal%20indicates,the%20applied%20difference%20is%20zero.",
+          "fragmentUnique": true,
+          "quoteOriginal": "A value of normal indicates that the subgrid has the same size gutters as its parent grid, i.e. the applied difference is zero.",
+          "recordedOn": "2027-01-02"
+        },
+        "e6f11bd764b8cbbf4aa6e77bc423ead3b2f02a69": {
+          "fragment": ":~:text=When%20a%20subgrid%20overlaps%20a,specified%20locally%20on%20the%20subgrid.",
+          "fragmentUnique": true,
+          "quoteOriginal": "When a subgrid overlaps a named grid area in its parent that was created by a grid-template-areas property declaration, implicitly-assigned line names are assigned to represent the parent’s named grid area within the subgrid. These names are also in addition to any line names specified locally on the subgrid.",
+          "recordedOn": "2027-01-02"
+        },
+        "f00afa2e13ca2ac4559153b8d5dd771b63f1bdc6": {
+          "fragment": ":~:text=In%20this%20process%2C%20the%20sum,through%20multiple%20levels%20of%20subgrids.",
+          "fragmentUnique": true,
+          "quoteOriginal": "In this process, the sum of the subgrid’s margin, padding, scrollbar gutter, and border at each edge are applied as an extra layer of (potentially negative) margin to the items at those edges. This extra layer of “margin” accumulates through multiple levels of subgrids.",
+          "recordedOn": "2027-01-02"
+        },
+        "f1a5c40fbf5434d2c23768d88aec5047755988d8": {
+          "fragment": ":~:text=Line%20numbering%20and%20placement%20rules,for%20a%20nested%20independent%20grid.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Line numbering and placement rules obey the subgrid’s own writing mode, just as they would for a nested independent grid.",
+          "recordedOn": "2027-01-02"
+        }
+      },
+      "sectionSha256": "e4c339cf50f73aca78304e603f8ee3c79b9bdc7ee1c36ab19c0d342fd2a76dca",
+      "sectionTitle": "Subgrids"
+    }
+  },
+  "specTitle": "CSS Grid Layout Module Level 2",
+  "statusText": null,
+  "url": "https://drafts.csswg.org/css-grid-2/"
+}

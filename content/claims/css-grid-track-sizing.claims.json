@@ -2,14 +2,132 @@
   "pageId": "css-grid-track-sizing",
   "claims": [
     {
-      "id": "css-grid-track-sizing/spec-12-3-track-sizing-algorithm-1",
+      "id": "css-grid-track-sizing/track-sizing-algo-five-steps",
       "type": "normative",
-      "statement": "Grid track sizing initializes base sizes and growth limits, resolves intrinsic track sizes, maximizes tracks up to their limits, and finally expands flexible (fr) tracks.",
+      "statement": "The CSS Grid track sizing algorithm resolves used track sizes across five distinct sequential steps.",
       "proof": {
         "kind": "spec-quote",
-        "url": "https://drafts.csswg.org/css-grid-2/",
+        "url": "https://drafts.csswg.org/css-grid-1/",
         "anchor": "algo-track-sizing",
-        "quote": "Grid track sizing initializes base sizes and growth limits, resolves intrinsic track sizes, maximizes tracks up to their limits, and finally expands flexible (fr) tracks."
+        "quote": "There are 5 steps: Initialize Track Sizes Resolve Intrinsic Track Sizes Maximize Tracks Expand Flexible Tracks Expand Stretched auto Tracks"
+      }
+    },
+    {
+      "id": "css-grid-track-sizing/track-base-size-and-growth-limit",
+      "type": "normative",
+      "statement": "During track sizing, each track maintains a growing base size and a growth limit representing its desired maximum size.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-grid-1/",
+        "anchor": "algo-track-sizing",
+        "quote": "Each track has a base size, a <length> which grows throughout the algorithm and which will eventually be the track's final size, and a growth limit, a <length> which provides a desired maximum size for the base size."
+      }
+    },
+    {
+      "id": "css-grid-track-sizing/bare-fr-implies-auto-minimum",
+      "type": "normative",
+      "statement": "Specifying a flexible length fr outside of minmax() automatically implies a minimum track sizing function of auto.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-grid-1/",
+        "anchor": "grid-template-rows-track-sizing-function",
+        "quote": "When appearing outside a minmax() notation, implies an automatic minimum (i.e. minmax(auto, <flex>))."
+      }
+    },
+    {
+      "id": "css-grid-track-sizing/flex-invalid-as-minmax-minimum",
+      "type": "normative",
+      "statement": "In minmax() notation, a flexible fr value can only be set as the maximum sizing function and is invalid as a minimum.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-grid-1/",
+        "anchor": "grid-template-rows-track-sizing-function",
+        "quote": "As a maximum, a <flex> value sets the track's flex factor; it is invalid as a minimum."
+      }
+    },
+    {
+      "id": "css-grid-track-sizing/minmax-min-floors-max",
+      "type": "normative",
+      "statement": "When a minmax() range specifies a maximum breadth less than its minimum, the maximum is floored by the minimum.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-grid-1/",
+        "anchor": "grid-template-rows-track-sizing-function",
+        "quote": "If the max is less than the min, then the max will be floored by the min (essentially yielding minmax(min, min))."
+      }
+    },
+    {
+      "id": "css-grid-track-sizing/grid-sizing-resolves-columns-before-rows",
+      "type": "normative",
+      "statement": "The overall grid sizing algorithm resolves column track sizes first, followed by row track sizes.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-grid-1/",
+        "anchor": "algo-grid-sizing",
+        "quote": "First, the track sizing algorithm is used to resolve the sizes of the grid columns. If calculating the layout of a grid item in this step depends on the available space in the block axis, assume the available space that it would have if any row with a definite max track sizing function had that size and all other rows were infinite."
+      }
+    },
+    {
+      "id": "css-grid-track-sizing/grid-sizing-re-resolves-dependent-axes-once",
+      "type": "normative",
+      "statement": "If min-content contributions change based on cross-axis sizes, grid track sizing re-resolves the axes at most once.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-grid-1/",
+        "anchor": "algo-grid-sizing",
+        "quote": "Then, if the min-content contribution of any grid item has changed based on the row sizes and alignment calculated in step 2, re-resolve the sizes of the grid columns with the new min-content and max-content contributions (once only)."
+      }
+    },
+    {
+      "id": "css-grid-track-sizing/observable-unbreakable-child-bare-fr-expansion",
+      "type": "observable",
+      "statement": "A grid column with track sizing 1fr will not compress below the min-content width of an unbreakable child element, whereas minmax(0, 1fr) clamps to the container width.",
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "grid-1fr-min-content-overflow",
+        "expectKeys": [
+          "track-width-matches-content-or-container"
+        ]
+      }
+    },
+    {
+      "id": "css-grid-track-sizing/support-display-grid",
+      "type": "support",
+      "statement": "Grid is Baseline Widely available (since 2020-04-17).",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "css.properties.display.grid",
+        "webFeatureId": "grid"
+      }
+    },
+    {
+      "id": "css-grid-track-sizing/support-column-gap-grid",
+      "type": "support",
+      "statement": "`css.properties.column-gap.grid_context` is supported in Chrome 66, Chrome Android 66, Edge 16, Firefox 61, Firefox Android 61, Safari 12 and Safari iOS 12.",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "css.properties.column-gap.grid_context"
+      }
+    },
+    {
+      "id": "css-grid-track-sizing/support-align-content-grid",
+      "type": "support",
+      "statement": "`css.properties.align-content.context_grid` is supported in Chrome 57, Chrome Android 52, Edge 16, Firefox 52, Firefox Android 52, Safari 10.1 and Safari iOS 10.3.",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "css.properties.align-content.context_grid"
+      }
+    },
+    {
+      "id": "css-grid-track-sizing/minmax-zero-prevents-fr-overflow",
+      "type": "derived",
+      "statement": "Using minmax(0, 1fr) permits tracks to shrink below an item's min-content size because bare 1fr enforces an auto minimum.",
+      "proof": {
+        "kind": "derived",
+        "from": [
+          "css-grid-track-sizing/bare-fr-implies-auto-minimum"
+        ],
+        "reasoning": "Since bare 1fr implies minmax(auto, 1fr), specifying minmax(0, 1fr) explicitly overrides the auto minimum with a 0 length minimum, allowing track base sizes to shrink below min-content."
       }
     }
   ]

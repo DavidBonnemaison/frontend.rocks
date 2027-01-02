@@ -2,14 +2,138 @@
   "pageId": "js-resize-observer-pattern",
   "claims": [
     {
-      "id": "js-resize-observer-pattern/spec-resizeobserver-lifetime-1",
+      "id": "js-resize-observer-pattern/resize-observer-default-box-is-content-box",
       "type": "normative",
-      "statement": "ResizeObserver notifications are delivered after layout and before paint.",
+      "statement": "ResizeObserverOptions specifies content-box as the default box parameter when observing element resizes.",
       "proof": {
         "kind": "spec-quote",
         "url": "https://drafts.csswg.org/resize-observer/",
-        "anchor": "__unanchored__",
-        "quote": "ResizeObserver notifications are delivered after layout and before paint."
+        "anchor": "dictdef-resizeobserveroptions",
+        "quote": "dictionary ResizeObserverOptions {\n  ResizeObserverBoxOptions box = \"content-box\";\n};"
+      }
+    },
+    {
+      "id": "js-resize-observer-pattern/resize-observer-box-options-values",
+      "type": "normative",
+      "statement": "The ResizeObserverBoxOptions enum provides options for border-box, content-box, and device-pixel-content-box.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/resize-observer/",
+        "anchor": "dictdef-resizeobserveroptions",
+        "quote": "enum ResizeObserverBoxOptions {\n  \"border-box\",\n  \"content-box\",\n  \"device-pixel-content-box\"\n};"
+      }
+    },
+    {
+      "id": "js-resize-observer-pattern/resize-observer-depth-filtering-prevents-recursion",
+      "type": "normative",
+      "statement": "When gathering active resize observations, an observation is only added to activeTargets if its node depth exceeds the current depth.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/resize-observer/",
+        "anchor": "algorithms",
+        "quote": "Let targetDepth be result of calculate depth for node for observation.target.\n      If targetDepth is greater than depth then\n        add observation to [[activeTargets]].\n      Else\n        add observation to [[skippedTargets]]."
+      }
+    },
+    {
+      "id": "js-resize-observer-pattern/resize-loop-error-message-content",
+      "type": "normative",
+      "statement": "When resize loop notifications cannot be delivered, an ErrorEvent is created with the exact loop error message string.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/resize-observer/",
+        "anchor": "algorithms",
+        "quote": "Let event be a new ErrorEvent.\n  Initialize event's message slot to \"ResizeObserver loop completed with undelivered notifications.\".\n  Report the exception event."
+      }
+    },
+    {
+      "id": "js-resize-observer-pattern/resize-observer-entry-size-properties",
+      "type": "normative",
+      "statement": "ResizeObserverEntry instances contain slots for borderBoxSize, contentBoxSize, and devicePixelContentBoxSize.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/resize-observer/",
+        "anchor": "create-and-populate-a-resizeobserverentry",
+        "quote": "Set this.borderBoxSize slot to result of calculating box size given target and observedBox of \"border-box\".\n  Set this.contentBoxSize slot to result of calculating box size given target and observedBox of \"content-box\".\n  Set this.devicePixelContentBoxSize slot to result of calculating box size given target and observedBox of \"device-pixel-content-box\"."
+      }
+    },
+    {
+      "id": "js-resize-observer-pattern/resize-observer-re-observe-replaces-previous",
+      "type": "normative",
+      "statement": "Observing an already observed target element invokes unobserve on that target before adding the new observation.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/resize-observer/",
+        "anchor": "dictdef-resizeobserveroptions",
+        "quote": "If target is in [[observationTargets]] slot, call unobserve() with argument target."
+      }
+    },
+    {
+      "id": "js-resize-observer-pattern/resize-observer-disconnect-clears-targets",
+      "type": "normative",
+      "statement": "Calling disconnect on a ResizeObserver clears both the observationTargets list and activeTargets list.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/resize-observer/",
+        "anchor": "dictdef-resizeobserveroptions",
+        "quote": "disconnect()\n\n    Clear the [[observationTargets]] list.\n    Clear the [[activeTargets]] list."
+      }
+    },
+    {
+      "id": "js-resize-observer-pattern/resize-observer-callback-signature",
+      "type": "normative",
+      "statement": "The ResizeObserver callback receives a sequence of ResizeObserverEntry objects and the ResizeObserver instance itself.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/resize-observer/",
+        "anchor": "callbackdef-resizeobservercallback",
+        "quote": "callback ResizeObserverCallback = undefined (sequence<ResizeObserverEntry> entries, ResizeObserver observer);"
+      }
+    },
+    {
+      "id": "js-resize-observer-pattern/support-resize-observer",
+      "type": "support",
+      "statement": "Resize observer is Baseline Widely available (since 2023-01-28).",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "api.ResizeObserver",
+        "webFeatureId": "resize-observer"
+      }
+    },
+    {
+      "id": "js-resize-observer-pattern/resize-observer-adaptive-layout-frame-lag",
+      "type": "observable",
+      "statement": "Updating child layout styles via a ResizeObserver callback introduces intermediate rendered frames compared to synchronous styling.",
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "resizeobserver-intermediate-frame",
+        "expectKeys": [
+          "intermediate-lag-detected"
+        ]
+      }
+    },
+    {
+      "id": "js-resize-observer-pattern/resize-observer-multi-box-requires-instances",
+      "type": "derived",
+      "statement": "Observing multiple box types on the same target element necessitates creating separate ResizeObserver instances.",
+      "proof": {
+        "kind": "derived",
+        "from": [
+          "js-resize-observer-pattern/resize-observer-re-observe-replaces-previous"
+        ],
+        "reasoning": "Because observe() explicitly unobserves a target if it is already present in [[observationTargets]], a single observer cannot maintain concurrent observations with different box options for the same element."
+      }
+    },
+    {
+      "id": "js-resize-observer-pattern/pattern-status",
+      "type": "derived",
+      "statement": "Using ResizeObserver to drive adaptive CSS layout is superseded by CSS Container Queries because observer callbacks lag behind synchronous layout while @container is widely supported.",
+      "proof": {
+        "kind": "derived",
+        "from": [
+          "css-container-queries/support-container-queries",
+          "js-resize-observer-pattern/resize-observer-adaptive-layout-frame-lag"
+        ],
+        "reasoning": "Container queries have baseline browser support for declarative single-pass sizing, whereas ResizeObserver class toggles introduce asynchronous intermediate state after initial layout."
       }
     }
   ]

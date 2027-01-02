@@ -2,14 +2,128 @@
   "pageId": "js-floating-positioning-engines",
   "claims": [
     {
-      "id": "js-floating-positioning-engines/spec-cssom-view-module-getboundingclientrect-1",
+      "id": "js-floating-positioning-engines/anchor-positioning-definition",
       "type": "normative",
-      "statement": "The getBoundingClientRect() method forces a synchronous layout calculation if styles are dirty, returning a DOMRect relative to the viewport.",
+      "statement": "CSS anchor positioning enables an absolutely positioned box to position itself relative to one or more anchor boxes on the page.",
       "proof": {
         "kind": "spec-quote",
-        "url": "https://developer.mozilla.org/en-US/docs/Web/API/Element/getBoundingClientRect",
-        "anchor": "__unanchored__",
-        "quote": "The getBoundingClientRect() method forces a synchronous layout calculation if styles are dirty, returning a DOMRect relative to the viewport."
+        "url": "https://drafts.csswg.org/css-anchor-position-1/",
+        "anchor": "positioning",
+        "quote": "An absolutely positioned box can position itself relative to one or more anchor boxes on the page."
+      }
+    },
+    {
+      "id": "js-floating-positioning-engines/position-area-grid-concept",
+      "type": "normative",
+      "statement": "The position-area property allows positioning relative to a default anchor box by selecting a region within a 3x3 grid.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-anchor-position-1/",
+        "anchor": "positioning",
+        "quote": "The position-area property offers a convenient grid-based concept for positioning relative to the default anchor box; for more complex positioning or positioning relative to multiple boxes, the anchor() function can be used in the inset properties to explicitly refer to edges of an anchor box."
+      }
+    },
+    {
+      "id": "js-floating-positioning-engines/position-area-non-positioned-no-effect",
+      "type": "normative",
+      "statement": "The position-area property has no effect if the box does not have a default anchor box or is not an absolutely positioned box.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-anchor-position-1/",
+        "anchor": "positioning",
+        "quote": "If the box does not have a default anchor box, or is not an absolutely positioned box, this value has no effect."
+      }
+    },
+    {
+      "id": "js-floating-positioning-engines/position-area-resets-auto-insets",
+      "type": "normative",
+      "statement": "When position-area is not none, the used value of auto inset properties and auto margin properties resolves to 0.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-anchor-position-1/",
+        "anchor": "positioning",
+        "quote": "The used value of any auto inset properties and auto margin properties resolves to 0."
+      }
+    },
+    {
+      "id": "js-floating-positioning-engines/anchor-center-alignment-value",
+      "type": "normative",
+      "statement": "The anchor-center alignment value centers an absolutely positioned box over its default anchor box in the relevant axis.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-anchor-position-1/",
+        "anchor": "alignment",
+        "quote": "The new anchor-center value makes this case extremely simple: if the positioned box has a default anchor box, then it is centered (insofar as possible) over the default anchor box in the relevant axis."
+      }
+    },
+    {
+      "id": "js-floating-positioning-engines/anchor-center-fallback-behavior",
+      "type": "normative",
+      "statement": "If a box is not absolutely positioned or lacks a default anchor box, anchor-center behaves as center without resetting insets.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-anchor-position-1/",
+        "anchor": "alignment",
+        "quote": "If the box is not absolutely positioned, or does not have a default anchor box, this value behaves as center and has no additional effect on how inset properties resolve."
+      }
+    },
+    {
+      "id": "js-floating-positioning-engines/anchor-function-allowed-properties",
+      "type": "normative",
+      "statement": "The anchor() function resolves to a length and is only valid when used within inset properties.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-anchor-position-1/",
+        "anchor": "anchor-pos",
+        "quote": "The anchor() function resolves to a <length>. It is only allowed in the inset properties (and is otherwise invalid)."
+      }
+    },
+    {
+      "id": "js-floating-positioning-engines/anchor-function-inside-outside-resolution",
+      "type": "normative",
+      "statement": "In the anchor() function, inside refers to the same side as the inset property, while outside refers to the opposite side.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-anchor-position-1/",
+        "anchor": "anchor-pos",
+        "quote": "inside refers to the same side as the inset property (attaching the positioned box to the \"inside\" of the anchor box), while outside refers to the opposite."
+      }
+    },
+    {
+      "id": "js-floating-positioning-engines/anchor-function-unresolvable-fallback",
+      "type": "normative",
+      "statement": "An unresolvable anchor() function without a specified fallback value makes its referencing declaration invalid at computed-value time.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-anchor-position-1/",
+        "anchor": "anchor-pos",
+        "quote": "If any of these conditions are false, the anchor() function computes to its specified fallback value. If no fallback value is specified, it makes the declaration referencing it invalid at computed-value time."
+      }
+    },
+    {
+      "id": "js-floating-positioning-engines/css-anchor-positioning-scroll-attachment",
+      "type": "observable",
+      "statement": "Native anchor positioning maintains pixel-exact alignment between the floating element and anchor box across scrolling frames without script execution.",
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "anchor-positioning-scroll-alignment",
+        "expectKeys": [
+          "aligned-at-scroll-60",
+          "aligned-at-scroll-100"
+        ]
+      }
+    },
+    {
+      "id": "js-floating-positioning-engines/position-area-replaces-manual-coordinate-math",
+      "type": "derived",
+      "statement": "Declarative anchor positioning with position-area removes the requirement for JavaScript getBoundingClientRect calculations when aligning overlays to anchors.",
+      "proof": {
+        "kind": "derived",
+        "from": [
+          "js-floating-positioning-engines/anchor-positioning-definition",
+          "js-floating-positioning-engines/position-area-grid-concept"
+        ],
+        "reasoning": "Because CSS anchor positioning natively resolves containing blocks against anchor edges using position-area, computing offsets manually in script is redundant."
       }
     }
   ]

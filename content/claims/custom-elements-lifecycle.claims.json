@@ -2,14 +2,150 @@
   "pageId": "custom-elements-lifecycle",
   "claims": [
     {
-      "id": "custom-elements-lifecycle/spec-4-13-4-custom-element-reactions-1",
+      "id": "custom-elements-lifecycle/custom-elements-define-support",
+      "type": "support",
+      "statement": "`api.CustomElementRegistry.define` is supported in Chrome 54, Chrome Android 54, Edge 79, Firefox 63, Firefox Android 63, Safari 10.1 and Safari iOS 10.3.",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "api.CustomElementRegistry.define"
+      }
+    },
+    {
+      "id": "custom-elements-lifecycle/custom-elements-upgrade-support",
+      "type": "support",
+      "statement": "`api.CustomElementRegistry.upgrade` is supported in Chrome 68, Chrome Android 68, Edge 79, Firefox 63, Firefox Android 63, Safari 12.1 and Safari iOS 12.2.",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "api.CustomElementRegistry.upgrade"
+      }
+    },
+    {
+      "id": "custom-elements-lifecycle/builtin-element-support",
+      "type": "support",
+      "statement": "`api.CustomElementRegistry.builtin_element_support` is supported in Chrome 67, Chrome Android 67, Edge 79, Firefox 63 and Firefox Android 63; not supported in Safari and Safari iOS.",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "api.CustomElementRegistry.builtin_element_support"
+      }
+    },
+    {
+      "id": "custom-elements-lifecycle/window-custom-elements-support",
+      "type": "support",
+      "statement": "`api.Window.customElements` is supported in Chrome 54, Chrome Android 54, Edge 79, Firefox 63, Firefox Android 63, Safari 10.1 and Safari iOS 10.3.",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "api.Window.customElements"
+      }
+    },
+    {
+      "id": "custom-elements-lifecycle/reactions-delay-mechanism",
       "type": "normative",
-      "statement": "Each custom element has an associated reaction queue processed synchronously before returning to user script or during microtask checkpoints.",
+      "statement": "Custom element reactions are delayed until just before returning to user script rather than interrupting delicate operations.",
       "proof": {
         "kind": "spec-quote",
         "url": "https://html.spec.whatwg.org/multipage/custom-elements.html",
         "anchor": "custom-element-reactions",
-        "quote": "Each custom element has an associated reaction queue processed synchronously before returning to user script or during microtask checkpoints."
+        "quote": "Effectively, they are delayed until \"just before returning to user script\"."
+      }
+    },
+    {
+      "id": "custom-elements-lifecycle/reactions-composite-operations-batching",
+      "type": "normative",
+      "statement": "In composite operations like cloning, reactions are delayed until processing steps complete and are executed as a batch.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/custom-elements.html",
+        "anchor": "custom-element-reactions",
+        "quote": "This means that for most purposes they appear to execute synchronously, but in the case of complicated composite operations (like cloning, or range manipulation), they will instead be delayed until after all the relevant user agent processing steps have completed, and then run together as a batch."
+      }
+    },
+    {
+      "id": "custom-elements-lifecycle/reaction-ordering-guarantee",
+      "type": "normative",
+      "statement": "The stack-of-queues system guarantees custom element reactions invoke in the same order as their triggering actions on an element.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/custom-elements.html",
+        "anchor": "custom-element-reactions",
+        "quote": "The intention behind this system is to guarantee that custom element reactions always are invoked in the same order as their triggering actions, at least within the local context of a single custom element."
+      }
+    },
+    {
+      "id": "custom-elements-lifecycle/reactions-stack-queue-structure",
+      "type": "normative",
+      "statement": "Each similar-origin window agent maintains a custom element reactions stack whose top item is the current element queue.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/custom-elements.html",
+        "anchor": "custom-element-reactions",
+        "quote": "Each similar-origin window agent has a custom element reactions stack, which is initially empty. A similar-origin window agent's current element queue is the element queue at the top of its custom element reactions stack."
+      }
+    },
+    {
+      "id": "custom-elements-lifecycle/reaction-queue-item-types",
+      "type": "normative",
+      "statement": "Items placed in an element custom element reaction queue are categorized either as upgrade reactions or callback reactions.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/custom-elements.html",
+        "anchor": "custom-element-reactions",
+        "quote": "All elements have an associated custom element reaction queue, initially empty. Each item in the custom element reaction queue is of one of two types: An upgrade reaction, which will upgrade the custom element and contains a custom element definition; or A callback reaction, which will c"
+      }
+    },
+    {
+      "id": "custom-elements-lifecycle/constructor-child-attribute-restrictions",
+      "type": "normative",
+      "statement": "Constructing an element synchronously throws a NotSupportedError DOMException if it contains attributes or child nodes.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://dom.spec.whatwg.org/",
+        "anchor": "ref-for-enqueue-a-custom-element-upgrade-reaction",
+        "quote": "If result's attribute list is not empty, then throw a \"NotSupportedError\" DOMException. If result has children, then throw a \"NotSupportedError\" DOMException."
+      }
+    },
+    {
+      "id": "custom-elements-lifecycle/constructor-parent-node-document-restrictions",
+      "type": "normative",
+      "statement": "A custom element constructor throws a NotSupportedError DOMException if the created element has a parent or mismatched document.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://dom.spec.whatwg.org/",
+        "anchor": "ref-for-enqueue-a-custom-element-upgrade-reaction",
+        "quote": "If result's parent is non-null, then throw a \"NotSupportedError\" DOMException. If result's node document is not document, then throw a \"NotSupportedError\" DOMException."
+      }
+    },
+    {
+      "id": "custom-elements-lifecycle/define-duplicate-name-or-constructor-error",
+      "type": "normative",
+      "statement": "Registering a custom element definition throws a NotSupportedError if the name or constructor is already registered in the registry.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/custom-elements.html",
+        "anchor": "custom-elements-api:cereactions",
+        "quote": "If this's custom element definition set contains an item with name name, then throw a \"NotSupportedError\" DOMException. If this's custom element definition set contains an item with constructor constructor, then throw a \"NotSupportedError\" DOMException."
+      }
+    },
+    {
+      "id": "custom-elements-lifecycle/reentrant-element-definition-guard",
+      "type": "normative",
+      "statement": "Calling define() while an element definition process is already running in that registry throws a NotSupportedError DOMException.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/custom-elements.html",
+        "anchor": "custom-elements-api:cereactions",
+        "quote": "If this's element definition is running is true, then throw a \"NotSupportedError\" DOMException. Set this's element definition is running to true."
+      }
+    },
+    {
+      "id": "custom-elements-lifecycle/upgrade-reaction-callback-interleaving",
+      "type": "observable",
+      "statement": "Upgrading an existing element already in the document triggers constructor, attributeChangedCallback, and connectedCallback in order.",
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "custom-element-upgrade-lifecycle-order",
+        "expectKeys": [
+          "upgrade-in-order"
+        ]
       }
     }
   ]

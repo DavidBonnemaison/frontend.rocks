@@ -2,14 +2,116 @@
   "pageId": "microfrontend-isolation-models",
   "claims": [
     {
-      "id": "microfrontend-isolation-models/spec-8-1-7-3-import-maps-1",
+      "id": "microfrontend-isolation-models/shadowroot-mode-values",
       "type": "normative",
-      "statement": "An import map allows documents to control the resolution of bare module specifiers to URLs, enabling multiple scripts to share a single module instance in the module map.",
+      "statement": "Shadow roots have an associated mode that is defined by the ShadowRootMode enum as either open or closed.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://dom.spec.whatwg.org/",
+        "anchor": "interface-shadowroot",
+        "quote": "enum ShadowRootMode { \"open\", \"closed\" };"
+      }
+    },
+    {
+      "id": "microfrontend-isolation-models/shadowroot-host-never-null",
+      "type": "normative",
+      "statement": "The associated host element of a ShadowRoot node is guaranteed to never be null.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://dom.spec.whatwg.org/",
+        "anchor": "interface-shadowroot",
+        "quote": "Shadow roots's associated host is never null."
+      }
+    },
+    {
+      "id": "microfrontend-isolation-models/shadowroot-delegates-focus-initial-false",
+      "type": "normative",
+      "statement": "The delegates focus property on a newly initialized ShadowRoot node is initially set to false.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://dom.spec.whatwg.org/",
+        "anchor": "interface-shadowroot",
+        "quote": "Shadow roots have an associated delegates focus (a boolean). It is initially set to false."
+      }
+    },
+    {
+      "id": "microfrontend-isolation-models/shadowroot-clonable-initial-false",
+      "type": "normative",
+      "statement": "The clonable boolean flag of a shadow root defaults to false upon initialization.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://dom.spec.whatwg.org/",
+        "anchor": "interface-shadowroot",
+        "quote": "Shadow roots have an associated clonable (a boolean). It is initially set to false."
+      }
+    },
+    {
+      "id": "microfrontend-isolation-models/attach-shadow-scoped-registry-validation",
+      "type": "normative",
+      "statement": "Calling attachShadow throws a NotSupportedError DOMException if a non-scoped registry other than the node document's registry is passed.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://dom.spec.whatwg.org/",
+        "anchor": "dom-element-attachshadow",
+        "quote": "If registry is non-null, registry's is scoped is false, and registry is not this's node document's custom element registry, then throw a \"NotSupportedError\" DOMException."
+      }
+    },
+    {
+      "id": "microfrontend-isolation-models/import-map-top-level-keys",
+      "type": "normative",
+      "statement": "The JSON object representing an import map permits at most the three keys imports, scopes, and integrity.",
       "proof": {
         "kind": "spec-quote",
         "url": "https://html.spec.whatwg.org/multipage/webappapis.html",
         "anchor": "import-maps",
-        "quote": "An import map allows documents to control the resolution of bare module specifiers to URLs, enabling multiple scripts to share a single module instance in the module map."
+        "quote": "The JSON must represent a JSON object, with at most the three keys \"imports\", \"scopes\", and \"integrity\"."
+      }
+    },
+    {
+      "id": "microfrontend-isolation-models/import-map-specifier-resolution-immutability",
+      "type": "normative",
+      "statement": "Subsequent import maps cannot override specifier resolutions that were already defined by earlier import maps or resolved modules.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/webappapis.html",
+        "anchor": "import-maps",
+        "quote": "The merge existing and new import maps algorithm ensures that new import maps cannot define the module resolution for modules that were already defined by past import maps, or for ones that were already resolved."
+      }
+    },
+    {
+      "id": "microfrontend-isolation-models/import-map-trailing-slash-requirement",
+      "type": "normative",
+      "statement": "In an import map specifier map, if a specifier key terminates with a slash, its mapped value must also terminate with a slash.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/webappapis.html",
+        "anchor": "import-maps",
+        "quote": "If a given key ends with \"/\", then the corresponding value must also."
+      }
+    },
+    {
+      "id": "microfrontend-isolation-models/shadow-root-blocks-css-not-window",
+      "type": "observable",
+      "statement": "Attaching an open ShadowRoot blocks outer document CSS selectors from styling nested micro-frontend elements while still sharing the same window global object.",
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "microfrontend-shadow-vs-global-isolation",
+        "expectKeys": [
+          "shadow-blocks-css-not-window"
+        ]
+      }
+    },
+    {
+      "id": "microfrontend-isolation-models/shadow-dom-leaks-global-window-state",
+      "type": "derived",
+      "statement": "While ShadowRoot encapsulates DOM subtrees and styles, it shares the same window execution context and cannot isolate window globals.",
+      "proof": {
+        "kind": "derived",
+        "from": [
+          "microfrontend-isolation-models/shadowroot-host-never-null",
+          "microfrontend-isolation-models/shadowroot-mode-values"
+        ],
+        "reasoning": "ShadowRoot interfaces inherit from DocumentFragment within the same Window context, bounding only DOM traversal and styling while sharing the single global execution realm."
       }
     }
   ]

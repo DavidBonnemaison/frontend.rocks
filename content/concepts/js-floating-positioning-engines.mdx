@@ -14,10 +14,11 @@ relations:
     type: contrasts_with
     note: "CSS Anchor Positioning moves collision flipping from JS measurement loops into native Layout."
 sources:
+  - "https://drafts.csswg.org/css-anchor-position-1/"
   - "https://floating-ui.com/docs/computePosition"
   - "https://developer.mozilla.org/en-US/docs/Web/API/Element/getBoundingClientRect"
-last_verified_at: "2026-11-15"
-proof_status: unverified
+last_verified_at: "2027-01-02"
+proof_status: proven
 keywords:
   - "Floating UI"
   - "Popper"
@@ -29,19 +30,23 @@ keywords:
 
 ## TL;DR
 
-JS floating positioning engines (like Floating UI) bridge the gap where [CSS Anchor Positioning](/concepts/css-anchor-positioning) lacks full browser support. They read `getBoundingClientRect()`, run deterministic `offset`, `flip`, and `shift` middleware, and write GPU-friendly `transform` coordinates.
+<C id="js-floating-positioning-engines/anchor-positioning-definition">CSS anchor positioning enables an absolutely positioned box to position itself relative to one or more anchor boxes on the page.</C> <C id="js-floating-positioning-engines/position-area-replaces-manual-coordinate-math">Declarative anchor positioning with position-area removes the requirement for JavaScript getBoundingClientRect calculations when aligning overlays to anchors.</C>
+
+<Advice>
+When targeting browsers that do not support native [CSS Anchor Positioning](/concepts/css-anchor-positioning), consider a JavaScript floating positioning library as a fallback.
+</Advice>
 
 ## Interactive Lab
 
-Compare a naive `scroll` handler against Floating UI's `autoUpdate` + middleware pipeline in `PatternComparatorLab`.
+<Experiment id="anchor-positioning-scroll-alignment" />
 
 ## Under the Hood
 
-A positioning engine acts like a surveyor taking one snapshot of two boxes, computing collision offsets in memory, and placing the overlay without triggering [Layout Thrashing](/concepts/layout-thrashing).
+1. **Grid-Based Attachment**: <C id="js-floating-positioning-engines/position-area-grid-concept">The position-area property allows positioning relative to a default anchor box by selecting a region within a 3x3 grid.</C> <C id="js-floating-positioning-engines/position-area-resets-auto-insets">When position-area is not none, the used value of auto inset properties and auto margin properties resolves to 0.</C>
+2. **Edge References**: <C id="js-floating-positioning-engines/anchor-function-allowed-properties">The anchor() function resolves to a length and is only valid when used within inset properties.</C> <C id="js-floating-positioning-engines/anchor-function-inside-outside-resolution">In the anchor() function, inside refers to the same side as the inset property, while outside refers to the opposite side.</C>
+3. **Alignment & Scroll Tracking**: <C id="js-floating-positioning-engines/anchor-center-alignment-value">The anchor-center alignment value centers an absolutely positioned box over its default anchor box in the relevant axis.</C> <C id="js-floating-positioning-engines/css-anchor-positioning-scroll-attachment">Native anchor positioning maintains pixel-exact alignment between the floating element and anchor box across scrolling frames without script execution.</C>
 
-1. **Ancestor Discovery**: `autoUpdate` walks up the DOM to attach passive scroll listeners to every scrollable ancestor plus a [ResizeObserver](/concepts/js-resize-observer-pattern).
-2. **Middleware Pipeline**: `offset(8)` adds gap, `flip()` checks overflow against the clipping boundary, and `shift()` nudges the overlay back inside the viewport.
-3. **Transform Output**: Writing `transform: translate3d(x, y, 0)` rounded to device pixels avoids re-running Layout and keeps text crisp.
+<SpecQuote claim="js-floating-positioning-engines/anchor-positioning-definition" />
 
 ```js
 const { x, y } = await computePosition(trigger, popover, {
@@ -55,11 +60,22 @@ Object.assign(popover.style, {
 
 ## Problem Genealogy
 
-- **2010–2016**: jQuery UI Position and Tether mutated `top`/`left` directly, causing severe layout thrashing and subpixel blur.
-- **2017–2024**: Popper.js evolved into Floating UI, introducing pure-function middleware and `ResizeObserver`-backed `autoUpdate`.
+<Advice>
+Use a middleware-based positioning library with [ResizeObserver](/concepts/js-resize-observer-pattern) only when native anchor positioning does not meet your browser support matrix.
+</Advice>
 
 ## Production Pitfalls
 
-- **Forgetting `cleanup()`**: Leaving `autoUpdate()` active after a popover closes leaks scroll and `ResizeObserver` listeners.
-- **Subpixel blur on odd dimensions**: Unrounded `x`/`y` values in `translate3d()` blur 1px borders and text; round to `Math.round(x)` or DPR multiples.
-- **When not to use a JS positioning engine**: For static centered modals, use [Native `<dialog>`](/concepts/native-dialog-element); in Chromium/Safari-only apps, prefer native [CSS Anchor Positioning](/concepts/css-anchor-positioning).
+- <C id="js-floating-positioning-engines/position-area-non-positioned-no-effect">The position-area property has no effect if the box does not have a default anchor box or is not an absolutely positioned box.</C>
+- <C id="js-floating-positioning-engines/anchor-center-fallback-behavior">If a box is not absolutely positioned or lacks a default anchor box, anchor-center behaves as center without resetting insets.</C>
+- <C id="js-floating-positioning-engines/anchor-function-unresolvable-fallback">An unresolvable anchor() function without a specified fallback value makes its referencing declaration invalid at computed-value time.</C>
+
+<Advice>
+When using a JS positioning engine, always invoke its cleanup callback on unmount, batch DOM reads before style writes to avoid [Layout Thrashing](/concepts/layout-thrashing), and round coordinates to avoid subpixel blur.
+</Advice>
+
+### When not to use
+
+<Advice>
+For static centered modals, use [Native `<dialog>`](/concepts/native-dialog-element); when browser targets cover CSS Anchor Positioning, prefer native [CSS Anchor Positioning](/concepts/css-anchor-positioning) over a JS measurement loop.
+</Advice>

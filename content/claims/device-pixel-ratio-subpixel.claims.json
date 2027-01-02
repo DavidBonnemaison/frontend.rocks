@@ -2,14 +2,117 @@
   "pageId": "device-pixel-ratio-subpixel",
   "claims": [
     {
-      "id": "device-pixel-ratio-subpixel/spec-6-1-absolute-lengths-1",
+      "id": "device-pixel-ratio-subpixel/css-absolute-length-canonical-px",
       "type": "normative",
-      "statement": "The reference pixel is the visual angle of one pixel on a device with a pixel density of 96dpi and a distance from the reader of an arm’s length.",
+      "statement": "In CSS, all absolute length units are compatible and px is defined as their canonical unit.",
       "proof": {
         "kind": "spec-quote",
         "url": "https://drafts.csswg.org/css-values-4/",
         "anchor": "reference-pixel",
-        "quote": "The reference pixel is the visual angle of one pixel on a device with a pixel density of 96dpi and a distance from the reader of an arm’s length."
+        "quote": "All of the absolute length units are compatible, and px is their canonical unit."
+      }
+    },
+    {
+      "id": "device-pixel-ratio-subpixel/css-reference-pixel-visual-angle-definition",
+      "type": "normative",
+      "statement": "The reference pixel corresponds to the visual angle of one pixel on a 96dpi display at an arm's length reading distance.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-values-4/",
+        "anchor": "reference-pixel",
+        "quote": "The reference pixel is the visual angle of one pixel on a device with a device pixel density of 96dpi and a distance from the reader of an arm's length."
+      }
+    },
+    {
+      "id": "device-pixel-ratio-subpixel/css-pixel-screen-media-anchor-recommendation",
+      "type": "normative",
+      "statement": "For screen media, CSS recommends anchoring units to the pixel unit referring to the whole number of device pixels approximating the reference pixel.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-values-4/",
+        "anchor": "reference-pixel",
+        "quote": "For screen media (including high-resolution devices), low-resolution devices, and devices with unusual viewing distances, it is recommended instead that the anchor unit be the pixel unit. For such devices it is recommended that the pixel unit refer to the whole number of device pixels that best approximates the reference pixel."
+      }
+    },
+    {
+      "id": "device-pixel-ratio-subpixel/css-device-pixel-definition",
+      "type": "normative",
+      "statement": "A device pixel is the smallest unit of area on output hardware capable of displaying its full range of colors.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-values-4/",
+        "anchor": "reference-pixel",
+        "quote": "A device pixel is the smallest unit of area on the device output capable of displaying its full range of colors."
+      }
+    },
+    {
+      "id": "device-pixel-ratio-subpixel/line-width-snapping-sub-single-pixel",
+      "type": "normative",
+      "statement": "When snapping a line width between zero and one device pixel, CSS specifies rounding away from zero to 1 or -1 device pixel.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-values-4/",
+        "anchor": "ref-for-device-pixel",
+        "quote": "If the absolute value of len is greater than zero, but less than 1 device pixel, round it away from zero to 1 or -1 device pixel."
+      }
+    },
+    {
+      "id": "device-pixel-ratio-subpixel/line-width-snapping-greater-than-single-pixel",
+      "type": "normative",
+      "statement": "When snapping a line width greater than 1 device pixel, CSS specifies rounding towards zero to the nearest integer number of device pixels.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-values-4/",
+        "anchor": "ref-for-device-pixel",
+        "quote": "If the absolute value of len is greater than 1 device pixel, round it towards zero to the nearest integer number of device pixels."
+      }
+    },
+    {
+      "id": "device-pixel-ratio-subpixel/window-device-pixel-ratio-support",
+      "type": "support",
+      "statement": "`api.Window.devicePixelRatio` is supported in Chrome 1, Chrome Android 18, Edge 12, Firefox 18, Firefox Android 18, Safari 26.4 and Safari iOS 26.4.",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "api.Window.devicePixelRatio"
+      }
+    },
+    {
+      "id": "device-pixel-ratio-subpixel/paint-worklet-device-pixel-ratio-support",
+      "type": "support",
+      "statement": "`api.PaintWorkletGlobalScope.devicePixelRatio` is supported in Chrome 65, Chrome Android 65 and Edge 79; not supported in Firefox, Firefox Android, Safari and Safari iOS.",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "api.PaintWorkletGlobalScope.devicePixelRatio"
+      }
+    },
+    {
+      "id": "device-pixel-ratio-subpixel/screen-detailed-device-pixel-ratio-support",
+      "type": "support",
+      "statement": "`api.ScreenDetailed.devicePixelRatio` is supported in Chrome 100 and Edge 100; not supported in Chrome Android, Firefox, Firefox Android, Safari and Safari iOS.",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "api.ScreenDetailed.devicePixelRatio"
+      }
+    },
+    {
+      "id": "device-pixel-ratio-subpixel/css-media-webkit-device-pixel-ratio-support",
+      "type": "support",
+      "statement": "`css.at-rules.media.-webkit-device-pixel-ratio` is supported in Chrome 1, Chrome Android 18, Edge 12, Firefox 63, Firefox Android 63, Safari 3 and Safari iOS 1.",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "css.at-rules.media.-webkit-device-pixel-ratio"
+      }
+    },
+    {
+      "id": "device-pixel-ratio-subpixel/canvas-backing-store-density-mismatch",
+      "type": "observable",
+      "statement": "Rendering bitmap lines onto a canvas with identical CSS and internal dimensions exhibits rendering differences across display scale factors.",
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "canvas-dpr-scaling-artifacts",
+        "expectKeys": [
+          "canvas-buffer-resolution"
+        ]
       }
     }
   ]

@@ -1,0 +1,66 @@
+{
+  "family": "csswg",
+  "maturity": "editors-draft",
+  "schemaVersion": 2,
+  "sections": {
+    "cssomstring": {
+      "blockKind": "enclosing-section",
+      "quotes": {
+        "d5c6214cc88f33f80aeb879db99da0997e6d676d": {
+          "fragment": ":~:text=Most%20strings%20in%20CSSOM%20interfaces,Or%2C%20alternatively%3A%20typedef%20DOMString%20CSSOMString%3B",
+          "fragmentUnique": true,
+          "quoteOriginal": "Most strings in CSSOM interfaces use the CSSOMString type. Each implementation chooses to define it as either USVString or DOMString: typedef USVString CSSOMString; Or, alternatively: typedef DOMString CSSOMString;",
+          "recordedOn": "2027-01-02"
+        }
+      },
+      "sectionSha256": "0548ad6241122e2b74781b8b78ea60dbf2494a450c0881ab6f91f9216a7cdacd",
+      "sectionTitle": "CSSOMString"
+    },
+    "dom-access-to-css-declaration-blocks": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "95549a9d00a019d430598e254db314524e46dfe9": {
+          "fragment": ":~:text=Return%20a%20live%20CSSStyleProperties%20object,rule%20Null.%20owner%20node%20obj.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Return a live CSSStyleProperties object with the following properties: computed flag Set. readonly flag Set. declarations decls. parent CSS rule Null. owner node obj.",
+          "recordedOn": "2027-01-02"
+        },
+        "b3cb978e2c9ddd035643e80027994251bbfd555b": {
+          "fragment": ":~:text=If%20type%20is%20failure%2C%20or,pseudo%2Delement%2C%20let%20obj%20be%20null.",
+          "fragmentUnique": true,
+          "quoteOriginal": "If type is failure, or is a ::slotted() or ::part() pseudo-element, let obj be null.",
+          "recordedOn": "2027-01-02"
+        },
+        "b51c92ae6bd71d74ef4b8af7f1db926afa739d5e": {
+          "fragment": ":~:text=node%20is%20this.-,If%20the%20user%20agent%20supports,applies%3A%20%5BMathML%2DCore%5D%20MathMLElement%20includes%20ElementCSSInlineStyle%3B",
+          "fragmentUnique": true,
+          "quoteOriginal": "If the user agent supports HTML, the following IDL applies: [HTML] HTMLElement includes ElementCSSInlineStyle; If the user agent supports SVG, the following IDL applies: [SVG11] SVGElement includes ElementCSSInlineStyle; If the user agent supports MathML, the following IDL applies: [MathML-Core] MathMLElement includes ElementCSSInlineStyle;",
+          "recordedOn": "2027-01-02"
+        },
+        "c2a55ce7d135e9ef2423a832aca0afac52290037": {
+          "fragment": ":~:text=CSSStyleProperties%20style%3B%20%7D%3B-,The%20style%20attribute%20must%20return,whose%20owner%20node%20is%20this.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The style attribute must return a CSSStyleProperties object whose readonly flag is unset, whose parent CSS rule is null, and whose owner node is this.",
+          "recordedOn": "2027-01-02"
+        },
+        "c70bf1456b6476cd75eda6bc640d5125d1922d96": {
+          "fragment": ":~:text=Additionally%2C%20append%20to%20decls%20all,is%20not%20the%20guaranteed%2Dinvalid%20value.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Additionally, append to decls all the custom properties whose computed value for obj is not the guaranteed-invalid value.",
+          "recordedOn": "2027-01-02"
+        },
+        "f57da3186532ce3ba31acae778576277f0dbe2e8": {
+          "fragment": ":~:text=set%20decls%20to%20a%20list,style%20rules%20associated%20with%20doc.",
+          "fragmentUnique": true,
+          "quoteOriginal": "set decls to a list of all longhand properties that are supported CSS properties, in lexicographical order, with the value being the resolved value computed for obj using the style rules associated with doc.",
+          "recordedOn": "2027-01-02"
+        }
+      },
+      "sectionSha256": "18d6814985c4512ba515ae76aa98ff0ea762d8b82d63b8c11f52bed0b18be65d",
+      "sectionTitle": "DOM Access to CSS Declaration Blocks"
+    }
+  },
+  "specTitle": "CSS Object Model (CSSOM) Module Level 1",
+  "statusText": null,
+  "url": "https://drafts.csswg.org/cssom-1/"
+}

@@ -13,8 +13,8 @@ relations:
 sources:
   - "https://drafts.csswg.org/css-grid-2/#subgrids"
   - "https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_grid_layout/Subgrid"
-last_verified_at: "2026-11-15"
-proof_status: unverified
+last_verified_at: "2027-01-02"
+proof_status: proven
 keywords:
   - "subgrid"
   - "grid-template-rows"
@@ -25,41 +25,45 @@ web_feature_id: subgrid
 
 ## TL;DR
 
-`subgrid` lets a nested grid adopt its parent's column or row tracks instead of inventing isolated ones. Child items inside sibling cards then participate in the same [CSS Grid Track Sizing](/concepts/css-grid-track-sizing) pass, keeping headings, media, and footers aligned across rows.
+<C id="css-subgrid/subgrid-track-correspondence-and-sizing">Placing a subgrid maps its subgridded tracks to those spanned in the parent grid, with track sizes governed by the parent.</C> <C id="css-subgrid/subgrid-sibling-card-row-alignment-observable">Subgridded rows align child item boundaries across sibling cards spanning identical parent row tracks.</C>
+
+<Support webFeature="subgrid" variant="sentence" />
 
 ## Interactive Lab
 
-Compare isolated nested card grids against `grid-template-rows: subgrid` in `PatternComparatorLab`.
+<Experiment id="subgrid-rows-align-sibling-children" />
+
+<Experiment id="subgrid-out-of-bounds-placement-clamping" />
 
 ## Under the Hood
 
-Without `subgrid`, each card is an island measuring its own ceiling height; with `subgrid`, every card bolts its shelves onto the same wall studs.
+1. **Track Span & Indexing**: <C id="css-subgrid/subgrid-explicit-tracks-span-correspondence">The number of explicit tracks in a subgridded dimension always corresponds to the number of parent grid tracks spanned.</C> <C id="css-subgrid/subgrid-automatic-span-track-count">When a subgrid has an automatic span, its used grid span is taken from the explicit tracks specified on its axis, floored at one.</C> <C id="css-subgrid/subgrid-scoped-grid-line-indexing">Subgrid item placement properties and line indices scope to covered lines, restarting numbering from line 1 of the subgrid.</C> <C id="css-subgrid/subgrid-independent-writing-mode-placement">Placement rules and line numbering within a subgrid obey the subgrid's own writing mode rather than the parent's.</C>
+2. **Line Names & Participation**: <C id="css-subgrid/subgrid-line-name-list-truncation">Line name lists specified on a subgridded axis are truncated to match the used count of explicit tracks.</C> <C id="css-subgrid/subgrid-line-names-inheritance-from-parent">Subgridded lines inherit explicit line names from the parent grid in addition to names declared locally.</C> <C id="css-subgrid/subgrid-named-grid-area-implicit-lines">Implicit line names representing parent named grid areas are assigned to subgrid lines when overlapping a parent named area.</C> <C id="css-subgrid/subgrid-parent-track-sizing-participation">A subgrid acts as empty for track sizing, but its items directly participate in sizing and alignment within parent tracks.</C>
+3. **Margins & Gutters**: <C id="css-subgrid/subgrid-edge-box-decoration-margin-accumulation">A subgrid's margin, padding, border, and scrollbar gutter accumulate as extra margin applied to items at its edges.</C> <C id="css-subgrid/subgrid-edge-hypothetical-item-track-sizing">Subgrid border and padding expand the parent grid's track sizing via hypothetical inflated items contributed at the edges.</C> <C id="css-subgrid/subgrid-gutter-difference-interior-margins">Half the difference between subgrid gutters and parent gutters is applied as an extra layer of margin to interior items.</C> <C id="css-subgrid/subgrid-normal-gutter-diff-zero">A normal gutter value on a subgrid matches the parent grid's gutters, resulting in zero gutter margin difference.</C>
+4. **No Implicit Tracks**: <C id="css-subgrid/subgrid-no-implicit-tracks-in-subgridded-axis">A subgrid does not establish implicit grid tracks in subgridded dimensions, clamping item areas to its explicit grid.</C> <C id="css-subgrid/subgrid-overflow-item-clamping-observable">Placing subgrid items beyond the spanned track count clamps them to the explicit subgrid boundary rather than creating tracks.</C>
 
-1. **Track Adoption**: Setting `grid-template-rows: subgrid` maps the child's row lines onto the parent's spanned tracks.
-2. **Upward Sizing**: Intrinsic content inside the subgrid feeds back into the parent's [Render Tree & Layout](/concepts/render-tree-layout) track-sizing pass, expanding the shared row for all siblings.
-3. **Explicit Span**: The subgrid container must span enough parent tracks (`grid-row: span 3`) to hold its internal rows, otherwise extra children pile into the last track.
+<SpecQuote claim="css-subgrid/subgrid-track-correspondence-and-sizing" />
 
 ```css
-.pricing-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1.5rem;
-}
-.pricing-card {
+.card {
   display: grid;
   grid-row: span 3;
   grid-template-rows: subgrid;
-  row-gap: 0.75rem; /* Overrides parent row-gap locally */
 }
 ```
 
 ## Problem Genealogy
 
-- **2017–2022**: `display: contents` was abused to flatten card wrappers into a parent grid, breaking background, border, and accessibility semantics on the card container.
-- **2023+**: CSS Grid Level 2 (`subgrid`) shipped in all major engines, preserving the card wrapper box while sharing tracks.
+<C id="css-subgrid/subgrid-parent-track-sizing-participation">Subgrid allows nested card children to participate directly in the parent grid's track sizing instead of maintaining isolated tracks.</C>
 
 ## Production Pitfalls
 
-- **Forgetting `grid-row: span N`**: A card defaults to spanning 1 row; without `span N`, all 3 subgrid children collide inside that single row.
-- **Inherited `gap`**: Subgrids inherit the parent's `gap` automatically; override `row-gap` or `column-gap` on the subgrid if internal spacing should be tighter.
-- **When not to use `subgrid`**: Avoid `subgrid` when cards have variable numbers of internal sections, use Flexbox `margin-top: auto` on the footer instead.
+<Advice>
+Match parent span counts to expected subgrid rows, account for card padding and borders at outer edges, and review [CSS Grid Track Sizing](/concepts/css-grid-track-sizing) and [Render Tree & Layout](/concepts/render-tree-layout).
+</Advice>
+
+### When not to use
+
+<Advice>
+Use an independent nested grid when a component needs an arbitrary number of implicit rows or columns decoupled from its parent.
+</Advice>
