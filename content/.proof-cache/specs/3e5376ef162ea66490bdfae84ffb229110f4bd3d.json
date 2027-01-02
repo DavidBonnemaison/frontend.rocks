@@ -1,0 +1,65 @@
+{
+  "family": "rfc",
+  "maturity": "rfc",
+  "schemaVersion": 2,
+  "sections": {
+    "section-2": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "0242c479da55fe583c50f228c830c08df11a528e": {
+          "fragment": ":~:text=Aside%20from%20performance%20optimizations%2C%20such,the%20final%20response%20is%20processed.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Aside from performance optimizations, such evaluation of the 103 (Early Hints) response's header fields MUST NOT affect how the final response is processed.",
+          "recordedOn": "2027-01-02"
+        },
+        "7cbe4b9d56ab7fe59c56b61cc38443bb7874598f": {
+          "fragment": ":~:text=The%20103%20(Early%20Hints)%20informational,included%20in%20the%20informational%20response.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The 103 (Early Hints) informational status code indicates to the client that the server is likely to send a final response with the header fields included in the informational response.",
+          "recordedOn": "2027-01-02"
+        },
+        "816e49b6e21ae8d818f1b4b978322c3610d48b3c": {
+          "fragment": ":~:text=A%20client%20SHOULD%20NOT%20interpret,part%20of%20the%20final%20response.",
+          "fragmentUnique": true,
+          "quoteOriginal": "A client SHOULD NOT interpret the nonexistence of a header field in a 103 (Early Hints) response as a speculation that the header field is unlikely to be part of the final response.",
+          "recordedOn": "2027-01-02"
+        },
+        "a5a74cd51f4ccb075f2720e05ab66f34f2fe236d": {
+          "fragment": ":~:text=A%20client%20MUST%20NOT%20interpret,the%20103%20(Early%20Hints)%20response).",
+          "fragmentUnique": true,
+          "quoteOriginal": "A client MUST NOT interpret the 103 (Early Hints) response header fields as if they applied to the informational response itself (e.g., as metadata about the 103 (Early Hints) response).",
+          "recordedOn": "2027-01-02"
+        },
+        "a9611ea711c04a1271bfbbae34400d816cc606ea": {
+          "fragment": ":~:text=A%20client%20can%20speculatively%20evaluate,start%20fetching%20the%20target%20resource.",
+          "fragmentUnique": true,
+          "quoteOriginal": "A client can speculatively evaluate the header fields included in a 103 (Early Hints) response while waiting for the final response. For example, a client might recognize a Link header field value containing the relation type \"preload\" and start fetching the target resource.",
+          "recordedOn": "2027-01-02"
+        },
+        "aa95b426e3759041ad39d056f5526b8f6ca81546": {
+          "fragment": ":~:text=However%2C%20these%20header%20fields%20only,fields%20on%20the%20final%20response.",
+          "fragmentUnique": true,
+          "quoteOriginal": "However, these header fields only provide hints to the client; they do not replace the header fields on the final response.",
+          "recordedOn": "2027-01-02"
+        },
+        "c6975c2a493665256621fa9d371a7eaaaae2a772": {
+          "fragment": ":~:text=A%20server%20MAY%20use%20a,found%20in%20the%20final%20response.",
+          "fragmentUnique": true,
+          "quoteOriginal": "A server MAY use a 103 (Early Hints) response to indicate only some of the header fields that are expected to be found in the final response.",
+          "recordedOn": "2027-01-02"
+        },
+        "ee16ee766ede56eb1f82e47971e57a0d7862fcff": {
+          "fragment": ":~:text=A%20server%20MAY%20emit%20multiple,the%20request%20is%20being%20processed.",
+          "fragmentUnique": true,
+          "quoteOriginal": "A server MAY emit multiple 103 (Early Hints) responses with additional header fields as new information becomes available while the request is being processed.",
+          "recordedOn": "2027-01-02"
+        }
+      },
+      "sectionSha256": "a00021a9198f31738e8df9672e6a7d8cc72b891b217dff0a2e3b6236d406f8df",
+      "sectionTitle": "HTTP Status Code 103: Early Hints"
+    }
+  },
+  "specTitle": null,
+  "statusText": null,
+  "url": "https://www.rfc-editor.org/rfc/rfc8297.html"
+}

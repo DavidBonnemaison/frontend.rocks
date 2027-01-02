@@ -20,19 +20,24 @@ test.describe('Analytics event instrumentation', () => {
     });
   });
 
-  test('tracks experiment_interact once per pageview on step-machine labs @smoke', async ({
+  test('tracks experiment_interact once per pageview on experiment labs @smoke', async ({
     page,
   }) => {
     await page.goto('/concepts/dom-cssom-construction/', { waitUntil: 'networkidle' });
 
-    const nextBtn = page.getByTestId('lab-next');
-    await expect(nextBtn).toBeVisible();
-    await nextBtn.click();
-    await nextBtn.click();
+    const lab = page.getByTestId('experiment-lab').first();
+    await expect(lab).toBeVisible();
+    const expId = await lab.getAttribute('data-experiment-id');
+    expect(expId).toBeTruthy();
+
+    const runAgainBtn = lab.getByTestId('experiment-run-again');
+    await expect(runAgainBtn).toBeVisible();
+    await runAgainBtn.click();
+    await runAgainBtn.click();
 
     const events = await readDebugEvents(page);
     const labEvents = events.filter(
-      (e) => e.event && e.path === 'experiment_interact/dom-cssom-construction',
+      (e) => e.event && e.path === `experiment_interact/${expId}`,
     );
     expect(labEvents).toHaveLength(1);
   });
@@ -64,7 +69,7 @@ test.describe('Analytics event instrumentation', () => {
 
   test('tracks embed_copy when copying a lab iframe snippet', async ({ page, context }) => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-    await page.goto('/concepts/dom-cssom-construction/', { waitUntil: 'networkidle' });
+    await page.goto('/autopsies/double-payment-race-condition/', { waitUntil: 'networkidle' });
 
     const embedBtn = page.getByTestId('lab-embed-button');
     await expect(embedBtn).toBeVisible();
@@ -74,7 +79,7 @@ test.describe('Analytics event instrumentation', () => {
       .poll(async () => {
         const events = await readDebugEvents(page);
         return events.filter(
-          (e) => e.event && e.path === 'embed_copy/event-loop-tasks-microtasks',
+          (e) => e.event && e.path === 'embed_copy/double-payment-race-condition',
         ).length;
       })
       .toBe(1);
@@ -104,7 +109,7 @@ test.describe('Analytics event instrumentation', () => {
 
     const events = await readDebugEvents(page);
     expect(
-      events.filter((e) => e.event && e.path === 'spec_link_click/event-loop-tasks-microtasks'),
+      events.filter((e) => e.event && e.path === 'spec_link_click/dom-cssom-construction'),
     ).toHaveLength(1);
   });
 

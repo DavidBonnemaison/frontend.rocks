@@ -13,8 +13,8 @@ relations:
 sources:
   - "https://drafts.csswg.org/css-values-4/#reference-pixel"
   - "https://developer.mozilla.org/en-US/docs/Web/API/Window/devicePixelRatio"
-last_verified_at: "2026-11-15"
-proof_status: unverified
+last_verified_at: "2027-01-02"
+proof_status: proven
 keywords:
   - "devicePixelRatio"
   - "DPR"
@@ -26,23 +26,24 @@ keywords:
 
 ## TL;DR
 
-A CSS `px` is an angular unit, not a hardware dot. `window.devicePixelRatio` (DPR) maps CSS pixels to physical screen pixels; fractional coordinates or unscaled `<canvas>` buffers force bilinear filtering, blurring edges and text.
+<C id="device-pixel-ratio-subpixel/css-device-pixel-definition">A device pixel is the smallest unit of area on output hardware capable of displaying its full range of colors.</C> <C id="device-pixel-ratio-subpixel/css-reference-pixel-visual-angle-definition">The reference pixel corresponds to the visual angle of one pixel on a 96dpi display at an arm's length reading distance.</C>
+
+<Support feature="api.Window.devicePixelRatio" variant="sentence" /> <Support feature="api.PaintWorkletGlobalScope.devicePixelRatio" variant="sentence" /> <Support feature="api.ScreenDetailed.devicePixelRatio" variant="sentence" /> <Support feature="css.at-rules.media.-webkit-device-pixel-ratio" variant="sentence" />
 
 ## Interactive Lab
 
-Test how fractional CSS coordinates map onto physical pixel grids across DPR values in `ConstraintSimulatorLab`.
+<Experiment id="canvas-dpr-scaling-artifacts" />
 
 ## Under the Hood
 
-CSS coordinates are a floating-point blueprint, whereas your monitor is a rigid grid of physical LEDs. When a line lands halfway between two LEDs, the rasterizer smears it across both.
+1. **Canonical Units & Anchoring**: <C id="device-pixel-ratio-subpixel/css-absolute-length-canonical-px">In CSS, all absolute length units are compatible and `px` is defined as their canonical unit.</C> <C id="device-pixel-ratio-subpixel/css-pixel-screen-media-anchor-recommendation">For screen media, CSS recommends anchoring units to the pixel unit referring to the whole number of device pixels approximating the reference pixel.</C>
+2. **Line Width Snapping**: <C id="device-pixel-ratio-subpixel/line-width-snapping-sub-single-pixel">When snapping a line width between zero and one device pixel, CSS specifies rounding away from zero to `1` or `-1` device pixel.</C> <C id="device-pixel-ratio-subpixel/line-width-snapping-greater-than-single-pixel">When snapping a line width greater than `1` device pixel, CSS specifies rounding towards zero to the nearest integer number of device pixels.</C>
+3. **Canvas Backing Store**: <C id="device-pixel-ratio-subpixel/canvas-backing-store-density-mismatch">Rendering bitmap lines onto a canvas with identical CSS and internal dimensions exhibits rendering differences across display scale factors.</C>
 
-1. **Subpixel Layout**: [Render Tree & Layout](/concepts/render-tree-layout) stores box edges in fixed-point fractions (e.g., `1/64px`).
-2. **Border Snapping**: During [Paint & Rasterization](/concepts/paint-rasterization), engines snap borders and backgrounds to whole device pixels so `1px` lines stay crisp.
-3. **Canvas & Transforms**: `<canvas>` backing stores and `transform: translate()` bypass layout snapping unless explicitly scaled by `devicePixelRatio`.
+<SpecQuote claim="device-pixel-ratio-subpixel/css-reference-pixel-visual-angle-definition" />
 
 ```js
 const dpr = window.devicePixelRatio || 1;
-const rect = canvas.getBoundingClientRect();
 canvas.width = Math.round(rect.width * dpr);
 canvas.height = Math.round(rect.height * dpr);
 ctx.scale(dpr, dpr);
@@ -50,11 +51,16 @@ ctx.scale(dpr, dpr);
 
 ## Problem Genealogy
 
-- **2010 (HiDPI / Retina)**: Apple doubled physical pixel density (`dpr = 2`) while keeping CSS `px` invariant, exposing unscaled bitmaps and `<canvas>` buffers.
-- **2016+**: Fractional DPR (`1.25`, `1.5`, `2.625`) became common on Windows and Android, making naive `Math.floor(dpr)` rounding produce uneven borders.
+<C id="device-pixel-ratio-subpixel/css-pixel-screen-media-anchor-recommendation">Screen media anchors CSS lengths to whole numbers of device pixels that best approximate the reference pixel.</C>
 
 ## Production Pitfalls
 
-- **Blurry `<canvas>` on HiDPI**: Setting only CSS `width` and `height` stretches a 1x bitmap across 2x or 3x physical pixels.
-- **`translate(-50%, -50%)` on odd-sized boxes**: Centering an odd-height modal with `-50%` places text on a half-pixel boundary, softening glyph edges.
-- **When not to use `0.5px` borders**: Avoid `border: 0.5px solid` for hairlines on low-DPR screens where it rounds to `0px` or `1px`; use `1px` or `transform: scaleY(0.5)` gated by `min-resolution: 2dppx`.
+<Advice>
+Scale `<canvas>` backing stores by `window.devicePixelRatio` while preserving CSS dimensions, and review [Paint & Rasterization](/concepts/paint-rasterization) and [Render Tree & Layout](/concepts/render-tree-layout).
+</Advice>
+
+### When not to use
+
+<Advice>
+Avoid allocating multi-megapixel DPR-scaled offscreen buffers on low-memory devices when standard CSS vector graphics suffice.
+</Advice>

@@ -2,25 +2,127 @@
   "pageId": "early-hints-103",
   "claims": [
     {
-      "id": "early-hints-103/spec-rfc-8297-section-2-http-status-code-103-1",
+      "id": "early-hints-103/early-hints-informational-status-definition",
       "type": "normative",
-      "statement": "The 103 (Early Hints) informational status code indicates to the client that the server is likely to send a final response with the header fields included in the informational response.",
+      "statement": "The 103 status code is an informational response indicating the server will likely send a final response with the included header fields.",
       "proof": {
         "kind": "spec-quote",
-        "url": "https://www.rfc-editor.org/rfc/rfc8297",
-        "anchor": "__unanchored__",
+        "url": "https://www.rfc-editor.org/rfc/rfc8297.html",
+        "anchor": "section-2",
         "quote": "The 103 (Early Hints) informational status code indicates to the client that the server is likely to send a final response with the header fields included in the informational response."
       }
     },
     {
-      "id": "early-hints-103/spec-whatwg-html-processing-link-headers-in-1-2",
+      "id": "early-hints-103/early-hints-speculative-preload-evaluation",
       "type": "normative",
-      "statement": "A 103 Early Hints response allows the user agent to start preloading or preconnecting to critical subresources while the final response is still being generated.",
+      "statement": "A client can speculatively evaluate 103 header fields while waiting for the final response, such as preloading Link targets.",
       "proof": {
         "kind": "spec-quote",
-        "url": "https://html.spec.whatwg.org/multipage/links.html",
-        "anchor": "early-hints",
-        "quote": "A 103 Early Hints response allows the user agent to start preloading or preconnecting to critical subresources while the final response is still being generated."
+        "url": "https://www.rfc-editor.org/rfc/rfc8297.html",
+        "anchor": "section-2",
+        "quote": "A client can speculatively evaluate the header fields included in a 103 (Early Hints) response while waiting for the final response. For example, a client might recognize a Link header field value containing the relation type \"preload\" and start fetching the target resource."
+      }
+    },
+    {
+      "id": "early-hints-103/early-hints-do-not-replace-final-headers",
+      "type": "normative",
+      "statement": "Headers in a 103 response only provide hints and do not replace the header fields on the final response.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://www.rfc-editor.org/rfc/rfc8297.html",
+        "anchor": "section-2",
+        "quote": "However, these header fields only provide hints to the client; they do not replace the header fields on the final response."
+      }
+    },
+    {
+      "id": "early-hints-103/early-hints-final-response-processing-invariant",
+      "type": "normative",
+      "statement": "Except for performance optimizations, evaluating 103 Early Hints headers MUST NOT affect how the final response is processed.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://www.rfc-editor.org/rfc/rfc8297.html",
+        "anchor": "section-2",
+        "quote": "Aside from performance optimizations, such evaluation of the 103 (Early Hints) response's header fields MUST NOT affect how the final response is processed."
+      }
+    },
+    {
+      "id": "early-hints-103/early-hints-not-metadata-about-informational-response",
+      "type": "normative",
+      "statement": "A client MUST NOT interpret 103 header fields as metadata applying to the informational response itself.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://www.rfc-editor.org/rfc/rfc8297.html",
+        "anchor": "section-2",
+        "quote": "A client MUST NOT interpret the 103 (Early Hints) response header fields as if they applied to the informational response itself (e.g., as metadata about the 103 (Early Hints) response)."
+      }
+    },
+    {
+      "id": "early-hints-103/early-hints-partial-header-indication",
+      "type": "normative",
+      "statement": "A server MAY use a 103 Early Hints response to indicate only some of the header fields expected in the final response.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://www.rfc-editor.org/rfc/rfc8297.html",
+        "anchor": "section-2",
+        "quote": "A server MAY use a 103 (Early Hints) response to indicate only some of the header fields that are expected to be found in the final response."
+      }
+    },
+    {
+      "id": "early-hints-103/early-hints-nonexistence-interpretation",
+      "type": "normative",
+      "statement": "A client SHOULD NOT treat the nonexistence of a header field in a 103 response as speculation that it will be absent in the final response.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://www.rfc-editor.org/rfc/rfc8297.html",
+        "anchor": "section-2",
+        "quote": "A client SHOULD NOT interpret the nonexistence of a header field in a 103 (Early Hints) response as a speculation that the header field is unlikely to be part of the final response."
+      }
+    },
+    {
+      "id": "early-hints-103/early-hints-multiple-informational-responses",
+      "type": "normative",
+      "statement": "A server MAY emit multiple 103 Early Hints responses prior to sending the final response as new information becomes available.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://www.rfc-editor.org/rfc/rfc8297.html",
+        "anchor": "section-2",
+        "quote": "A server MAY emit multiple 103 (Early Hints) responses with additional header fields as new information becomes available while the request is being processed."
+      }
+    },
+    {
+      "id": "early-hints-103/fetch-early-hints-mode-assertion",
+      "type": "normative",
+      "statement": "In the Fetch specification, processEarlyHintsResponse is asserted to be null unless the request mode is navigate.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://fetch.spec.whatwg.org/",
+        "anchor": "fetch-processearlyhintsresponse",
+        "quote": "Assert: request's mode is \"navigate\" or processEarlyHintsResponse is null."
+      }
+    },
+    {
+      "id": "early-hints-103/preload-rel-supported-observable",
+      "type": "observable",
+      "statement": "DOMTokenList.supports() returns true for the preload link relation token and false for unknown hint tokens.",
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "link-preload-hint-support",
+        "expectKeys": [
+          "preload-rel-supported"
+        ]
+      }
+    },
+    {
+      "id": "early-hints-103/subresource-fetch-independence-from-final-replacement",
+      "type": "derived",
+      "statement": "Early preloads initiated via 103 headers will execute even if the server later replaces or omits that Link header in the final response.",
+      "proof": {
+        "kind": "derived",
+        "from": [
+          "early-hints-103/early-hints-speculative-preload-evaluation",
+          "early-hints-103/early-hints-do-not-replace-final-headers"
+        ],
+        "reasoning": "Because clients evaluate preload headers speculatively while waiting for the final response, fetches are already launched before the final headers arrive to override or omit them."
       }
     }
   ]

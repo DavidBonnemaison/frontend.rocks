@@ -99,7 +99,7 @@ test.describe('Lab behaviours', () => {
     page,
   }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto('/concepts/dom-cssom-construction/', { waitUntil: 'networkidle' });
+    await page.goto('/embed/lab/dom-cssom-construction/', { waitUntil: 'networkidle' });
 
     const lab = page.getByTestId('lab-step-machine');
     await expect(lab).toBeVisible();
@@ -120,7 +120,7 @@ test.describe('Lab behaviours', () => {
     });
     page.on('pageerror', (err) => consoleErrors.push(err.message));
 
-    await page.goto('/concepts/block-formatting-context/');
+    await page.goto('/embed/lab/block-formatting-context/');
 
     const iframe = page.locator('iframe[sandbox="allow-scripts"]').first();
     await expect(iframe).toBeVisible();
@@ -130,17 +130,13 @@ test.describe('Lab behaviours', () => {
     expect(initialSrcDoc).toBeTruthy();
 
     // Toggle a control inside the sandbox lab and verify srcDoc updates deterministically
-    const toggleBtn = page.locator('main button[role="switch"]').first();
+    const toggleBtn = page.locator('button[role="switch"]').first();
     await expect(toggleBtn).toBeVisible();
     await toggleBtn.click();
 
     const updatedSrcDoc = await iframe.getAttribute('srcdoc');
     expect(updatedSrcDoc).toBeTruthy();
     expect(updatedSrcDoc).not.toBe(initialSrcDoc);
-
-    // Verify /embed/lab/[lab_id]/ also renders cleanly
-    await page.goto('/embed/lab/block-formatting-context/');
-    await expect(page.locator('iframe[sandbox="allow-scripts"]').first()).toBeVisible();
 
     expect(consoleErrors).toEqual([]);
   });

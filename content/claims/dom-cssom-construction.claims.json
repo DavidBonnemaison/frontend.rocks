@@ -2,14 +2,141 @@
   "pageId": "dom-cssom-construction",
   "claims": [
     {
-      "id": "dom-cssom-construction/spec-13-2-parsing-html-documents-1",
+      "id": "dom-cssom-construction/cssom-string-type-definition",
       "type": "normative",
-      "statement": "When a classic script element is encountered without async or defer, the HTML parser pauses until any pending style sheets finish loading and the script executes.",
+      "statement": "In CSSOM interfaces, CSSOMString is defined by implementations as either USVString or DOMString.",
       "proof": {
         "kind": "spec-quote",
-        "url": "https://html.spec.whatwg.org/multipage/parsing.html",
-        "anchor": "__unanchored__",
-        "quote": "When a classic script element is encountered without async or defer, the HTML parser pauses until any pending style sheets finish loading and the script executes."
+        "url": "https://drafts.csswg.org/cssom-1/",
+        "anchor": "cssomstring",
+        "quote": "Most strings in CSSOM interfaces use the CSSOMString type. Each implementation chooses to define it as either USVString or DOMString: typedef USVString CSSOMString; Or, alternatively: typedef DOMString CSSOMString;"
+      }
+    },
+    {
+      "id": "dom-cssom-construction/element-css-inline-style-mixins",
+      "type": "normative",
+      "statement": "The ElementCSSInlineStyle mixin is included by HTMLElement, SVGElement, and MathMLElement in conforming user agents.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/cssom-1/",
+        "anchor": "dom-access-to-css-declaration-blocks",
+        "quote": "If the user agent supports HTML, the following IDL applies: [HTML] HTMLElement includes ElementCSSInlineStyle; If the user agent supports SVG, the following IDL applies: [SVG11] SVGElement includes ElementCSSInlineStyle; If the user agent supports MathML, the following IDL applies: [MathML-Core] MathMLElement includes ElementCSSInlineStyle;"
+      }
+    },
+    {
+      "id": "dom-cssom-construction/element-style-attribute-properties",
+      "type": "normative",
+      "statement": "The ElementCSSInlineStyle style attribute returns a CSSStyleProperties object with unset readonly flag, null parent CSS rule, and its element as owner node.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/cssom-1/",
+        "anchor": "dom-access-to-css-declaration-blocks",
+        "quote": "The style attribute must return a CSSStyleProperties object whose readonly flag is unset, whose parent CSS rule is null, and whose owner node is this."
+      }
+    },
+    {
+      "id": "dom-cssom-construction/window-getcomputedstyle-object-attributes",
+      "type": "normative",
+      "statement": "Window.getComputedStyle returns a live CSSStyleProperties object with its computed and readonly flags set, and parent CSS rule null.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/cssom-1/",
+        "anchor": "dom-access-to-css-declaration-blocks",
+        "quote": "Return a live CSSStyleProperties object with the following properties: computed flag Set. readonly flag Set. declarations decls. parent CSS rule Null. owner node obj."
+      }
+    },
+    {
+      "id": "dom-cssom-construction/getcomputedstyle-custom-properties-inclusion",
+      "type": "normative",
+      "statement": "getComputedStyle appends all custom properties whose computed value for the target object is not the guaranteed-invalid value.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/cssom-1/",
+        "anchor": "dom-access-to-css-declaration-blocks",
+        "quote": "Additionally, append to decls all the custom properties whose computed value for obj is not the guaranteed-invalid value."
+      }
+    },
+    {
+      "id": "dom-cssom-construction/getcomputedstyle-pseudo-element-exclusion",
+      "type": "normative",
+      "statement": "When getComputedStyle parses pseudoElt, failure or using ::slotted() or ::part() causes the target object to evaluate to null.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/cssom-1/",
+        "anchor": "dom-access-to-css-declaration-blocks",
+        "quote": "If type is failure, or is a ::slotted() or ::part() pseudo-element, let obj be null."
+      }
+    },
+    {
+      "id": "dom-cssom-construction/getcomputedstyle-longhand-ordering",
+      "type": "normative",
+      "statement": "Supported CSS longhand properties returned by getComputedStyle are ordered lexicographically.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/cssom-1/",
+        "anchor": "dom-access-to-css-declaration-blocks",
+        "quote": "set decls to a list of all longhand properties that are supported CSS properties, in lexicographical order, with the value being the resolved value computed for obj using the style rules associated with doc."
+      }
+    },
+    {
+      "id": "dom-cssom-construction/cssom-style-mutation-reflects-computed-observable",
+      "type": "observable",
+      "statement": "Mutating element.style.color synchronously updates both the inline CSSOM style declaration and the resolved value returned by getComputedStyle().",
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "cssom-style-mutation-reflects-computed",
+        "expectKeys": [
+          "cssom-mutation-updates-computed-color"
+        ]
+      }
+    },
+    {
+      "id": "dom-cssom-construction/attr-node-interface-support",
+      "type": "support",
+      "statement": "`api.Attr` is supported in Chrome 1, Chrome Android 18, Edge 12, Firefox 1, Firefox Android 4, Safari 1 and Safari iOS 1.",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "api.Attr"
+      }
+    },
+    {
+      "id": "dom-cssom-construction/attr-owner-element-support",
+      "type": "support",
+      "statement": "`api.Attr.ownerElement` is supported in Chrome 1, Chrome Android 18, Edge 12, Firefox 1, Firefox Android 4, Safari 1 and Safari iOS 1.",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "api.Attr.ownerElement"
+      }
+    },
+    {
+      "id": "dom-cssom-construction/character-data-interface-support",
+      "type": "support",
+      "statement": "`api.CharacterData` is supported in Chrome 1, Chrome Android 18, Edge 12, Firefox 1, Firefox Android 4, Safari 1 and Safari iOS 1.",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "api.CharacterData"
+      }
+    },
+    {
+      "id": "dom-cssom-construction/cdata-section-interface-support",
+      "type": "support",
+      "statement": "`api.CDATASection` is supported in Chrome 1, Chrome Android 18, Edge 12, Firefox 1, Firefox Android 4, Safari 3 and Safari iOS 1.",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "api.CDATASection"
+      }
+    },
+    {
+      "id": "dom-cssom-construction/element-inline-style-mutation-targets-live-cssstyleproperties",
+      "type": "derived",
+      "statement": "Mutations through an element's style attribute operate on a writable CSSStyleProperties object, whereas getComputedStyle returns a read-only object.",
+      "proof": {
+        "kind": "derived",
+        "from": [
+          "dom-cssom-construction/element-style-attribute-properties",
+          "dom-cssom-construction/window-getcomputedstyle-object-attributes"
+        ],
+        "reasoning": "The spec states element.style returns a CSSStyleProperties object with unset readonly flag, whereas getComputedStyle returns one with the readonly flag set."
       }
     }
   ]
