@@ -143,7 +143,7 @@
     {
       "id": "compression-brotli-dictionaries/compression-dictionary-use-as-dictionary-support",
       "type": "support",
-      "statement": "`http.headers.Use-As-Dictionary` is supported in Chrome 130, Chrome Android 130 and Edge 130; not supported in Firefox, Firefox Android, Safari and Safari iOS.",
+      "statement": "`http.headers.Use-As-Dictionary` is supported in Chrome 130, Chrome Android 130, Edge 130, Firefox 161 and Firefox Android 161; not supported in Safari and Safari iOS.",
       "proof": {
         "kind": "bcd",
         "bcdKey": "http.headers.Use-As-Dictionary"
@@ -152,7 +152,7 @@
     {
       "id": "compression-brotli-dictionaries/compression-dictionary-available-dictionary-support",
       "type": "support",
-      "statement": "`http.headers.Available-Dictionary` is supported in Chrome 130, Chrome Android 130 and Edge 130; not supported in Firefox, Firefox Android, Safari and Safari iOS.",
+      "statement": "`http.headers.Available-Dictionary` is supported in Chrome 130, Chrome Android 130, Edge 130, Firefox 161 and Firefox Android 161; not supported in Safari and Safari iOS.",
       "proof": {
         "kind": "bcd",
         "bcdKey": "http.headers.Available-Dictionary"
@@ -161,7 +161,7 @@
     {
       "id": "compression-brotli-dictionaries/compression-dictionary-content-encoding-dcb-support",
       "type": "support",
-      "statement": "`http.headers.Content-Encoding.dcb` is supported in Chrome 130, Chrome Android 130 and Edge 130; not supported in Firefox, Firefox Android, Safari and Safari iOS.",
+      "statement": "`http.headers.Content-Encoding.dcb` is supported in Chrome 130, Chrome Android 130, Edge 130, Firefox 161 and Firefox Android 161; not supported in Safari and Safari iOS.",
       "proof": {
         "kind": "bcd",
         "bcdKey": "http.headers.Content-Encoding.dcb"
@@ -170,7 +170,7 @@
     {
       "id": "compression-brotli-dictionaries/compression-dictionary-content-encoding-dcz-support",
       "type": "support",
-      "statement": "`http.headers.Content-Encoding.dcz` is supported in Chrome 130, Chrome Android 130 and Edge 130; not supported in Firefox, Firefox Android, Safari and Safari iOS.",
+      "statement": "`http.headers.Content-Encoding.dcz` is supported in Chrome 130, Chrome Android 130, Edge 130, Firefox 161 and Firefox Android 161; not supported in Safari and Safari iOS.",
       "proof": {
         "kind": "bcd",
         "bcdKey": "http.headers.Content-Encoding.dcz"
@@ -179,7 +179,7 @@
     {
       "id": "compression-brotli-dictionaries/compression-dictionary-link-rel-support",
       "type": "support",
-      "statement": "`html.elements.link.rel.compression-dictionary` is supported in Chrome 130, Chrome Android 130 and Edge 130; not supported in Firefox, Firefox Android, Safari and Safari iOS.",
+      "statement": "`html.elements.link.rel.compression-dictionary` is supported in Chrome 130, Chrome Android 130, Edge 130, Firefox 161 and Firefox Android 161; not supported in Safari and Safari iOS.",
       "proof": {
         "kind": "bcd",
         "bcdKey": "html.elements.link.rel.compression-dictionary"

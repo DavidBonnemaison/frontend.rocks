@@ -41,6 +41,10 @@ export default defineExperiment({
       .card-header { background: #e0f2fe; }
       .card-body { background: #fef08a; }
       .card-footer { background: #bbf7d0; }
+      .card-a .card-header { min-height: 72px; }
+      .card-b .card-header { min-height: 28px; }
+      .card-a .card-body { min-height: 28px; }
+      .card-b .card-body { min-height: 72px; }
     `,
   },
   params: {

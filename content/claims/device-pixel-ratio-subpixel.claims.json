@@ -70,7 +70,7 @@
     {
       "id": "device-pixel-ratio-subpixel/window-device-pixel-ratio-support",
       "type": "support",
-      "statement": "`api.Window.devicePixelRatio` is supported in Chrome 1, Chrome Android 18, Edge 12, Firefox 18 and Firefox Android 18; not supported in Safari and Safari iOS.",
+      "statement": "`api.Window.devicePixelRatio` is supported in Chrome 1, Chrome Android 18, Edge 12, Firefox 18, Firefox Android 18, Safari 26.4 and Safari iOS 26.4.",
       "proof": {
         "kind": "bcd",
         "bcdKey": "api.Window.devicePixelRatio"

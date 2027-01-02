@@ -134,7 +134,7 @@
     {
       "id": "css-anchor-positioning/position-visibility-anchors-valid-support",
       "type": "support",
-      "statement": "Anchor positioning is not Baseline: it is not yet supported in Firefox and Firefox Android.",
+      "statement": "Anchor positioning is Baseline Newly available (since 2026-12-08).",
       "proof": {
         "kind": "bcd",
         "bcdKey": "api.CSSPositionTryDescriptors",
