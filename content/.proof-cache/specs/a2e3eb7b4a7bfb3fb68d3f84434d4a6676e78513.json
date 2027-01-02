@@ -1,0 +1,104 @@
+{
+  "family": "csswg",
+  "maturity": "editors-draft",
+  "schemaVersion": 2,
+  "sections": {
+    "intrinsic-cross-sizes": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "3022a524be01d1449e1ae93d8237623921fbad27": {
+          "fragment": ":~:text=Intrinsic%20Cross%20Sizes-,The%20min%2Dcontent%2Fmax%2Dcontent%20cross%20size%20of,(respectively)%20of%20its%20flex%20items.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The min-content/max-content cross size of a single-line flex container is the largest min-content contribution/max-content contribution (respectively) of its flex items.",
+          "recordedOn": "2027-01-02"
+        }
+      },
+      "sectionSha256": "c9b3ceda5a9c559a5dbfd6b01efa05460e27c16864ec9e4f06790a12e6fa9461",
+      "sectionTitle": "Flex Container Intrinsic Cross Sizes"
+    },
+    "intrinsic-main-sizes-compat": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "0172c6723ad0678356f79ff519bc24c1eaef6156": {
+          "fragment": ":~:text=For%20the%20max%2Dcontent%20size%20of,items%20in%20the%20flex%20container.",
+          "fragmentUnique": true,
+          "quoteOriginal": "For the max-content size of a flex container, take the sum of the max-content contributions of all the non-collapsed flex items in the flex container.",
+          "recordedOn": "2027-01-02"
+        },
+        "3a71ad5ce11d3b0124193f9a5a4c6d2533907a8d": {
+          "fragment": ":~:text=the%20flex%20container.-,For%20the%20min%2Dcontent%20size%20of,items%20in%20the%20flex%20container.",
+          "fragmentUnique": true,
+          "quoteOriginal": "For the min-content size of a single-line container, take the sum of the min-content contributions of all the non-collapsed flex items in the flex container.",
+          "recordedOn": "2027-01-02"
+        }
+      },
+      "sectionSha256": "51ffa57ba3fa12c02840d9687145d1efc4be67bcd87b4e4c16a9e98d26f4c5d7",
+      "sectionTitle": "Web-compatible Intrinsic Sizing Algorithm: Max-content Size and Min-content Single-line Size"
+    },
+    "intrinsic-sizes": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "06128fef59deaab6338a9d51399301427981f739": {
+          "fragment": ":~:text=For%20a%20multi%2Dline%20container%2C%20the,items%20in%20the%20flex%20container.",
+          "fragmentUnique": true,
+          "quoteOriginal": "For a multi-line container, the min-content main size is simply the largest min-content contribution of all the non-collapsed flex items in the flex container.",
+          "recordedOn": "2027-01-02"
+        },
+        "b884c2266314dc9258b2319feba7820673082f30": {
+          "fragment": ":~:text=For%20these%20computations%2C%20auto%20margins,items%20are%20treated%20as%200.",
+          "fragmentUnique": true,
+          "quoteOriginal": "For these computations, auto margins on flex items are treated as 0.",
+          "recordedOn": "2027-01-02"
+        }
+      },
+      "sectionSha256": "2d69e0cb89347ed3e44eda552b0d05f9ff5b70fc1a1ecabd7bc5fc7f79dbf418",
+      "sectionTitle": "Intrinsic Sizes"
+    },
+    "min-size-auto": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "09a696386ee6fed8855878ed7b663612bab212b0": {
+          "fragment": ":~:text=The%20content%20size%20suggestion%20is,converted%20through%20the%20aspect%20ratio.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The content size suggestion is the min-content size in the main axis, clamped, if it has a preferred aspect ratio, by any definite minimum and maximum cross sizes converted through the aspect ratio.",
+          "recordedOn": "2027-01-02"
+        },
+        "3b7978048329a4f1abf1bcb747d8a399b0814bb7": {
+          "fragment": "",
+          "fragmentUnique": false,
+          "quoteOriginal": "For the purpose of calculating an intrinsic size of the box (e.g. the box’s min-content size), a content-based minimum size causes the box’s size in that axis to become indefinite (even if e.g. its width property specifies a definite size).",
+          "recordedOn": "2027-01-02"
+        },
+        "4dab297d082c570f510efc02127482c079971d6a": {
+          "fragment": ":~:text=For%20non%2Dreplaced%20elements%20Use%20the,size%20suggestion%20(if%20one%20exists).",
+          "fragmentUnique": true,
+          "quoteOriginal": "For non-replaced elements Use the larger of the content size suggestion and the transferred size suggestion (if one exists), capped by the specified size suggestion (if one exists).",
+          "recordedOn": "2027-01-02"
+        },
+        "50567a5461a2372b804dc2cd119a1e620e8624ee": {
+          "fragment": ":~:text=To%20provide%20a%20more%20reasonable,size%20is%20zero%2C%20as%20usual.",
+          "fragmentUnique": true,
+          "quoteOriginal": "To provide a more reasonable default minimum size for flex items, the used value of a main axis automatic minimum size on a flex item whose computed overflow value is non-scrollable is its content-based minimum size; for main-axis scroll containers the automatic minimum size is zero, as usual.",
+          "recordedOn": "2027-01-02"
+        },
+        "a7b35f8524f8c1b08ac29ca4e900fa2fecff753b": {
+          "fragment": ":~:text=for%20main%2Daxis%20scroll%20containers%20the,size%20is%20zero%2C%20as%20usual.",
+          "fragmentUnique": true,
+          "quoteOriginal": "for main-axis scroll containers the automatic minimum size is zero, as usual.",
+          "recordedOn": "2027-01-02"
+        },
+        "bca62735729607edd3e840d51a3f4c055ad8ec38": {
+          "fragment": ":~:text=For%20replaced%20elements%20Use%20the,size%20suggestion%20(if%20one%20exists).",
+          "fragmentUnique": true,
+          "quoteOriginal": "For replaced elements Use the smaller of the content size suggestion and the transferred size suggestion (if one exists), capped by the specified size suggestion (if one exists).",
+          "recordedOn": "2027-01-02"
+        }
+      },
+      "sectionSha256": "e1b7b679f6926edce77e76b8373446319e291259f417a1442c881aa91e7d77f1",
+      "sectionTitle": "Automatic Minimum Size of Flex Items"
+    }
+  },
+  "specTitle": "CSS Flexible Box Layout Module Level 1",
+  "statusText": null,
+  "url": "https://drafts.csswg.org/css-flexbox-1/"
+}

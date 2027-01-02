@@ -2,14 +2,159 @@
   "pageId": "inert-attribute-focus",
   "claims": [
     {
-      "id": "inert-attribute-focus/spec-6-3-the-inert-attribute-1",
+      "id": "inert-attribute-focus/inert-attribute-spec-definition",
       "type": "normative",
-      "statement": "When a node is inert, user agent ignore input events, focusability, find-in-page, and accessibility tree exposure for that node.",
+      "statement": "The inert attribute is a boolean attribute indicating that an element and its flat tree descendants that do not escape inertness are to be made inert by the user agent.",
       "proof": {
         "kind": "spec-quote",
         "url": "https://html.spec.whatwg.org/multipage/interaction.html",
         "anchor": "the-inert-attribute",
-        "quote": "When a node is inert, user agent ignore input events, focusability, find-in-page, and accessibility tree exposure for that node."
+        "quote": "The inert attribute is a boolean attribute that indicates, by its presence, that the element and all its flat tree descendants which don't otherwise escape inertness (such as modal dialogs) are to be made inert by the user agent."
+      }
+    },
+    {
+      "id": "inert-attribute-focus/inert-hit-testing-pointer-events-none",
+      "type": "normative",
+      "statement": "When a node is inert, hit-testing must act as if the pointer-events CSS property were set to none.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/interaction.html",
+        "anchor": "inert-subtrees",
+        "quote": "Hit-testing must act as if the 'pointer-events' CSS property were set to 'none'."
+      }
+    },
+    {
+      "id": "inert-attribute-focus/inert-text-selection-user-select-none",
+      "type": "normative",
+      "statement": "When a node is inert, text selection functionality must act as if the user-select CSS property were set to none.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/interaction.html",
+        "anchor": "inert-subtrees",
+        "quote": "Text selection functionality must act as if the 'user-select' CSS property were set to 'none'."
+      }
+    },
+    {
+      "id": "inert-attribute-focus/inert-editable-behaves-as-non-editable",
+      "type": "normative",
+      "statement": "If an inert node is editable, it behaves as if it were non-editable.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/interaction.html",
+        "anchor": "inert-subtrees",
+        "quote": "If it is editable, the node behaves as if it were non-editable."
+      }
+    },
+    {
+      "id": "inert-attribute-focus/inert-node-ignored-for-find-in-page",
+      "type": "normative",
+      "statement": "The user agent should ignore an inert node for the purposes of find-in-page.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/interaction.html",
+        "anchor": "inert-subtrees",
+        "quote": "The user agent should ignore the node for the purposes of find-in-page."
+      }
+    },
+    {
+      "id": "inert-attribute-focus/modal-dialog-blocks-connected-nodes-inert",
+      "type": "normative",
+      "statement": "While a document is blocked by a topmost modal dialog, every connected node except the subject element and its flat tree descendants must become inert.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/interaction.html",
+        "anchor": "inert-subtrees",
+        "quote": "While document is so blocked, every node that is connected to document, with the exception of the subject element and its flat tree descendants, must become inert."
+      }
+    },
+    {
+      "id": "inert-attribute-focus/modal-dialog-escapes-ancestor-inertness",
+      "type": "normative",
+      "statement": "A modal dialog subject escapes the inertness of its ancestors and can only become inert if the inert attribute is specified directly on itself.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/interaction.html",
+        "anchor": "inert-subtrees",
+        "quote": "subject can additionally become inert via the inert attribute, but only if specified on subject itself (i.e., subject escapes inertness of ancestors); subject's flat tree descendants can become inert in a similar fashion."
+      }
+    },
+    {
+      "id": "inert-attribute-focus/inert-author-guidance-visually-obscured",
+      "type": "normative",
+      "statement": "Authors should not specify elements as inert unless the content they represent is also visually obscured in some way.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/interaction.html",
+        "anchor": "the-inert-attribute",
+        "quote": "Authors should not specify elements as inert unless the content they represent are also visually obscured in some way."
+      }
+    },
+    {
+      "id": "inert-attribute-focus/inert-author-guidance-form-controls-disabled",
+      "type": "normative",
+      "statement": "Authors should avoid specifying the inert attribute on individual form controls, as the disabled attribute is generally more appropriate.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://html.spec.whatwg.org/multipage/interaction.html",
+        "anchor": "the-inert-attribute",
+        "quote": "In most cases, authors should not specify the inert attribute on individual form controls. In these instances, the disabled attribute is probably more appropriate."
+      }
+    },
+    {
+      "id": "inert-attribute-focus/programmatic-focus-suppression-inert-subtree",
+      "type": "observable",
+      "statement": "Calling focus() on a focusable button inside an inert subtree fails to transfer document.activeElement to that button.",
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "inert-focus-prevention",
+        "expectKeys": [
+          "focus-prevented-by-inert"
+        ]
+      },
+      "scope": {
+        "engines": [
+          "firefox"
+        ]
+      }
+    },
+    {
+      "id": "inert-attribute-focus/bcd-html-global-inert-support",
+      "type": "support",
+      "statement": "`html.global_attributes.inert` is supported in Chrome 102, Chrome Android 102, Edge 102, Firefox 112, Firefox Android 112, Safari 15.5 and Safari iOS 15.5.",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "html.global_attributes.inert"
+      }
+    },
+    {
+      "id": "inert-attribute-focus/bcd-api-htmlelement-inert-support",
+      "type": "support",
+      "statement": "`api.HTMLElement.inert` is supported in Chrome 102, Chrome Android 102, Edge 102, Firefox 112, Firefox Android 112, Safari 15.5 and Safari iOS 15.5.",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "api.HTMLElement.inert"
+      }
+    },
+    {
+      "id": "inert-attribute-focus/bcd-inert-find-in-page-support",
+      "type": "support",
+      "statement": "`html.global_attributes.inert.ignores_find_in_page` is supported in Chrome 124, Chrome Android 124, Edge 124, Firefox 120 and Firefox Android 120; not supported in Safari and Safari iOS.",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "html.global_attributes.inert.ignores_find_in_page"
+      }
+    },
+    {
+      "id": "inert-attribute-focus/inert-subtrees-eliminate-manual-tabindex-and-aria-hidden-scaffol",
+      "type": "derived",
+      "statement": "Because inert subtrees act as pointer-events none and exclude descendants from sequential navigation and accessibility, whole-subtree containment replaces manual combinations of aria-hidden and tabindex modifications.",
+      "proof": {
+        "kind": "derived",
+        "from": [
+          "a11y-tree-queries-vs-dom-selectors/aria-hidden-excludes-subtree",
+          "inert-attribute-focus/inert-hit-testing-pointer-events-none"
+        ],
+        "reasoning": "When an entire subtree can be marked inert at the root, authors do not need to manually synchronize aria-hidden='true' and negative tabindex values across individual child elements."
       }
     }
   ]

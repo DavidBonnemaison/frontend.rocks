@@ -1,0 +1,78 @@
+{
+  "family": "whatwg",
+  "maturity": "living-standard",
+  "schemaVersion": 2,
+  "sections": {
+    "inert-subtrees": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "1cba76d7f6d66b8075231434f2bef7413cde8042": {
+          "fragment": ":~:text=Hit%2Dtesting%20must%20act%20as%20if,property%20were%20set%20to%20'none'.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Hit-testing must act as if the 'pointer-events' CSS property were set to 'none'.",
+          "recordedOn": "2027-01-02"
+        },
+        "9005e02c9ae6bd2632687e055bc941857d98244c": {
+          "fragment": ":~:text=Text%20selection%20functionality%20must%20act,property%20were%20set%20to%20'none'.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Text selection functionality must act as if the 'user-select' CSS property were set to 'none'.",
+          "recordedOn": "2027-01-02"
+        },
+        "900f819d66e97180b72acd6249324526db151c2d": {
+          "fragment": ":~:text=If%20it%20is%20editable%2C%20the,as%20if%20it%20were%20non%2Deditable.",
+          "fragmentUnique": true,
+          "quoteOriginal": "If it is editable, the node behaves as if it were non-editable.",
+          "recordedOn": "2027-01-02"
+        },
+        "a086496d553bc6ee7f407af07ebd9bebe3584736": {
+          "fragment": ":~:text=subject%20can%20additionally%20become%20inert,inert%20in%20a%20similar%20fashion.",
+          "fragmentUnique": true,
+          "quoteOriginal": "subject can additionally become inert via the inert attribute, but only if specified on subject itself (i.e., subject escapes inertness of ancestors); subject's flat tree descendants can become inert in a similar fashion.",
+          "recordedOn": "2027-01-02"
+        },
+        "bb4377c2969d538599689a14513ce7bd2e7fa1d9": {
+          "fragment": ":~:text=The%20user%20agent%20should%20ignore,for%20the%20purposes%20of%20find%2Din%2Dpage.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The user agent should ignore the node for the purposes of find-in-page.",
+          "recordedOn": "2027-01-02"
+        },
+        "bbb6f5b61155bb3f6c571cc53a58e8450ce61b09": {
+          "fragment": ":~:text=While%20document%20is%20so%20blocked%2C,tree%20descendants%2C%20must%20become%20inert.",
+          "fragmentUnique": true,
+          "quoteOriginal": "While document is so blocked, every node that is connected to document, with the exception of the subject element and its flat tree descendants, must become inert.",
+          "recordedOn": "2027-01-02"
+        }
+      },
+      "sectionSha256": "0b86d279fb52eafca9936855f2990b85a200fad1f35b9ea23d254d0e48ae94e0",
+      "sectionTitle": "Inert subtrees"
+    },
+    "the-inert-attribute": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "0a73b04e243f686c3652da84817e5b1d08c46c0b": {
+          "fragment": ":~:text=Authors%20should%20not%20specify%20elements,visually%20obscured%20in%20some%20way.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Authors should not specify elements as inert unless the content they represent are also visually obscured in some way.",
+          "recordedOn": "2027-01-02"
+        },
+        "a34afe47b5bedef6433feb1c055192c046b83be0": {
+          "fragment": ":~:text=In%20most%20cases%2C%20authors%20should,attribute%20is%20probably%20more%20appropriate.",
+          "fragmentUnique": true,
+          "quoteOriginal": "In most cases, authors should not specify the inert attribute on individual form controls. In these instances, the disabled attribute is probably more appropriate.",
+          "recordedOn": "2027-01-02"
+        },
+        "ebb2609a63a5c998d4aa7a314dde363fba52fbf4": {
+          "fragment": ":~:text=The%20inert%20attribute%20is%20a,inert%20by%20the%20user%20agent.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The inert attribute is a boolean attribute that indicates, by its presence, that the element and all its flat tree descendants which don't otherwise escape inertness (such as modal dialogs) are to be made inert by the user agent.",
+          "recordedOn": "2027-01-02"
+        }
+      },
+      "sectionSha256": "a16d75e2c1d72d21ffb12996ebca59c3f2cfb43b362ce2f998014daa6f365d2d",
+      "sectionTitle": "The inert attribute"
+    }
+  },
+  "specTitle": "HTML",
+  "statusText": null,
+  "url": "https://html.spec.whatwg.org/multipage/interaction.html"
+}
