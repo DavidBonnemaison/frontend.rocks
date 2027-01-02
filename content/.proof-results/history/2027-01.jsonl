@@ -1,0 +1,9 @@
+{"kind":"run","at":"2027-01-02T09:06:05.676Z","engines":{"chromium":"159.0.8154.6","firefox":"159.0","webkit":"27.2"},"playwright":"1.65.1","os":"linux","distro":"ubuntu-26.04","totals":{"proven":289,"diverges":0,"failed":130,"stale":20,"pending":0},"durationMs":328674,"infraErrors":0}
+{"kind":"claim","at":"2027-01-02T09:06:05.676Z","claimId":"async-determinism-fake-timers/timer-advancement-requires-microtask-flush","from":"proven","to":"stale"}
+{"kind":"claim","at":"2027-01-02T09:06:05.676Z","claimId":"async-determinism-fake-timers/timer-negative-and-nesting-clamp","from":"proven","to":"stale"}
+{"kind":"claim","at":"2027-01-02T09:06:05.676Z","claimId":"async-determinism-fake-timers/timer-queues-task-on-timer-source","from":"proven","to":"stale"}
+{"kind":"claim","at":"2027-01-02T09:06:05.676Z","claimId":"bfcache-navigation/unsalvageable-records-blocking-reason","from":"proven","to":"stale"}
+{"kind":"claim","at":"2027-01-02T09:06:05.676Z","claimId":"css-cascade-layers/layer-precedence-over-specificity","from":"proven","to":"stale"}
+{"kind":"claim","at":"2027-01-02T09:06:05.676Z","claimId":"css-cascade-layers/revert-layer-rolls-back-current-layer","from":"proven","to":"stale"}
+{"kind":"claim","at":"2027-01-02T09:06:05.676Z","claimId":"state-topology-boundaries/history-push-replace-structured-serialize","from":"proven","to":"stale"}
+{"kind":"claim","at":"2027-01-02T09:06:05.676Z","claimId":"state-topology-boundaries/state-boundaries-enforce-serialization-and-scope","from":"proven","to":"stale"}
