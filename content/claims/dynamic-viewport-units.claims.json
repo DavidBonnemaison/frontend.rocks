@@ -2,14 +2,197 @@
   "pageId": "dynamic-viewport-units",
   "claims": [
     {
-      "id": "dynamic-viewport-units/spec-6-1-2-viewport-percentage-lengths-1",
+      "id": "dynamic-viewport-units/viewport-percentage-relative-to-icb",
       "type": "normative",
-      "statement": "The small viewport-percentage units (sv*) reflect the viewport size when all dynamic UA interfaces are expanded; large (lv*) when retracted; dynamic (dv*) tracks the current state.",
+      "statement": "Viewport-percentage lengths are relative to the initial containing block based on the viewport or page area, scaling when it changes.",
       "proof": {
         "kind": "spec-quote",
         "url": "https://drafts.csswg.org/css-values-4/",
         "anchor": "viewport-relative-lengths",
-        "quote": "The small viewport-percentage units (sv*) reflect the viewport size when all dynamic UA interfaces are expanded; large (lv*) when retracted; dynamic (dv*) tracks the current state."
+        "quote": "The viewport-percentage lengths are relative to the size of the initial containing block - which is itself based on the size of either the viewport (for continuous media) or the page area (for paged media). When the height or width of the initial containing block is changed, they are scaled accordingly."
+      }
+    },
+    {
+      "id": "dynamic-viewport-units/large-viewport-definition",
+      "type": "normative",
+      "statement": "Large viewport-percentage units (lv*) and default units (v*) are sized assuming dynamically expanded and retracted UA interfaces are retracted.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-values-4/",
+        "anchor": "viewport-relative-lengths",
+        "quote": "The large viewport-percentage units (lv*) and default viewport-percentage units (v*) are defined with respect to the large viewport size: the viewport sized assuming any UA interfaces that are dynamically expanded and retracted to be retracted."
+      }
+    },
+    {
+      "id": "dynamic-viewport-units/large-viewport-sizes-fixed",
+      "type": "normative",
+      "statement": "The sizes of large viewport-percentage units are fixed and stable unless the viewport itself is resized.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-values-4/",
+        "anchor": "viewport-relative-lengths",
+        "quote": "The sizes of the large viewport-percentage units are fixed (and therefore stable) unless the viewport itself is resized."
+      }
+    },
+    {
+      "id": "dynamic-viewport-units/small-viewport-definition",
+      "type": "normative",
+      "statement": "Small viewport-percentage units (sv*) are sized assuming any dynamically expanded and retracted UA interfaces are expanded.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-values-4/",
+        "anchor": "viewport-relative-lengths",
+        "quote": "The small viewport-percentage units (sv*) are defined with respect to the small viewport size: the viewport sized assuming any UA interfaces that are dynamically expanded and retracted to be expanded."
+      }
+    },
+    {
+      "id": "dynamic-viewport-units/small-viewport-sizes-fixed",
+      "type": "normative",
+      "statement": "The sizes of small viewport-percentage units are fixed and stable unless the viewport itself is resized.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-values-4/",
+        "anchor": "viewport-relative-lengths",
+        "quote": "The sizes of the small viewport-percentage units are fixed (and therefore stable) unless the viewport itself is resized."
+      }
+    },
+    {
+      "id": "dynamic-viewport-units/dynamic-viewport-definition",
+      "type": "normative",
+      "statement": "Dynamic viewport-percentage units (dv*) take dynamic consideration of whether expandable UA interfaces are currently present.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-values-4/",
+        "anchor": "viewport-relative-lengths",
+        "quote": "The dynamic viewport-percentage units (dv*) are defined with respect to the dynamic viewport size: the viewport sized with dynamic consideration of any UA interfaces that are dynamically expanded and retracted."
+      }
+    },
+    {
+      "id": "dynamic-viewport-units/dynamic-viewport-unstable-resizing",
+      "type": "normative",
+      "statement": "Sizes of dynamic viewport units are not stable while the viewport is unchanged and can trigger content resizing during page scrolling.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-values-4/",
+        "anchor": "viewport-relative-lengths",
+        "quote": "The sizes of the dynamic viewport-percentage units are not stable even while the viewport itself is unchanged. Using these units can cause content to resize e.g. while the user scrolls the page. Depending on usage, this can be disturbing to the user and/or costly in terms of performance."
+      }
+    },
+    {
+      "id": "dynamic-viewport-units/dynamic-viewport-ua-animation-discretion",
+      "type": "normative",
+      "statement": "UAs are not required to animate dynamic viewport units during UI expansion or retraction and may calculate them as fully expanded or retracted.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-values-4/",
+        "anchor": "viewport-relative-lengths",
+        "quote": "The UA is not required to animate the dynamic viewport-percentage units while expanding and retracting any relevant interfaces, and may instead calculate the units as if the relevant interface was fully expanded or retracted during the UI animation."
+      }
+    },
+    {
+      "id": "dynamic-viewport-units/scrolling-interface-changes-differentiate-large-and-small",
+      "type": "normative",
+      "statement": "Interface changes resulting from scrolling or frequent interactions must contribute to differences between large and small viewport sizes.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-values-4/",
+        "anchor": "viewport-relative-lengths",
+        "quote": "Changes in interface that happen as a result of scrolling or other frequent page interactions that would disturb the user if they resulted in substantial layout changes must be categorized as the latter (B)."
+      }
+    },
+    {
+      "id": "dynamic-viewport-units/overlay-interfaces-no-effect-on-viewport-units",
+      "type": "normative",
+      "statement": "Dynamically-shown interfaces that intentionally overlay content, such as typical on-screen keyboards, have no effect on viewport-percentage units.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-values-4/",
+        "anchor": "viewport-relative-lengths",
+        "quote": "Additionally, UAs may have some dynamically-shown interfaces that intentionally overlay content and do not cause any shifts in layout - and therefore have no effect on any of the viewport-percentage lengths. (Typically on-screen keyboards will fit into this category.)"
+      }
+    },
+    {
+      "id": "dynamic-viewport-units/root-unconditional-scrollbar-reduces-units",
+      "type": "normative",
+      "statement": "Unconditional scrollbars from root overflow or scrollbar-gutter reduce computed viewport-percentage lengths in that axis.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-values-4/",
+        "anchor": "viewport-relative-lengths",
+        "quote": "In all cases, if the value of overflow or scrollbar-gutter on the root element in either axis would cause scrollbars to appear (or space to be reserved for them) unconditionally (for example, overflow: scroll, but not overflow: auto), the computed values of the viewport-percentage lengths in that axis are reduced in accordance with the initial containing block."
+      }
+    },
+    {
+      "id": "dynamic-viewport-units/height-viewport-units-percentage-mapping",
+      "type": "normative",
+      "statement": "Units vh, svh, lvh, and dvh equal 1% of the large, small, large, and dynamic viewport size heights respectively.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-values-4/",
+        "anchor": "ref-for-dynamic-viewport-size",
+        "quote": "vh svh lvh dvh Equal to 1% of the height of the large viewport size, small viewport size, large viewport size, and dynamic viewport size, respectively."
+      }
+    },
+    {
+      "id": "dynamic-viewport-units/unrendered-inline-block-units-initial-writing-mode",
+      "type": "normative",
+      "statement": "When an element has no styling or is unrendered, *vi and *vb units determine their axis using the initial value of writing-mode.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-values-4/",
+        "anchor": "ref-for-dynamic-viewport-size",
+        "quote": "In situations where there is no element or it hasn't yet been styled (such as when evaluating media queries), the *vi and *vb units use the initial value of the writing-mode property to determine which axis they correspond to."
+      }
+    },
+    {
+      "id": "dynamic-viewport-units/support-dynamic-viewport-units",
+      "type": "support",
+      "statement": "`css.types.length.viewport_percentage_units_dynamic` is supported in Chrome 108, Chrome Android 108, Edge 108, Firefox 101, Firefox Android 101, Safari 15.4 and Safari iOS 15.4.",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "css.types.length.viewport_percentage_units_dynamic"
+      }
+    },
+    {
+      "id": "dynamic-viewport-units/support-small-viewport-units",
+      "type": "support",
+      "statement": "`css.types.length.viewport_percentage_units_small` is supported in Chrome 108, Chrome Android 108, Edge 108, Firefox 101, Firefox Android 101, Safari 15.4 and Safari iOS 15.4.",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "css.types.length.viewport_percentage_units_small"
+      }
+    },
+    {
+      "id": "dynamic-viewport-units/support-large-viewport-units",
+      "type": "support",
+      "statement": "`css.types.length.viewport_percentage_units_large` is supported in Chrome 108, Chrome Android 108, Edge 108, Firefox 101, Firefox Android 101, Safari 15.4 and Safari iOS 15.4.",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "css.types.length.viewport_percentage_units_large"
+      }
+    },
+    {
+      "id": "dynamic-viewport-units/desktop-svh-lvh-dvh-equivalence",
+      "type": "observable",
+      "statement": "In a desktop browser window without dynamic collapsible UI chrome, computed heights for 100svh, 100lvh, 100dvh, and 100vh evaluate identically.",
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "viewport-units-desktop-equivalence",
+        "expectKeys": [
+          "units-identical-on-desktop"
+        ]
+      }
+    },
+    {
+      "id": "dynamic-viewport-units/avoid-dvh-on-scrollable-containers-resizing",
+      "type": "derived",
+      "statement": "Applying 100dvh to content containers can cause layout recalculations and scrolling jitter because dv* units are not stable during scrolling.",
+      "proof": {
+        "kind": "derived",
+        "from": [
+          "dynamic-viewport-units/dynamic-viewport-unstable-resizing"
+        ],
+        "reasoning": "Because dv* units dynamically track UA interface expansion and retraction during scrolling, sizing scrollable content with dvh triggers repeated resizes during scroll gestures."
       }
     }
   ]

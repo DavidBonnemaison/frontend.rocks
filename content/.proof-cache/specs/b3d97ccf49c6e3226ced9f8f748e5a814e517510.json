@@ -1,0 +1,42 @@
+{
+  "family": "rfc",
+  "maturity": "rfc",
+  "schemaVersion": 2,
+  "sections": {
+    "authors-addresses": {
+      "blockKind": "enclosing-section",
+      "quotes": {
+        "1af8ba12ef7aa6d1c353979aeb94e8737da8acd3": {
+          "fragment": ":~:text=HTTP%2F2%20enables%20a%20more%20efficient,exchanges%20on%20the%20same%20connection.",
+          "fragmentUnique": true,
+          "quoteOriginal": "HTTP/2 enables a more efficient use of network resources and a reduced latency by introducing field compression and allowing multiple concurrent exchanges on the same connection.",
+          "recordedOn": "2027-01-02"
+        },
+        "aeb7150c4a5da324507081fb77ed6e5c830e5b2a": {
+          "fragment": ":~:text=the%20same%20connection.-,This%20document%20obsoletes%20RFCs%207540%20and%208740.",
+          "fragmentUnique": true,
+          "quoteOriginal": "This document obsoletes RFCs 7540 and 8740.",
+          "recordedOn": "2027-01-02"
+        }
+      },
+      "sectionSha256": "6f8014be64dade81952e2a0847195628404a96d1e4fafce9005b6f4243d39cbb",
+      "sectionTitle": "HTTP/2"
+    },
+    "name-http2-settings-header-field": {
+      "blockKind": "section",
+      "quotes": {
+        "10fb2cd70f3258f6971a6843948c794ae6069fc1": {
+          "fragment": ":~:text=This%20section%20marks%20the%20HTTP2%2DSettings,been%20removed%3A%20see%20Section%203.1.",
+          "fragmentUnique": true,
+          "quoteOriginal": "This section marks the HTTP2-Settings header field registered by Section 11.5 of [RFC7540] in the \"Hypertext Transfer Protocol (HTTP) Field Name Registry\" as obsolete. This capability has been removed: see Section 3.1.",
+          "recordedOn": "2027-01-02"
+        }
+      },
+      "sectionSha256": "b76e78809d0ff75a07f576dcf4ac12c434a9364e877997f2329367f259d09928",
+      "sectionTitle": "HTTP2-Settings Header Field Registration"
+    }
+  },
+  "specTitle": "RFC 9113",
+  "statusText": null,
+  "url": "https://www.rfc-editor.org/rfc/rfc9113.html"
+}

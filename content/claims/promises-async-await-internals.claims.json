@@ -2,14 +2,112 @@
   "pageId": "promises-async-await-internals",
   "claims": [
     {
-      "id": "promises-async-await-internals/spec-27-7-5-3-await-value-1",
+      "id": "promises-async-await-internals/async-function-support",
+      "type": "support",
+      "statement": "`javascript.statements.async_function` is supported in Chrome 55, Chrome Android 55, Edge 15, Firefox 52, Firefox Android 52, Safari 10.1 and Safari iOS 10.3.",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "javascript.statements.async_function"
+      }
+    },
+    {
+      "id": "promises-async-await-internals/await-operator-support",
+      "type": "support",
+      "statement": "`javascript.operators.await` is supported in Chrome 55, Chrome Android 55, Edge 14, Firefox 52, Firefox Android 52, Safari 10.1 and Safari iOS 10.3.",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "javascript.operators.await"
+      }
+    },
+    {
+      "id": "promises-async-await-internals/async-function-constructor-support",
+      "type": "support",
+      "statement": "`javascript.builtins.AsyncFunction` is supported in Chrome 55, Chrome Android 55, Edge 15, Firefox 52, Firefox Android 52, Safari 10.1 and Safari iOS 10.3.",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "javascript.builtins.AsyncFunction"
+      }
+    },
+    {
+      "id": "promises-async-await-internals/for-await-of-support",
+      "type": "support",
+      "statement": "`javascript.statements.for_await_of` is supported in Chrome 63, Chrome Android 63, Edge 79, Firefox 57, Firefox Android 57, Safari 12 and Safari iOS 12.",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "javascript.statements.for_await_of"
+      }
+    },
+    {
+      "id": "promises-async-await-internals/async-function-synchronous-initial-execution",
+      "type": "observable",
+      "statement": "An async function executes synchronously until its first await expression is reached.",
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "async-function-sync-until-await",
+        "expectKeys": [
+          "executes-sync-before-await",
+          "deferred-when-yield-early"
+        ]
+      }
+    },
+    {
+      "id": "promises-async-await-internals/await-yields-to-microtask-queue",
+      "type": "observable",
+      "statement": "Awaiting a resolved promise yields control and schedules the resumption as a microtask before macrotasks execute.",
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "await-microtask-order",
+        "expectKeys": [
+          "resumption-is-microtask"
+        ]
+      }
+    },
+    {
+      "id": "promises-async-await-internals/async-function-returns-new-promise-instance",
+      "type": "observable",
+      "statement": "Returning an existing promise from an async function returns a new distinct Promise reference rather than the original reference.",
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "async-function-returns-distinct-promise",
+        "expectKeys": [
+          "promise-reference-identity"
+        ]
+      }
+    },
+    {
+      "id": "promises-async-await-internals/sequential-await-waterfall-multiplies-turns",
+      "type": "observable",
+      "statement": "Evaluating independent promises in sequential await expressions suspends execution across multiple microtask turns.",
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "sequential-await-microtask-turns",
+        "expectKeys": [
+          "interleaved-microtasks"
+        ]
+      }
+    },
+    {
+      "id": "promises-async-await-internals/uncaught-rejection-triggers-error-reporting",
       "type": "normative",
-      "statement": "Perform PerformPromiseThen(promise, onFulfilled, onRejected) and suspend the running execution context.",
+      "statement": "The report an exception algorithm determines runtime script errors and fires an error event at the global object.",
       "proof": {
         "kind": "spec-quote",
-        "url": "https://tc39.es/ecma262/",
-        "anchor": "sec-await",
-        "quote": "Perform PerformPromiseThen(promise, onFulfilled, onRejected) and suspend the running execution context."
+        "url": "https://html.spec.whatwg.org/multipage/webappapis.html",
+        "anchor": "errorevent",
+        "quote": "If global implements EventTarget, then set notHandled to the result of firing an event named error at global, using ErrorEvent, with the cancelable attribute initialized to true, and additional attributes initialized according to errorInfo."
+      }
+    },
+    {
+      "id": "promises-async-await-internals/microtask-loop-starvation-derived-from-checkpoint",
+      "type": "derived",
+      "statement": "Recursively scheduling async continuations or microtasks can starve macrotasks because microtask checkpoints drain all pending microtasks before proceeding.",
+      "proof": {
+        "kind": "derived",
+        "from": [
+          "async-determinism-fake-timers/microtask-checkpoint-drains-queue",
+          "async-determinism-fake-timers/event-loop-runs-task-then-microtask-checkpoint"
+        ],
+        "reasoning": "Since a microtask checkpoint loops until the microtask queue is empty before the event loop advances to the next task, recursively chained promise microtasks monopolize execution."
       }
     }
   ]

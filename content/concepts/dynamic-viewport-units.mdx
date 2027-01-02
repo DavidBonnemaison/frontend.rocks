@@ -1,62 +1,60 @@
 ---
 id: dynamic-viewport-units
-title: "Dynamic Viewport Units (dvh, svh, lvh)"
+title: "Dynamic Viewport Units (svh, lvh, dvh)"
 domain: css-layout
-summary_tldr: "svh, lvh, and dvh disambiguate mobile browser toolbars so full-screen layouts never clip behind the address bar."
+summary_tldr: "CSS Values 4 splits viewport-percentage lengths into small (sv*), large (lv*), and dynamic (dv*) variants to account for collapsible browser toolbars."
 relations:
-  - target_id: render-tree-layout
-    type: requires
-    note: "Viewport units resolve during Layout against the small, large, or dynamic viewport box."
-  - target_id: css-scroll-snap
+  - target_id: css-custom-properties-cascade
     type: contrasts_with
-    note: "Dynamic viewport units resize container bounds on toolbar transitions, whereas CSS Scroll Snap locks scrollport alignment."
+    note: "Native svh/lvh/dvh replace fragile --vh JavaScript resize custom-property hacks."
 sources:
   - "https://drafts.csswg.org/css-values-4/#viewport-relative-lengths"
-  - "https://developer.mozilla.org/en-US/docs/Web/CSS/length#relative_length_units_based_on_viewport"
-last_verified_at: "2026-11-15"
-proof_status: unverified
+  - "https://developer.mozilla.org/en-US/docs/Web/CSS/length"
+last_verified_at: "2027-01-02"
+proof_status: proven
 keywords:
-  - "dvh"
+  - "viewport"
   - "svh"
   - "lvh"
-  - "100vh mobile bug"
-  - "viewport units"
-web_feature_id: viewport-unit-variants
+  - "dvh"
 ---
 
 ## TL;DR
 
-On mobile browsers, `100vh` equals the *largest* possible viewport (with the address bar hidden), pushing bottom buttons off-screen on load. `svh` locks to the small viewport (toolbars visible), `lvh` to the large viewport, and `dvh` resizes dynamically as toolbars collapse.
+<C id="dynamic-viewport-units/small-viewport-definition">Small viewport-percentage units (`sv*`) are sized assuming any dynamically expanded and retracted UA interfaces are expanded.</C> <C id="dynamic-viewport-units/large-viewport-definition">Large viewport-percentage units (`lv*`) and default units (`v*`) are sized assuming dynamically expanded and retracted UA interfaces are retracted.</C> <C id="dynamic-viewport-units/dynamic-viewport-definition">Dynamic viewport-percentage units (`dv*`) take dynamic consideration of whether expandable UA interfaces are currently present.</C>
+
+<Support feature="css.types.length.viewport_percentage_units_dynamic" variant="sentence" /> <Support feature="css.types.length.viewport_percentage_units_small" variant="sentence" /> <Support feature="css.types.length.viewport_percentage_units_large" variant="sentence" />
 
 ## Interactive Lab
 
-Compare `100vh` clipping against `100svh` and `100dvh` in `PatternComparatorLab`.
+<Experiment id="viewport-units-desktop-equivalence" />
 
 ## Under the Hood
 
-Mobile browsers have a telescoping frame: the address bar and bottom tab bar slide in and out during scroll, changing the visible height without changing device dimensions.
+1. **Initial Containing Block & Mapping**: <C id="dynamic-viewport-units/viewport-percentage-relative-to-icb">Viewport-percentage lengths are relative to the initial containing block based on the viewport or page area, scaling when it changes.</C> <C id="dynamic-viewport-units/height-viewport-units-percentage-mapping">Units `vh`, `svh`, `lvh`, and `dvh` equal 1% of the large, small, large, and dynamic viewport size heights respectively.</C> <C id="dynamic-viewport-units/desktop-svh-lvh-dvh-equivalence">In a desktop browser window without dynamic collapsible UI chrome, computed heights for `100svh`, `100lvh`, `100dvh`, and `100vh` evaluate identically.</C>
+2. **Stability & Resizing**: <C id="dynamic-viewport-units/large-viewport-sizes-fixed">The sizes of large viewport-percentage units are fixed and stable unless the viewport itself is resized.</C> <C id="dynamic-viewport-units/small-viewport-sizes-fixed">The sizes of small viewport-percentage units are fixed and stable unless the viewport itself is resized.</C> <C id="dynamic-viewport-units/dynamic-viewport-unstable-resizing">Sizes of dynamic viewport units are not stable while the viewport is unchanged and can trigger content resizing during page scrolling.</C> <C id="dynamic-viewport-units/dynamic-viewport-ua-animation-discretion">UAs are not required to animate dynamic viewport units during UI expansion or retraction and may calculate them as fully expanded or retracted.</C> <C id="dynamic-viewport-units/avoid-dvh-on-scrollable-containers-resizing">Applying `100dvh` to content containers can cause layout recalculations and scrolling jitter because `dv*` units are not stable during scrolling.</C>
+3. **Interfaces, Scrollbars & Axes**: <C id="dynamic-viewport-units/scrolling-interface-changes-differentiate-large-and-small">Interface changes resulting from scrolling or frequent interactions must contribute to differences between large and small viewport sizes.</C> <C id="dynamic-viewport-units/overlay-interfaces-no-effect-on-viewport-units">Dynamically-shown interfaces that intentionally overlay content, such as typical on-screen keyboards, have no effect on viewport-percentage units.</C> <C id="dynamic-viewport-units/root-unconditional-scrollbar-reduces-units">Unconditional scrollbars from root `overflow` or `scrollbar-gutter` reduce computed viewport-percentage lengths in that axis.</C> <C id="dynamic-viewport-units/unrendered-inline-block-units-initial-writing-mode">When an element has no styling or is unrendered, `*vi` and `*vb` units determine their axis using the initial value of `writing-mode`.</C>
 
-1. **`svh` (Small)**: Assumes all browser toolbars are expanded. Zero layout shifts during scroll.
-2. **`lvh` (Large)**: Assumes all toolbars are retracted, identical to legacy `vh`.
-3. **`dvh` (Dynamic)**: Tracks the live toolbar state during [Render Tree & Layout](/concepts/render-tree-layout), resizing the element whenever toolbars animate.
+<SpecQuote claim="dynamic-viewport-units/dynamic-viewport-unstable-resizing" />
 
 ```css
-.app-viewport {
-  /* Fallback for ancient engines, then Small Viewport */
-  min-height: 100vh;
+.app-shell {
   min-height: 100svh;
 }
 ```
 
-Pair `min-height: 100dvh` with [CSS Scroll Snap](/concepts/css-scroll-snap) or fixed app shells carefully to avoid mid-scroll jumps.
-
 ## Problem Genealogy
 
-- **2015–2021**: Developers hacked `window.innerHeight * 0.01` into a `--vh` CSS variable on `resize`, causing initial load flashes.
-- **2022+**: CSS Values Level 4 introduced `sv*`, `lv*`, and `dv*` units across all major browsers.
+<C id="dynamic-viewport-units/dynamic-viewport-definition">Dynamic viewport units adapt continuously to expandable browser interfaces that previously forced JavaScript resize workarounds.</C>
 
 ## Production Pitfalls
 
-- **Using `100dvh` everywhere**: Applying `height: 100dvh` to long-scrolling landing page sections triggers [Layout](/concepts/render-tree-layout) reflows while the user's thumb drags the page.
-- **`height` instead of `min-height`**: Hardcoding `height: 100svh` clips overflowing content on landscape phones; always prefer `min-height`.
-- **When not to use `dvh`**: Avoid `dvh` on scrollable marketing sections or elements holding heavy text; use `svh` so line wraps never jump mid-scroll.
+<Advice>
+Prefer `svh` for stable initial heroes and shells, reserve `dvh` for full-screen overlays where constant height matching matters, and avoid unnecessary layout churn during scroll.
+</Advice>
+
+### When not to use
+
+<Advice>
+Avoid applying `dvh` to long scrollable sections where continuous resizing can disturb reading position.
+</Advice>
