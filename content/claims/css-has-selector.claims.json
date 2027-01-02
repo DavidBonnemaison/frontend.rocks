@@ -2,14 +2,107 @@
   "pageId": "css-has-selector",
   "claims": [
     {
-      "id": "css-has-selector/spec-4-2-the-relational-pseudo-class-has-1",
+      "id": "css-has-selector/has-definition-and-matching",
       "type": "normative",
-      "statement": "The relational pseudo-class :has() takes a relative selector list as an argument and matches if any of the relative selectors match at least one element when anchored against the subject.",
+      "statement": ":has() is a functional pseudo-class taking a relative selector list that matches an element if any relative selector matches when anchored to it.",
       "proof": {
         "kind": "spec-quote",
         "url": "https://drafts.csswg.org/selectors-4/",
         "anchor": "relational",
-        "quote": "The relational pseudo-class :has() takes a relative selector list as an argument and matches if any of the relative selectors match at least one element when anchored against the subject."
+        "quote": "The relational pseudo-class, :has(), is a functional pseudo-class taking a <relative-selector-list> as an argument. It represents an element if any of the relative selectors would match at least one element when anchored against this element."
+      }
+    },
+    {
+      "id": "css-has-selector/has-nesting-prohibition",
+      "type": "normative",
+      "statement": "The :has() pseudo-class cannot be nested within another :has() pseudo-class.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/selectors-4/",
+        "anchor": "relational",
+        "quote": "The :has() pseudo-class cannot be nested; :has() is not valid within :has()."
+      }
+    },
+    {
+      "id": "css-has-selector/has-pseudo-elements-restriction",
+      "type": "normative",
+      "statement": "Pseudo-elements are invalid inside :has() unless explicitly defined as a :has-allowed pseudo-element.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/selectors-4/",
+        "anchor": "relational",
+        "quote": "Also, unless explicitly defined as a :has-allowed pseudo-element, pseudo-elements are not valid selectors within :has()."
+      }
+    },
+    {
+      "id": "css-has-selector/has-browser-support",
+      "type": "support",
+      "statement": ":has() is Baseline Widely available (since 2026-06-19).",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "css.selectors.has",
+        "webFeatureId": "has"
+      }
+    },
+    {
+      "id": "css-has-selector/parent-state-toggle-experiment",
+      "type": "observable",
+      "statement": "Styling a parent element conditionally based on descendant form control state responds immediately upon state change.",
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "has-pseudo-class-descendant-checked",
+        "expectKeys": [
+          "has-checked-active",
+          "has-checked-inactive"
+        ]
+      }
+    },
+    {
+      "id": "css-has-selector/dynamic-invalidation-on-descendant-insertion",
+      "type": "observable",
+      "statement": "Adding or removing a matching descendant dynamically triggers style recalculation and updates the parent selector match.",
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "has-pseudo-dynamic-invalidation",
+        "expectKeys": [
+          "parent-has-updates-on-mutation"
+        ]
+      }
+    },
+    {
+      "id": "css-has-selector/nested-has-invalid-selector-experiment",
+      "type": "observable",
+      "statement": "CSS rules containing nested :has() selectors are treated as invalid and do not apply styles.",
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "nested-has-selector-invalidation",
+        "expectKeys": [
+          "nested-has-invalid-treatment"
+        ]
+      }
+    },
+    {
+      "id": "css-has-selector/pseudo-element-inside-has-experiment",
+      "type": "observable",
+      "statement": "Using standard pseudo-elements like ::before or ::after within :has() causes the selector to fail.",
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "has-pseudo-element-invalidity",
+        "expectKeys": [
+          "has-pseudo-element-fails"
+        ]
+      }
+    },
+    {
+      "id": "css-has-selector/parent-selector-js-elimination",
+      "type": "derived",
+      "statement": "CSS can style ancestors based on descendant elements without requiring JavaScript to toggle class names on ancestor nodes.",
+      "proof": {
+        "kind": "derived",
+        "from": [
+          "css-has-selector/has-definition-and-matching"
+        ],
+        "reasoning": "Because :has() represents an element if any relative selector anchored to it matches, matching against child or descendant elements allows ancestral style application natively in CSS."
       }
     }
   ]

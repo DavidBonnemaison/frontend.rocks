@@ -2,14 +2,144 @@
   "pageId": "css-logical-properties",
   "claims": [
     {
-      "id": "css-logical-properties/spec-2-flow-relative-values-and-properties-1",
+      "id": "css-logical-properties/paired-properties-share-computed-value",
       "type": "normative",
-      "statement": "Flow-relative properties resolve to physical properties during computed-value resolution based on the element’s writing-mode and direction.",
+      "statement": "Within each logical property group, corresponding flow-relative and physical properties are paired using the computed writing mode and share a computed value determined by the cascade.",
       "proof": {
         "kind": "spec-quote",
         "url": "https://drafts.csswg.org/css-logical-1/",
-        "anchor": "__unanchored__",
-        "quote": "Flow-relative properties resolve to physical properties during computed-value resolution based on the element’s writing-mode and direction."
+        "anchor": "box",
+        "quote": "Within each logical property group, corresponding flow-relative and physical properties are paired using the element's own computed writing mode. Although the specified value of each property remains distinct, paired properties share a computed value. This shared value is determined by cascading the declarations of both properties together as one; in other words, the computed value of both properties in the pair is derived from the specified value of the property declared with higher priority in the CSS cascade."
+      }
+    },
+    {
+      "id": "css-logical-properties/computed-style-returns-same-value-for-pair",
+      "type": "normative",
+      "statement": "APIs returning computed values, such as getComputedStyle(), must return the same value for both properties in a paired physical and flow-relative group.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-logical-1/",
+        "anchor": "box",
+        "quote": "APIs that return computed values (such as getComputedStyle()) must return the same value for each individual property in such a pair."
+      }
+    },
+    {
+      "id": "css-logical-properties/inheritance-tracks-logical-not-physical-property",
+      "type": "normative",
+      "statement": "Inheritance of flow-relative properties occurs from the corresponding flow-relative property on the parent rather than matching the parent's resolved physical side.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-logical-1/",
+        "anchor": "box",
+        "quote": "Inheritance of each property is from its corresponding property on the parent. For example, although the inline-start margin of anrtl box is its right margin, margin-inline-start on this box will inherit the margin-inline-start of an ltr parent even though that happens to be the parent's left margin."
+      }
+    },
+    {
+      "id": "css-logical-properties/all-shorthand-sets-physical-longhands-last",
+      "type": "normative",
+      "statement": "Shorthand properties encompassing both logical and physical longhands, such as the all property, set physical longhands last.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-logical-1/",
+        "anchor": "box",
+        "quote": "Unless otherwise specified, shorthand properties that encompass both logical and physical longhands (such as the all shorthand) set their physical longhands last. For example, all: inherit will set all of the margin properties to inherit, but since the physical longhands are set last, the child's margins will inherit from their physical counterparts in the parent."
+      }
+    },
+    {
+      "id": "css-logical-properties/block-size-inline-size-dimension-mapping",
+      "type": "normative",
+      "statement": "The block-size and inline-size properties correspond to height and width according to the element's writing-mode.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-logical-1/",
+        "anchor": "dimension-properties",
+        "quote": "These properties correspond to the height and width properties. The mapping depends on the element's writing-mode."
+      }
+    },
+    {
+      "id": "css-logical-properties/min-max-block-inline-size-mapping",
+      "type": "normative",
+      "statement": "The min-block-size, min-inline-size, max-block-size, and max-inline-size properties map to min-height, min-width, max-height, and max-width based on writing-mode.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-logical-1/",
+        "anchor": "dimension-properties",
+        "quote": "These properties correspond to the min-height and min-width properties. The mapping depends on the element's writing-mode."
+      }
+    },
+    {
+      "id": "css-logical-properties/shorthand-four-value-logical-syntax-order",
+      "type": "normative",
+      "statement": "When the logical keyword precedes a four-value directional shorthand, values map to block-start, inline-start, block-end, and inline-end in order.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-logical-1/",
+        "anchor": "example-b38a810c",
+        "quote": "If four values are set, they apply to the block-start, inline-start, block-end, and inline-end sides in that order."
+      }
+    },
+    {
+      "id": "css-logical-properties/shorthand-two-value-logical-syntax-order",
+      "type": "normative",
+      "statement": "When the logical keyword is present with two values, the first sets block-start and block-end, while the second sets inline-start and inline-end.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-logical-1/",
+        "anchor": "example-b38a810c",
+        "quote": "If two values are set, the first is for block-start and block-end, the second is for inline-start and inline-end."
+      }
+    },
+    {
+      "id": "css-logical-properties/support-block-size",
+      "type": "support",
+      "statement": "Logical properties is Baseline Widely available (since 2024-03-20).",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "css.properties.block-size",
+        "webFeatureId": "logical-properties"
+      }
+    },
+    {
+      "id": "css-logical-properties/support-border-block",
+      "type": "support",
+      "statement": "`css.properties.border-block` is supported in Chrome 87, Chrome Android 87, Edge 87, Firefox 66, Firefox Android 66, Safari 14.1 and Safari iOS 14.5.",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "css.properties.border-block"
+      }
+    },
+    {
+      "id": "css-logical-properties/support-border-block-end",
+      "type": "support",
+      "statement": "`css.properties.border-block-end` is supported in Chrome 69, Chrome Android 69, Edge 79, Firefox 41, Firefox Android 41, Safari 12.1 and Safari iOS 12.2.",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "css.properties.border-block-end"
+      }
+    },
+    {
+      "id": "css-logical-properties/margin-inline-start-physical-resolution-experiment",
+      "type": "observable",
+      "statement": "A container with margin-inline-start resolves to physical margin-right or margin-left depending on the computed writing-mode and direction attributes.",
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "margin-inline-start-direction-mapping",
+        "expectKeys": [
+          "resolves-to-direction-dependent-margins"
+        ]
+      }
+    },
+    {
+      "id": "css-logical-properties/all-inherit-overwrites-logical-margins-derived",
+      "type": "derived",
+      "statement": "Applying all: inherit forces child margins to inherit from the parent's physical sides rather than logical counterparts because physical longhands are applied last.",
+      "proof": {
+        "kind": "derived",
+        "from": [
+          "css-logical-properties/all-shorthand-sets-physical-longhands-last",
+          "css-logical-properties/inheritance-tracks-logical-not-physical-property"
+        ],
+        "reasoning": "Since logical longhands inherit flow-relative values but shorthand properties set physical longhands last, all: inherit overwrites the logical margin inheritance with physical margin values."
       }
     }
   ]

@@ -13,8 +13,8 @@ relations:
 sources:
   - "https://drafts.csswg.org/css-logical-1/"
   - "https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_logical_properties_and_values"
-last_verified_at: "2026-11-15"
-proof_status: unverified
+last_verified_at: "2027-01-02"
+proof_status: proven
 keywords:
   - "logical properties"
   - "margin-inline"
@@ -27,37 +27,42 @@ web_feature_id: logical-properties
 
 ## TL;DR
 
-CSS Logical Properties replace physical `top/right/bottom/left` with flow-relative `block-start/inline-end/block-end/inline-start`. The style engine resolves them to physical sides based on `dir="rtl"` and `writing-mode`, eliminating duplicate RTL stylesheets.
+<C id="css-logical-properties/block-size-inline-size-dimension-mapping">The `block-size` and `inline-size` properties correspond to `height` and `width` according to the element's `writing-mode`.</C> <C id="css-logical-properties/margin-inline-start-physical-resolution-experiment">A container with `margin-inline-start` resolves to physical `margin-right` or `margin-left` depending on the computed `writing-mode` and `direction` attributes.</C>
+
+<Support webFeature="logical-properties" variant="sentence" /> <Support feature="css.properties.border-block" variant="sentence" /> <Support feature="css.properties.border-block-end" variant="sentence" />
 
 ## Interactive Lab
 
-Compare physical `border-left` against `border-inline-start` under `dir="rtl"` in `PatternComparatorLab`.
+<Experiment id="margin-inline-start-direction-mapping" />
 
 ## Under the Hood
 
-Physical directions assume every reader scans left-to-right from top-to-bottom; logical properties orient themselves to the text stream's inline and block axes during [Render Tree & Layout](/concepts/render-tree-layout).
+1. **Pairing & Computed Values**: <C id="css-logical-properties/paired-properties-share-computed-value">Within each logical property group, corresponding flow-relative and physical properties are paired using the computed writing mode and share a computed value determined by the cascade.</C> <C id="css-logical-properties/computed-style-returns-same-value-for-pair">APIs returning computed values, such as `getComputedStyle()`, must return the same value for both properties in a paired physical and flow-relative group.</C> <C id="css-logical-properties/inheritance-tracks-logical-not-physical-property">Inheritance of flow-relative properties occurs from the corresponding flow-relative property on the parent rather than matching the parent's resolved physical side.</C>
+2. **Sizing & Shorthand Order**: <C id="css-logical-properties/min-max-block-inline-size-mapping">The `min-block-size`, `min-inline-size`, `max-block-size`, and `max-inline-size` properties map to `min-height`, `min-width`, `max-height`, and `max-width` based on `writing-mode`.</C> <C id="css-logical-properties/shorthand-four-value-logical-syntax-order">When the `logical` keyword precedes a four-value directional shorthand, values map to `block-start`, `inline-start`, `block-end`, and `inline-end` in order.</C> <C id="css-logical-properties/shorthand-two-value-logical-syntax-order">When the `logical` keyword is present with two values, the first sets `block-start` and `block-end`, while the second sets `inline-start` and `inline-end`.</C>
+3. **Shorthand Interaction**: <C id="css-logical-properties/all-shorthand-sets-physical-longhands-last">Shorthand properties encompassing both logical and physical longhands, such as the `all` property, set physical longhands last.</C> <C id="css-logical-properties/all-inherit-overwrites-logical-margins-derived">Applying `all: inherit` forces child margins to inherit from the parent's physical sides rather than logical counterparts because physical longhands are applied last.</C>
 
-1. **Axis Mapping**: In horizontal `ltr`, `inline-start` maps to `left` and `block-start` maps to `top`. Flipping `dir="rtl"` remaps `inline-start` to `right` automatically.
-2. **Shorthands**: `margin-inline: 1rem` sets both start and end; `inset: 0` sets all four `top/right/bottom/left` offsets at once.
-3. **Radius & Overflow**: `border-start-start-radius` and `inline-size`/`block-size` complete the model alongside [Block Formatting Context](/concepts/block-formatting-context) layout.
+<SpecQuote claim="css-logical-properties/paired-properties-share-computed-value" />
 
 ```css
-.drawer {
-  position: fixed;
-  inset-block: 0;
-  inset-inline-end: 0;
-  inline-size: min(360px, 90vw);
-  border-inline-start: 1px solid #27272a;
+.card {
+  inline-size: min(100%, 40rem);
+  padding-block: 1rem;
+  padding-inline: 1.5rem;
 }
 ```
 
 ## Problem Genealogy
 
-- **2005–2018**: Internationalized apps ran PostCSS RTLCSS build plugins or maintained brittle `[dir="rtl"]` override sheets.
-- **2020+**: CSS Logical Properties Level 1 achieved universal support, making single-bundle LTR/RTL/CJK layouts native.
+<C id="css-logical-properties/computed-style-returns-same-value-for-pair">Flow-relative and physical properties share a single computed value resolved from the winning declaration in the cascade.</C>
 
 ## Production Pitfalls
 
-- **Mixing physical and logical**: Writing `margin-inline: 0` above `margin-left: 1rem` maps to the same underlying box-model slot, causing confusing cascade overrides.
-- **Logical `overflow-x` gotcha**: `overflow-inline` is newer than `margin-inline`; verify support before replacing `overflow-x` if targeting older browsers.
-- **When not to use logical properties**: Do not use logical directions for inherently physical geometry (like a compass rose or video scrubber bar that always runs left-to-right).
+<Advice>
+Prefer `margin-inline`, `padding-block`, and `inset-inline` over physical sides in bidirectional layouts, avoid mixing `all: inherit` with logical margin rules, and review [Block Formatting Context](/concepts/block-formatting-context) and [Render Tree & Layout](/concepts/render-tree-layout).
+</Advice>
+
+### When not to use
+
+<Advice>
+Keep physical sides (`top`, `left`, `right`, `bottom`) for viewport-locked edges or asymmetric geometry that must never flip in RTL writing modes.
+</Advice>

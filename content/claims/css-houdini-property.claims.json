@@ -2,14 +2,116 @@
   "pageId": "css-houdini-property",
   "claims": [
     {
-      "id": "css-houdini-property/spec-2-registering-custom-properties-1",
+      "id": "css-houdini-property/css-property-rule-interface-definition",
       "type": "normative",
-      "statement": "Registering a custom property with a syntax other than * enables the user agent to type-check values and interpolate them in animations and transitions.",
+      "statement": "The CSSPropertyRule interface exposes name, syntax, inherits, and initialValue as readonly attributes representing an @property rule.",
       "proof": {
         "kind": "spec-quote",
         "url": "https://drafts.css-houdini.org/css-properties-values-api/",
-        "anchor": "__unanchored__",
-        "quote": "Registering a custom property with a syntax other than * enables the user agent to type-check values and interpolate them in animations and transitions."
+        "anchor": "dom-csspropertyrule-inherits",
+        "quote": "The CSSPropertyRule interface represents an @property rule. [Exposed=Window] interface CSSPropertyRule : CSSRule { readonly attribute CSSOMString name; readonly attribute CSSOMString syntax; readonly attribute boolean inherits; readonly attribute CSSOMString? initialValue; };"
+      }
+    },
+    {
+      "id": "css-houdini-property/css-property-rule-name-descriptor",
+      "type": "normative",
+      "statement": "The name attribute of CSSPropertyRule reflects the custom property name associated with the @property rule.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.css-houdini.org/css-properties-values-api/",
+        "anchor": "dom-csspropertyrule-inherits",
+        "quote": "name, of type CSSOMString, readonly The custom property name associated with the @property rule."
+      }
+    },
+    {
+      "id": "css-houdini-property/css-property-rule-syntax-descriptor",
+      "type": "normative",
+      "statement": "The syntax attribute on CSSPropertyRule reflects the syntax string exactly as specified in the @property declaration.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.css-houdini.org/css-properties-values-api/",
+        "anchor": "dom-csspropertyrule-inherits",
+        "quote": "syntax, of type CSSOMString, readonly The syntax associated with the @property, exactly as specified."
+      }
+    },
+    {
+      "id": "css-houdini-property/css-property-rule-inherits-descriptor",
+      "type": "normative",
+      "statement": "The inherits attribute on CSSPropertyRule reflects the boolean inherits descriptor associated with the @property rule.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.css-houdini.org/css-properties-values-api/",
+        "anchor": "dom-csspropertyrule-inherits",
+        "quote": "inherits, of type boolean, readonly The inherits descriptor associated with the @property rule."
+      }
+    },
+    {
+      "id": "css-houdini-property/css-property-rule-initialvalue-descriptor",
+      "type": "normative",
+      "statement": "The initialValue attribute of CSSPropertyRule is nullable and reflects the initial value associated with the @property rule.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.css-houdini.org/css-properties-values-api/",
+        "anchor": "dom-csspropertyrule-inherits",
+        "quote": "initialValue, of type CSSOMString, readonly, nullable The initial value associated with the @property rule, which may not be present."
+      }
+    },
+    {
+      "id": "css-houdini-property/css-property-rule-serialization-format",
+      "type": "normative",
+      "statement": "Serializing a CSSPropertyRule generates an @property block containing serialized name, syntax, inherits, and optional initial-value.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.css-houdini.org/css-properties-values-api/",
+        "anchor": "dom-csspropertyrule-inherits",
+        "quote": "To serialize a CSSPropertyRule, return the concatenation of the following: The string \"@property\" followed by a single SPACE (U+0020). The result of performing serialize an identifier on the rule's name, followed by a single SPACE (U+0020). The string \"{ \", i.e., a single LEFT CURLY BRACKET (U+007B), followed by a SPACE (U+0020). The string \"syntax:\", followed by a single SPACE (U+0020). The result of performing serialize a string on the rule's syntax, followed by a single SEMICOLON (U+003B), followed by a SPACE (U+0020)."
+      }
+    },
+    {
+      "id": "css-houdini-property/support-registered-custom-properties",
+      "type": "support",
+      "statement": "Registered custom properties is Baseline Newly available (since 2024-07-09).",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "css.at-rules.property",
+        "webFeatureId": "registered-custom-properties"
+      }
+    },
+    {
+      "id": "css-houdini-property/custom-property-interpolation-transition",
+      "type": "observable",
+      "statement": "Registering a custom property with @property allows CSS transitions to interpolate computed values across animation frames.",
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "at-property-custom-property-transition",
+        "expectKeys": [
+          "transition-interpolates"
+        ]
+      }
+    },
+    {
+      "id": "css-houdini-property/property-inheritance-control",
+      "type": "observable",
+      "statement": "Setting inherits to false in an @property registration prevents custom property values on parent elements from cascading to child elements.",
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "at-property-inherits-false",
+        "expectKeys": [
+          "property-cascade-blocked"
+        ]
+      }
+    },
+    {
+      "id": "css-houdini-property/non-universal-syntax-requires-initial-value",
+      "type": "derived",
+      "statement": "An @property rule with an explicit typed syntax relies on initialValue being defined on CSSPropertyRule for valid property fallback.",
+      "proof": {
+        "kind": "derived",
+        "from": [
+          "css-houdini-property/css-property-rule-interface-definition",
+          "css-houdini-property/css-property-rule-initialvalue-descriptor"
+        ],
+        "reasoning": "Since CSSPropertyRule exposes initialValue as a nullable attribute reflecting the @property rule's initial-value, omissions for typed syntax leave the property without a defined fallback."
       }
     }
   ]

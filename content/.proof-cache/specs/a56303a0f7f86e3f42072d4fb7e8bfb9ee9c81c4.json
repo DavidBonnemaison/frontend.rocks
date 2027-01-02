@@ -3,6 +3,31 @@
   "maturity": "editors-draft",
   "schemaVersion": 2,
   "sections": {
+    "relational": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "450d63d3718abce22eed8a08ea620482e7ad990b": {
+          "fragment": ":~:text=The%20%3Ahas()%20pseudo%2Dclass%20cannot%20be,is%20not%20valid%20within%20%3Ahas().",
+          "fragmentUnique": true,
+          "quoteOriginal": "The :has() pseudo-class cannot be nested; :has() is not valid within :has().",
+          "recordedOn": "2027-01-02"
+        },
+        "59f9eeb0bb2cbdcedc051934f8dedaeb63dc9adf": {
+          "fragment": ":~:text=The%20relational%20pseudo%2Dclass%2C%20%3Ahas()%2C%20is,when%20anchored%20against%20this%20element.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The relational pseudo-class, :has(), is a functional pseudo-class taking a <relative-selector-list> as an argument. It represents an element if any of the relative selectors would match at least one element when anchored against this element.",
+          "recordedOn": "2027-01-02"
+        },
+        "c79851fbb92ba64017fd8d18505128ad440cb6ca": {
+          "fragment": ":~:text=Also%2C%20unless%20explicitly%20defined%20as,not%20valid%20selectors%20within%20%3Ahas().",
+          "fragmentUnique": true,
+          "quoteOriginal": "Also, unless explicitly defined as a :has-allowed pseudo-element, pseudo-elements are not valid selectors within :has().",
+          "recordedOn": "2027-01-02"
+        }
+      },
+      "sectionSha256": "7ce99adc0c6bf07af331f2d3ad7e7e86322ab6a4c0ba8ebad79689a35bf7f42d",
+      "sectionTitle": "The Relational Pseudo-class: :has()"
+    },
     "specificity-rules": {
       "blockKind": "heading-section",
       "quotes": {

@@ -13,8 +13,8 @@ relations:
 sources:
   - "https://drafts.css-houdini.org/css-properties-values-api/"
   - "https://developer.mozilla.org/en-US/docs/Web/CSS/@property"
-last_verified_at: "2026-11-15"
-proof_status: unverified
+last_verified_at: "2027-01-02"
+proof_status: proven
 keywords:
   - "@property"
   - "Houdini"
@@ -26,40 +26,43 @@ web_feature_id: registered-custom-properties
 
 ## TL;DR
 
-Standard CSS custom properties are untyped token streams, the engine cannot interpolate them. `@property` registers a variable's `syntax`, `inherits` flag, and `initial-value`, enabling smooth transitions on gradients, angles, and numbers while curbing unnecessary inheritance work.
+<C id="css-houdini-property/css-property-rule-interface-definition">The `CSSPropertyRule` interface exposes `name`, `syntax`, `inherits`, and `initialValue` as readonly attributes representing an `@property` rule.</C> <C id="css-houdini-property/custom-property-interpolation-transition">Registering a custom property with `@property` allows CSS transitions to interpolate computed values across animation frames.</C>
+
+<Support webFeature="registered-custom-properties" variant="sentence" />
 
 ## Interactive Lab
 
-Compare an untyped `--angle` snapping abruptly against a typed `@property` transition in `PatternComparatorLab`.
+<Experiment id="at-property-custom-property-transition" />
+
+<Experiment id="at-property-inherits-false" />
 
 ## Under the Hood
 
-Without `@property`, `--angle: 45deg` is just a sticky note with characters scribbled on it; `@property` turns it into a typed dial the [Browser Rendering Pipeline](/concepts/browser-rendering-pipeline) can turn smoothly.
+1. **CSSOM Descriptors**: <C id="css-houdini-property/css-property-rule-name-descriptor">The `name` attribute of `CSSPropertyRule` reflects the custom property name associated with the `@property` rule.</C> <C id="css-houdini-property/css-property-rule-syntax-descriptor">The `syntax` attribute on `CSSPropertyRule` reflects the syntax string exactly as specified in the `@property` declaration.</C> <C id="css-houdini-property/css-property-rule-inherits-descriptor">The `inherits` attribute on `CSSPropertyRule` reflects the boolean `inherits` descriptor associated with the `@property` rule.</C> <C id="css-houdini-property/css-property-rule-initialvalue-descriptor">The `initialValue` attribute of `CSSPropertyRule` is nullable and reflects the initial value associated with the `@property` rule.</C> <C id="css-houdini-property/css-property-rule-serialization-format">Serializing a `CSSPropertyRule` generates an `@property` block containing serialized `name`, `syntax`, `inherits`, and optional `initial-value`.</C>
+2. **Inheritance Control**: <C id="css-houdini-property/property-inheritance-control">Setting `inherits` to `false` in an `@property` registration prevents custom property values on parent elements from cascading to child elements.</C> <C id="css-houdini-property/non-universal-syntax-requires-initial-value">An `@property` rule with an explicit typed syntax relies on `initialValue` being defined on `CSSPropertyRule` for valid property fallback.</C>
 
-1. **Type Validation**: Invalid assignments (like `--angle: red`) are rejected at parse time and fall back to `initial-value`.
-2. **Interpolation**: Knowing the type (`<color>`, `<length>`, `<angle>`, `<number>`) lets transitions and `@keyframes` compute intermediate values.
-3. **Inheritance Opt-Out**: Setting `inherits: false` stops style recalculations from propagating down large subtrees.
+<SpecQuote claim="css-houdini-property/css-property-rule-interface-definition" />
 
 ```css
-@property --glow-alpha {
-  syntax: '<number>';
+@property --accent {
+  syntax: '<color>';
   inherits: false;
-  initial-value: 0.2;
+  initial-value: #2563eb;
 }
-.card {
-  box-shadow: 0 0 24px rgb(59 130 246 / var(--glow-alpha));
-  transition: --glow-alpha 250ms ease;
-}
-.card:hover { --glow-alpha: 0.8; }
 ```
 
 ## Problem Genealogy
 
-- **2016–2020**: CSS Variables shipped as untyped substitutions, forcing JS `requestAnimationFrame` loops just to animate a gradient stop.
-- **2020–2024**: CSS Properties and Values API (`@property`) reached Baseline Newly Available across all major engines.
+<C id="css-houdini-property/custom-property-interpolation-transition">Registering custom properties with `@property` enables smooth CSS transitions on typed custom property values.</C>
 
 ## Production Pitfalls
 
-- **Missing descriptors**: Omitting `initial-value` or `inherits` invalidates the entire `@property` rule silently.
-- **Main-thread Paint cost**: Animating a typed `@property` inside `background` still triggers [Paint & Rasterization](/concepts/paint-rasterization) every frame, unlike `transform` or `opacity`.
-- **When not to use `@property`**: Do not register static design tokens that never animate and need normal inheritance; plain custom properties are lighter.
+<Advice>
+Declare `initial-value` alongside typed `syntax` strings, consider `inherits: false` for local component tokens, and review the [Browser Rendering Pipeline](/concepts/browser-rendering-pipeline) and [Paint & Rasterization](/concepts/paint-rasterization).
+</Advice>
+
+### When not to use
+
+<Advice>
+Skip `@property` for static design tokens that never transition or interpolate.
+</Advice>
