@@ -79,6 +79,31 @@
       "sectionSha256": "2bd0500d2c6b2d4b301b5b6dc859e17a0b3779583f7cfdbc3f8305daa89e94ba",
       "sectionTitle": "aria-labelledby property"
     },
+    "document-handling_author-errors_states-properties": {
+      "blockKind": "section",
+      "quotes": {
+        "233f8ee27b7d83afae9b49003609dfc0675e7009": {
+          "fragment": ":~:text=If%20a%20required%20WAI%2DARIA%20attribute,aria%2Dchecked%20false%20combobox%20aria%2Dexpanded%20false",
+          "fragmentUnique": true,
+          "quoteOriginal": "If a required WAI-ARIA attribute for a given role is missing, user agents SHOULD process the attribute as if the values given in the following table were provided. Fallback values for missing required attributes WAI-ARIA role Required Attribute Fallback value checkbox aria-checked false combobox aria-expanded false",
+          "recordedOn": "2027-01-02"
+        },
+        "884ee8444f68ece8b4a33a9e1d65facd5f4e9e86": {
+          "fragment": "",
+          "fragmentUnique": false,
+          "quoteOriginal": "User agents MUST NOT expose WAI-ARIA attributes that reference unresolved IDs. For example: When the state or property has only one ID reference that cannot be resolved, treat as if the state or property is not present. When the state or property has a list of ID references, ignore any that can't be resolved. If none in the list can be resolved, treat as if the state or property is not present.",
+          "recordedOn": "2027-01-02"
+        },
+        "cb882fbda5f7d1873f72b79af410314aad4d1c94": {
+          "fragment": ":~:text=User%20agents%20are%20not%20responsible,behavior%20of%20the%20specified%20role.",
+          "fragmentUnique": true,
+          "quoteOriginal": "User agents are not responsible for logical validation, such as the following: Circular references created by relations, such as specifying that two elements own each other. Correct usage with regard to DOM tree structure, such as an element being owned by more than one other element. Elements with WAI-ARIA roles correctly implement the behavior of the specified role.",
+          "recordedOn": "2027-01-02"
+        }
+      },
+      "sectionSha256": "98a586430e475705579cc38824b3db258d354808a973db5e72d5a26f9d6cb226",
+      "sectionTitle": "States and Properties"
+    },
     "host_general_role": {
       "blockKind": "section",
       "quotes": {
@@ -91,6 +116,31 @@
       },
       "sectionSha256": "10dc0edd7ab5a5c76561854743a3d56acc6d3fe7f51ac50a7ba598c932082ffa",
       "sectionTitle": "Role Attribute"
+    },
+    "introstates": {
+      "blockKind": "section",
+      "quotes": {
+        "2681754a27349377f97e8e5218b3d03a435b01fd": {
+          "fragment": ":~:text=Changes%20in%20states%20or%20properties,that%20a%20change%20has%20occurred.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Changes in states or properties will result in a notification to assistive technologies, which could alert the user that a change has occurred.",
+          "recordedOn": "2027-01-02"
+        },
+        "abed366f55151a3075bc112f31a84411a5a1da1f": {
+          "fragment": ":~:text=Most%20modern%20user%20agents%20support,necessary%20to%20achieve%20equivalent%20functionality.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Most modern user agents support CSS attribute selectors ([SELECTORS-4]) and allow the author to create UI changes based on WAI-ARIA attribute information, reducing the amount of scripts necessary to achieve equivalent functionality.",
+          "recordedOn": "2027-01-02"
+        },
+        "bbed3eb38cfc5a63c2cf02d2f430bd7e31496545": {
+          "fragment": ":~:text=Some%20accessibility%20states%2C%20called%20managed,and%20are%20called%20unmanaged%20states.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Some accessibility states, called managed states, are controlled by the user agent. Examples of managed state include keyboard focus and selection. Managed states often have corresponding CSS pseudo-classes (such as :focus and ::selection) to define style changes. In contrast, the states in this specification are typically controlled by the author and are called unmanaged states.",
+          "recordedOn": "2027-01-02"
+        }
+      },
+      "sectionSha256": "abc23dd11f4efb86b19ab1285d267a29dda78e4009aa8f923057e6cae7823a95",
+      "sectionTitle": "WAI-ARIA States and Properties"
     },
     "none": {
       "blockKind": "section",
@@ -117,6 +167,25 @@
       },
       "sectionSha256": "ce03514d3f439fee63f038bd814ab0506d0358b3ce0a5dd3891e42ce820701e7",
       "sectionTitle": "WAI-ARIA Roles"
+    },
+    "ref-for-dfn-state-12": {
+      "blockKind": "enclosing-section",
+      "quotes": {
+        "f0c1b889187a9d1b4d60c2bd6dabc937ddfafffa": {
+          "fragment": ":~:text=When%20an%20object%20inherits%20from,required%20in%20the%20inheriting%20object.",
+          "fragmentUnique": true,
+          "quoteOriginal": "When an object inherits from multiple ancestors and one ancestor indicates that property is supported while another ancestor indicates that it is required, the property is required in the inheriting object.",
+          "recordedOn": "2027-01-02"
+        },
+        "fc6f85840cbfd41dbda6c0a11dc00e5ef278d166": {
+          "fragment": ":~:text=Authors%20MUST%20provide%20a%20non%2Dempty,of%20that%20state%20or%20property.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Authors MUST provide a non-empty value for required states and properties. Authors MUST NOT use the value undefined for required states and properties, unless undefined is an explicitly-supported value of that state or property.",
+          "recordedOn": "2027-01-02"
+        }
+      },
+      "sectionSha256": "05009f75d793790a4656dc9ff7148ff3e10043104c452cf043e26a28acf79112",
+      "sectionTitle": "Required States and Properties"
     },
     "x8-4-implicit-wai-aria-semantics": {
       "blockKind": "section",

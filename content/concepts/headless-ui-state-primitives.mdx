@@ -16,8 +16,8 @@ relations:
 sources:
   - "https://www.w3.org/WAI/ARIA/apg/patterns/"
   - "https://html.spec.whatwg.org/multipage/popover.html"
-last_verified_at: "2026-11-16"
-proof_status: unverified
+last_verified_at: "2027-01-02"
+proof_status: proven
 keywords:
   - "headless ui"
   - "compound components"
@@ -27,42 +27,40 @@ keywords:
 
 ## TL;DR
 
-Headless UI primitives separate behavioral state machines from visual markup. Compound subcomponents share an implicit context that wires [Accessibility Tree & ARIA](/concepts/accessibility-tree-aria) attributes, manages [Roving Tabindex](/concepts/roving-tabindex-focus-order) keyboard navigation, and promotes overlays to the [Browser Top Layer](/concepts/browser-top-layer).
+<C id="headless-ui-state-primitives/aria-state-change-notifications">Mutations to ARIA states or properties trigger notifications to assistive technologies to alert the user of dynamic interface changes.</C> <C id="headless-ui-state-primitives/compound-disclosure-aria-sync-click">Toggling a headless disclosure trigger synchronizes `aria-expanded` on the trigger with the target panel's `hidden` attribute across click interactions.</C>
+
+<Support feature="api.ElementInternals.states" variant="sentence" /> <Support feature="api.CustomStateSet" variant="sentence" /> <Support feature="api.CustomStateSet.add" variant="sentence" />
 
 ## Interactive Lab
 
-Trace compound context registration, `aria-controls` linking, and keyboard state transitions in `StepMachineLab`.
+<Experiment id="disclosure-aria-expanded-hidden-sync" />
 
 ## Under the Hood
 
-Instead of passing 30 configuration props to a monolithic `<Dropdown options={...} />`, compound primitives compose shared state through Context or state-machine hooks.
+1. **Required & Inherited States**: <C id="headless-ui-state-primitives/aria-required-states-non-empty-value">Authors must provide a non-empty value for required ARIA states and properties and must not specify `undefined` unless explicitly supported.</C> <C id="headless-ui-state-primitives/aria-multiple-ancestors-required-inheritance">When an object inherits from multiple ancestors where one marks a property supported and another marks it required, it becomes required in the inheriting object.</C> <C id="headless-ui-state-primitives/ua-missing-combobox-fallback-expanded-false">If the required `aria-expanded` attribute is omitted on a `combobox` role, user agents should process the attribute as having a fallback value of `false`.</C>
+2. **Attribute-Driven Styling**: <C id="headless-ui-state-primitives/css-attribute-selectors-aria-state-reflection">Modern user agents support CSS attribute selectors matching ARIA state attributes, allowing visual state to reflect accessibility states directly.</C>
+3. **Silent Contract Errors**: <C id="headless-ui-state-primitives/ua-no-logical-validation-aria">User agents are not responsible for logical ARIA validation, including circular relations, multi-ownership, or verifying element behavior matches roles.</C> <C id="headless-ui-state-primitives/missing-headless-sync-silent-state-mismatch">Because user agents perform no logical verification between ARIA roles and DOM behavior, out-of-sync headless state fails silently without UA warnings.</C> <C id="headless-ui-state-primitives/ua-unresolved-id-references-suppression">User agents must not expose ARIA attributes that reference unresolved IDs and must suppress them if all referenced IDs fail to resolve.</C>
 
-1. **ID & ARIA Linking**: The root primitive generates deterministic `useId()` tokens, injecting `aria-controls` on `Trigger` and matching `id` + `role` on `Content`.
-2. **Controlled vs Uncontrolled State**: A `useControllableState` hook supports both internal state (`defaultOpen`) and external state (`open` + `onOpenChange`) without dual-source desync.
-3. **Focus & Dismissal Guards**: Opening `Content` traps or moves focus, binds `Escape` and `pointerdown` outside listeners, and restores focus to `Trigger` on close.
+<SpecQuote claim="headless-ui-state-primitives/ua-no-logical-validation-aria" />
 
-```tsx
-const MenuContext = createContext<{ open: boolean; toggle: () => void; menuId: string } | null>(null);
-
-function MenuRoot({ children }: { children: ReactNode }) {
-  const [open, setOpen] = useState(false);
-  const menuId = useId();
-  return (
-    <MenuContext.Provider value={{ open, toggle: () => setOpen((o) => !o), menuId }}>
-      {children}
-    </MenuContext.Provider>
-  );
+```css
+[aria-expanded='true'] + [role='region'] {
+  display: block;
 }
 ```
 
 ## Problem Genealogy
 
-- **2016 (Monolithic UI Kits)**: Bootstrap/Material wrappers shipped 60–120 KB of opinionated CSS and rigid props, requiring brittle `!important` overrides for custom design systems.
-- **2020 (Headless Compound Primitives)**: Radix, Reach UI, and React Aria extracted WAI-ARIA APG state machines into unstyled composable primitives.
-- **2024 (Native `popover` & `dialog` Convergence)**: Native HTML top-layer APIs offloaded z-index stacking and light-dismissal from JS portals to Blink/Gecko C++ engines.
+<C id="headless-ui-state-primitives/unmanaged-vs-managed-aria-states">Managed accessibility states like focus are controlled by the user agent, whereas unmanaged ARIA states are controlled directly by author scripts.</C>
 
 ## Production Pitfalls
 
-- **Swallowing `ref` or Event Handlers on `asChild`**: Cloning a custom child element without merging `ref` and `onClick` breaks trigger dismissal and focus restoration.
-- **Animating Unmounted Portals**: Unmounting `Content` immediately when `open` flips `false` kills CSS exit transitions unless `forceMount` or `@starting-style` + `Presence` waits for `animationend`.
-- **When not to use a JS headless library**: Never import a 15 KB JS popover/dialog primitive for simple non-modal disclosure tooltips or basic alerts where native HTML `<dialog>` or `popover="auto"` handles focus and dismissal in 0 KB of JS.
+<Advice>
+Pair trigger and panel state updates inside one shared primitive, generate stable unique IDs for `aria-controls`, and review [Accessibility Tree & ARIA](/concepts/accessibility-tree-aria), [Roving Tabindex](/concepts/roving-tabindex-focus-order), and the [Browser Top Layer](/concepts/browser-top-layer).
+</Advice>
+
+### When not to use
+
+<Advice>
+Prefer native HTML elements (`<details>`, `<dialog>`, `<button>`, `popover`) before rebuilding the same disclosure or overlay state contract in JavaScript.
+</Advice>

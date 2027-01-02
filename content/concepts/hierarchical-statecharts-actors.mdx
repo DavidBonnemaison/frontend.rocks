@@ -11,8 +11,8 @@ sources:
   - "https://www.w3.org/TR/scxml/"
   - "https://stately.ai/docs/statecharts"
   - "https://stately.ai/docs/actors"
-last_verified_at: "2026-11-16"
-proof_status: unverified
+last_verified_at: "2027-01-02"
+proof_status: proven
 keywords:
   - "statecharts"
   - "hierarchical-states"
@@ -23,43 +23,45 @@ keywords:
 
 ## TL;DR
 
-Flat [Finite State Machines](/concepts/finite-state-machines-ui) suffer combinatorial explosion when independent UI modes multiply (e.g., 4 upload phases times 3 network modes = 12 duplicated states). Hierarchical statecharts nest child states, run orthogonal regions in parallel, and isolate async work inside spawned actors that cancel automatically on state exit.
+<C id="hierarchical-statecharts-actors/parallel-states-independent-transition">In a parallel orthogonal state configuration, an event handled by one region transitions that region without altering the active state of sibling regions.</C> <C id="hierarchical-statecharts-actors/flat-machine-combinatorial-explosion-derived">Modeling parallel UI regions without orthogonal hierarchical states produces an exponential product of individual region states.</C>
 
 ## Interactive Lab
 
-Trace parent transitions, orthogonal regions, and automatic actor teardown in `StepMachineLab`.
+<Experiment id="statechart-parent-delegation" />
+
+<Experiment id="statechart-compound-exit-order" />
+
+<Experiment id="parallel-orthogonal-state-independence" />
 
 ## Under the Hood
 
-W3C SCXML evaluates transitions from the deepest active leaf state upward to the root. If a parent state handles an event (such as `CANCEL`), every active child state exits cleanly in reverse entry order before the parent transitions.
+1. **Delegation & Exit Ordering**: <C id="hierarchical-statecharts-actors/hierarchical-event-delegation-bubble">Dispatching an event not handled by an active child state delegates execution up to the parent compound state's matching event transition.</C> <C id="hierarchical-statecharts-actors/nested-exit-entry-order-on-parent-transition">Transitioning out of a compound state executes child exit actions before parent exit actions.</C>
+2. **SCXML Data Model**: <C id="hierarchical-statecharts-actors/scxml-datamodel-wrapper-element">The `datamodel` element encapsulates any number of `data` elements, each defining a single data object in the state machine.</C> <C id="hierarchical-statecharts-actors/scxml-data-element-mutually-exclusive-attributes">In a conformant SCXML document, a `data` element may have either `src` or `expr`, but must not have both, and cannot have child content if either is present.</C> <C id="hierarchical-statecharts-actors/scxml-toplevel-data-override">The SCXML processor must use any values provided by the environment at instantiation time to override top-level `data` elements.</C> <C id="hierarchical-statecharts-actors/scxml-expr-evaluation-timing">If the `expr` attribute is present on a `data` element, the platform must evaluate it at the time specified by the `binding` attribute of `scxml`.</C>
 
-1. **Compound states**: Group shared transitions (`RESET`, `ABORT`) on a parent node so child states (`validating`, `submitting`) inherit them without duplication.
-2. **Orthogonal regions**: Execute independent state machines side by side (e.g., `playback: playing | paused` alongside `captions: on | off`) without Cartesian product states.
-3. **Actor isolation**: Spawn child actors with their own mailbox and [AbortController](/concepts/abortcontroller-cancellation) so exiting a parent state terminates in-flight sockets deterministically.
+<SpecQuote claim="hierarchical-statecharts-actors/scxml-datamodel-wrapper-element" />
 
-```ts
-const wizardChart = {
-  id: 'checkout',
-  initial: 'editing',
-  states: {
-    editing: {
-      initial: 'shipping',
-      states: { shipping: { on: { NEXT: 'payment' } }, payment: {} },
-      on: { ABORT: 'cancelled' } // inherited by shipping & payment
-    },
-    cancelled: { type: 'final' }
-  }
+```js
+const machine = {
+  type: 'parallel',
+  regions: {
+    playback: 'paused',
+    network: 'idle',
+  },
 };
 ```
 
 ## Problem Genealogy
 
-- **1987 (Harel Statecharts)**: Introduced depth (AND/OR states) and history pseudo-states to collapse flat FSMs that grew exponentially with each feature.
-- **2014 (W3C SCXML)**: Standardized deterministic event-queue microsteps, exit/entry action ordering, and parallel `<parallel>` regions.
-- **2020+ (UI Actor Runtimes)**: Paired hierarchical charts with message-passing actors so each async fetch or WebSocket owns an isolated lifecycle.
+<C id="hierarchical-statecharts-actors/hierarchical-event-delegation-bubble">Compound parent states absorb shared transitions so child states avoid duplicating cancel, error, or reset handlers.</C>
 
 ## Production Pitfalls
 
-- **Orphaned async callbacks after parent exit**: Spawning a raw `fetch()` inside a transition without binding its lifetime to the state node writes stale responses after the user leaves the wizard.
-- **Infinite microstep loops**: Transient (`always`) transitions that update context and re-enter the same guard freeze the main thread in a synchronous loop.
-- **When not to use hierarchical statecharts**: For linear 2-step forms or single-resource fetch lifecycles, a flat discriminated union avoids ~12–30 KB of statechart interpreter runtime and indirection.
+<Advice>
+Model independent UI concerns as orthogonal regions rather than Cartesian state names, clean up child effects during exit transitions, and build on [Finite State Machines](/concepts/finite-state-machines-ui).
+</Advice>
+
+### When not to use
+
+<Advice>
+Stick with a flat [Finite State Machine](/concepts/finite-state-machines-ui) or simple reducer when a workflow has only a handful of mutually exclusive states and no parallel regions.
+</Advice>

@@ -1,0 +1,41 @@
+{
+  "family": "w3c-tr",
+  "maturity": "w3c-tr",
+  "schemaVersion": 2,
+  "sections": {
+    "assign": {
+      "blockKind": "enclosing-section",
+      "quotes": {
+        "55c478aa51b83dc1c487a8cc22f63b3f10e40a4c": {
+          "fragment": ":~:text=the%20data%20object.-,In%20a%20conformant%20SCXML%20document%2C,exclusive%20in%20the%20%3Cdata%3E%20element.",
+          "fragmentUnique": true,
+          "quoteOriginal": "In a conformant SCXML document, a <data> element MAY have either a 'src' or an 'expr' attribute, but MUST NOT have both. Furthermore, if either attribute is present, the element MUST NOT have any children. Thus 'src', 'expr' and children are mutually exclusive in the <data> element.",
+          "recordedOn": "2027-01-02"
+        },
+        "88f95bd43835d7430fd1ef1a49a9110b5d7d89c0": {
+          "fragment": ":~:text=the%20%3Cdata%3E%20element.-,The%20SCXML%20Processor%20MUST%20use,is%20a%20child%20of%20%3Cscxml%3E).",
+          "fragmentUnique": true,
+          "quoteOriginal": "The SCXML Processor MUST use any values provided by the environment at instantiation time in place of those contained in the top-level <data> elements. (Top-level data elements are those that are children of the <datamodel > element that is a child of <scxml>).",
+          "recordedOn": "2027-01-02"
+        },
+        "9cc277fe570ce241f1226b942948a31826915518": {
+          "fragment": ":~:text=values%20is%20platform%2Ddependent.-,If%20the%20'expr'%20attribute%20is,value%20of%20the%20data%20element.",
+          "fragmentUnique": true,
+          "quoteOriginal": "If the 'expr' attribute is present, the Platform MUST evaluate the corresponding expression at the time specified by the 'binding' attribute of <scxml> and MUST assign the resulting value as the value of the data element.",
+          "recordedOn": "2027-01-02"
+        },
+        "addcd853b5f61da73fe23970b01a9ee4bd60d250": {
+          "fragment": ":~:text=%3Cdatamodel%3E%20is%20a%20wrapper%20element,the%20data%20model%20language%20used.",
+          "fragmentUnique": true,
+          "quoteOriginal": "<datamodel> is a wrapper element which encapsulates any number of <data> elements, each of which defines a single data object. The exact nature of the data object depends on the data model language used.",
+          "recordedOn": "2027-01-02"
+        }
+      },
+      "sectionSha256": "5e67e82a1207632ff6e73a08088f872c017ed7c95cbb6ec9f5a542d0d156b50c",
+      "sectionTitle": "5 Data Model and Data Manipulation"
+    }
+  },
+  "specTitle": "State Chart XML (SCXML): State Machine Notation for Control Abstraction",
+  "statusText": "W3C Recommendation",
+  "url": "https://www.w3.org/TR/scxml/"
+}
