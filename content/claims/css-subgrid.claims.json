@@ -2,14 +2,193 @@
   "pageId": "css-subgrid",
   "claims": [
     {
-      "id": "css-subgrid/spec-2-subgrids-1",
+      "id": "css-subgrid/subgrid-track-correspondence-and-sizing",
       "type": "normative",
-      "statement": "A nested grid container whose grid-template-columns or grid-template-rows is subgrid adopts the tracks of its parent grid along that axis.",
+      "statement": "Placing a subgrid maps its subgridded tracks to those spanned in the parent grid, with track sizes governed by the parent.",
       "proof": {
         "kind": "spec-quote",
         "url": "https://drafts.csswg.org/css-grid-2/",
-        "anchor": "subgrids",
-        "quote": "A nested grid container whose grid-template-columns or grid-template-rows is subgrid adopts the tracks of its parent grid along that axis."
+        "anchor": "subgrid-box-alignment",
+        "quote": "Placing the subgrid creates a correspondence between its subgridded tracks and those that it spans in its parent grid. The grid lines thus shared between the subgrid and its parent form the subgrid's explicit grid, and its track sizes are governed by the parent grid."
+      }
+    },
+    {
+      "id": "css-subgrid/subgrid-explicit-tracks-span-correspondence",
+      "type": "normative",
+      "statement": "The number of explicit tracks in a subgridded dimension always corresponds to the number of parent grid tracks spanned.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-grid-2/",
+        "anchor": "subgrid-box-alignment",
+        "quote": "The number of explicit tracks in the subgrid in a subgridded dimension always corresponds to the number of grid tracks that it spans in its parent grid:"
+      }
+    },
+    {
+      "id": "css-subgrid/subgrid-automatic-span-track-count",
+      "type": "normative",
+      "statement": "When a subgrid has an automatic span, its used grid span is taken from the explicit tracks specified on its axis, floored at one.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-grid-2/",
+        "anchor": "subgrid-box-alignment",
+        "quote": "If it has an automatic grid span, then its used grid span is taken from the number of explicit tracks specified for that axis by its grid-template-* properties, floored at one."
+      }
+    },
+    {
+      "id": "css-subgrid/subgrid-line-name-list-truncation",
+      "type": "normative",
+      "statement": "Line name lists specified on a subgridded axis are truncated to match the used count of explicit tracks.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-grid-2/",
+        "anchor": "subgrid-box-alignment",
+        "quote": "If the grid-template-* properties specify a <line-name-list> in a subgridded axis, the used value is truncated to match the used number of explicit tracks."
+      }
+    },
+    {
+      "id": "css-subgrid/subgrid-scoped-grid-line-indexing",
+      "type": "normative",
+      "statement": "Subgrid item placement properties and line indices scope to covered lines, restarting numbering from line 1 of the subgrid.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-grid-2/",
+        "anchor": "subgrid-box-alignment",
+        "quote": "The grid-placement properties of the subgrid's grid items and the line numbers they use are scoped to the lines covered by the subgrid, exactly consistent with the lines outside the subgrid being excluded from its explicit grid. E.g. numeric indices count starting from the first line of the subgrid rather than the first line of the parent grid."
+      }
+    },
+    {
+      "id": "css-subgrid/subgrid-independent-writing-mode-placement",
+      "type": "normative",
+      "statement": "Placement rules and line numbering within a subgrid obey the subgrid's own writing mode rather than the parent's.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-grid-2/",
+        "anchor": "subgrid-box-alignment",
+        "quote": "Line numbering and placement rules obey the subgrid's own writing mode, just as they would for a nested independent grid."
+      }
+    },
+    {
+      "id": "css-subgrid/subgrid-line-names-inheritance-from-parent",
+      "type": "normative",
+      "statement": "Subgridded lines inherit explicit line names from the parent grid in addition to names declared locally.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-grid-2/",
+        "anchor": "subgrid-box-alignment",
+        "quote": "Since subgrids can be placed before their contents are placed, the subgridded lines automatically receive the explicitly-assigned line names specified on the corresponding lines of the parent grid. These names are in addition to any line names specified locally on the subgrid."
+      }
+    },
+    {
+      "id": "css-subgrid/subgrid-named-grid-area-implicit-lines",
+      "type": "normative",
+      "statement": "Implicit line names representing parent named grid areas are assigned to subgrid lines when overlapping a parent named area.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-grid-2/",
+        "anchor": "subgrid-box-alignment",
+        "quote": "When a subgrid overlaps a named grid area in its parent that was created by a grid-template-areas property declaration, implicitly-assigned line names are assigned to represent the parent's named grid area within the subgrid. These names are also in addition to any line names specified locally on the subgrid."
+      }
+    },
+    {
+      "id": "css-subgrid/subgrid-no-implicit-tracks-in-subgridded-axis",
+      "type": "normative",
+      "statement": "A subgrid does not establish implicit grid tracks in subgridded dimensions, clamping item areas to its explicit grid.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-grid-2/",
+        "anchor": "subgrid-box-alignment",
+        "quote": "The subgrid does not have any implicit grid tracks in the subgridded dimension(s). Hypothetical implicit grid lines are used to resolve placement as usual when the explicit grid does not have enough lines; however each grid item's grid area is clamped to the subgrid's explicit grid (using the same procedure as for clamping placement in an overly-large grid)."
+      }
+    },
+    {
+      "id": "css-subgrid/subgrid-parent-track-sizing-participation",
+      "type": "normative",
+      "statement": "A subgrid acts as empty for track sizing, but its items directly participate in sizing and alignment within parent tracks.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-grid-2/",
+        "anchor": "subgrid-box-alignment",
+        "quote": "The subgrid itself lays out as an ordinary grid item in its parent grid, but acts as if it was completely empty for track sizing purposes in the subgridded dimension. The subgrid's own grid items participate in the sizing of its parent grid in the subgridded dimension(s) and are aligned to it in those dimensions."
+      }
+    },
+    {
+      "id": "css-subgrid/subgrid-edge-box-decoration-margin-accumulation",
+      "type": "normative",
+      "statement": "A subgrid's margin, padding, border, and scrollbar gutter accumulate as extra margin applied to items at its edges.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-grid-2/",
+        "anchor": "subgrid-box-alignment",
+        "quote": "In this process, the sum of the subgrid's margin, padding, scrollbar gutter, and border at each edge are applied as an extra layer of (potentially negative) margin to the items at those edges. This extra layer of \"margin\" accumulates through multiple levels of subgrids."
+      }
+    },
+    {
+      "id": "css-subgrid/subgrid-gutter-difference-interior-margins",
+      "type": "normative",
+      "statement": "Half the difference between subgrid gutters and parent gutters is applied as an extra layer of margin to interior items.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-grid-2/",
+        "anchor": "subgrid-box-alignment",
+        "quote": "Meanwhile, half the size of the difference between the subgrid's gutters (row-gap/column-gap) and its parent grid's gutters is applied as an extra layer of (potentially negative) margin to the items not at those edges. This extra layer of \"margin\" also accumulates through multiple levels of subgrids."
+      }
+    },
+    {
+      "id": "css-subgrid/subgrid-normal-gutter-diff-zero",
+      "type": "normative",
+      "statement": "A normal gutter value on a subgrid matches the parent grid's gutters, resulting in zero gutter margin difference.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-grid-2/",
+        "anchor": "subgrid-box-alignment",
+        "quote": "A value of normal indicates that the subgrid has the same size gutters as its parent grid, i.e. the applied difference is zero."
+      }
+    },
+    {
+      "id": "css-subgrid/support-subgrid",
+      "type": "support",
+      "statement": "Subgrid is Baseline Widely available (since 2026-03-15).",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "css.properties.grid-template-rows.subgrid",
+        "webFeatureId": "subgrid"
+      }
+    },
+    {
+      "id": "css-subgrid/subgrid-sibling-card-row-alignment-observable",
+      "type": "observable",
+      "statement": "Subgridded rows align child item boundaries across sibling cards spanning identical parent row tracks.",
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "subgrid-rows-align-sibling-children",
+        "expectKeys": [
+          "subgrid-aligns-internal-boundaries"
+        ]
+      }
+    },
+    {
+      "id": "css-subgrid/subgrid-overflow-item-clamping-observable",
+      "type": "observable",
+      "statement": "Placing subgrid items beyond the spanned track count clamps them to the explicit subgrid boundary rather than creating tracks.",
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "subgrid-out-of-bounds-placement-clamping",
+        "expectKeys": [
+          "item-clamped-vs-overflow"
+        ]
+      }
+    },
+    {
+      "id": "css-subgrid/subgrid-edge-hypothetical-item-track-sizing",
+      "type": "derived",
+      "statement": "Subgrid border and padding expand the parent grid's track sizing via hypothetical inflated items contributed at the edges.",
+      "proof": {
+        "kind": "derived",
+        "from": [
+          "css-subgrid/subgrid-parent-track-sizing-participation",
+          "css-subgrid/subgrid-edge-box-decoration-margin-accumulation"
+        ],
+        "reasoning": "Because subgrid items participate in parent track sizing and edge items receive an extra margin layer matching the subgrid's border and padding, the parent track sizes must inflate to fit the combined item and decoration footprint."
       }
     }
   ]

@@ -13,8 +13,8 @@ relations:
 sources:
   - "https://drafts.csswg.org/css-nesting-1/"
   - "https://drafts.csswg.org/css-cascade-6/#scoped-styles"
-last_verified_at: "2026-11-15"
-proof_status: unverified
+last_verified_at: "2027-01-02"
+proof_status: proven
 keywords:
   - "CSS nesting"
   - "@scope"
@@ -26,34 +26,44 @@ web_feature_id: nesting
 
 ## TL;DR
 
-Native CSS Nesting lets rules nest with `&` (desugaring under the hood to `:is()`) without Sass. `@scope` adds true DOM boundaries ("donut scope") with upper roots and lower `to (...)` exclusions, plus proximity-based tie-breaking in the cascade.
+<C id="css-nesting-and-scope/scope-definition-bounds">An element is in scope if it is an inclusive descendant of the scoping root and not an inclusive descendant of a scoping limit.</C> <C id="css-nesting-and-scope/scope-limit-exclusion-boundary-behavior">Elements inside a scoping limit boundary do not match rules scoped between an upper scoping root and that lower limit.</C>
+
+<Support webFeature="nesting" variant="sentence" /> <Support feature="css.at-rules.scope" variant="sentence" /> <Support feature="api.CSSScopeRule" variant="sentence" /> <Support feature="css.selectors.nesting.at-scope" variant="sentence" />
 
 ## Interactive Lab
 
-Compare flat BEM selectors against native nesting and `@scope` donut boundaries in `PatternComparatorLab`.
+<Experiment id="css-scope-lower-scoping-limit" />
 
 ## Under the Hood
 
-Sass nesting is just string concatenation at build time; native CSS Nesting and `@scope` are live structural rules inside [Specificity & Inheritance](/concepts/css-specificity-inheritance).
+1. **Nesting & Zero Specificity in `@scope`**: <C id="css-nesting-and-scope/scope-nesting-selector-behavior">Within an `@scope` block at-rule, the nesting selector `&` is defined to behave as `:where(:scope)`.</C> <C id="css-nesting-and-scope/nesting-selector-scope-zero-specificity">Because `&` inside `@scope` behaves as `:where(:scope)`, nesting with `&` does not contribute selector specificity from the scoping root.</C>
+2. **Proximity & Subject Matching**: <C id="css-nesting-and-scope/scope-proximity-cascade-priority">The cascade prioritizes declarations with a more proximate scoping root regardless of specificity or order of appearance.</C> <C id="css-nesting-and-scope/scope-rule-subject-matching-restriction">In scoped style rules, the in-scope restriction applies only to the selector subject while the rest can match unrestricted.</C>
+3. **CSSOM & Boundaries**: <C id="css-nesting-and-scope/css-scope-rule-interface-properties">The `CSSScopeRule` interface inherits from `CSSGroupingRule` and exposes readonly `start` and `end` string attributes.</C> <C id="css-nesting-and-scope/scope-pseudo-elements-prohibited-in-boundaries">Pseudo-elements are invalid both within the scoping root selector and scoping limit selectors.</C>
 
-1. **`:is()` Desugaring**: `.a, #b { & .c {} }` evaluates as `:is(.a, #b) .c`, giving every match `#b`'s specificity.
-2. **Donut Scope**: `@scope (.card) to (.slot)` matches elements inside `.card` and stops before entering `.slot`, preventing parent styles from bleeding into slotted children.
-3. **Proximity Tie-Breaker**: Between two equally specific `@scope` rules, the one whose scope root is fewer DOM hops away wins, sitting right below [Cascade Layers](/concepts/css-cascade-layers) in precedence.
+<SpecQuote claim="css-nesting-and-scope/scope-definition-bounds" />
 
 ```css
-@scope (.theme-dark) to (.theme-light) {
-  a { color: #93c5fd; }
-  & .badge { background: #1e293b; }
+@scope (.card) to (.card-content) {
+  & > h2 {
+    margin-block-end: 0.5rem;
+  }
 }
 ```
 
 ## Problem Genealogy
 
-- **2006–2022**: Sass/PostCSS provided nesting, while BEM and CSS Modules simulated scoping via mangled class names.
-- **2023–2026**: Native CSS Nesting and `@scope` moved nesting and DOM-bounded scoping directly into the browser's CSS parser.
+<C id="css-nesting-and-scope/scope-proximity-cascade-priority">`scope` proximity resolves conflicts using the nearest scoping root in the DOM rather than relying only on selector specificity or source order.</C>
 
 ## Production Pitfalls
 
-- **BEM concatenation trap**: Unlike Sass, native `&__item` does **not** concatenate class names into `.card__item`; write `& .item` or separate classes.
-- **`:is()` specificity inflation**: Nesting under a comma-separated list containing an ID or class inflates specificity for all branches.
-- **When not to use `@scope`**: Avoid `@scope` when you want strict shadow-boundary encapsulation of every inherited property; use Shadow DOM instead.
+<Advice>
+Use `@scope` lower limits to exclude nested slots, avoid pseudo-elements inside `<scope-start>` or `<scope-end>`, and review [CSS Specificity & Inheritance](/concepts/css-specificity-inheritance) and [CSS Cascade Layers](/concepts/css-cascade-layers).
+</Advice>
+
+### When not to use
+
+<C id="css-nesting-and-scope/global-at-rules-inside-scope-not-scoped">Global name-defining at-rules like `@keyframes`, `@font-face`, or `@layer` defined inside `@scope` are not scoped by the enclosing rule.</C>
+
+<Advice>
+Place global name-defining at-rules outside `@scope` blocks so stylesheets stay clear about their global scope.
+</Advice>

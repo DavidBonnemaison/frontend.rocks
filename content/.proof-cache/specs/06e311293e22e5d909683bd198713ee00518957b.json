@@ -1,0 +1,66 @@
+{
+  "family": "whatwg",
+  "maturity": "living-standard",
+  "schemaVersion": 2,
+  "sections": {
+    "custom-element-reactions": {
+      "blockKind": "heading-section",
+      "quotes": {
+        "303c9239630bb480409ee7d069996c8cfacae6fd": {
+          "fragment": ":~:text=The%20intention%20behind%20this%20system,of%20a%20single%20custom%20element.",
+          "fragmentUnique": true,
+          "quoteOriginal": "The intention behind this system is to guarantee that custom element reactions always are invoked in the same order as their triggering actions, at least within the local context of a single custom element.",
+          "recordedOn": "2027-01-02"
+        },
+        "709d1db83bfca258f259716ffe64cafd3c012cba": {
+          "fragment": ":~:text=This%20means%20that%20for%20most,run%20together%20as%20a%20batch.",
+          "fragmentUnique": true,
+          "quoteOriginal": "This means that for most purposes they appear to execute synchronously, but in the case of complicated composite operations (like cloning, or range manipulation), they will instead be delayed until after all the relevant user agent processing steps have completed, and then run together as a batch.",
+          "recordedOn": "2027-01-02"
+        },
+        "8de9bc06ac08446bde88983af14254a0e8cf16ea": {
+          "fragment": ":~:text=Effectively%2C%20they%20are%20delayed%20until,before%20returning%20to%20user%20script%22.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Effectively, they are delayed until \"just before returning to user script\".",
+          "recordedOn": "2027-01-02"
+        },
+        "9332dfa4829615f68e06259781820a830bad87eb": {
+          "fragment": ":~:text=across%20multiple%20elements.)-,Each%20similar%2Dorigin%20window%20agent%20has,its%20custom%20element%20reactions%20stack.",
+          "fragmentUnique": true,
+          "quoteOriginal": "Each similar-origin window agent has a custom element reactions stack, which is initially empty. A similar-origin window agent's current element queue is the element queue at the top of its custom element reactions stack.",
+          "recordedOn": "2027-01-02"
+        },
+        "d57c6a3ac8897d93e15f4e6a712a99d9567e7e81": {
+          "fragment": ":~:text=All%20elements%20have%20an%20associated,callback%20reaction%2C%20which%20will%20c",
+          "fragmentUnique": true,
+          "quoteOriginal": "All elements have an associated custom element reaction queue, initially empty. Each item in the custom element reaction queue is of one of two types: An upgrade reaction, which will upgrade the custom element and contains a custom element definition; or A callback reaction, which will c",
+          "recordedOn": "2027-01-02"
+        }
+      },
+      "sectionSha256": "9e53ff70ae64c7fb2e2ce049f2d60c70d364a7b695bf0a50ac9ea0f2d7c5949a",
+      "sectionTitle": "Custom element reactions"
+    },
+    "custom-elements-api:cereactions": {
+      "blockKind": "enclosing-section",
+      "quotes": {
+        "1f88313cba7c9a403f1ba3b22cf36bdaa2ebe76a": {
+          "fragment": ":~:text=If%20this's%20element%20definition%20is,definition%20is%20running%20to%20true.",
+          "fragmentUnique": true,
+          "quoteOriginal": "If this's element definition is running is true, then throw a \"NotSupportedError\" DOMException. Set this's element definition is running to true.",
+          "recordedOn": "2027-01-02"
+        },
+        "aa680d873fab789dfe6995f0415b600b1d3b908d": {
+          "fragment": "",
+          "fragmentUnique": false,
+          "quoteOriginal": "If this's custom element definition set contains an item with name name, then throw a \"NotSupportedError\" DOMException. If this's custom element definition set contains an item with constructor constructor, then throw a \"NotSupportedError\" DOMException.",
+          "recordedOn": "2027-01-02"
+        }
+      },
+      "sectionSha256": "711c143e9433211500502b7e990cfb6dd8ecf06a372f9341d0f36bf81574de2f",
+      "sectionTitle": "The CustomElementRegistry interface"
+    }
+  },
+  "specTitle": "HTML",
+  "statusText": null,
+  "url": "https://html.spec.whatwg.org/multipage/custom-elements.html"
+}

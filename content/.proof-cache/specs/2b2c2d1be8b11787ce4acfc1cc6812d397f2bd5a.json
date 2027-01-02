@@ -594,6 +594,25 @@
       "sectionSha256": "8c50a6482fb5bac994729cda5266d59b48110ad262c070fd787386151ce0ab53",
       "sectionTitle": null
     },
+    "ref-for-enqueue-a-custom-element-upgrade-reaction": {
+      "blockKind": "algorithm",
+      "quotes": {
+        "0ffbb6be68526614fa0e430ab858d2ae29012586": {
+          "fragment": ":~:text=If%20result%E2%80%99s%20parent%20is%20non%2Dnull%2C,then%20throw%20a%20%22NotSupportedError%22%20DOMException.",
+          "fragmentUnique": true,
+          "quoteOriginal": "If result’s parent is non-null, then throw a \"NotSupportedError\" DOMException. If result’s node document is not document, then throw a \"NotSupportedError\" DOMException.",
+          "recordedOn": "2027-01-02"
+        },
+        "121035074220ead9b44f7536c2095f0f3e3b4c62": {
+          "fragment": ":~:text=If%20result%E2%80%99s%20attribute%20list%20is,then%20throw%20a%20%22NotSupportedError%22%20DOMException.",
+          "fragmentUnique": true,
+          "quoteOriginal": "If result’s attribute list is not empty, then throw a \"NotSupportedError\" DOMException. If result has children, then throw a \"NotSupportedError\" DOMException.",
+          "recordedOn": "2027-01-02"
+        }
+      },
+      "sectionSha256": "0db1db6e7f100db34acd25023f3fa3c7279eb0aaa729077552ab1936c16cffff",
+      "sectionTitle": null
+    },
     "remove-an-event-listener": {
       "blockKind": "algorithm",
       "quotes": {

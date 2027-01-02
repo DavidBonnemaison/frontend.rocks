@@ -13,8 +13,8 @@ relations:
 sources:
   - "https://html.spec.whatwg.org/multipage/custom-elements.html#custom-element-reactions"
   - "https://developer.mozilla.org/en-US/docs/Web/API/Web_components/Using_custom_elements"
-last_verified_at: "2026-11-15"
-proof_status: unverified
+last_verified_at: "2027-01-02"
+proof_status: proven
 keywords:
   - "custom elements"
   - "web components"
@@ -24,43 +24,43 @@ keywords:
 
 ## TL;DR
 
-`customElements.define()` binds a hyphenated tag name to an `HTMLElement` subclass. When parsed or upgraded, the engine swaps the node's [Prototype Chain](/concepts/prototype-chain-lookup) and runs deterministic reactions (`constructor`, `attributeChangedCallback`, `connectedCallback`, `disconnectedCallback`), often paired with [Shadow DOM](/concepts/shadow-dom-encapsulation).
+<C id="custom-elements-lifecycle/reactions-delay-mechanism">Custom element reactions are delayed until just before returning to user script rather than interrupting delicate operations.</C> <C id="custom-elements-lifecycle/upgrade-reaction-callback-interleaving">Upgrading an existing element already in the document triggers `constructor`, `attributeChangedCallback`, and `connectedCallback` in order.</C>
+
+<Support feature="api.Window.customElements" variant="sentence" /> <Support feature="api.CustomElementRegistry.define" variant="sentence" /> <Support feature="api.CustomElementRegistry.upgrade" variant="sentence" /> <Support feature="api.CustomElementRegistry.builtin_element_support" variant="sentence" />
 
 ## Interactive Lab
 
-Step through element upgrade, `observedAttributes`, and mount/unmount reactions in `StepMachineLab`.
+<Experiment id="custom-element-upgrade-lifecycle-order" />
 
 ## Under the Hood
 
-The HTML parser instantiates unregistered hyphenated tags as `HTMLUnknownElement` nodes until `customElements.define()` runs an upgrade pass, swizzling each node's prototype and queuing its reactions. Only when the element is inserted into a connected document does `connectedCallback()` fire to wire listeners and external state.
+1. **Reaction Queues & Ordering**: <C id="custom-elements-lifecycle/reactions-stack-queue-structure">Each similar-origin window agent maintains a custom element reactions stack whose top item is the current element queue.</C> <C id="custom-elements-lifecycle/reaction-queue-item-types">Items placed in an element custom element reaction queue are categorized either as upgrade reactions or callback reactions.</C> <C id="custom-elements-lifecycle/reaction-ordering-guarantee">The stack-of-queues system guarantees custom element reactions invoke in the same order as their triggering actions on an element.</C> <C id="custom-elements-lifecycle/reactions-composite-operations-batching">In composite operations like cloning, reactions are delayed until processing steps complete and are executed as a batch.</C>
+2. **Constructor & Registry Guards**: <C id="custom-elements-lifecycle/constructor-child-attribute-restrictions">Constructing an element synchronously throws a `NotSupportedError` `DOMException` if it contains attributes or child nodes.</C> <C id="custom-elements-lifecycle/constructor-parent-node-document-restrictions">A custom element constructor throws a `NotSupportedError` `DOMException` if the created element has a parent or mismatched document.</C> <C id="custom-elements-lifecycle/define-duplicate-name-or-constructor-error">Registering a custom element definition throws a `NotSupportedError` if the name or constructor is already registered in the registry.</C> <C id="custom-elements-lifecycle/reentrant-element-definition-guard">Calling `define()` while an element definition process is already running in that registry throws a `NotSupportedError` `DOMException`.</C>
 
-1. **Pre-Upgrade State**: Unregistered `<my-el>` tags render as `HTMLUnknownElement` until `define()` runs and swizzles their prototype.
-2. **Restricted `constructor()`**: The spec forbids reading or mutating attributes or light-DOM children inside `constructor()`; attach `ShadowRoot` there and defer DOM setup to `connectedCallback()`.
-3. **Move Re-Fires**: Moving an element via `append()` fires `disconnectedCallback()` then `connectedCallback()` (unless `moveBefore()` is used).
+<SpecQuote claim="custom-elements-lifecycle/reactions-composite-operations-batching" />
 
 ```js
-class ToastBanner extends HTMLElement {
-  static observedAttributes = ['open'];
-  #ctrl;
+class UserBadge extends HTMLElement {
+  static observedAttributes = ['role'];
   connectedCallback() {
-    this.#ctrl = new AbortController();
-    window.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') this.removeAttribute('open');
-    }, { signal: this.#ctrl.signal });
+    this.textContent = this.getAttribute('role') ?? 'member';
   }
-  disconnectedCallback() { this.#ctrl?.abort(); }
 }
-customElements.define('toast-banner', ToastBanner);
+customElements.define('user-badge', UserBadge);
 ```
 
 ## Problem Genealogy
 
-- **2014 (Custom Elements v0)**: Non-standard `document.registerElement` with `createdCallback` failed cross-browser consensus.
-- **2016 (Custom Elements v1)**: Standardized ES6 class inheritance (`extends HTMLElement`) and `observedAttributes`.
-- **2024 (`ElementInternals` & Form-Associated)**: Enabled custom elements to participate natively in `<form>` validation and ARIA.
+<C id="custom-elements-lifecycle/reaction-ordering-guarantee">Custom element reactions run via a stack of element queues so lifecycle callbacks stay ordered relative to their triggering DOM mutations.</C>
 
 ## Production Pitfalls
 
-- **DOM Mutations in `constructor()`**: Calling `this.setAttribute()` in `constructor()` throws `NotSupportedError` during HTML parsing.
-- **Safari Built-in Rejection**: Extending `<button is="my-btn">` (`extends: 'button'`) is unsupported in Safari; always use autonomous tags.
-- **When not to use Custom Elements**: Avoid wrapping every leaf UI primitive in a custom element if your app already compiles single-framework SSR templates, use them for cross-framework widgets or design-system leaves.
+<Advice>
+Keep `constructor()` free of DOM attribute mutations or child insertion, guard duplicate `customElements.define()` registrations in hot-reload setups, and review [Shadow DOM Encapsulation](/concepts/shadow-dom-encapsulation) and the [Prototype Chain](/concepts/prototype-chain-lookup).
+</Advice>
+
+### When not to use
+
+<Advice>
+Avoid customized built-in elements (`is="..."`) when you need uniform support without polyfills; author autonomous hyphenated custom elements instead.
+</Advice>

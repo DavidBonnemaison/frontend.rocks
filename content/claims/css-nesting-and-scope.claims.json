@@ -2,14 +2,141 @@
   "pageId": "css-nesting-and-scope",
   "claims": [
     {
-      "id": "css-nesting-and-scope/spec-2-nesting-style-rules-1",
+      "id": "css-nesting-and-scope/scope-definition-bounds",
       "type": "normative",
-      "statement": "The & nesting selector represents the elements matched by the parent rule, behaving with the specificity of :is() wrapping the parent selector list.",
+      "statement": "An element is in scope if it is an inclusive descendant of the scoping root and not an inclusive descendant of a scoping limit.",
       "proof": {
         "kind": "spec-quote",
-        "url": "https://drafts.csswg.org/css-nesting-1/",
-        "anchor": "__unanchored__",
-        "quote": "The & nesting selector represents the elements matched by the parent rule, behaving with the specificity of :is() wrapping the parent selector list."
+        "url": "https://drafts.csswg.org/css-cascade-6/",
+        "anchor": "scoped-styles",
+        "quote": "An element is in scope if: It is an inclusive descendant of the scoping root, and It is not an inclusive descendant of a scoping limit."
+      }
+    },
+    {
+      "id": "css-nesting-and-scope/scope-nesting-selector-behavior",
+      "type": "normative",
+      "statement": "Within an @scope block at-rule, the nesting selector & is defined to behave as :where(:scope).",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-cascade-6/",
+        "anchor": "scoped-styles",
+        "quote": "The & selector is defined to behave as :where(:scope)."
+      }
+    },
+    {
+      "id": "css-nesting-and-scope/scope-proximity-cascade-priority",
+      "type": "normative",
+      "statement": "The cascade prioritizes declarations with a more proximate scoping root regardless of specificity or order of appearance.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-cascade-6/",
+        "anchor": "scoped-styles",
+        "quote": "The cascade prioritizes declarations with a more proximate scoping root, regardless of specificity or order of appearance by applying scope proximity between the scoping root and the subject of each scoped style rule."
+      }
+    },
+    {
+      "id": "css-nesting-and-scope/scope-pseudo-elements-prohibited-in-boundaries",
+      "type": "normative",
+      "statement": "Pseudo-elements are invalid both within the scoping root selector and scoping limit selectors.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-cascade-6/",
+        "anchor": "scoped-styles",
+        "quote": "Pseudo-elements cannot be scoping roots or scoping limits; they are invalid both within <scope-start> and <scope-end>."
+      }
+    },
+    {
+      "id": "css-nesting-and-scope/scope-rule-subject-matching-restriction",
+      "type": "normative",
+      "statement": "In scoped style rules, the in-scope restriction applies only to the selector subject while the rest can match unrestricted.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-cascade-6/",
+        "anchor": "scoped-styles",
+        "quote": "Their selectors can only match elements that are in scope. (This only applies to the subject; the rest of the selector can match unrestricted.)"
+      }
+    },
+    {
+      "id": "css-nesting-and-scope/global-at-rules-inside-scope-not-scoped",
+      "type": "normative",
+      "statement": "Global name-defining at-rules like @keyframes, @font-face, or @layer defined inside @scope are not scoped by the enclosing rule.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-cascade-6/",
+        "anchor": "ref-for-at-ruledef-scope①④",
+        "quote": "Global name-defining at-rules such as @keyframes or @font-face or @layer that are defined inside @scope are valid, but are not scoped or otherwise affected by the enclosing @scope rule."
+      }
+    },
+    {
+      "id": "css-nesting-and-scope/css-scope-rule-interface-properties",
+      "type": "normative",
+      "statement": "The CSSScopeRule interface inherits from CSSGroupingRule and exposes readonly start and end string attributes.",
+      "proof": {
+        "kind": "spec-quote",
+        "url": "https://drafts.csswg.org/css-cascade-6/",
+        "anchor": "cssscoperule",
+        "quote": "[Exposed=Window] interface CSSScopeRule : CSSGroupingRule {\n  readonly attribute CSSOMString? start;\n  readonly attribute CSSOMString? end;\n};"
+      }
+    },
+    {
+      "id": "css-nesting-and-scope/css-at-rules-scope-support",
+      "type": "support",
+      "statement": "`css.at-rules.scope` is supported in Chrome 118, Chrome Android 118, Edge 118, Firefox 146, Firefox Android 146, Safari 26.4 and Safari iOS 26.4.",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "css.at-rules.scope"
+      }
+    },
+    {
+      "id": "css-nesting-and-scope/css-scope-rule-dom-support",
+      "type": "support",
+      "statement": "`api.CSSScopeRule` is supported in Chrome 118, Chrome Android 118, Edge 118, Firefox 146, Firefox Android 146, Safari 17.4 and Safari iOS 17.4.",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "api.CSSScopeRule"
+      }
+    },
+    {
+      "id": "css-nesting-and-scope/css-selectors-nesting-support",
+      "type": "support",
+      "statement": "Nesting is Baseline Widely available (since 2026-06-11).",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "css.selectors.nesting",
+        "webFeatureId": "nesting"
+      }
+    },
+    {
+      "id": "css-nesting-and-scope/css-selectors-nesting-at-scope-support",
+      "type": "support",
+      "statement": "`css.selectors.nesting.at-scope` is supported in Chrome 143, Chrome Android 143, Edge 143, Firefox 142, Firefox Android 142, Safari 26.2 and Safari iOS 26.2.",
+      "proof": {
+        "kind": "bcd",
+        "bcdKey": "css.selectors.nesting.at-scope"
+      }
+    },
+    {
+      "id": "css-nesting-and-scope/scope-limit-exclusion-boundary-behavior",
+      "type": "observable",
+      "statement": "Elements inside a scoping limit boundary do not match rules scoped between an upper scoping root and that lower limit.",
+      "proof": {
+        "kind": "experiment",
+        "experimentId": "css-scope-lower-scoping-limit",
+        "expectKeys": [
+          "lower-limit-excludes-nested-descendants"
+        ]
+      }
+    },
+    {
+      "id": "css-nesting-and-scope/nesting-selector-scope-zero-specificity",
+      "type": "derived",
+      "statement": "Because & inside @scope behaves as :where(:scope), nesting with & does not contribute selector specificity from the scoping root.",
+      "proof": {
+        "kind": "derived",
+        "from": [
+          "css-nesting-and-scope/scope-nesting-selector-behavior"
+        ],
+        "reasoning": "The spec defines & as behaving as :where(:scope). Since the :where() pseudo-class carries zero specificity, prefixing a scoped rule with & imparts zero specificity contribution from the root selector."
       }
     }
   ]
